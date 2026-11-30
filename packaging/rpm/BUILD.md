@@ -376,7 +376,7 @@ application, database and certificate state and accounts. See
 
 ## Acceptance status
 
-The [2026-10-15 remediation report](../../docs/superpowers/reports/2026-10-15-rpm-remediation-acceptance.md)
+The [2026-10-15 remediation report](https://github.com/mitre/heimdall2/blob/7a2fd828f410dc754accc6faefdd3a6b22933b82/docs/superpowers/reports/2026-10-15-rpm-remediation-acceptance.md)
 records eleven reviewed fixes and source-level verification for candidate
 `44c5ed66033a3986da92aa8ff0098b28bf1fa934`. Package qualification remains
 incomplete: the local OL8/aarch64 build failed during dependency linking and
@@ -390,9 +390,9 @@ standalone branch or packages built from the current `VERSION`.
 The 2026-10-12 offline-bundle results apply to the retired dependency-repository
 installer. They do not certify this direct-RPM delivery model or its private ICU
 libraries. The prior design is retained in
-[the historical bundle design](../../docs/superpowers/specs/2026-10-12-offline-rpm-bundles-design.md).
+[the historical bundle design](https://github.com/mitre/heimdall2/blob/7a2fd828f410dc754accc6faefdd3a6b22933b82/docs/superpowers/specs/2026-10-12-offline-rpm-bundles-design.md).
 
-The [2026-10-13 direct-RPM validation](../../docs/superpowers/plans/2026-10-13-direct-rpm-install.md#verification-result)
+The [2026-10-13 direct-RPM validation](https://github.com/mitre/heimdall2/blob/7a2fd828f410dc754accc6faefdd3a6b22933b82/docs/superpowers/plans/2026-10-13-direct-rpm-install.md#verification-result)
 built and signed a native Oracle Linux 8/aarch64 candidate, then verified DNF
 installation, setup, private ICU loading, application readiness and restart with
 networking disabled. The plan records the exact candidate and remaining limits.
