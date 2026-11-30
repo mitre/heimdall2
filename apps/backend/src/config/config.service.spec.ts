@@ -1,6 +1,7 @@
 import * as dotenv from 'dotenv';
 import mock from 'mock-fs';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
+import AppConfig from '../../config/app_config';
 import {
   DATABASE_URL_MOCK_ENV,
   ENV_MOCK_FILE,
@@ -153,44 +154,58 @@ describe('Config Service', () => {
   describe('Registration policy', () => {
     it.each([
       [undefined, true, true],
-      ['false', true, true],
-      ['true', false, false],
-      ['local', false, true],
-      ['sso', true, false],
+      ['', true, true],
+      ['FaLsE', true, true],
+      ['TRUE', false, false],
+      ['LoCaL', false, true],
+      ['SSO', true, false],
       ['local,sso', false, false],
-      ['sso,local', false, false],
-      ['local,local', false, true]
-    ])(
+      ['sSo,LOCAL', false, false],
+      ['local,local', false, true],
+    ] as const)(
       'handles REGISTRATION_DISABLED=%s',
       (value, localAllowed, ssoAllowed) => {
+        vi.stubEnv('REGISTRATION_DISABLED', undefined);
+        const setting = value === undefined ? '' : `REGISTRATION_DISABLED=${value}`;
+        mock({ '.env': setting });
         const configService = new ConfigService();
-        configService.set('REGISTRATION_DISABLED', value);
 
         expect(configService.isRegistrationAllowed()).toBe(localAllowed);
-        expect(configService.isRegistrationAllowed('local')).toBe(
-          localAllowed
-        );
+        expect(configService.isRegistrationAllowed('local')).toBe(localAllowed);
         expect(configService.isRegistrationAllowed('sso')).toBe(ssoAllowed);
-      }
+      },
     );
 
     it.each([
-      '',
+      ['', false],
+      ['local', true],
+    ] as const)(
+      'applies the environment override %j to .env',
+      (value, ssoAllowed) => {
+        mock({ '.env': 'REGISTRATION_DISABLED=true' });
+        vi.stubEnv('REGISTRATION_DISABLED', value);
+        const configService = new ConfigService();
+
+        expect(configService.isRegistrationAllowed('local')).toBe(false);
+        expect(configService.isRegistrationAllowed('sso')).toBe(ssoAllowed);
+      },
+    );
+
+    it.each([
       ' ',
-      'LOCAL',
       'local ',
       'local, sso',
       'locel',
       'local,',
       'local,,sso',
       'false,sso',
-      'true,local'
-    ])('rejects REGISTRATION_DISABLED=%j', (value) => {
-      const configService = new ConfigService();
-      configService.set('REGISTRATION_DISABLED', value);
+      'true,local',
+    ])('rejects REGISTRATION_DISABLED=%j when loading .env', (value) => {
+      vi.stubEnv('REGISTRATION_DISABLED', undefined);
+      mock({ '.env': `REGISTRATION_DISABLED="${value}"` });
 
-      expect(() => configService.validateRegistrationDisabled()).toThrow(
-        'Invalid REGISTRATION_DISABLED value'
+      expect(() => new AppConfig()).toThrow(
+        'Invalid REGISTRATION_DISABLED value',
       );
     });
   });

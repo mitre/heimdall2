@@ -24,7 +24,9 @@ applications:
     NODE_ENV: production
     ADMIN_PASSWORD: ChangeMe@123
     # See /apps/backend/.env-example or https://github.com/mitre/heimdall2/wiki/Environment-Variables-Configuration for the full list and use of the following
-    #REGISTRATION_DISABLED: 'false' # 'false', 'true', or an exact lowercase comma-separated list such as 'local', 'sso', or 'local,sso'
+    # Disable 'local', 'sso' (including LDAP), or both ('true' or 'local,sso').
+    # Values are case-insensitive. Blank, unset, or 'false' allows both.
+    #REGISTRATION_DISABLED: 'false'
     #GITHUB_CLIENTID:
     #GITHUB_CLIENTSECRET:
     #GITLAB_CLIENTID:

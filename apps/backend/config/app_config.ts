@@ -20,6 +20,7 @@ export default class AppConfig {
         throw error;
       }
     }
+    this.getDisabledRegistrationScopes();
     if (this.parseDatabaseUrl()) {
       console.log(
         'DATABASE_URL parsed into smaller components (i.e. DATABASE_USER)'
@@ -33,6 +34,24 @@ export default class AppConfig {
 
   get(key: string): string | undefined {
     return process.env[key] || this.envConfig[key];
+  }
+
+  getDisabledRegistrationScopes(): string[] {
+    const value = this.get('REGISTRATION_DISABLED');
+    const normalized = value?.toLowerCase();
+    if (!normalized || normalized === 'false') {
+      return [];
+    }
+    if (normalized === 'true') {
+      return ['local', 'sso'];
+    }
+    const scopes = normalized.split(',');
+    if (scopes.every(scope => scope === 'local' || scope === 'sso')) {
+      return scopes;
+    }
+    throw new Error(
+      `Invalid REGISTRATION_DISABLED value "${value}". Use true, false, or a comma-separated list of local and/or sso without spaces.`,
+    );
   }
 
   getExternalUrl(): string {
