@@ -70,7 +70,7 @@ function findingImpact(
   if (label === 'INFORMATIONAL') {
     return 'MEDIUM';
   }
-  return label || _.get(finding, 'Severity.Normalized', NaN) / 100;
+  return label || _.get(finding, 'Severity.Normalized', Number.NaN) / 100;
 }
 
 function findingNistTag(
