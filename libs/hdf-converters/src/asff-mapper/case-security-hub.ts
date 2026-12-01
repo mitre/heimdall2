@@ -111,11 +111,11 @@ function productName(
   }
 
   const arnParts = arn.split('/');
-  const standard = arnParts.slice(-4)[0].replace(/-/g, ' ');
+  const standard = arnParts.slice(-4)[0].replaceAll('-', ' ');
   const findingType = (_.get(finding, 'Types[0]') as string)
     .split('/')
     .slice(-1)[0]
-    .replace(/-/g, ' ');
+    .replaceAll('-', ' ');
   const standardName =
     findingType.toLowerCase() === standard.toLowerCase()
       ? findingType
