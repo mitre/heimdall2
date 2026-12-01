@@ -64,6 +64,26 @@ describe('ASFF Mapper', () => {
     });
   });
 
+  it('Successfully converts consolidated Security Hub findings', () => {
+    const mapper = new Mapper(
+      fs.readFileSync(
+        'sample_jsons/asff_mapper/sample_input_report/securityhub-consolidated.json',
+        {encoding: 'utf-8'}
+      )
+    );
+
+    expect(omitVersions(mapper.toHdf()['AWS Security Hub.json'])).toEqual(
+      omitVersions(
+        JSON.parse(
+          fs.readFileSync(
+            'sample_jsons/asff_mapper/securityhub-consolidated-hdf.json',
+            {encoding: 'utf-8'}
+          )
+        )
+      )
+    );
+  });
+
   it('Successfully converts Prowler ASFF as Array', () => {
     const mapper = new Mapper(
       fs.readFileSync(

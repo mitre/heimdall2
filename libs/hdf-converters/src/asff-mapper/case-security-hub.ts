@@ -4,11 +4,11 @@ import {AwsConfigMapping} from '../mappings/AwsConfigMapping';
 const FINDING_STANDARDS_CONTROL_ARN = 'ProductFields.StandardsControlArn';
 
 function correspondingControl(controls: unknown[], finding: unknown) {
-  return controls.find(
-    (control) =>
-      _.get(control, 'StandardsControlArn') ===
-      _.get(finding, FINDING_STANDARDS_CONTROL_ARN)
-  );
+  const arn = _.get(finding, FINDING_STANDARDS_CONTROL_ARN);
+  if (!arn) {
+    return undefined;
+  }
+  return controls.find((control) => _.get(control, 'StandardsControlArn') === arn);
 }
 
 function securityhubSupportingDocs(standards: string[] | undefined) {
@@ -51,9 +51,10 @@ function findingId(
     return encode(_.get(finding, 'ProductFields.RuleId'));
   } else {
     return encode(
-      (_.get(finding, 'GeneratorId') as unknown as string)
-        .split('/')
-        .slice(-1)[0]
+      _.get(finding, 'Compliance.SecurityControlId') ||
+        (_.get(finding, 'GeneratorId') as unknown as string)
+          .split('/')
+          .slice(-1)[0]
     );
   }
 }
@@ -121,6 +122,10 @@ function productName(
   const finding = Array.isArray(findings) ? findings[0] : findings;
   // `${_.get(findings[0], 'ProductFields.aws/securityhub/CompanyName')} ${_.get(findings[0], 'ProductFields.aws/securityhub/ProductName')}`
   // not using above due to wanting to provide the standard's name instead
+  if (!_.get(finding, FINDING_STANDARDS_CONTROL_ARN)) {
+    return 'AWS Security Hub';
+  }
+
   let standardName: string;
   if (
     (_.get(finding, 'Types[0]') as string)
