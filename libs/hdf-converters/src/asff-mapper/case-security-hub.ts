@@ -40,7 +40,7 @@ function findingId(
   let control;
   if (
     controls !== null &&
-    (control = correspondingControl(controls, finding)) !== null
+    (control = correspondingControl(controls, finding)) !== undefined
   ) {
     return encode(_.get(control, 'ControlId'));
   } else if (_.has(finding, 'ProductFields.ControlId')) {
@@ -66,7 +66,7 @@ function findingImpact(
   let control;
   if (
     controls !== null &&
-    (control = correspondingControl(controls, finding)) !== null
+    (control = correspondingControl(controls, finding)) !== undefined
   ) {
     impact = _.get(control, 'SeverityRating') as unknown as string;
   } else {
@@ -107,7 +107,7 @@ function findingTitle(
   let control;
   if (
     controls !== null &&
-    (control = correspondingControl(controls, finding)) !== null
+    (control = correspondingControl(controls, finding)) !== undefined
   ) {
     return encode(_.get(control, 'Title'));
   } else {

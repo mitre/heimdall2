@@ -5,12 +5,21 @@ import {ASFFResults as Mapper} from '../../../src/asff-mapper/asff-mapper';
 import {omitVersions} from '../../utils';
 
 describe('ASFF Mapper', () => {
-  it('Successfully converts SecurityHub benchmark ASFFs', () => {
+  it.each([
+    ['without a standards export', undefined],
+    [
+      'with an unrelated standards export',
+      'sample_jsons/asff_mapper/sample_input_report/securityhub-standards-controls.json'
+    ]
+  ])('Successfully converts SecurityHub benchmark ASFFs %s', (_description, standardsFile) => {
     const mapper = new Mapper(
       fs.readFileSync(
         'sample_jsons/asff_mapper/sample_input_report/asff_sample.json',
         {encoding: 'utf-8'}
-      )
+      ),
+      standardsFile
+        ? [fs.readFileSync(standardsFile, {encoding: 'utf-8'})]
+        : undefined
     );
 
     // fs.writeFileSync(
