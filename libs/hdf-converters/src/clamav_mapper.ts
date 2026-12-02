@@ -93,6 +93,17 @@ class ClamAvMapper extends BaseConverter<ClamAvReport> {
           cci: DEFAULT_ANTIVIRUS_CCI_TAGS,
           nist: DEFAULT_ANTIVIRUS_NIST_TAGS,
         },
+        title: {
+          transformer: (finding: ClamAvFinding): string => {
+            const titles: Partial<Record<Outcome, string>> = {
+              error: 'ERROR - scan encountered a problem',
+              found: 'FOUND - detection reported',
+              not_applicable: 'SKIPPED - file was not scanned',
+              ok: 'OK - no viruses found',
+            };
+            return titles[finding.overallOutcome] ?? 'WARNING - review scan details';
+          },
+        },
       }],
       groups: [],
       name: {
