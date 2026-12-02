@@ -139,10 +139,7 @@ class ClamAvMapper extends BaseConverter<ClamAvReport> {
 }
 
 export class ClamAvResults {
-  private static readonly archiveMember = /!\(\d+\)/v;
   // Output strings were derived from analysis of the ClamAV source: https://github.com/Cisco-Talos/clamav
-  private static readonly diagnosticPrefixes = ['ERROR:', 'WARNING:', 'LibClamAV Error:', 'LibClamAV Warning:', 'LibClamAV debug:', 'LibClamAV info:'];
-  private static readonly fileActions = ['access', 'copy', 'move', 'open file', 'read', 'remove', 'stat', 'unlink', 'write'];
   private static readonly fileFailures = new Set([
     'Access denied',
     'Access denied.',
@@ -156,55 +153,8 @@ export class ClamAvResults {
     'Permission denied',
   ]);
 
-  private static readonly informationalPrefixes = [
-    '*** Memory Scan:',
-    '*** Scanning Programs in Computer Memory',
-    '*** Computer Memory Scan Completed',
-    'Unloading program ',
-    'Unloading module ',
-  ];
-
-  private static readonly internalFailures = [
-    'action_setup: Failed ',
-    'action_cleanup: Failed ',
-    'traverse_to: Failed ',
-    'traverse_to: Invalid arguments!',
-    'traverse_to: tokenize of target directory returned 0 tokens!',
-    'traverse_unlink: Failed ',
-    'traverse_unlink: Invalid arguments!',
-    'traverse_unlink: Refusing ',
-    'filecopy_to_fd: Failed ',
-    'win32_copy_handle_data: ',
-    'win32_openat: Failed ',
-    'win32_openat: failed ',
-    'scanfile: Invalid args.',
-    'Unable to allocate memory ',
-    'Error creating ',
-    'WideCharToMultiByte() failed ',
-  ];
-
-  private static readonly metadataWarnings = new Set(['Failed to get local time for End Date.', 'Failed to get local time for Start Date.', 'Failed to set locale']);
-  private static readonly progress = /^(?:Compiling|Loading):\s+\d.*(?:sigs|tasks)\s*$/v;
-  private static readonly reviewHeuristics = [
-    'Heuristics.Broken.Executable',
-    'Heuristics.Broken.Media',
-    'Heuristics.Encrypted',
-    'Heuristics.OLE2.ContainsMacros',
-    'Heuristics.Structured',
-  ];
-
   private static readonly scanner = 'ClamAV scanner';
   private static readonly scanSeparators = ['-'.repeat(38), '-'.repeat(79)];
-  private static readonly simpleOutcomes = new Set([
-    ...ClamAvResults.fileFailures,
-    "Can't access file",
-    'Empty file',
-    'no reply from clamd',
-    'noreply from clamd',
-    'OK',
-    'Removed.',
-    'Symbolic link',
-  ]);
 
   private static readonly summaryHeader = '----------- SCAN SUMMARY -----------';
 
@@ -217,8 +167,9 @@ export class ClamAvResults {
 
   private isFileFailure(message: string): boolean {
     const detail = message.endsWith(' ERROR') ? message.slice(0, -6) : message;
+    const fileActions = ['access', 'copy', 'move', 'open file', 'read', 'remove', 'stat', 'unlink', 'write'];
     return ClamAvResults.fileFailures.has(detail) || detail.startsWith('File path check failure:')
-      || ClamAvResults.fileActions.some(action => detail === `Can't ${action}` || detail.startsWith(`Can't ${action} `));
+      || fileActions.some(action => detail === `Can't ${action}` || detail.startsWith(`Can't ${action} `));
   }
 
   private classifyMessage(message: string): Outcome {
@@ -234,7 +185,14 @@ export class ClamAvResults {
       if (!signature.trim()) {
         return 'unknown';
       }
-      if (ClamAvResults.reviewHeuristics.some(heuristic => signature.startsWith(heuristic))) {
+      const reviewHeuristics = [
+        'Heuristics.Broken.Executable',
+        'Heuristics.Broken.Media',
+        'Heuristics.Encrypted',
+        'Heuristics.OLE2.ContainsMacros',
+        'Heuristics.Structured',
+      ];
+      if (reviewHeuristics.some(heuristic => signature.startsWith(heuristic))) {
         return 'not_reviewed';
       }
       return signature.startsWith(limitSignaturePrefix) ? 'limit' : 'found';
@@ -291,7 +249,16 @@ export class ClamAvResults {
     const lastMessage = line.slice(lastSeparator + 2);
     const verdict = lastMessage.endsWith(' ERROR') ? lastMessage.slice(0, -6) : lastMessage;
     const pathFailure = line.indexOf(': File path check failure:');
-    const hasFinalVerdict = ClamAvResults.simpleOutcomes.has(verdict) || lastMessage.endsWith(' FOUND') || this.isExcluded(lastMessage);
+    const simpleOutcomes = [
+      "Can't access file",
+      'Empty file',
+      'no reply from clamd',
+      'noreply from clamd',
+      'OK',
+      'Removed.',
+      'Symbolic link',
+    ];
+    const hasFinalVerdict = ClamAvResults.fileFailures.has(verdict) || simpleOutcomes.includes(verdict) || lastMessage.endsWith(' FOUND') || this.isExcluded(lastMessage);
     const verdictSeparator = hasFinalVerdict ? lastSeparator : line.indexOf(': ');
     const separator = pathFailure > 0 ? pathFailure : verdictSeparator;
     if (separator <= 0) {
@@ -309,10 +276,18 @@ export class ClamAvResults {
     if (separator > 0 && (message === 'OK' || message.endsWith(' FOUND'))) {
       return { evidence: { line, message, outcome: this.classifyMessage(message) }, file: line.slice(0, separator) };
     }
+    const informationalPrefixes = [
+      '*** Memory Scan:',
+      '*** Scanning Programs in Computer Memory',
+      '*** Computer Memory Scan Completed',
+      'Unloading program ',
+      'Unloading module ',
+    ];
+    const progress = /^(?:Compiling|Loading):\s+\d.*(?:sigs|tasks)$/v;
     if (!line || ClamAvResults.scanSeparators.includes(line) || line === ClamAvResults.summaryHeader
-      || ClamAvResults.progress.test(line) || (line.startsWith('Unloading') && line.endsWith(' tasks'))
+      || progress.test(line) || (line.startsWith('Unloading') && line.endsWith(' tasks'))
       || (line.startsWith("traverse_to: Handle opened for '") && line.endsWith("' directory."))
-      || ClamAvResults.informationalPrefixes.some(prefix => line.startsWith(prefix))
+      || informationalPrefixes.some(prefix => line.startsWith(prefix))
       || (line.startsWith('*** Scanned ') && line.endsWith(' modules ***'))) {
       return { evidence: { line, message: line, outcome: 'info' }, file: ClamAvResults.scanner };
     }
@@ -323,10 +298,12 @@ export class ClamAvResults {
 
     // Inspect diagnostic prefixes before splitting paths: their messages can
     // themselves contain colons, filenames, or an ERROR suffix.
-    const diagnostic = ClamAvResults.diagnosticPrefixes.find(prefix => line.startsWith(prefix));
+    const diagnosticPrefixes = ['ERROR:', 'WARNING:', 'LibClamAV Error:', 'LibClamAV Warning:', 'LibClamAV debug:', 'LibClamAV info:'];
+    const diagnostic = diagnosticPrefixes.find(prefix => line.startsWith(prefix));
     if (diagnostic) {
       const message = line.slice(diagnostic.length).trimStart();
-      const isMetadataWarning = ClamAvResults.metadataWarnings.has(message);
+      const metadataWarnings = ['Failed to get local time for End Date.', 'Failed to get local time for Start Date.', 'Failed to set locale'];
+      const isMetadataWarning = metadataWarnings.includes(message);
       if (diagnostic === 'LibClamAV debug:' || diagnostic === 'LibClamAV info:' || isMetadataWarning) {
         return { evidence: { line, message: line, outcome: 'info' }, file: ClamAvResults.scanner };
       }
@@ -349,7 +326,25 @@ export class ClamAvResults {
       return { evidence: { line, message: line, outcome }, file: ClamAvResults.scanner };
     }
 
-    if (ClamAvResults.internalFailures.some(prefix => line.startsWith(prefix))) {
+    const internalFailures = [
+      'action_setup: Failed ',
+      'action_cleanup: Failed ',
+      'traverse_to: Failed ',
+      'traverse_to: Invalid arguments!',
+      'traverse_to: tokenize of target directory returned 0 tokens!',
+      'traverse_unlink: Failed ',
+      'traverse_unlink: Invalid arguments!',
+      'traverse_unlink: Refusing ',
+      'filecopy_to_fd: Failed ',
+      'win32_copy_handle_data: ',
+      'win32_openat: Failed ',
+      'win32_openat: failed ',
+      'scanfile: Invalid args.',
+      'Unable to allocate memory ',
+      'Error creating ',
+      'WideCharToMultiByte() failed ',
+    ];
+    if (internalFailures.some(prefix => line.startsWith(prefix))) {
       return { evidence: { line, message: line, outcome: 'error' }, file: ClamAvResults.scanner };
     }
     if (line.startsWith('LibClamAV ')) {
@@ -401,6 +396,7 @@ export class ClamAvResults {
     }
     const isStdin = verdictFiles.size === 1 && verdictFiles.has('stdin');
     let currentFile = '';
+    const archiveMember = /!\(\d+\)/v;
     for (const finding of parsed) {
       const line = finding.evidence.line.replaceAll(ASCII_BELL, '').trim();
       if (line.startsWith('Scanning ') && finding.evidence.outcome === 'unknown') {
@@ -415,7 +411,7 @@ export class ClamAvResults {
       }
       // --archive-verbose reports a final member chain after the outer file's
       // verdict. Keep it as evidence for that archive, not a separate scan.
-      if (ClamAvResults.archiveMember.test(finding.file)) {
+      if (archiveMember.test(finding.file)) {
         const archive = this.findArchive(finding.file, files, currentFile);
         if (archive) {
           finding.evidence.message = finding.file.startsWith(`${archive}!`) ? line.slice(archive.length) : line;
