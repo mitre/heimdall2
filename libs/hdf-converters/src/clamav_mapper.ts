@@ -142,7 +142,7 @@ export class ClamAvResults {
   private static readonly scanner = 'ClamAV scanner';
   private static readonly simpleOutcomes = new Set([
     'Access denied', 'Access denied.', "Can't access file", "Can't open directory.",
-    'Empty file', 'No files scanned', 'No such file or directory', 'Not a regular file', 'Not supported file type',
+    'Empty file', 'No files scanned', 'no reply from clamd', 'No such file or directory', 'noreply from clamd', 'Not a regular file', 'Not supported file type',
     'OK', 'Permission denied', 'Removed.', 'Symbolic link',
   ]);
 
@@ -155,7 +155,7 @@ export class ClamAvResults {
 
   private isFileFailure(message: string): boolean {
     const detail = message.endsWith(' ERROR') ? message.slice(0, -6) : message;
-    const errors = ['Access denied', 'Access denied.', "Can't open directory.", 'No such file or directory', 'Not a regular file', 'Not supported file type', 'Permission denied'];
+    const errors = ['Access denied', 'Access denied.', "Can't open directory.", 'No files scanned', 'No such file or directory', 'Not a regular file', 'Not supported file type', 'Permission denied'];
     const actions = ['access', 'copy', 'move', 'open file', 'read', 'remove', 'stat', 'unlink', 'write'];
     return errors.includes(detail) || detail.startsWith('File path check failure:')
       || actions.some(action => detail === `Can't ${action}` || detail.startsWith(`Can't ${action} `));
@@ -164,6 +164,9 @@ export class ClamAvResults {
   private classifyMessage(message: string): Outcome {
     if (message === 'OK') {
       return 'ok';
+    }
+    if (message === 'INSTREAM size limit exceeded. ERROR') {
+      return 'limit';
     }
     const limitSignaturePrefix = 'Heuristics.Limits.Exceeded.';
     if (message.endsWith(' FOUND') || message.startsWith(limitSignaturePrefix)) {
@@ -176,7 +179,7 @@ export class ClamAvResults {
     if (this.isFileFailure(message)) {
       return 'not_reviewed';
     }
-    if (message.endsWith(' ERROR')) {
+    if (message === 'no reply from clamd' || message === 'noreply from clamd' || message.endsWith(' ERROR')) {
       return 'error';
     }
     if (message === 'Empty file' || message === 'Symbolic link' || this.isExcluded(message)) {
@@ -237,25 +240,29 @@ export class ClamAvResults {
     if (diagnostic) {
       const message = line.slice(diagnostic.length).trimStart();
       const isMetadataError = ['Failed to get local time for End Date.', 'Failed to get local time for Start Date.'].includes(message);
-      // Library errors can name internal functions or database files; those
-      // are scanner failures, not unassessed scan targets.
-      const fileResult = diagnostic === 'LibClamAV Error:' || isMetadataError || message.startsWith("Can't ") || this.isFileFailure(message) ? undefined : this.parseFileEvidence(message);
-      if (fileResult && (diagnostic !== 'ERROR:' || fileResult.evidence.outcome === 'not_reviewed')) {
+      // Library functions and daemon connections can include colon-separated
+      // details without naming a scanned file.
+      const isScannerDiagnostic = diagnostic.startsWith('LibClamAV ') || message.startsWith('Could not connect to clamd ')
+        || message.startsWith("Can't ") || isMetadataError || this.isFileFailure(message);
+      const fileResult = isScannerDiagnostic ? undefined : this.parseFileEvidence(message);
+      if (fileResult?.evidence.outcome === 'not_reviewed') {
         return { ...fileResult, evidence: { ...fileResult.evidence, line } };
       }
-      let outcome: Outcome = 'unknown';
-      if (isMetadataError) {
-        outcome = 'not_reviewed';
-      } else if (diagnostic === 'ERROR:' || diagnostic.endsWith('Error:')) {
-        outcome = 'error';
-      } else if (this.isFileFailure(message)) {
-        outcome = 'not_reviewed';
-      }
+      const isUnassessedFile = message.startsWith("Can't access file");
+      const outcome = !isMetadataError && !isUnassessedFile && (diagnostic === 'ERROR:' || diagnostic.endsWith('Error:')) ? 'error' : 'not_reviewed';
       return { evidence: { line, message: line, outcome }, file: ClamAvResults.scanner };
     }
 
-    return this.parseFileEvidence(line)
-      ?? { evidence: { line, message: line, outcome: 'unknown' }, file: ClamAvResults.scanner };
+    const replyFailure = 'Failed to parse reply: "';
+    if (line.startsWith(replyFailure) && line.endsWith('"')) {
+      const outcome = this.classifyMessage(line.slice(replyFailure.length, -1)) === 'limit' ? 'limit' : 'error';
+      return { evidence: { line, message: line, outcome }, file: ClamAvResults.scanner };
+    }
+
+    return line.startsWith('action_setup: Failed to get realpath of ')
+      ? { evidence: { line, message: line, outcome: 'error' }, file: ClamAvResults.scanner }
+      : this.parseFileEvidence(line)
+        ?? { evidence: { line, message: line, outcome: this.classifyMessage(line) }, file: ClamAvResults.scanner };
   }
 
   private groupFinding(file: string, evidence: Evidence[]): ClamAvFinding {
@@ -275,7 +282,11 @@ export class ClamAvResults {
 
   private prepareReport(lines: string[], summary: Record<string, string>, raw: string): ClamAvReport {
     const groups = new Map<string, Evidence[]>();
-    const parsed = lines.map((line) => {
+    const parsed = lines.map((line, index) => {
+      // clamdscan's STDIN no-reply diagnostic ends with a dot on its own line.
+      if (line.trim() === '.' && lines[index - 1]?.trim() === 'STDIN: noreply from clamd') {
+        return { evidence: { line, message: line, outcome: 'info' as const }, file: 'STDIN' };
+      }
       const finding = this.parseEvidence(line.trim());
       if (finding) {
         finding.evidence.line = line;
