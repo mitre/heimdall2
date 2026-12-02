@@ -13,7 +13,7 @@
       "Start Date": "2026:11:11 06:23:36",
       "End Date": "2026:11:11 06:23:42"
     },
-    "raw": "WARNING: Failed to set locale\nScanning folder-a/LICENSE.txt\nfolder-a/LICENSE.txt: OK\nfolder-a/LICENSE.txt FileHash: a411104a0e54474fa783689fe6123c6841f6d46df2cf2b070eb3138b3d679f3e (sha2-256)\nfolder-a/LICENSE.txt FileType: CL_TYPE_TEXT_ASCII\nScanning name with spaces: and colon.txt\nname with spaces: and colon.txt: OK\nname with spaces: and colon.txt FileHash: d072c71bfeca1ea60c5b93486df03438091386f4c6b1b1acb3e0082d9dadf784 (sha2-256)\nname with spaces: and colon.txt FileType: CL_TYPE_TEXT_ASCII\nfolder-b/LICENSE.txt: Empty file\nexcluded.txt: Excluded\nunreadable.txt: Access denied\nlink.txt: Symbolic link\nScanning large.bin\nlarge.bin: Heuristics.Limits.Exceeded.MaxFileSize FOUND\nlarge.bin: Virus(es) detected ERROR\nWARNING: pipe: Not supported file type\nmissing.txt: No such file or directory\nWARNING: missing.txt: Can't access file\n/proc/version: Excluded (/proc)\n\ndetections.txt: Test.LDB.UNOFFICIAL FOUND\ndetections.txt: Test.NDB.UNOFFICIAL FOUND\ndetections.txt: copied to '/quarantine/detections.txt'\nmixed.bin: Virus(es) detected ERROR\nmixed.bin: Heuristics.Limits.Exceeded.MaxFileSize FOUND\nmixed.bin: Test.NDB.UNOFFICIAL FOUND\n\npua-test.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\n\nfile name: part.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nfile name: part.txt FileHash: 64dddb19a868290ad34b69ce369cfb1e3ab44c7bbe5148591c601b35846ae212 (sha2-256)\nfile name: part.txt FileType: CL_TYPE_TEXT_ASCII\n\narchive.tar: PUA.Test.HarmlessText.UNOFFICIAL FOUND\narchive.tar!(1)POSIX_TAR:pua-test.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\n\nstdin: PUA.Test.HarmlessText.UNOFFICIAL FOUND\n\nempty-only.zip: OK\n\nScanning clean.zip\nScanning clean.zip!ZIP:empty.txt\nScanning clean.zip!ZIP:empty.txt\nScanning clean.zip!ZIP:clean.txt\nScanning clean.zip!ZIP:clean.txt\nclean.zip: OK\n\nScanning mixed.zip\nScanning mixed.zip!ZIP:empty.txt\nScanning mixed.zip!ZIP:empty.txt\nScanning mixed.zip!ZIP:clean.txt\nScanning mixed.zip!ZIP:clean.txt\nScanning mixed.zip!ZIP:pua-one.txt\nScanning mixed.zip!ZIP:pua-one.txt\nmixed.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nmixed.zip!(1)ZIP:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\n\nScanning mixed.tar\nScanning mixed.tar!POSIX_TAR:empty.txt\nScanning mixed.tar!POSIX_TAR:clean.txt\nScanning mixed.tar!POSIX_TAR:pua-one.txt\nmixed.tar: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nmixed.tar!(1)POSIX_TAR:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\n\nScanning multiple.zip\nScanning multiple.zip!ZIP:empty.txt\nScanning multiple.zip!ZIP:empty.txt\nScanning multiple.zip!ZIP:clean.txt\nScanning multiple.zip!ZIP:clean.txt\nScanning multiple.zip!ZIP:pua-one.txt\nScanning multiple.zip!ZIP:pua-one.txt\nScanning multiple.zip!ZIP:pua-two.txt\nScanning multiple.zip!ZIP:pua-two.txt\nmultiple.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nmultiple.zip: PUA.Test.HarmlessText2.UNOFFICIAL FOUND\nmultiple.zip!(1)ZIP:pua-two.txt: PUA.Test.HarmlessText2.UNOFFICIAL FOUND\n\nScanning multiple.tar\nScanning multiple.tar!POSIX_TAR:empty.txt\nScanning multiple.tar!POSIX_TAR:clean.txt\nScanning multiple.tar!POSIX_TAR:pua-one.txt\nScanning multiple.tar!POSIX_TAR:pua-two.txt\nmultiple.tar: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nmultiple.tar: PUA.Test.HarmlessText2.UNOFFICIAL FOUND\nmultiple.tar!(1)POSIX_TAR:pua-two.txt: PUA.Test.HarmlessText2.UNOFFICIAL FOUND\n\nmove name: part.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nmove name: part.txt (real path: '/input/move name: part.txt'): moved to '/input/quarantine/move name: part.txt'\n\nremove.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nremove.txt (real path: '/input/remove.txt'): Removed.\n\nsymlink.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nsymlink.txt (real path: '/input/symlink-target.txt'): copied to '/input/quarantine/symlink-target.txt'\n\nencrypted.zip: Heuristics.Encrypted.Zip FOUND\n\nScanning archive name: part.zip\nScanning archive name: part.zip!ZIP:empty.txt\nScanning archive name: part.zip!ZIP:empty.txt\nScanning archive name: part.zip!ZIP:clean.txt\nScanning archive name: part.zip!ZIP:clean.txt\nScanning archive name: part.zip!ZIP:pua-one.txt\nScanning archive name: part.zip!ZIP:pua-one.txt\narchive name: part.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND\narchive name: part.zip!(1)ZIP:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\n\n----------- SCAN SUMMARY -----------\nKnown viruses: 3628258\nEngine version: 1.5.4\nScanned directories: 0\nScanned files: 4\nInfected files: 2\nTotal errors: 2\nData scanned: 4.24 KiB\nData read: 132.30 KiB (ratio 0.03:1)\nTime: 5.683 sec (0 m 5 s)\nStart Date: 2026:11:11 06:23:36\nEnd Date:   2026:11:11 06:23:42\n"
+    "raw": "WARNING: Failed to set locale\nScanning folder-a/LICENSE.txt\nfolder-a/LICENSE.txt: OK\nfolder-a/LICENSE.txt FileHash: a411104a0e54474fa783689fe6123c6841f6d46df2cf2b070eb3138b3d679f3e (sha2-256)\nfolder-a/LICENSE.txt FileType: CL_TYPE_TEXT_ASCII\nScanning name with spaces: and colon.txt\nname with spaces: and colon.txt: OK\nname with spaces: and colon.txt FileHash: d072c71bfeca1ea60c5b93486df03438091386f4c6b1b1acb3e0082d9dadf784 (sha2-256)\nname with spaces: and colon.txt FileType: CL_TYPE_TEXT_ASCII\nfolder-b/LICENSE.txt: Empty file\nexcluded.txt: Excluded\nunreadable.txt: Access denied\nlink.txt: Symbolic link\nScanning large.bin\nlarge.bin: Heuristics.Limits.Exceeded.MaxFileSize FOUND\nlarge.bin: Virus(es) detected ERROR\nWARNING: pipe: Not supported file type\nmissing.txt: No such file or directory\nWARNING: missing.txt: Can't access file\n/proc/version: Excluded (/proc)\n\ndetections.txt: Test.LDB.UNOFFICIAL FOUND\ndetections.txt: Test.NDB.UNOFFICIAL FOUND\ndetections.txt: copied to '/quarantine/detections.txt'\nmixed.bin: Virus(es) detected ERROR\nmixed.bin: Heuristics.Limits.Exceeded.MaxFileSize FOUND\nmixed.bin: Test.NDB.UNOFFICIAL FOUND\n\npua-test.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\n\nfile name: part.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nfile name: part.txt FileHash: 64dddb19a868290ad34b69ce369cfb1e3ab44c7bbe5148591c601b35846ae212 (sha2-256)\nfile name: part.txt FileType: CL_TYPE_TEXT_ASCII\n\narchive.tar: PUA.Test.HarmlessText.UNOFFICIAL FOUND\narchive.tar!(1)POSIX_TAR:pua-test.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\n\nstdin: PUA.Test.HarmlessText.UNOFFICIAL FOUND\n\nempty-only.zip: OK\n\nScanning clean.zip\nScanning clean.zip!ZIP:empty.txt\nScanning clean.zip!ZIP:empty.txt\nScanning clean.zip!ZIP:clean.txt\nScanning clean.zip!ZIP:clean.txt\nclean.zip: OK\n\nScanning mixed.zip\nScanning mixed.zip!ZIP:empty.txt\nScanning mixed.zip!ZIP:empty.txt\nScanning mixed.zip!ZIP:clean.txt\nScanning mixed.zip!ZIP:clean.txt\nScanning mixed.zip!ZIP:pua-one.txt\nScanning mixed.zip!ZIP:pua-one.txt\nmixed.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nmixed.zip!(1)ZIP:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\n\nScanning mixed.tar\nScanning mixed.tar!POSIX_TAR:empty.txt\nScanning mixed.tar!POSIX_TAR:clean.txt\nScanning mixed.tar!POSIX_TAR:pua-one.txt\nmixed.tar: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nmixed.tar!(1)POSIX_TAR:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\n\nScanning multiple.zip\nScanning multiple.zip!ZIP:empty.txt\nScanning multiple.zip!ZIP:empty.txt\nScanning multiple.zip!ZIP:clean.txt\nScanning multiple.zip!ZIP:clean.txt\nScanning multiple.zip!ZIP:pua-one.txt\nScanning multiple.zip!ZIP:pua-one.txt\nScanning multiple.zip!ZIP:pua-two.txt\nScanning multiple.zip!ZIP:pua-two.txt\nmultiple.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nmultiple.zip: PUA.Test.HarmlessText2.UNOFFICIAL FOUND\nmultiple.zip!(1)ZIP:pua-two.txt: PUA.Test.HarmlessText2.UNOFFICIAL FOUND\n\nScanning multiple.tar\nScanning multiple.tar!POSIX_TAR:empty.txt\nScanning multiple.tar!POSIX_TAR:clean.txt\nScanning multiple.tar!POSIX_TAR:pua-one.txt\nScanning multiple.tar!POSIX_TAR:pua-two.txt\nmultiple.tar: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nmultiple.tar: PUA.Test.HarmlessText2.UNOFFICIAL FOUND\nmultiple.tar!(1)POSIX_TAR:pua-two.txt: PUA.Test.HarmlessText2.UNOFFICIAL FOUND\n\nmove name: part.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nmove name: part.txt (real path: '/input/move name: part.txt'): moved to '/input/quarantine/move name: part.txt'\n\nremove.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nremove.txt (real path: '/input/remove.txt'): Removed.\n\nsymlink.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nsymlink.txt (real path: '/input/symlink-target.txt'): copied to '/input/quarantine/symlink-target.txt'\n\nencrypted.zip: Heuristics.Encrypted.Zip FOUND\n\nencrypted-then-pua.zip: Heuristics.Encrypted.Zip FOUND\nencrypted-then-pua.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND\n\nencrypted-with-detection.zip: Test.HarmlessText.UNOFFICIAL FOUND\nencrypted-with-detection.zip: Heuristics.Encrypted.Zip FOUND\n\nbroken.exe: Heuristics.Broken.Executable FOUND\nbroken.png: Heuristics.Broken.Media.PNG.EOFReadingChunk FOUND\nmacros.xls: Heuristics.OLE2.ContainsMacros.XLM FOUND\nstructured.txt: Heuristics.Structured.CreditCardNumber FOUND\nstructured.txt: Heuristics.Structured.SSN FOUND\n\nheuristics-with-detection.tar: Test.HarmlessText.UNOFFICIAL FOUND\nheuristics-with-detection.tar: Test.HarmlessText.UNOFFICIAL FOUND\nheuristics-with-detection.tar: Heuristics.Broken.Media.PNG.EOFReadingChunk FOUND\n\nScanning archive name: part.zip\nScanning archive name: part.zip!ZIP:empty.txt\nScanning archive name: part.zip!ZIP:empty.txt\nScanning archive name: part.zip!ZIP:clean.txt\nScanning archive name: part.zip!ZIP:clean.txt\nScanning archive name: part.zip!ZIP:pua-one.txt\nScanning archive name: part.zip!ZIP:pua-one.txt\narchive name: part.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND\narchive name: part.zip!(1)ZIP:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\n\n----------- SCAN SUMMARY -----------\nKnown viruses: 3628258\nEngine version: 1.5.4\nScanned directories: 0\nScanned files: 4\nInfected files: 2\nTotal errors: 2\nData scanned: 4.24 KiB\nData read: 132.30 KiB (ratio 0.03:1)\nTime: 5.683 sec (0 m 5 s)\nStart Date: 2026:11:11 06:23:36\nEnd Date:   2026:11:11 06:23:42\n"
   },
   "platform": {
     "name": "Heimdall Tools",
@@ -656,8 +656,176 @@
             {
               "code_desc": "",
               "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "Heuristics.Encrypted.Zip FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "encrypted-then-pua.zip: Heuristics.Encrypted.Zip FOUND\nencrypted-then-pua.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND",
+          "id": "encrypted-then-pua.zip",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
               "status": "failed",
-              "message": "Heuristics.Encrypted.Zip FOUND"
+              "message": "Heuristics.Encrypted.Zip FOUND\nPUA.Test.HarmlessText.UNOFFICIAL FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
+          "code": "encrypted-with-detection.zip: Test.HarmlessText.UNOFFICIAL FOUND\nencrypted-with-detection.zip: Heuristics.Encrypted.Zip FOUND",
+          "id": "encrypted-with-detection.zip",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "failed",
+              "message": "Test.HarmlessText.UNOFFICIAL FOUND\nHeuristics.Encrypted.Zip FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
+          "code": "broken.exe: Heuristics.Broken.Executable FOUND",
+          "id": "broken.exe",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "Heuristics.Broken.Executable FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "broken.png: Heuristics.Broken.Media.PNG.EOFReadingChunk FOUND",
+          "id": "broken.png",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "Heuristics.Broken.Media.PNG.EOFReadingChunk FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "macros.xls: Heuristics.OLE2.ContainsMacros.XLM FOUND",
+          "id": "macros.xls",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "Heuristics.OLE2.ContainsMacros.XLM FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "structured.txt: Heuristics.Structured.CreditCardNumber FOUND\nstructured.txt: Heuristics.Structured.SSN FOUND",
+          "id": "structured.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "Heuristics.Structured.CreditCardNumber FOUND\nHeuristics.Structured.SSN FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "heuristics-with-detection.tar: Test.HarmlessText.UNOFFICIAL FOUND\nheuristics-with-detection.tar: Test.HarmlessText.UNOFFICIAL FOUND\nheuristics-with-detection.tar: Heuristics.Broken.Media.PNG.EOFReadingChunk FOUND",
+          "id": "heuristics-with-detection.tar",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "failed",
+              "message": "Test.HarmlessText.UNOFFICIAL FOUND\nTest.HarmlessText.UNOFFICIAL FOUND\nHeuristics.Broken.Media.PNG.EOFReadingChunk FOUND"
             }
           ],
           "source_location": {},
@@ -698,7 +866,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "5a3549d639f17c0ca294a235770f7be474131f03e76a2e0ad0407646a21648c7",
+      "sha256": "92253af6fdc1e3162f7b1c5bc7d6fdfc253c19f67719bb35647463d8dd43cd09",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

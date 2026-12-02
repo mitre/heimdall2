@@ -96,6 +96,22 @@ symlink.txt (real path: '/input/symlink-target.txt'): copied to '/input/quaranti
 
 encrypted.zip: Heuristics.Encrypted.Zip FOUND
 
+encrypted-then-pua.zip: Heuristics.Encrypted.Zip FOUND
+encrypted-then-pua.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+encrypted-with-detection.zip: Test.HarmlessText.UNOFFICIAL FOUND
+encrypted-with-detection.zip: Heuristics.Encrypted.Zip FOUND
+
+broken.exe: Heuristics.Broken.Executable FOUND
+broken.png: Heuristics.Broken.Media.PNG.EOFReadingChunk FOUND
+macros.xls: Heuristics.OLE2.ContainsMacros.XLM FOUND
+structured.txt: Heuristics.Structured.CreditCardNumber FOUND
+structured.txt: Heuristics.Structured.SSN FOUND
+
+heuristics-with-detection.tar: Test.HarmlessText.UNOFFICIAL FOUND
+heuristics-with-detection.tar: Test.HarmlessText.UNOFFICIAL FOUND
+heuristics-with-detection.tar: Heuristics.Broken.Media.PNG.EOFReadingChunk FOUND
+
 Scanning archive name: part.zip
 Scanning archive name: part.zip!ZIP:empty.txt
 Scanning archive name: part.zip!ZIP:empty.txt

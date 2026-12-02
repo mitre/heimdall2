@@ -174,6 +174,16 @@ export class ClamAvResults {
       if (!signature.trim()) {
         return 'unknown';
       }
+      const reviewHeuristics = [
+        'Heuristics.Broken.Executable',
+        'Heuristics.Broken.Media',
+        'Heuristics.Encrypted',
+        'Heuristics.OLE2.ContainsMacros',
+        'Heuristics.Structured',
+      ];
+      if (reviewHeuristics.some(heuristic => signature.startsWith(heuristic))) {
+        return 'not_reviewed';
+      }
       return signature.startsWith(limitSignaturePrefix) ? 'limit' : 'found';
     }
     if (this.isFileFailure(message)) {

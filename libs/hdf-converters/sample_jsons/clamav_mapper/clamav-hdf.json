@@ -655,8 +655,176 @@
             {
               "code_desc": "",
               "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "Heuristics.Encrypted.Zip FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "encrypted-then-pua.zip: Heuristics.Encrypted.Zip FOUND\nencrypted-then-pua.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND",
+          "id": "encrypted-then-pua.zip",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
               "status": "failed",
-              "message": "Heuristics.Encrypted.Zip FOUND"
+              "message": "Heuristics.Encrypted.Zip FOUND\nPUA.Test.HarmlessText.UNOFFICIAL FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
+          "code": "encrypted-with-detection.zip: Test.HarmlessText.UNOFFICIAL FOUND\nencrypted-with-detection.zip: Heuristics.Encrypted.Zip FOUND",
+          "id": "encrypted-with-detection.zip",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "failed",
+              "message": "Test.HarmlessText.UNOFFICIAL FOUND\nHeuristics.Encrypted.Zip FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
+          "code": "broken.exe: Heuristics.Broken.Executable FOUND",
+          "id": "broken.exe",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "Heuristics.Broken.Executable FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "broken.png: Heuristics.Broken.Media.PNG.EOFReadingChunk FOUND",
+          "id": "broken.png",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "Heuristics.Broken.Media.PNG.EOFReadingChunk FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "macros.xls: Heuristics.OLE2.ContainsMacros.XLM FOUND",
+          "id": "macros.xls",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "Heuristics.OLE2.ContainsMacros.XLM FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "structured.txt: Heuristics.Structured.CreditCardNumber FOUND\nstructured.txt: Heuristics.Structured.SSN FOUND",
+          "id": "structured.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "Heuristics.Structured.CreditCardNumber FOUND\nHeuristics.Structured.SSN FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "heuristics-with-detection.tar: Test.HarmlessText.UNOFFICIAL FOUND\nheuristics-with-detection.tar: Test.HarmlessText.UNOFFICIAL FOUND\nheuristics-with-detection.tar: Heuristics.Broken.Media.PNG.EOFReadingChunk FOUND",
+          "id": "heuristics-with-detection.tar",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "failed",
+              "message": "Test.HarmlessText.UNOFFICIAL FOUND\nTest.HarmlessText.UNOFFICIAL FOUND\nHeuristics.Broken.Media.PNG.EOFReadingChunk FOUND"
             }
           ],
           "source_location": {},
@@ -697,7 +865,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "5a3549d639f17c0ca294a235770f7be474131f03e76a2e0ad0407646a21648c7",
+      "sha256": "92253af6fdc1e3162f7b1c5bc7d6fdfc253c19f67719bb35647463d8dd43cd09",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",
