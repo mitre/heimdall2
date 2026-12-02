@@ -137,7 +137,12 @@ export function fingerprint(guessOptions: {
     // If we don't have valid json, look for known strings inside the file text
     if (guessOptions.filename.toLowerCase().endsWith('.nessus')) {
       return INPUT_TYPES.NESSUS;
-    } else if (guessOptions.data.includes('----------- SCAN SUMMARY -----------')) {
+    } else if (
+      guessOptions.data.includes('----------- SCAN SUMMARY -----------')
+      || splitLines.some(line => line.startsWith('LibClamAV ')
+        || line.startsWith('ERROR: Could not connect to clamd ')
+        || line.startsWith('action_setup: Failed to get realpath of '))
+    ) {
       return INPUT_TYPES.CLAMAV;
     } else if (
       guessOptions.data.match(/xmlns.*http.*\/xccdf/) || // Keys matching (hopefully) all xccdf formats
