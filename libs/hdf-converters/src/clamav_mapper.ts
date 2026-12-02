@@ -210,10 +210,11 @@ export class ClamAvResults {
   }
 
   private findArchive(file: string, files: Set<string>, currentFile: string): string {
-    let archive = file.startsWith('...!') || file.startsWith(`${currentFile}!`) ? currentFile : '';
-    for (const candidate of files) {
-      if (candidate.length > archive.length && file.startsWith(`${candidate}!`)) {
-        archive = candidate;
+    const archive = file.startsWith('...!') || file.startsWith(`${currentFile}!`) ? currentFile : '';
+    for (let separator = file.lastIndexOf('!'); separator > archive.length; separator = file.lastIndexOf('!', separator - 1)) {
+      const candidate = file.slice(0, separator);
+      if (files.has(candidate)) {
+        return candidate;
       }
     }
     return archive;
