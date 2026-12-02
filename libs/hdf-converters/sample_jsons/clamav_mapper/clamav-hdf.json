@@ -74,6 +74,8 @@
             "",
             "",
             "",
+            "",
+            "",
             "----------- SCAN SUMMARY -----------",
             "ERROR: Failed to get local time for Start Date.",
             "ERROR: Failed to get local time for End Date.",
@@ -1426,6 +1428,30 @@
           "title": "OK - no viruses found"
         },
         {
+          "code": "invoice FileHash: empty.txt: Empty file",
+          "id": "invoice FileHash: empty.txt",
+          "impact": 0,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "Empty file"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "SKIPPED - file was not scanned"
+        },
+        {
           "code": "invoice FileHash: clean.txt: OK",
           "id": "invoice FileHash: clean.txt",
           "impact": 0.5,
@@ -1762,6 +1788,54 @@
           "title": "SKIPPED - file was not scanned"
         },
         {
+          "code": "LibClamAV info: empty.txt: Empty file",
+          "id": "LibClamAV info: empty.txt",
+          "impact": 0,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "Empty file"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "SKIPPED - file was not scanned"
+        },
+        {
+          "code": "invoice FileHash: missing.txt: No such file or directory\nWARNING: invoice FileHash: missing.txt: Can't access file",
+          "id": "invoice FileHash: missing.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "No such file or directory\nCan't access file"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
           "code": "ERROR: cli_notes.txt: OK",
           "id": "ERROR: cli_notes.txt",
           "impact": 0.5,
@@ -1812,7 +1886,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "cf2d9a2a67c7ac549bc7b450bb17ecbf5c6ef8a100f32093ab67eb114645b911",
+      "sha256": "426d75cab9b388b9b59a8def88fb91f4a690efc65cadaaf0c3fc8fc0be1c91b2",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

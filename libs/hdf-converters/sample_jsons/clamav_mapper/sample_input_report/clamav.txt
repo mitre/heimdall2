@@ -208,6 +208,7 @@ outer-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 outer-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip!...!(2)ZIP:pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 
 invoice: OK
+invoice FileHash: empty.txt: Empty file
 invoice FileHash: clean.txt: OK
 invoice FileHash: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 invoice FileType: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
@@ -224,6 +225,11 @@ notes.txt: OK
 
 beep.txt: OK
 beep.txt: Empty file
+
+LibClamAV info: empty.txt: Empty file
+
+invoice FileHash: missing.txt: No such file or directory
+WARNING: invoice FileHash: missing.txt: Can't access file
 
 ERROR: cli_notes.txt: OK
 LibClamAV Error: notes.txt: OK

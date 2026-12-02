@@ -234,15 +234,6 @@ export class ClamAvResults {
         file: line.slice(0, realPath),
       };
     }
-    for (const label of [' FileHash: ', ' FileType: ', ": copied to '", ": moved to '"]) {
-      const index = line.lastIndexOf(label);
-      if (index > 0) {
-        return {
-          evidence: { line, message: line.slice(index + 1).trimStart(), outcome: 'info' },
-          file: line.slice(0, index),
-        };
-      }
-    }
     // Match verdicts from the right, preserving colons in filenames. Other
     // diagnostics may contain colons within the message itself.
     const lastSeparator = line.lastIndexOf(': ');
@@ -259,6 +250,17 @@ export class ClamAvResults {
       'Symbolic link',
     ];
     const hasFinalVerdict = ClamAvResults.fileFailures.has(verdict) || simpleOutcomes.includes(verdict) || lastMessage.endsWith(' FOUND') || this.isExcluded(lastMessage);
+    if (pathFailure === -1 && !hasFinalVerdict) {
+      for (const label of [' FileHash: ', ' FileType: ', ": copied to '", ": moved to '"]) {
+        const index = line.lastIndexOf(label);
+        if (index > 0) {
+          return {
+            evidence: { line, message: line.slice(index + 1).trimStart(), outcome: 'info' },
+            file: line.slice(0, index),
+          };
+        }
+      }
+    }
     const verdictSeparator = hasFinalVerdict ? lastSeparator : line.indexOf(': ');
     const separator = pathFailure > 0 ? pathFailure : verdictSeparator;
     if (separator <= 0) {
@@ -279,7 +281,8 @@ export class ClamAvResults {
     // Filenames can contain diagnostic prefixes and metadata labels.
     const separator = line.lastIndexOf(': ');
     const message = line.slice(separator + 2);
-    const hasFileVerdict = message === 'OK' || message.endsWith(' FOUND');
+    const hasFileVerdict = message === 'OK' || message.endsWith(' FOUND') || message === 'Empty file'
+      || message === 'Symbolic link' || this.isExcluded(message);
     if (hasFileVerdict && !isScannerMessage && separator > 0) {
       return { evidence: { line, message, outcome: this.classifyMessage(message) }, file: line.slice(0, separator) };
     }
