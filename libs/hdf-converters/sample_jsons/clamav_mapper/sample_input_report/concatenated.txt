@@ -291,6 +291,12 @@ End Date:   2026:12:02 04:22:05
 action_setup: Failed to get realpath of /tmp/nonexistent-quarantine
 action_setup: Failed to create quarantine lock file in /tmp/quarantine-readonly: Permission denied
 
+--------------------------------------
+/tmp/input/clean.txt: OK
+--------------------------------------
+--------------------------------------
+/tmp/unreadable.txt: Failed to open file. ERROR
+
 -------------------------------------------------------------------------------
 
 Scanning /tmp/clamav-28af82f8d44d71918bfb2d9b5402189e.tmp

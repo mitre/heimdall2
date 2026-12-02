@@ -1,0 +1,59 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "--------------------------------------",
+            ""
+          ],
+          "summary": {}
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "/tmp/unreadable.txt: Failed to open file. ERROR",
+          "id": "/tmp/unreadable.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "Failed to open file. ERROR"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 24",
+      "sha256": "c002e7c83b9a92ee9dd4b52a3db407c14bda3602ca21f3f42b25351aebb6b324",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan"
+    }
+  ],
+  "statistics": {},
+  "version": "2.15.0"
+}

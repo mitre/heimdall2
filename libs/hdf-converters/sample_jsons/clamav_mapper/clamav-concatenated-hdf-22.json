@@ -4,9 +4,7 @@
       {
         "data": {
           "output": [
-            "-------------------------------------------------------------------------------",
-            "",
-            ""
+            "--------------------------------------"
           ],
           "summary": {}
         },
@@ -23,8 +21,8 @@
       "attributes": [],
       "controls": [
         {
-          "code": "Scanning /tmp/clamav-28af82f8d44d71918bfb2d9b5402189e.tmp\nstdin: OK\n/tmp/clamav-28af82f8d44d71918bfb2d9b5402189e.tmp FileHash: d69e3e80146c95ca5db708e94e0e51991f77301135ef4437ea36c7bfba04888d (sha2-256)\n/tmp/clamav-28af82f8d44d71918bfb2d9b5402189e.tmp FileType: CL_TYPE_TEXT_ASCII",
-          "id": "stdin",
+          "code": "/tmp/input/clean.txt: OK",
+          "id": "/tmp/input/clean.txt",
           "impact": 0.5,
           "refs": [],
           "results": [
@@ -32,7 +30,7 @@
               "code_desc": "",
               "start_time": "",
               "status": "passed",
-              "message": "Scanning /tmp/clamav-28af82f8d44d71918bfb2d9b5402189e.tmp\nOK\nFileHash: d69e3e80146c95ca5db708e94e0e51991f77301135ef4437ea36c7bfba04888d (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
+              "message": "OK"
             }
           ],
           "source_location": {},
@@ -49,7 +47,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 22",
-      "sha256": "79d011ff6d5e0e2e65d8a02d972ef085bc771419fc43d7c062c90f1335027f58",
+      "sha256": "070d24c4abb8a01fe10fc161a2bb363732482bf6b4a4533428aac024c8bb0a04",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan"

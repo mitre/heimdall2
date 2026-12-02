@@ -144,7 +144,7 @@ export class ClamAvResults {
   private static readonly diagnosticPrefixes = ['ERROR:', 'WARNING:', 'LibClamAV Error:', 'LibClamAV Warning:', 'LibClamAV debug:', 'LibClamAV info:'];
   private static readonly progress = /^(?:Compiling|Loading):\s+\d.*(?:sigs|tasks)\s*$/v;
   private static readonly scanner = 'ClamAV scanner';
-  private static readonly scanSeparators = ['-'.repeat(79)];
+  private static readonly scanSeparators = ['-'.repeat(38), '-'.repeat(79)];
   private static readonly simpleOutcomes = new Set([
     'Access denied', 'Access denied.', "Can't access file", "Can't open directory.",
     'Empty file',
