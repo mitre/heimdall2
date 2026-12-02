@@ -71,6 +71,8 @@
             "",
             "",
             "",
+            "",
+            "",
             "----------- SCAN SUMMARY -----------",
             "ERROR: Failed to get local time for Start Date.",
             "ERROR: Failed to get local time for End Date.",
@@ -1661,11 +1663,107 @@
             ]
           },
           "title": "FOUND - detection reported"
+        },
+        {
+          "code": "notes.txt: OK",
+          "id": "notes.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "passed",
+              "message": "OK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
+        },
+        {
+          "code": " notes.txt: Empty file",
+          "id": " notes.txt",
+          "impact": 0,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "Empty file"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "SKIPPED - file was not scanned"
+        },
+        {
+          "code": "beep.txt: OK",
+          "id": "beep.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "passed",
+              "message": "OK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
+        },
+        {
+          "code": "be\u0007ep.txt: Empty file",
+          "id": "be\u0007ep.txt",
+          "impact": 0,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "Empty file"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "SKIPPED - file was not scanned"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "a1b9373f5fa36bb706043ca3e474b550bda935cd328489a7eb3bdf1577ac42d3",
+      "sha256": "f6f25f25c83e9d7142777a519d230533bed65af9b04a23b7ae09a385c9e3bc8e",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

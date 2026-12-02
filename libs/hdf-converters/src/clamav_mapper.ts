@@ -276,6 +276,7 @@ export class ClamAvResults {
     if (separator > 0 && (message === 'OK' || message.endsWith(' FOUND'))) {
       return { evidence: { line, message, outcome: this.classifyMessage(message) }, file: line.slice(0, separator) };
     }
+    const text = line.trim();
     const informationalPrefixes = [
       '*** Memory Scan:',
       '*** Scanning Programs in Computer Memory',
@@ -284,16 +285,16 @@ export class ClamAvResults {
       'Unloading module ',
     ];
     const progress = /^(?:Compiling|Loading):\s+\d.*(?:sigs|tasks)$/v;
-    if (!line || ClamAvResults.scanSeparators.includes(line) || line === ClamAvResults.summaryHeader
-      || progress.test(line) || (line.startsWith('Unloading') && line.endsWith(' tasks'))
-      || (line.startsWith("traverse_to: Handle opened for '") && line.endsWith("' directory."))
-      || informationalPrefixes.some(prefix => line.startsWith(prefix))
-      || (line.startsWith('*** Scanned ') && line.endsWith(' modules ***'))) {
-      return { evidence: { line, message: line, outcome: 'info' }, file: ClamAvResults.scanner };
+    if (!text || ClamAvResults.scanSeparators.includes(text) || text === ClamAvResults.summaryHeader
+      || progress.test(text) || (text.startsWith('Unloading') && text.endsWith(' tasks'))
+      || (text.startsWith("traverse_to: Handle opened for '") && text.endsWith("' directory."))
+      || informationalPrefixes.some(prefix => text.startsWith(prefix))
+      || (text.startsWith('*** Scanned ') && text.endsWith(' modules ***'))) {
+      return { evidence: { line, message: text, outcome: 'info' }, file: ClamAvResults.scanner };
     }
 
-    if (line === '*** Memory Scanning is not supported on this OS ***') {
-      return { evidence: { line, message: line, outcome: 'not_reviewed' }, file: ClamAvResults.scanner };
+    if (text === '*** Memory Scanning is not supported on this OS ***') {
+      return { evidence: { line, message: text, outcome: 'not_reviewed' }, file: ClamAvResults.scanner };
     }
 
     // Inspect diagnostic prefixes before splitting paths: their messages can
@@ -369,6 +370,15 @@ export class ClamAvResults {
     };
   }
 
+  private normalizeLine(line: string): string {
+    // --bell prefixes the next line; bells within filenames are literal.
+    let start = 0;
+    while (line.startsWith(ASCII_BELL, start)) {
+      start++;
+    }
+    return line.slice(start);
+  }
+
   private prepareReport(lines: string[], summary: Record<string, string>, raw: string): ClamAvReport {
     const auxiliaryData: string[] = [];
     const groups = new Map<string, Evidence[]>();
@@ -377,7 +387,7 @@ export class ClamAvResults {
       if (line.trim() === '.' && lines[index - 1]?.trim() === 'STDIN: noreply from clamd') {
         return { evidence: { line, message: line, outcome: 'info' as const }, file: 'STDIN' };
       }
-      const finding = this.parseEvidence(line.replaceAll(ASCII_BELL, '').trim());
+      const finding = this.parseEvidence(this.normalizeLine(line));
       finding.evidence.line = line;
       return finding;
     });
@@ -398,7 +408,7 @@ export class ClamAvResults {
     let currentFile = '';
     const archiveMember = /!\(\d+\)/v;
     for (const finding of parsed) {
-      const line = finding.evidence.line.replaceAll(ASCII_BELL, '').trim();
+      const line = this.normalizeLine(finding.evidence.line);
       if (line.startsWith('Scanning ') && finding.evidence.outcome === 'unknown') {
         const scannedFile = line.slice(9);
         finding.file = isStdin ? 'stdin' : this.findArchive(scannedFile, files, currentFile) || scannedFile;
@@ -469,7 +479,7 @@ export class ClamAvResults {
     let isSummary = false;
 
     for (const rawLine of lines) {
-      const line = rawLine.replaceAll(ASCII_BELL, '').trim();
+      const line = this.normalizeLine(rawLine).trim();
       if (line === ClamAvResults.summaryHeader) {
         reports.push({ lines: [...resultLines, rawLine], summary: {} });
         resultLines = [];
@@ -509,7 +519,7 @@ export class ClamAvResults {
     const reports: string[][] = [[]];
     for (const rawLine of raw.split('\n')) {
       const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine;
-      if (ClamAvResults.scanSeparators.includes(line.replaceAll(ASCII_BELL, '').trim())) {
+      if (ClamAvResults.scanSeparators.includes(this.normalizeLine(line).trim())) {
         reports.push([line]);
       } else {
         reports.at(-1)?.push(line);

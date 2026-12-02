@@ -219,6 +219,12 @@ ERROR: notes.txt: OK
 invoice: copied to 'notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 invoice (real path: 'notes'): notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 
+notes.txt: OK
+ notes.txt: Empty file
+
+beep.txt: OK
+beep.txt: Empty file
+
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258
 Engine version: 1.5.4
