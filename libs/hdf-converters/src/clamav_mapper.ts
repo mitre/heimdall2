@@ -315,10 +315,14 @@ export class ClamAvResults {
       'Error creating ',
       'WideCharToMultiByte() failed ',
     ];
-    return internalFailures.some(prefix => line.startsWith(prefix))
-      ? { evidence: { line, message: line, outcome: 'error' }, file: ClamAvResults.scanner }
-      : this.parseFileEvidence(line)
-        ?? { evidence: { line, message: line, outcome: this.classifyMessage(line) }, file: ClamAvResults.scanner };
+    if (internalFailures.some(prefix => line.startsWith(prefix))) {
+      return { evidence: { line, message: line, outcome: 'error' }, file: ClamAvResults.scanner };
+    }
+    if (line.startsWith('LibClamAV ')) {
+      return { evidence: { line, message: line, outcome: 'unknown' }, file: ClamAvResults.scanner };
+    }
+    return this.parseFileEvidence(line)
+      ?? { evidence: { line, message: line, outcome: this.classifyMessage(line) }, file: ClamAvResults.scanner };
   }
 
   private groupFinding(file: string, evidence: Evidence[]): ClamAvFinding {
