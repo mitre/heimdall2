@@ -362,12 +362,14 @@ export class ClamAvResults {
       return finding;
     });
     const files = new Set(parsed.filter(finding => finding.file !== ClamAvResults.scanner && finding.evidence.outcome !== 'unknown').map(finding => finding.file));
+    const verdictFiles = new Set(parsed.filter(finding => finding.file !== ClamAvResults.scanner && finding.evidence.outcome !== 'info').map(finding => finding.file));
+    const isStdin = verdictFiles.size === 1 && verdictFiles.has('stdin');
     let currentFile = '';
     for (const finding of parsed) {
       const line = finding.evidence.line.replaceAll(ASCII_BELL, '').trim();
       if (line.startsWith('Scanning ') && finding.evidence.outcome === 'unknown') {
         const scannedFile = line.slice(9);
-        finding.file = this.findArchive(scannedFile, files, currentFile) || scannedFile;
+        finding.file = isStdin ? 'stdin' : this.findArchive(scannedFile, files, currentFile) || scannedFile;
         finding.evidence.message = line;
         finding.evidence.outcome = 'info';
       }
@@ -383,6 +385,9 @@ export class ClamAvResults {
           finding.evidence.message = finding.file.startsWith(`${archive}!`) ? line.slice(archive.length) : line;
           finding.file = archive;
         }
+      }
+      if (isStdin && (finding.evidence.message.startsWith('FileHash: ') || finding.evidence.message.startsWith('FileType: '))) {
+        finding.file = 'stdin';
       }
       if (finding.file !== ClamAvResults.scanner) {
         currentFile = finding.file;
