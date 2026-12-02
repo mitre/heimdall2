@@ -1,6 +1,18 @@
 {
   "passthrough": {
-    "clamav_summary": {}
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "-------------------------------------------------------------------------------",
+            "",
+            ""
+          ],
+          "summary": {}
+        },
+        "name": "ClamAV"
+      }
+    ]
   },
   "platform": {
     "name": "Heimdall Tools",

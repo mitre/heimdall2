@@ -19,6 +19,7 @@ type ClamAvFinding = {
 };
 
 type ClamAvReport = {
+  auxiliaryData: string[];
   duration?: number;
   findings: ClamAvFinding[];
   raw: string;
@@ -28,6 +29,9 @@ type ClamAvReport = {
 /*
 report (console text)                     ClamAvReport (one entry in ClamAvResults.data)
 file.txt: OK                              {
+                                            auxiliaryData: [
+                                              '', '----------- SCAN SUMMARY -----------'
+                                            ],
                                             duration: 0.025,
 ----------- SCAN SUMMARY -----------         findings: [{
 Infected files: 0                             evidence: [{
@@ -62,7 +66,7 @@ class ClamAvMapper extends BaseConverter<ClamAvReport> {
   mappings: MappedTransform<ExecJSON.Execution & { passthrough: unknown }, ILookupPath> = {
     passthrough: {
       transformer: (data: ClamAvReport): Record<string, unknown> => ({
-        clamav_summary: data.summary,
+        auxiliary_data: [{ data: { output: data.auxiliaryData, summary: data.summary }, name: 'ClamAV' }],
         ...conditionallyProvideAttribute('raw', data.raw, this.withRaw),
       }),
     },
@@ -137,14 +141,17 @@ class ClamAvMapper extends BaseConverter<ClamAvReport> {
 export class ClamAvResults {
   private static readonly archiveMember = /!\(\d+\)/v;
   // Output strings were derived from analysis of the ClamAV source: https://github.com/Cisco-Talos/clamav
-  private static readonly diagnosticPrefixes = ['ERROR:', 'WARNING:', 'LibClamAV Error:', 'LibClamAV Warning:'];
+  private static readonly diagnosticPrefixes = ['ERROR:', 'WARNING:', 'LibClamAV Error:', 'LibClamAV Warning:', 'LibClamAV debug:', 'LibClamAV info:'];
   private static readonly progress = /^(?:Compiling|Loading):\s+\d.*(?:sigs|tasks)\s*$/v;
   private static readonly scanner = 'ClamAV scanner';
+  private static readonly scanSeparators = ['-'.repeat(79)];
   private static readonly simpleOutcomes = new Set([
     'Access denied', 'Access denied.', "Can't access file", "Can't open directory.",
     'Empty file', 'No files scanned', 'no reply from clamd', 'No such file or directory', 'noreply from clamd', 'Not a regular file', 'Not supported file type',
     'OK', 'Permission denied', 'Removed.', 'Symbolic link',
   ]);
+
+  private static readonly summaryHeader = '----------- SCAN SUMMARY -----------';
 
   data: ClamAvReport[];
   withRaw: boolean;
@@ -238,10 +245,21 @@ export class ClamAvResults {
     return { evidence: { line, message, outcome: this.classifyMessage(message) }, file };
   }
 
-  private parseEvidence(line: string): undefined | { evidence: Evidence; file: string } {
-    if (!line || ClamAvResults.progress.test(line) || (line.startsWith('Unloading') && line.endsWith(' tasks')) || (line.startsWith('Scanning ') && !line.includes(': '))
-      || (line.startsWith("traverse_to: Handle opened for '") && line.endsWith("' directory."))) {
-      return undefined;
+  private parseEvidence(line: string): { evidence: Evidence; file: string } {
+    const informationalPrefixes = [
+      '*** Memory Scan:',
+      '*** Scanning Programs in Computer Memory',
+      '*** Computer Memory Scan Completed',
+      'Unloading program ',
+      'Unloading module ',
+    ];
+    if (!line || ClamAvResults.scanSeparators.includes(line) || line === ClamAvResults.summaryHeader
+      || ClamAvResults.progress.test(line) || (line.startsWith('Unloading') && line.endsWith(' tasks'))
+      || (line.startsWith("traverse_to: Handle opened for '") && line.endsWith("' directory."))
+      || (line.startsWith('Scanning ') && !line.includes(': '))
+      || informationalPrefixes.some(prefix => line.startsWith(prefix))
+      || (line.startsWith('*** Scanned ') && line.endsWith(' modules ***'))) {
+      return { evidence: { line, message: line, outcome: 'info' }, file: ClamAvResults.scanner };
     }
 
     // Inspect diagnostic prefixes before splitting paths: their messages can
@@ -249,17 +267,20 @@ export class ClamAvResults {
     const diagnostic = ClamAvResults.diagnosticPrefixes.find(prefix => line.startsWith(prefix));
     if (diagnostic) {
       const message = line.slice(diagnostic.length).trimStart();
-      const isMetadataError = ['Failed to get local time for End Date.', 'Failed to get local time for Start Date.'].includes(message);
+      const isMetadataWarning = ['Failed to get local time for End Date.', 'Failed to get local time for Start Date.', 'Failed to set locale'].includes(message);
+      if (diagnostic === 'LibClamAV debug:' || diagnostic === 'LibClamAV info:' || isMetadataWarning) {
+        return { evidence: { line, message: line, outcome: 'info' }, file: ClamAvResults.scanner };
+      }
       // Library functions and daemon connections can include colon-separated
       // details without naming a scanned file.
       const isScannerDiagnostic = diagnostic.startsWith('LibClamAV ') || message.startsWith('Could not connect to clamd ')
-        || message.startsWith("Can't ") || isMetadataError || this.isFileFailure(message);
+        || message.startsWith("Can't ") || this.isFileFailure(message);
       const fileResult = isScannerDiagnostic ? undefined : this.parseFileEvidence(message);
       if (fileResult?.evidence.outcome === 'not_reviewed') {
         return { ...fileResult, evidence: { ...fileResult.evidence, line } };
       }
       const isUnassessedFile = message.startsWith("Can't access file");
-      const outcome = !isMetadataError && !isUnassessedFile && (diagnostic === 'ERROR:' || diagnostic.endsWith('Error:')) ? 'error' : 'not_reviewed';
+      const outcome = !isUnassessedFile && (diagnostic === 'ERROR:' || diagnostic.endsWith('Error:')) ? 'error' : 'not_reviewed';
       return { evidence: { line, message: line, outcome }, file: ClamAvResults.scanner };
     }
 
@@ -291,6 +312,7 @@ export class ClamAvResults {
   }
 
   private prepareReport(lines: string[], summary: Record<string, string>, raw: string): ClamAvReport {
+    const auxiliaryData: string[] = [];
     const groups = new Map<string, Evidence[]>();
     const parsed = lines.map((line, index) => {
       // clamdscan's STDIN no-reply diagnostic ends with a dot on its own line.
@@ -298,17 +320,20 @@ export class ClamAvResults {
         return { evidence: { line, message: line, outcome: 'info' as const }, file: 'STDIN' };
       }
       const finding = this.parseEvidence(line.trim());
-      if (finding) {
-        finding.evidence.line = line;
-      }
+      finding.evidence.line = line;
       return finding;
-    }).filter(finding => finding !== undefined);
+    });
     const files = new Set(parsed.map(finding => finding.file));
     for (const finding of parsed) {
       const line = finding.evidence.line.trim();
+      if (finding.file === ClamAvResults.scanner && finding.evidence.outcome === 'info') {
+        auxiliaryData.push(finding.evidence.line);
+        continue;
+      }
       // A verbose progress line can itself contain a filename with ': '.
       if (line.startsWith('Scanning ') && (files.has(line.slice(9))
         || (finding.evidence.outcome === 'unknown' && [...files].some(file => line.startsWith(`Scanning ${file}!`))))) {
+        auxiliaryData.push(finding.evidence.line);
         continue;
       }
       // --archive-verbose reports a final member chain after the outer file's
@@ -342,6 +367,7 @@ export class ClamAvResults {
     const [seconds, unit] = (summary.Time ?? '').split(' ', 2);
     const duration = unit === 'sec' && seconds ? Number(seconds) : undefined;
     return {
+      auxiliaryData,
       ...conditionallyProvideAttribute('duration', duration, duration !== undefined && duration >= 0 && Number.isFinite(duration)),
       findings: Array.from(groups, ([file, evidence]) => this.groupFinding(file, evidence)),
       raw,
@@ -350,31 +376,43 @@ export class ClamAvResults {
   }
 
   private parseReport(lines: string[], raw: string): ClamAvReport[] {
+    const summaryFields = new Set([
+      'Data read',
+      'Data scanned',
+      'End Date',
+      'Engine version',
+      'Infected files',
+      'Known viruses',
+      'Not copied',
+      'Not moved',
+      'Not removed',
+      'Scanned directories',
+      'Scanned files',
+      'Start Date',
+      'Time',
+      'Total errors',
+    ]);
     const reports: { lines: string[]; summary: Record<string, string> }[] = [];
     let resultLines: string[] = [];
     let isSummary = false;
 
     for (const rawLine of lines) {
       const line = rawLine.trim();
-      if (line === '----------- SCAN SUMMARY -----------') {
-        reports.push({ lines: resultLines, summary: {} });
+      if (line === ClamAvResults.summaryHeader) {
+        reports.push({ lines: [...resultLines, rawLine], summary: {} });
         resultLines = [];
         isSummary = true;
-        continue;
-      }
-      if (!line) {
-        isSummary = false;
         continue;
       }
       const scan = isSummary ? reports.at(-1) : undefined;
       if (scan) {
         const separator = line.indexOf(':');
-        if (separator > 0 && ClamAvResults.diagnosticPrefixes.every(prefix => !line.startsWith(prefix))) {
+        if (separator > 0 && summaryFields.has(line.slice(0, separator).trim())) {
           scan.summary[line.slice(0, separator).trim()] = line.slice(separator + 1).trim();
         } else {
           scan.lines.push(rawLine);
         }
-        if (line.startsWith('End Date:')) {
+        if (!line || line.startsWith('End Date:')) {
           isSummary = false;
         }
       } else {
@@ -393,18 +431,17 @@ export class ClamAvResults {
   private parseReports(raw: string): ClamAvReport[] {
     // Native logs frame each invocation with a separator, including scans that
     // fail before producing a summary. Console captures use summary boundaries.
-    const separator = '-'.repeat(79);
     const reports: string[][] = [[]];
     for (const rawLine of raw.split('\n')) {
       const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine;
-      if (line.trim() === separator) {
-        reports.push([]);
+      if (ClamAvResults.scanSeparators.includes(line.trim())) {
+        reports.push([line]);
       } else {
         reports.at(-1)?.push(line);
       }
     }
     const scans = reports.filter(lines => lines.some(line => line.trim()));
-    return (scans.length > 0 ? scans : [[]]).flatMap(lines => this.parseReport(lines, raw));
+    return (scans.length > 0 ? scans : reports).flatMap(lines => this.parseReport(lines, raw));
   }
 
   constructor(report: string, withRaw = false) {

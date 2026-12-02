@@ -243,8 +243,14 @@ Time: 0.003 sec (0 m 0 s)
 Start Date: 2026:12:01 21:57:30
 End Date:   2026:12:01 21:57:30
 
+ *** Memory Scan: using ToolHelp ***
+
+ *** Scanning Programs in Computer Memory ***
+
 C:\scan folder\clean.txt: OK
 C:\scan folder\pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+ *** Computer Memory Scan Completed ***
 
 ----------- SCAN SUMMARY -----------
 Known viruses: 1

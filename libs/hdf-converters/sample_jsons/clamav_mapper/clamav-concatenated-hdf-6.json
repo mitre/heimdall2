@@ -1,17 +1,49 @@
 {
   "passthrough": {
-    "clamav_summary": {
-      "Known viruses": "2",
-      "Engine version": "1.5.5",
-      "Scanned directories": "0",
-      "Scanned files": "3",
-      "Infected files": "2",
-      "Data scanned": "665 B",
-      "Data read": "490 B (ratio 1.36:1)",
-      "Time": "0.101 sec (0 m 0 s)",
-      "Start Date": "2026:12:01 22:54:43",
-      "End Date": "2026:12:01 22:54:43"
-    }
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "-------------------------------------------------------------------------------",
+            "",
+            "traverse_to: Handle opened for 'input' directory.",
+            "traverse_to: Handle opened for 'input' directory.",
+            "traverse_to: Handle opened for 'archive name: part.zip' directory.",
+            "Scanning archive name: part.zip",
+            "Scanning archive name: part.zip!ZIP:empty.txt",
+            "Scanning archive name: part.zip!ZIP:empty.txt",
+            "Scanning archive name: part.zip!ZIP:clean.txt",
+            "Scanning archive name: part.zip!ZIP:clean.txt",
+            "Scanning archive name: part.zip!ZIP:pua-one.txt",
+            "Scanning archive name: part.zip!ZIP:pua-one.txt",
+            "traverse_to: Handle opened for 'input' directory.",
+            "traverse_to: Handle opened for 'pua-one.txt' directory.",
+            "Scanning pua-one.txt",
+            "traverse_to: Handle opened for 'input' directory.",
+            "traverse_to: Handle opened for 'empty.txt' directory.",
+            "traverse_to: Handle opened for 'input' directory.",
+            "traverse_to: Handle opened for 'clean.txt' directory.",
+            "Scanning clean.txt",
+            "",
+            "----------- SCAN SUMMARY -----------",
+            ""
+          ],
+          "summary": {
+            "Known viruses": "2",
+            "Engine version": "1.5.5",
+            "Scanned directories": "0",
+            "Scanned files": "3",
+            "Infected files": "2",
+            "Data scanned": "665 B",
+            "Data read": "490 B (ratio 1.36:1)",
+            "Time": "0.101 sec (0 m 0 s)",
+            "Start Date": "2026:12:01 22:54:43",
+            "End Date": "2026:12:01 22:54:43"
+          }
+        },
+        "name": "ClamAV"
+      }
+    ]
   },
   "platform": {
     "name": "Heimdall Tools",

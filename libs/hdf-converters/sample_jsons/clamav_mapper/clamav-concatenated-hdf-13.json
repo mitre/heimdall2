@@ -1,12 +1,24 @@
 {
   "passthrough": {
-    "clamav_summary": {
-      "Infected files": "0",
-      "Total errors": "1",
-      "Time": "0.017 sec (0 m 0 s)",
-      "Start Date": "2026:12:01 21:57:29",
-      "End Date": "2026:12:01 21:57:29"
-    }
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "",
+            "",
+            "----------- SCAN SUMMARY -----------"
+          ],
+          "summary": {
+            "Infected files": "0",
+            "Total errors": "1",
+            "Time": "0.017 sec (0 m 0 s)",
+            "Start Date": "2026:12:01 21:57:29",
+            "End Date": "2026:12:01 21:57:29"
+          }
+        },
+        "name": "ClamAV"
+      }
+    ]
   },
   "platform": {
     "name": "Heimdall Tools",

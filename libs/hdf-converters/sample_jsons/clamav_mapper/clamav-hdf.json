@@ -1,18 +1,133 @@
 {
   "passthrough": {
-    "clamav_summary": {
-      "Known viruses": "3628258",
-      "Engine version": "1.5.4",
-      "Scanned directories": "0",
-      "Scanned files": "4",
-      "Infected files": "2",
-      "Total errors": "2",
-      "Data scanned": "4.24 KiB",
-      "Data read": "132.30 KiB (ratio 0.03:1)",
-      "Time": "5.683 sec (0 m 5 s)",
-      "Start Date": "2026:11:11 06:23:36",
-      "End Date": "2026:11:11 06:23:42"
-    }
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "WARNING: Failed to set locale",
+            "Scanning folder-a/LICENSE.txt",
+            "Scanning name with spaces: and colon.txt",
+            "Scanning large.bin",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "Scanning clean.zip",
+            "Scanning clean.zip!ZIP:empty.txt",
+            "Scanning clean.zip!ZIP:empty.txt",
+            "Scanning clean.zip!ZIP:clean.txt",
+            "Scanning clean.zip!ZIP:clean.txt",
+            "",
+            "Scanning mixed.zip",
+            "Scanning mixed.zip!ZIP:empty.txt",
+            "Scanning mixed.zip!ZIP:empty.txt",
+            "Scanning mixed.zip!ZIP:clean.txt",
+            "Scanning mixed.zip!ZIP:clean.txt",
+            "Scanning mixed.zip!ZIP:pua-one.txt",
+            "Scanning mixed.zip!ZIP:pua-one.txt",
+            "",
+            "Scanning mixed.tar",
+            "Scanning mixed.tar!POSIX_TAR:empty.txt",
+            "Scanning mixed.tar!POSIX_TAR:clean.txt",
+            "Scanning mixed.tar!POSIX_TAR:pua-one.txt",
+            "",
+            "Scanning multiple.zip",
+            "Scanning multiple.zip!ZIP:empty.txt",
+            "Scanning multiple.zip!ZIP:empty.txt",
+            "Scanning multiple.zip!ZIP:clean.txt",
+            "Scanning multiple.zip!ZIP:clean.txt",
+            "Scanning multiple.zip!ZIP:pua-one.txt",
+            "Scanning multiple.zip!ZIP:pua-one.txt",
+            "Scanning multiple.zip!ZIP:pua-two.txt",
+            "Scanning multiple.zip!ZIP:pua-two.txt",
+            "",
+            "Scanning multiple.tar",
+            "Scanning multiple.tar!POSIX_TAR:empty.txt",
+            "Scanning multiple.tar!POSIX_TAR:clean.txt",
+            "Scanning multiple.tar!POSIX_TAR:pua-one.txt",
+            "Scanning multiple.tar!POSIX_TAR:pua-two.txt",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "LibClamAV debug: cli_unzip: decrypt failed - will attempt to unzip as if it were not encrypted",
+            "",
+            "LibClamAV debug: Loaded 1 (0 skipped) password entries",
+            "LibClamAV debug: database/passwords.pwdb loaded",
+            "LibClamAV debug: cli_unzip: decrypt - password [HarmlessZIP] matches",
+            "LibClamAV debug: cli_unzip: decrypt - decrypted 59 bytes to /tmp/zip-decrypt.1919d5112f",
+            "LibClamAV debug: cli_unzip: decrypt - password [HarmlessZIP] matches",
+            "LibClamAV debug: cli_unzip: decrypt - decrypted 60 bytes to /tmp/zip-decrypt.5f18236abe",
+            "",
+            "LibClamAV debug: Loaded 1 (0 skipped) password entries",
+            "LibClamAV debug: database/passwords.pwdb loaded",
+            "",
+            "LibClamAV debug: Loaded 1 (0 skipped) password entries",
+            "LibClamAV debug: database/passwords.pwdb loaded",
+            "LibClamAV debug: cli_unzip: decrypt - password [HarmlessZIP] matches",
+            "LibClamAV debug: cli_unzip: decrypt - decrypted 59 bytes to /tmp/zip-decrypt.2f0c88302e",
+            "LibClamAV debug: cli_unzip: decrypt - password [HarmlessZIP] matches",
+            "LibClamAV debug: cli_unzip: decrypt - decrypted 60 bytes to /tmp/zip-decrypt.b4943f388b",
+            "",
+            "LibClamAV debug: Loaded 1 (0 skipped) password entries",
+            "LibClamAV debug: database/passwords.pwdb loaded",
+            "LibClamAV debug: cli_unzip: decrypt - password [HarmlessZIP] matches",
+            "LibClamAV debug: cli_unzip: decrypt - decrypted 59 bytes to /tmp/zip-decrypt.1eefa8ea7e",
+            "LibClamAV debug: cli_unzip: decrypt - password [HarmlessZIP] matches",
+            "LibClamAV debug: cli_unzip: decrypt - decrypted 60 bytes to /tmp/zip-decrypt.82845e4eb7",
+            "",
+            "Scanning archive name: part.zip",
+            "Scanning archive name: part.zip!ZIP:empty.txt",
+            "Scanning archive name: part.zip!ZIP:empty.txt",
+            "Scanning archive name: part.zip!ZIP:clean.txt",
+            "Scanning archive name: part.zip!ZIP:clean.txt",
+            "Scanning archive name: part.zip!ZIP:pua-one.txt",
+            "Scanning archive name: part.zip!ZIP:pua-one.txt",
+            "",
+            "LibClamAV info: performance: full scan: 17.168ms, prescan cb: 0.000ms, postscan cb: 0.000ms, cache: 11.690ms, filetype: 2.235ms, container: 0.054ms, script: 0.604ms, pe: 0.000ms, raw: 0.624ms, raw container: 0.000ms, map: 0.000ms, bytecode: 0.000ms, kernel: 0.000ms, user: 10.000ms, ",
+            "",
+            "LibClamAV debug: {",
+            "LibClamAV debug:   \"Magic\":\"CLAMJSONv0\",",
+            "LibClamAV debug:   \"FileName\":\"clean.txt\",",
+            "LibClamAV debug:   \"FilePath\":\"clean.txt\",",
+            "LibClamAV debug:   \"FileSize\":65,",
+            "LibClamAV debug:   \"ObjectID\":0,",
+            "LibClamAV debug:   \"FileType\":\"CL_TYPE_TEXT_ASCII\",",
+            "LibClamAV debug:   \"sha2-256\":\"d69e3e80146c95ca5db708e94e0e51991f77301135ef4437ea36c7bfba04888d\",",
+            "LibClamAV debug:   \"RootFileType\":\"CL_TYPE_TEXT_ASCII\"",
+            "LibClamAV debug: }",
+            "",
+            "",
+            "----------- SCAN SUMMARY -----------",
+            "ERROR: Failed to get local time for Start Date.",
+            "ERROR: Failed to get local time for End Date.",
+            ""
+          ],
+          "summary": {
+            "Known viruses": "3628258",
+            "Engine version": "1.5.4",
+            "Scanned directories": "0",
+            "Scanned files": "4",
+            "Infected files": "2",
+            "Total errors": "2",
+            "Data scanned": "4.24 KiB",
+            "Data read": "132.30 KiB (ratio 0.03:1)",
+            "Time": "5.683 sec (0 m 5 s)",
+            "Start Date": "2026:11:11 06:23:36",
+            "End Date": "2026:11:11 06:23:42"
+          }
+        },
+        "name": "ClamAV"
+      }
+    ]
   },
   "platform": {
     "name": "Heimdall Tools",
@@ -22,30 +137,6 @@
     {
       "attributes": [],
       "controls": [
-        {
-          "code": "WARNING: Failed to set locale",
-          "id": "ClamAV scanner",
-          "impact": 0.5,
-          "refs": [],
-          "results": [
-            {
-              "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
-              "status": "skipped",
-              "skip_message": "WARNING: Failed to set locale"
-            }
-          ],
-          "source_location": {},
-          "tags": {
-            "cci": [
-              "CCI-001241"
-            ],
-            "nist": [
-              "SI-3"
-            ]
-          },
-          "title": "WARNING - review scan details"
-        },
         {
           "code": "folder-a/LICENSE.txt: OK\nfolder-a/LICENSE.txt FileHash: a411104a0e54474fa783689fe6123c6841f6d46df2cf2b070eb3138b3d679f3e (sha2-256)\nfolder-a/LICENSE.txt FileType: CL_TYPE_TEXT_ASCII",
           "id": "folder-a/LICENSE.txt",
@@ -839,6 +930,318 @@
           "title": "FOUND - detection reported"
         },
         {
+          "code": "pwdb-clean.zip: OK",
+          "id": "pwdb-clean.zip",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "passed",
+              "message": "OK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
+        },
+        {
+          "code": "pwdb-pua.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND",
+          "id": "pwdb-pua.zip",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "failed",
+              "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
+          "code": "pwdb-clean-alert.zip: Heuristics.Encrypted.Zip FOUND",
+          "id": "pwdb-clean-alert.zip",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "Heuristics.Encrypted.Zip FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "pwdb-pua-alert.zip: Heuristics.Encrypted.Zip FOUND\npwdb-pua-alert.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND",
+          "id": "pwdb-pua-alert.zip",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "failed",
+              "message": "Heuristics.Encrypted.Zip FOUND\nPUA.Test.HarmlessText.UNOFFICIAL FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
+          "code": "pwdb-wrong-password.zip: Heuristics.Encrypted.Zip FOUND",
+          "id": "pwdb-wrong-password.zip",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "Heuristics.Encrypted.Zip FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "allmatch-no-precedence-no/detection.zip: Test.HarmlessText.UNOFFICIAL FOUND",
+          "id": "allmatch-no-precedence-no/detection.zip",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "failed",
+              "message": "Test.HarmlessText.UNOFFICIAL FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
+          "code": "allmatch-no-precedence-no/pua.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND",
+          "id": "allmatch-no-precedence-no/pua.zip",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "failed",
+              "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
+          "code": "allmatch-no-precedence-yes/detection.zip: Heuristics.Encrypted.Zip FOUND\nallmatch-no-precedence-yes/detection.zip: Heuristics.Encrypted.Zip FOUND",
+          "id": "allmatch-no-precedence-yes/detection.zip",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "Heuristics.Encrypted.Zip FOUND\nHeuristics.Encrypted.Zip FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "allmatch-no-precedence-yes/pua.zip: Heuristics.Encrypted.Zip FOUND\nallmatch-no-precedence-yes/pua.zip: Heuristics.Encrypted.Zip FOUND",
+          "id": "allmatch-no-precedence-yes/pua.zip",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "Heuristics.Encrypted.Zip FOUND\nHeuristics.Encrypted.Zip FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "allmatch-yes-precedence-no/detection.zip: Test.HarmlessText.UNOFFICIAL FOUND\nallmatch-yes-precedence-no/detection.zip: Heuristics.Encrypted.Zip FOUND",
+          "id": "allmatch-yes-precedence-no/detection.zip",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "failed",
+              "message": "Test.HarmlessText.UNOFFICIAL FOUND\nHeuristics.Encrypted.Zip FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
+          "code": "allmatch-yes-precedence-no/pua.zip: Heuristics.Encrypted.Zip FOUND\nallmatch-yes-precedence-no/pua.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND",
+          "id": "allmatch-yes-precedence-no/pua.zip",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "failed",
+              "message": "Heuristics.Encrypted.Zip FOUND\nPUA.Test.HarmlessText.UNOFFICIAL FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
+          "code": "allmatch-yes-precedence-yes/detection.zip: Heuristics.Encrypted.Zip FOUND\nallmatch-yes-precedence-yes/detection.zip: Test.HarmlessText.UNOFFICIAL FOUND",
+          "id": "allmatch-yes-precedence-yes/detection.zip",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "failed",
+              "message": "Heuristics.Encrypted.Zip FOUND\nTest.HarmlessText.UNOFFICIAL FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
+          "code": "allmatch-yes-precedence-yes/pua.zip: Heuristics.Encrypted.Zip FOUND\nallmatch-yes-precedence-yes/pua.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND",
+          "id": "allmatch-yes-precedence-yes/pua.zip",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "failed",
+              "message": "Heuristics.Encrypted.Zip FOUND\nPUA.Test.HarmlessText.UNOFFICIAL FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
           "code": "archive name: part.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND\narchive name: part.zip!(1)ZIP:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND",
           "id": "archive name: part.zip",
           "impact": 0.5,
@@ -861,11 +1264,35 @@
             ]
           },
           "title": "FOUND - detection reported"
+        },
+        {
+          "code": "clean.txt: OK\nclean.txt: OK",
+          "id": "clean.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "passed",
+              "message": "OK\nOK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "92253af6fdc1e3162f7b1c5bc7d6fdfc253c19f67719bb35647463d8dd43cd09",
+      "sha256": "2359cd16fa906217a6d17475e46fc748eb7cdc2fcb014e6d9d0136d86c01beb2",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

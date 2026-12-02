@@ -1,17 +1,36 @@
 {
   "passthrough": {
-    "clamav_summary": {
-      "Known viruses": "1",
-      "Engine version": "1.5.5",
-      "Scanned directories": "0",
-      "Scanned files": "2",
-      "Infected files": "1",
-      "Data scanned": "190 B",
-      "Data read": "95 B (ratio 2.00:1)",
-      "Time": "0.089 sec (0 m 0 s)",
-      "Start Date": "2026:12:01 21:49:24",
-      "End Date": "2026:12:01 21:49:24"
-    }
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "",
+            " *** Memory Scan: using ToolHelp ***",
+            "",
+            " *** Scanning Programs in Computer Memory ***",
+            "",
+            "",
+            " *** Computer Memory Scan Completed ***",
+            "",
+            "----------- SCAN SUMMARY -----------",
+            ""
+          ],
+          "summary": {
+            "Known viruses": "1",
+            "Engine version": "1.5.5",
+            "Scanned directories": "0",
+            "Scanned files": "2",
+            "Infected files": "1",
+            "Data scanned": "190 B",
+            "Data read": "95 B (ratio 2.00:1)",
+            "Time": "0.089 sec (0 m 0 s)",
+            "Start Date": "2026:12:01 21:49:24",
+            "End Date": "2026:12:01 21:49:24"
+          }
+        },
+        "name": "ClamAV"
+      }
+    ]
   },
   "platform": {
     "name": "Heimdall Tools",
