@@ -213,6 +213,7 @@ invoice FileHash: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 invoice FileType: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 LibClamAV info: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 LibClamAV debug: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+LibClamAV notes.txt: OK
 WARNING: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 ERROR: notes.txt: OK
 invoice: copied to 'notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND

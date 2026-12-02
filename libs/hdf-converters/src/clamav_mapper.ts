@@ -428,9 +428,7 @@ export class ClamAvResults {
       if (finding.file !== ClamAvResults.scanner) {
         currentFile = finding.file;
       }
-      const hasUnknownDiagnostic = line.startsWith('LibClamAV ')
-        && ClamAvResults.diagnosticPrefixes.every(prefix => !line.startsWith(prefix));
-      if (hasUnknownDiagnostic || (finding.evidence.outcome === 'unknown' && !ClamAvResults.simpleOutcomes.has(finding.evidence.message))) {
+      if (finding.evidence.outcome === 'unknown') {
         console.error(
           `Unrecognized ClamAV output: ${finding.evidence.line}. Please file an issue at https://github.com/mitre/heimdall2/issues requesting support for this output.`,
         );

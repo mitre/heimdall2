@@ -1543,6 +1543,30 @@
           "title": "FOUND - detection reported"
         },
         {
+          "code": "LibClamAV notes.txt: OK",
+          "id": "LibClamAV notes.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "passed",
+              "message": "OK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
+        },
+        {
           "code": "WARNING: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND",
           "id": "WARNING: notes.txt",
           "impact": 0.5,
@@ -1641,7 +1665,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "435216338a51cdded327e8549fee064a0327ba4c98274f179050fa6a038408fe",
+      "sha256": "a1b9373f5fa36bb706043ca3e474b550bda935cd328489a7eb3bdf1577ac42d3",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",
