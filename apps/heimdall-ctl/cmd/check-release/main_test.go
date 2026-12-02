@@ -51,4 +51,13 @@ func TestCheckRelease(t *testing.T) {
 	git("add", ".")
 	commit()
 	check("v2.14.0", false)
+
+	for _, version := range []string{"2.16.0-rc1", "2.16.0-rc.1+build.2"} {
+		tag := "v" + version
+		write("VERSION", tag+"\n")
+		git("add", "VERSION")
+		commit()
+		git("tag", tag)
+		check(tag, true)
+	}
 }

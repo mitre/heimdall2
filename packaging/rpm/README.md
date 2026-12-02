@@ -411,6 +411,9 @@ The transaction stops owned services and records `upgrade-pending`; full setup
 runs migrations and restarts services. `--skip-db`, `--reconfigure` or failed
 migrations leave the marker in place.
 
+If you enabled the sample audit rules on an earlier release, update the active
+rules to monitor `/usr/bin/heimdall-ctl`. See [Upgrading existing audit rules](security/SECURITY.md#upgrading-existing-audit-rules).
+
 Review `.rpmnew` files while preserving existing secrets. PostgreSQL major
 migration is a separate operation; an incompatible retained cluster blocks the
 upgrade. See [upgrade details](BUILD.md#upgrading-and-recovery) and

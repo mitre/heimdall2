@@ -201,6 +201,21 @@ Follow these steps to enable them:
    sudo ausearch -k heimdall-data
    ```
 
+### Upgrading existing audit rules
+
+The RPM updates its sample under `/usr/share/heimdall-server/security/`.
+If you copied it to `/etc/audit/rules.d/40-heimdall.rules`, edit that copy
+or your site's equivalent. Change `/usr/bin/heimdall-cli` to
+`/usr/bin/heimdall-ctl` in the binary watch and both execution rules,
+preserving local filters, keys and other rules.
+
+After installing the new binary, check `sudo auditctl -s`. For `enabled 1`,
+reload with `sudo augenrules --load`. For `enabled 2` (immutable), run
+`sudo augenrules` to rebuild the persistent rules and schedule a reboot to
+activate them. After the reload or reboot, run
+`sudo auditctl -l | grep -F /usr/bin/heimdall-ctl` and confirm the binary
+watch and the execution rules for root and logged-in users appear.
+
 ## Security Considerations
 
 ### Database password in process environment

@@ -14,9 +14,13 @@ LDFLAGS := -s -w \
 
 .PHONY: build build-fips build-linux-amd64 build-linux-arm64 test test-functional test-integration test-e2e test-all lint clean man completions
 
+VERSION_NUMBER := (0|[1-9][0-9]*)
+VERSION_IDS := [0-9A-Za-z-]+([.][0-9A-Za-z-]+)*
+VERSION_PATTERN := ^v?$(VERSION_NUMBER)[.]$(VERSION_NUMBER)[.]$(VERSION_NUMBER)(-$(VERSION_IDS))?([+]$(VERSION_IDS))?$$
+
 .PHONY: check-version
 check-version:
-	@LC_ALL=C awk 'NR == 1 { sub(/\r$$/, ""); valid = /^v?(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$$/ } END { exit !(NR == 1 && valid) }' "$(VERSION_FILE)"
+	@LC_ALL=C awk -v pattern='$(VERSION_PATTERN)' 'NR == 1 { sub(/\r$$/, ""); valid = ($$0 ~ pattern) } END { exit !(NR == 1 && valid) }' "$(VERSION_FILE)"
 
 build: check-version
 	@mkdir -p "$$(dirname "$(OUTPUT)")"

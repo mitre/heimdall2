@@ -45,7 +45,8 @@ macOS can be a development host; Linux is the supported runtime. The optional
 it does not establish FIPS certification.
 
 To check a release tag locally, run `go run ./cmd/check-release vX.Y.Z` from
-this module. It verifies the root version, tagged commit, and clean CLI sources.
+this module. The tag must match the root version, including any prerelease suffix
+such as `-rc1`. The check also verifies the tagged commit and clean CLI sources.
 
 ## Tests
 

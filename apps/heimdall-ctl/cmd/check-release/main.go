@@ -11,7 +11,13 @@ import (
 	"strings"
 )
 
-var versionLine = regexp.MustCompile(`^v?((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))\r?\n$`)
+const (
+	versionNumber = `(?:0|[1-9][0-9]*)`
+	identifiers   = `[0-9A-Za-z-]+(?:[.][0-9A-Za-z-]+)*`
+)
+
+var versionLine = regexp.MustCompile(`^v?(` + versionNumber + `(?:[.]` + versionNumber + `){2}` +
+	`(?:-` + identifiers + `)?(?:[+]` + identifiers + `)?)\r?\n$`)
 
 func checkRelease(root, tag string) error {
 	data, err := os.ReadFile(filepath.Join(root, "VERSION"))
