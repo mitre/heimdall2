@@ -386,8 +386,19 @@ export class ClamAvResults {
       finding.evidence.line = line;
       return finding;
     });
-    const files = new Set(parsed.filter(finding => finding.file !== ClamAvResults.scanner && finding.evidence.outcome !== 'unknown').map(finding => finding.file));
-    const verdictFiles = new Set(parsed.filter(finding => finding.file !== ClamAvResults.scanner && finding.evidence.outcome !== 'info').map(finding => finding.file));
+    const files = new Set<string>();
+    const verdictFiles = new Set<string>();
+    for (const { evidence, file } of parsed) {
+      if (file === ClamAvResults.scanner) {
+        continue;
+      }
+      if (evidence.outcome !== 'unknown') {
+        files.add(file);
+      }
+      if (evidence.outcome !== 'info') {
+        verdictFiles.add(file);
+      }
+    }
     const isStdin = verdictFiles.size === 1 && verdictFiles.has('stdin');
     let currentFile = '';
     for (const finding of parsed) {
