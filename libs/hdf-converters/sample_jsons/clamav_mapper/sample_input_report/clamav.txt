@@ -228,6 +228,26 @@ beep.txt: Empty file
 
 LibClamAV info: empty.txt: Empty file
 
+archive.zip: OK
+archive.zip!(1)empty.txt: Empty file
+
+Scanning archive.zip
+archive.zip: OK
+Scanning archive.zip!(1)notes.txt
+archive.zip!(1)notes.txt: OK
+
+Scanning same-signature.zip
+Scanning same-signature.zip!ZIP:notes.txt
+Scanning same-signature.zip!ZIP:notes.txt
+same-signature.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+same-signature.zip!(1)ZIP:notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+Scanning same-signature.zip!(1)ZIP:notes.txt
+same-signature.zip!(1)ZIP:notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+same-signature.zip!(1)ZIP:notes.txt!(0): PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+verdict-only.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+verdict-only.zip!(1)ZIP:notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
 invoice FileHash: missing.txt: No such file or directory
 WARNING: invoice FileHash: missing.txt: Can't access file
 

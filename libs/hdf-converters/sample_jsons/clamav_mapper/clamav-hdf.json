@@ -77,6 +77,10 @@
             "",
             "",
             "",
+            "",
+            "",
+            "",
+            "",
             "----------- SCAN SUMMARY -----------",
             "ERROR: Failed to get local time for Start Date.",
             "ERROR: Failed to get local time for End Date.",
@@ -1813,6 +1817,150 @@
           "title": "SKIPPED - file was not scanned"
         },
         {
+          "code": "archive.zip: OK\nScanning archive.zip\narchive.zip: OK",
+          "id": "archive.zip",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "passed",
+              "message": "OK\nScanning archive.zip\nOK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
+        },
+        {
+          "code": "archive.zip!(1)empty.txt: Empty file",
+          "id": "archive.zip!(1)empty.txt",
+          "impact": 0,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "Empty file"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "SKIPPED - file was not scanned"
+        },
+        {
+          "code": "Scanning archive.zip!(1)notes.txt\narchive.zip!(1)notes.txt: OK",
+          "id": "archive.zip!(1)notes.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "passed",
+              "message": "Scanning archive.zip!(1)notes.txt\nOK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
+        },
+        {
+          "code": "Scanning same-signature.zip\nScanning same-signature.zip!ZIP:notes.txt\nScanning same-signature.zip!ZIP:notes.txt\nsame-signature.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nsame-signature.zip!(1)ZIP:notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND",
+          "id": "same-signature.zip",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "failed",
+              "message": "Scanning same-signature.zip\nScanning same-signature.zip!ZIP:notes.txt\nScanning same-signature.zip!ZIP:notes.txt\nPUA.Test.HarmlessText.UNOFFICIAL FOUND\n!(1)ZIP:notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
+          "code": "Scanning same-signature.zip!(1)ZIP:notes.txt\nsame-signature.zip!(1)ZIP:notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nsame-signature.zip!(1)ZIP:notes.txt!(0): PUA.Test.HarmlessText.UNOFFICIAL FOUND",
+          "id": "same-signature.zip!(1)ZIP:notes.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "failed",
+              "message": "Scanning same-signature.zip!(1)ZIP:notes.txt\nPUA.Test.HarmlessText.UNOFFICIAL FOUND\n!(0): PUA.Test.HarmlessText.UNOFFICIAL FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
+          "code": "verdict-only.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nverdict-only.zip!(1)ZIP:notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND",
+          "id": "verdict-only.zip",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "failed",
+              "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND\n!(1)ZIP:notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
           "code": "invoice FileHash: missing.txt: No such file or directory\nWARNING: invoice FileHash: missing.txt: Can't access file",
           "id": "invoice FileHash: missing.txt",
           "impact": 0.5,
@@ -1935,7 +2083,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "780c29cc62c3d32d9c2b3c71fc178367fdca9e88fefc007c5bb0311e7c31c8a7",
+      "sha256": "1ef21db1df6320fa91e4a09957e6e4f6a4124daa9b4139abe8cdf5050d14a11e",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

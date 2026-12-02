@@ -412,12 +412,15 @@ export class ClamAvResults {
     }
     const isStdin = verdictFiles.size === 1 && verdictFiles.has('stdin');
     let currentFile = '';
+    let explicitScan: string | undefined;
     const archiveMember = /!\(\d+\)/v;
     for (const finding of parsed) {
       const line = this.normalizeLine(finding.evidence.line);
       if (line.startsWith('Scanning ') && finding.evidence.outcome === 'unknown') {
         const scannedFile = line.slice(9);
-        finding.file = isStdin ? 'stdin' : this.findArchive(scannedFile, files, currentFile) || scannedFile;
+        const archive = files.has(scannedFile) ? '' : this.findArchive(scannedFile, files, currentFile);
+        finding.file = isStdin ? 'stdin' : archive || scannedFile;
+        explicitScan = finding.file;
         finding.evidence.message = line;
         finding.evidence.outcome = 'info';
       }
@@ -425,11 +428,11 @@ export class ClamAvResults {
         auxiliaryData.push(finding.evidence.line);
         continue;
       }
-      // --archive-verbose reports a final member chain after the outer file's
-      // verdict. Keep it as evidence for that archive, not a separate scan.
-      if (finding.file !== undefined && archiveMember.test(finding.file)) {
+      // A standalone filename can be identical to an --archive-verbose member chain.
+      // Without an explicit Scanning line for it, attribute a matching detection to the archive.
+      if (finding.file !== undefined && finding.file !== explicitScan && finding.evidence.message.endsWith(' FOUND') && archiveMember.test(finding.file)) {
         const archive = this.findArchive(finding.file, files, currentFile);
-        if (archive) {
+        if (archive && groups.get(archive)?.some(item => item.message === finding.evidence.message)) {
           finding.evidence.message = finding.file.startsWith(`${archive}!`) ? line.slice(archive.length) : line;
           finding.file = archive;
         }
