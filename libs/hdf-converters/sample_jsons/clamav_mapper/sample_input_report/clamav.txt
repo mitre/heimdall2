@@ -225,6 +225,9 @@ notes.txt: OK
 beep.txt: OK
 beep.txt: Empty file
 
+ERROR: cli_notes.txt: OK
+LibClamAV Error: notes.txt: OK
+
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258
 Engine version: 1.5.4

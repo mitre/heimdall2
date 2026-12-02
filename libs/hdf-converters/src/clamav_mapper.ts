@@ -270,10 +270,17 @@ export class ClamAvResults {
   }
 
   private parseEvidence(line: string): { evidence: Evidence; file: string } {
+    const diagnosticPrefixes = ['ERROR:', 'WARNING:', 'LibClamAV Error:', 'LibClamAV Warning:', 'LibClamAV debug:', 'LibClamAV info:'];
+    const diagnostic = diagnosticPrefixes.find(prefix => line.startsWith(prefix));
+    const diagnosticMessage = diagnostic ? line.slice(diagnostic.length).trimStart() : '';
+    const libraryFunction = /^cli?_\w+: /v;
+    const isScannerMessage = diagnosticMessage.startsWith("Can't ") || diagnosticMessage.startsWith('Could not connect to clamd ')
+      || libraryFunction.test(diagnosticMessage);
     // Filenames can contain diagnostic prefixes and metadata labels.
     const separator = line.lastIndexOf(': ');
     const message = line.slice(separator + 2);
-    if (separator > 0 && (message === 'OK' || message.endsWith(' FOUND'))) {
+    const hasFileVerdict = message === 'OK' || message.endsWith(' FOUND');
+    if (hasFileVerdict && !isScannerMessage && separator > 0) {
       return { evidence: { line, message, outcome: this.classifyMessage(message) }, file: line.slice(0, separator) };
     }
     const text = line.trim();
@@ -299,10 +306,8 @@ export class ClamAvResults {
 
     // Inspect diagnostic prefixes before splitting paths: their messages can
     // themselves contain colons, filenames, or an ERROR suffix.
-    const diagnosticPrefixes = ['ERROR:', 'WARNING:', 'LibClamAV Error:', 'LibClamAV Warning:', 'LibClamAV debug:', 'LibClamAV info:'];
-    const diagnostic = diagnosticPrefixes.find(prefix => line.startsWith(prefix));
     if (diagnostic) {
-      const message = line.slice(diagnostic.length).trimStart();
+      const message = diagnosticMessage;
       const metadataWarnings = ['Failed to get local time for End Date.', 'Failed to get local time for Start Date.', 'Failed to set locale'];
       const isMetadataWarning = metadataWarnings.includes(message);
       if (diagnostic === 'LibClamAV debug:' || diagnostic === 'LibClamAV info:' || isMetadataWarning) {
@@ -310,8 +315,7 @@ export class ClamAvResults {
       }
       // Library functions and daemon connections can include colon-separated
       // details without naming a scanned file.
-      const isScannerDiagnostic = diagnostic.startsWith('LibClamAV ') || message.startsWith('Could not connect to clamd ')
-        || message.startsWith("Can't ") || this.isFileFailure(message);
+      const isScannerDiagnostic = diagnostic.startsWith('LibClamAV ') || isScannerMessage || this.isFileFailure(message);
       const fileResult = isScannerDiagnostic ? undefined : this.parseFileEvidence(message);
       if (fileResult?.evidence.outcome === 'not_reviewed') {
         return { ...fileResult, evidence: { ...fileResult.evidence, line } };

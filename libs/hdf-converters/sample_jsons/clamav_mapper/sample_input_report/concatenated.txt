@@ -163,6 +163,11 @@ action_setup: Failed to get realpath of /tmp/heimdall-no-quarantine-dir
 LibClamAV Error: cli_loaddbdir: No supported database files found in /tmp/empty-db
 ERROR: Can't open file or directory
 
+LibClamAV Error: cl_load: No such file or directory: OK
+ERROR: Can't get file status
+
+ERROR: Can't parse clamd configuration file missing: OK
+
 ----------- SCAN SUMMARY -----------
 Known viruses: 0
 Engine version: 1.5.4

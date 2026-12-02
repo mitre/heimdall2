@@ -73,6 +73,7 @@
             "",
             "",
             "",
+            "",
             "----------- SCAN SUMMARY -----------",
             "ERROR: Failed to get local time for Start Date.",
             "ERROR: Failed to get local time for End Date.",
@@ -1759,11 +1760,59 @@
             ]
           },
           "title": "SKIPPED - file was not scanned"
+        },
+        {
+          "code": "ERROR: cli_notes.txt: OK",
+          "id": "ERROR: cli_notes.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "passed",
+              "message": "OK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
+        },
+        {
+          "code": "LibClamAV Error: notes.txt: OK",
+          "id": "LibClamAV Error: notes.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "passed",
+              "message": "OK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "f6f25f25c83e9d7142777a519d230533bed65af9b04a23b7ae09a385c9e3bc8e",
+      "sha256": "cf2d9a2a67c7ac549bc7b450bb17ecbf5c6ef8a100f32093ab67eb114645b911",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",
