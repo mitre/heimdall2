@@ -207,6 +207,17 @@ Scanning outer-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 outer-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 outer-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip!...!(2)ZIP:pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 
+invoice: OK
+invoice FileHash: clean.txt: OK
+invoice FileHash: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+invoice FileType: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+LibClamAV info: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+LibClamAV debug: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+WARNING: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+ERROR: notes.txt: OK
+invoice: copied to 'notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+invoice (real path: 'notes'): notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258
 Engine version: 1.5.4

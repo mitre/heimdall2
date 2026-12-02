@@ -259,6 +259,12 @@ export class ClamAvResults {
   }
 
   private parseEvidence(line: string): { evidence: Evidence; file: string } {
+    // Filenames can contain diagnostic prefixes and metadata labels.
+    const separator = line.lastIndexOf(': ');
+    const message = line.slice(separator + 2);
+    if (separator > 0 && (message === 'OK' || message.endsWith(' FOUND'))) {
+      return { evidence: { line, message, outcome: this.classifyMessage(message) }, file: line.slice(0, separator) };
+    }
     const informationalPrefixes = [
       '*** Memory Scan:',
       '*** Scanning Programs in Computer Memory',
