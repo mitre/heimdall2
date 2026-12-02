@@ -1,0 +1,285 @@
+
+-------------------------------------------------------------------------------
+
+empty.txt: Empty file
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628258
+Engine version: 1.5.4
+Scanned directories: 0
+Scanned files: 0
+Infected files: 0
+Data scanned: 0 B
+Data read: 0 B (ratio 0.00:1)
+Time: 6.223 sec (0 m 6 s)
+Start Date: 2026:11:12 21:39:33
+End Date:   2026:11:12 21:39:39
+
+-------------------------------------------------------------------------------
+
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628258
+Engine version: 1.5.4
+Scanned directories: 0
+Scanned files: 1
+Infected files: 0
+Data scanned: 100 B
+Data read: 50 B (ratio 2.00:1)
+Time: 5.869 sec (0 m 5 s)
+Start Date: 2026:11:12 21:39:39
+End Date:   2026:11:12 21:39:45
+
+-------------------------------------------------------------------------------
+
+empty.txt: Access denied
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628258
+Engine version: 1.5.4
+Scanned directories: 0
+Scanned files: 0
+Infected files: 0
+Total errors: 1
+Data scanned: 0 B
+Data read: 50 B (ratio 0.00:1)
+Time: 5.709 sec (0 m 5 s)
+Start Date: 2026:11:12 21:39:45
+End Date:   2026:11:12 21:39:51
+
+-------------------------------------------------------------------------------
+
+ERROR: Can't open file or directory
+
+-------------------------------------------------------------------------------
+
+ERROR: Can't open file or directory
+
+----------- SCAN SUMMARY -----------
+Known viruses: 0
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 0
+Infected files: 0
+Data scanned: 0 B
+Data read: 0 B (ratio 0.00:1)
+Time: 0.055 sec (0 m 0 s)
+Start Date: 2026:12:01 21:52:06
+End Date:   2026:12:01 21:52:06
+
+-------------------------------------------------------------------------------
+
+traverse_to: Handle opened for 'input' directory.
+traverse_to: Handle opened for 'input' directory.
+traverse_to: Handle opened for 'archive name: part.zip' directory.
+Scanning archive name: part.zip
+Scanning archive name: part.zip!ZIP:empty.txt
+Scanning archive name: part.zip!ZIP:empty.txt
+Scanning archive name: part.zip!ZIP:clean.txt
+Scanning archive name: part.zip!ZIP:clean.txt
+Scanning archive name: part.zip!ZIP:pua-one.txt
+Scanning archive name: part.zip!ZIP:pua-one.txt
+archive name: part.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+archive name: part.zip!(1)ZIP:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+archive name: part.zip FileHash: e452349f5649e3b5914f8b0c9ae5486a1213abb763557099709dce258b94f34c (sha2-256)
+archive name: part.zip FileType: CL_TYPE_ZIP
+archive name: part.zip (real path: '/input/archive name: part.zip'): copied to '/input/quarantine/archive name: part.zip'
+traverse_to: Handle opened for 'input' directory.
+traverse_to: Handle opened for 'pua-one.txt' directory.
+Scanning pua-one.txt
+pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+pua-one.txt!(0): PUA.Test.HarmlessText.UNOFFICIAL FOUND
+pua-one.txt FileHash: 97bae84b8512eafaff69545073546e33aa94f4abc9ae749b1105130cb49ea599 (sha2-256)
+pua-one.txt FileType: CL_TYPE_TEXT_ASCII
+pua-one.txt (real path: '/input/pua-one.txt'): copied to '/input/quarantine/pua-one.txt'
+traverse_to: Handle opened for 'input' directory.
+traverse_to: Handle opened for 'empty.txt' directory.
+empty.txt: Empty file
+traverse_to: Handle opened for 'input' directory.
+traverse_to: Handle opened for 'clean.txt' directory.
+Scanning clean.txt
+clean.txt FileHash: 79554a6c066ab5b5500a4a788022d5f6d0a2d048dbcee7ef1cf490716c34271d (sha2-256)
+clean.txt FileType: CL_TYPE_TEXT_ASCII
+
+----------- SCAN SUMMARY -----------
+Known viruses: 2
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 3
+Infected files: 2
+Data scanned: 665 B
+Data read: 490 B (ratio 1.36:1)
+Time: 0.101 sec (0 m 0 s)
+Start Date: 2026:12:01 22:54:43
+End Date:   2026:12:01 22:54:43
+
+-------------------------------------------------------------------------------
+
+clean.zip FileHash: 506ee8d9a4af41453bf6ebb6dcd2a7eaa1931658df399e8262e660312c682969 (sha2-256)
+clean.zip FileType: CL_TYPE_ZIP
+
+----------- SCAN SUMMARY -----------
+Known viruses: 1
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 0
+Infected files: 0
+Total errors: 1
+Data scanned: 0 B
+Data read: 258 B (ratio 0.00:1)
+Time: 0.093 sec (0 m 0 s)
+Start Date: 2026:12:01 23:04:29
+End Date:   2026:12:01 23:04:30
+
+empty.txt: Empty file
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628258
+Engine version: 1.5.4
+Scanned directories: 0
+Scanned files: 0
+Infected files: 0
+Data scanned: 0 B
+Data read: 0 B (ratio 0.00:1)
+Time: 5.321 sec (0 m 5 s)
+Start Date: 2026:11:11 06:23:42
+End Date:   2026:11:11 06:23:47
+
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628258
+Engine version: 1.5.4
+Scanned directories: 1
+Scanned files: 0
+Infected files: 0
+Data scanned: 0 B
+Data read: 0 B (ratio 0.00:1)
+Time: 5.418 sec (0 m 5 s)
+Start Date: 2026:11:11 06:23:48
+End Date:   2026:11:11 06:23:53
+
+action_setup: Failed to get realpath of /tmp/heimdall-no-quarantine-dir
+
+LibClamAV Error: cli_loaddbdir: No supported database files found in /tmp/empty-db
+ERROR: Can't open file or directory
+
+----------- SCAN SUMMARY -----------
+Known viruses: 0
+Engine version: 1.5.4
+Scanned directories: 0
+Scanned files: 0
+Infected files: 0
+Data scanned: 0 B
+Data read: 0 B (ratio 0.00:1)
+Time: 0.060 sec (0 m 0 s)
+Start Date: 2026:11:17 06:32:32
+End Date:   2026:11:17 06:32:32
+
+ERROR: Could not connect to clamd on LocalSocket /tmp/heimdall-no-daemon.sock: No such file or directory
+
+----------- SCAN SUMMARY -----------
+Infected files: 0
+Total errors: 1
+Time: 0.001 sec (0 m 0 s)
+Start Date: 2026:12:01 21:13:36
+End Date:   2026:12:01 21:13:36
+
+LibClamAV Warning: load_oneyara: yara rule contains no supported strings, skipping YARA.HarmlessNoStrings
+/tmp/ordinary.txt: OK
+
+----------- SCAN SUMMARY -----------
+Known viruses: 1
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 1
+Infected files: 0
+Data scanned: 184 B
+Data read: 92 B (ratio 2.00:1)
+Time: 0.091 sec (0 m 0 s)
+Start Date: 2026:12:01 21:57:29
+End Date:   2026:12:01 21:57:29
+
+Failed to parse reply: "INSTREAM size limit exceeded. ERROR"
+
+----------- SCAN SUMMARY -----------
+Infected files: 0
+Total errors: 1
+Time: 0.017 sec (0 m 0 s)
+Start Date: 2026:12:01 21:57:29
+End Date:   2026:12:01 21:57:29
+
+INSTREAM size limit exceeded. ERROR
+Failed to parse reply: "INSTREAM size limit exceeded. ERROR"
+
+----------- SCAN SUMMARY -----------
+Infected files: 0
+Time: 0.001 sec (0 m 0 s)
+Start Date: 2026:12:01 21:58:28
+End Date:   2026:12:01 21:58:28
+
+ERROR: Can't access file /tmp/path-does-not-exist
+
+----------- SCAN SUMMARY -----------
+Infected files: 0
+Total errors: 1
+Time: 0.001 sec (0 m 0 s)
+Start Date: 2026:12:01 21:58:28
+End Date:   2026:12:01 21:58:28
+
+/tmp/ordinary.txt: no reply from clamd
+
+----------- SCAN SUMMARY -----------
+Infected files: 0
+Total errors: 1
+Time: 0.003 sec (0 m 0 s)
+Start Date: 2026:12:01 21:57:30
+End Date:   2026:12:01 21:57:30
+
+STDIN: noreply from clamd
+.
+----------- SCAN SUMMARY -----------
+Infected files: 0
+Time: 0.003 sec (0 m 0 s)
+Start Date: 2026:12:01 21:57:30
+End Date:   2026:12:01 21:57:30
+
+C:\scan folder\clean.txt: OK
+C:\scan folder\pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+----------- SCAN SUMMARY -----------
+Known viruses: 1
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 2
+Infected files: 1
+Data scanned: 190 B
+Data read: 95 B (ratio 2.00:1)
+Time: 0.089 sec (0 m 0 s)
+Start Date: 2026:12:01 21:49:24
+End Date:   2026:12:01 21:49:24
+
+-------------------------------------------------------------------------------
+
+/tmp/metadata.txt FileHash: 3af7c380e0635f1bacc3d846683266f6dbc21d5d8273404066f9e0006575b908 (sha2-256)
+/tmp/metadata.txt FileType: CL_TYPE_TEXT_ASCII
+
+----------- SCAN SUMMARY -----------
+Known viruses: 1
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 1
+Infected files: 0
+Data scanned: 106 B
+Data read: 53 B (ratio 2.00:1)
+Time: 0.091 sec (0 m 0 s)
+Start Date: 2026:12:02 04:22:04
+End Date:   2026:12:02 04:22:05
+
+-------------------------------------------------------------------------------
+
+/tmp/metadata.txt FileHash: 3af7c380e0635f1bacc3d846683266f6dbc21d5d8273404066f9e0006575b908 (sha2-256)
+/tmp/metadata.txt FileType: CL_TYPE_TEXT_ASCII
+
+-------------------------------------------------------------------------------
+
+action_setup: Failed to get realpath of /tmp/nonexistent-quarantine
