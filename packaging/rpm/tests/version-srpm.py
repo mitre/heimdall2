@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory(prefix='heimdall-version-srpm-') as temp:
             app_dir.mkdir(parents=True)
             (app_dir / 'package.json').write_text(json.dumps({'version': version}))
         # Network/toolchain acquisition has its own tests; stage the real spec/sources.
-        run('make', '-C', str(packaging), '-o', 'heimdall-cli', '-o', 'man', '-o', 'runtimes',
+        run('make', '-C', str(packaging), '-o', 'heimdall-ctl', '-o', 'man', '-o', 'runtimes',
             'stage', 'TOPDIR=' + str(staged), 'HEIMDALL_RELEASE=0.7.integration')
         spec = staged / 'SPECS/heimdall-server.spec'
         for value in re.findall(r'^Source\d+:\s+(\S+)', spec.read_text(), re.MULTILINE):
@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory(prefix='heimdall-version-srpm-') as temp:
         rebuilt_spec = rebuilt / 'SPECS/heimdall-server.spec'
         assert run('rpmspec', '-q', '--srpm', '--qf', '%{VERSION} %{RELEASE}',
                    '--define', 'dist .el8', str(rebuilt_spec)) == expected
-        # CI reuses the EL8 rebuild as the older release for upgrade acceptance.
+        # Local upgrade tests can rebuild a preceding release from the same SRPM.
         assert run('rpmspec', '-q', '--srpm', '--qf', '%{VERSION} %{RELEASE}',
                    '--define', 'dist .el8', '--define', 'heimdall_release 0.3.integration',
                    str(rebuilt_spec)) == version + ' 0.3.integration.el8'

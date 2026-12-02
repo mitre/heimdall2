@@ -223,7 +223,7 @@ fi
 rpm -qf /usr/bin/yarn >/dev/null
 
 # ---------------------------------------------------------------------------
-# Step 5/5: Go (required for building heimdall-cli)
+# Step 5/5: Go (required for building heimdall-ctl)
 # ---------------------------------------------------------------------------
 # Distro Go packages are typically too old (1.20-1.21). We install the
 # official Go tarball from go.dev which works on all EL variants.
@@ -257,7 +257,7 @@ echo "   make -C packaging/rpm rpm"
 echo ""
 echo " Or step by step:"
 echo "   make -C packaging/rpm sources          # Archive current source"
-echo "   make -C packaging/rpm heimdall-cli     # Build Go CLI binary"
+echo "   make -C packaging/rpm heimdall-ctl     # Build Go CLI binary"
 echo "   make -C packaging/rpm man              # Generate man pages"
 echo "   make -C packaging/rpm stage            # Stage all files for rpmbuild"
 echo "   make -C packaging/rpm rpm              # Run rpmbuild"

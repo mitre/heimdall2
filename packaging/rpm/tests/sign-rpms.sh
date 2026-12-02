@@ -55,7 +55,7 @@ image="heimdall-integration-test:${platform##*/}"
 build_args=(--platform "$platform")
 if [[ -n ${RPM_TEST_CA:-} ]]; then build_args+=(--secret "id=corp_ca,src=$RPM_TEST_CA"); fi
 docker build "${build_args[@]}" \
-  -f packaging/rpm/Dockerfile.ol8 --target test-host -t "$image" .
+  -f packaging/rpm/Dockerfile --target test-host -t "$image" .
 signer=''
 cleanup() {
   result=$?

@@ -12,7 +12,7 @@ addFilter(r"hardcoded-library-path in %\{_prefix\}/lib/firewalld/services")
 
 # Go executables are deliberately static; PostgreSQL libraries are private and
 # resolved through their RPATH, not registered in the system ldconfig cache.
-addFilter(r"statically-linked-binary /(?:usr/bin/heimdall-cli|usr/libexec/heimdall-server/runtime/caddy/caddy)$")
+addFilter(r"statically-linked-binary /(?:usr/bin/heimdall-ctl|usr/libexec/heimdall-server/runtime/caddy/caddy)$")
 addFilter(r"post(?:in|un)-without-ldconfig /usr/libexec/heimdall-server/runtime/postgresql/lib/lib(?:ecpg(?:_compat)?|pgtypes|pq|icu(?:data|i18n|uc))\.so\.[0-9.]+$")
 # DT_RPATH also resolves the private ICU libraries' indirect dependencies.
 addFilter(r"binary-or-shlib-defines-rpath /usr/libexec/heimdall-server/runtime/postgresql/(?:bin|lib)/[a-zA-Z0-9_.]+ \['/usr/libexec/heimdall-server/runtime/postgresql/lib'\]$")
@@ -47,4 +47,4 @@ addFilter(r"non-executable-script /usr/share/heimdall-server/apps/backend/node_m
 # Keep individual files-duplicate warnings; exempt only the binary's total.
 addFilter(r"^heimdall-server\.(?:aarch64|x86_64): E: files-duplicated-waste [0-9]+$")
 # Intentional command and path tokens in the package description.
-addFilter(r"spelling-error .*%description -l en_US (?:sudo|cli|usr) -> ")
+addFilter(r"spelling-error .*%description -l en_US (?:sudo|ctl|usr) -> ")

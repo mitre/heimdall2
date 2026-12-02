@@ -13,15 +13,15 @@ import tempfile
 with tempfile.TemporaryDirectory(prefix='heimdall-wrapper-') as directory:
     directory = Path(directory)
     log = directory / 'argv.json'
-    cli = directory / 'heimdall-cli'
+    cli = directory / 'heimdall-ctl'
     cli.write_text('#!' + sys.executable + '\nimport json,os,sys\n'
                    'open(os.environ["WRAPPER_ARGV"],"w").write(json.dumps(sys.argv[1:]))\n'
                    'sys.exit(int(os.environ.get("WRAPPER_EXIT", "0")))\n')
     cli.chmod(0o755)
     wrapper = directory / 'setup.sh'
     source = Path(sys.argv[1]).read_text()
-    assert '/usr/bin/heimdall-cli' in source, 'setup must delegate to the packaged CLI'
-    wrapper.write_text(source.replace('/usr/bin/heimdall-cli', str(cli)))
+    assert '/usr/bin/heimdall-ctl' in source, 'setup must delegate to the packaged CLI'
+    wrapper.write_text(source.replace('/usr/bin/heimdall-ctl', str(cli)))
     env = dict(os.environ, WRAPPER_ARGV=str(log), WRAPPER_EXIT='37')
     args = ['--non-interactive', '--db-password', 'spaces $dollar ; literal', '--skip-db']
     result = subprocess.run(['bash', str(wrapper), *args], env=env, input=b'',

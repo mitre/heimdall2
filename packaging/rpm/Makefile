@@ -18,7 +18,7 @@ check-source: check-version
 GOARCH   ?= $(shell go env GOARCH)
 RPM_ARCH ?= $(shell rpm --eval '%{_arch}')
 
-.PHONY: srpm rpm rpm-install rpm-package clean lint lint-rpm check-version check-source sources cli-build-src heimdall-cli man runtimes render-spec stage deps check-upstream
+.PHONY: srpm rpm rpm-install rpm-package clean lint lint-rpm check-version check-source sources cli-build-src heimdall-ctl man runtimes render-spec stage deps check-upstream
 
 # Upstream repo for `make check-upstream` (override for forks/mirrors).
 UPSTREAM_REPO ?= mitre/heimdall2
@@ -54,23 +54,24 @@ else
 	  > "$(TOPDIR)/SOURCES/heimdall2-$(VERSION).tar.gz"
 endif
 
-override CLI_BUILD_DIR := $(TOPDIR)/heimdall-cli-build
+override CLI_BUILD_DIR := $(TOPDIR)/heimdall-ctl-build
 
 cli-build-src: sources
 	rm -rf "$(CLI_BUILD_DIR)"
 	mkdir -p "$(CLI_BUILD_DIR)"
 	tar -xzf "$(TOPDIR)/SOURCES/heimdall2-$(VERSION).tar.gz" \
 	  -C "$(CLI_BUILD_DIR)" --strip-components=3 \
-	  "heimdall2-$(VERSION)/apps/heimdall-cli"
+	  "heimdall2-$(VERSION)/apps/heimdall-ctl"
 	test -s "$(CLI_BUILD_DIR)/go.mod"
-	test -s "$(CLI_BUILD_DIR)/VERSION"
+	tar -xzOf "$(TOPDIR)/SOURCES/heimdall2-$(VERSION).tar.gz" \
+	  "heimdall2-$(VERSION)/VERSION" > "$(CLI_BUILD_DIR)/VERSION"
 
 # Build Source15 from the CLI module in the server source archive.
-heimdall-cli: cli-build-src
+heimdall-ctl: cli-build-src
 	@mkdir -p "$(TOPDIR)/SOURCES"
 	@set -eu; \
 	output=$$(cd "$(TOPDIR)/SOURCES" && pwd); \
-	rm -f "$$output/heimdall-cli"; \
+	rm -f "$$output/heimdall-ctl"; \
 	if [ "$(SOURCE_MODE)" = workspace ]; then \
 	  digest=$$(python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' \
 	    "$$output/heimdall2-$(VERSION).tar.gz"); \
@@ -79,22 +80,22 @@ heimdall-cli: cli-build-src
 	  commit=$$(git -C ../.. rev-parse HEAD); \
 	  date=$$(git -C ../.. show -s --format=%cI HEAD); \
 	fi; \
-	$(MAKE) -C "$(CLI_BUILD_DIR)" build GOOS=linux GOARCH="$(GOARCH)" \
-	  OUTPUT="$$output/heimdall-cli" COMMIT="$$commit" DATE="$$date"
+	$(MAKE) -C "$(CLI_BUILD_DIR)" build VERSION_FILE=VERSION GOOS=linux GOARCH="$(GOARCH)" \
+	  OUTPUT="$$output/heimdall-ctl" COMMIT="$$commit" DATE="$$date"
 
 # Generate man pages from the CLI command tree.
 # Generated from the same extracted source as the binary, so the pages can never
 # drift from the commands they document.
 man: cli-build-src
 	rm -rf "$(TOPDIR)/cli-man"
-	rm -f "$(TOPDIR)/SOURCES/heimdall-cli-man.tar.gz"
+	rm -f "$(TOPDIR)/SOURCES/heimdall-ctl-man.tar.gz"
 	mkdir -p "$(TOPDIR)/cli-man/man1" "$(TOPDIR)/SOURCES"
 	output=$$(cd "$(TOPDIR)/cli-man/man1" && pwd) && \
 	cd "$(CLI_BUILD_DIR)" && GOOS=$$(go env GOHOSTOS) GOARCH=$$(go env GOHOSTARCH) \
 	  go run -mod=readonly ./cmd/gen-manpages "$$output"
-	test -s "$(TOPDIR)/cli-man/man1/heimdall-cli.1"
-	test -s "$(TOPDIR)/cli-man/man1/heimdall-cli-setup.1"
-	tar -C "$(TOPDIR)/cli-man" -czf "$(TOPDIR)/SOURCES/heimdall-cli-man.tar.gz" man1
+	test -s "$(TOPDIR)/cli-man/man1/heimdall-ctl.1"
+	test -s "$(TOPDIR)/cli-man/man1/heimdall-ctl-setup.1"
+	tar -C "$(TOPDIR)/cli-man" -czf "$(TOPDIR)/SOURCES/heimdall-ctl-man.tar.gz" man1
 
 # Install build dependencies (delegates to setup script).
 deps:
@@ -113,11 +114,11 @@ render-spec: check-source
 
 # Stage all source files into rpmbuild tree (Sources 0-30).
 # Single source of truth for which files go into the RPM.
-stage: check-source sources heimdall-cli man runtimes render-spec
+stage: check-source sources heimdall-ctl man runtimes render-spec
 	@mkdir -p "$(TOPDIR)/BUILD" "$(TOPDIR)/RPMS" "$(TOPDIR)/SRPMS"
 	@# Source 9-11: SELinux policy
 	cp selinux/* "$(TOPDIR)/SOURCES/"
-	@# (fapolicyd helper script retired — handled by `heimdall-cli fapolicyd`)
+	@# (fapolicyd helper script retired — handled by `heimdall-ctl fapolicyd`)
 	@# Source 13: firewalld service definition
 	cp firewalld/* "$(TOPDIR)/SOURCES/"
 	@# Sources 1-8, 14, 16-19: service, config, scripts

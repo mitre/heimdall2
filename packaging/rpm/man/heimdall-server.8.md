@@ -28,12 +28,12 @@ Installing the RPM does not initialize the database or start services. For a new
 installation using the defaults, run:
 
 ```bash
-sudo heimdall-cli setup --interactive
+sudo heimdall-ctl setup --interactive
 ```
 
 The defaults are private PostgreSQL
 on **127.0.0.1:55432**, Nginx on HTTPS port **443**, a self-signed certificate valid
-for **7 days**, backend port **3000**, and administrator email
+for **365 days**, backend port **3000**, and administrator email
 **admin@heimdall.local**. Leave the database password blank to generate one;
 this is separate from the web login password. If setup reports a listener or
 SELinux conflict on 3000, choose an available backend port such as **3005** when
@@ -46,12 +46,12 @@ such as **https://heimdall.example.com**, during setup.
 Wait for setup to finish successfully, then validate the installation and obtain
 your web login password. If you changed the admin email, replace
 **admin@heimdall.local** below; check it with
-**sudo heimdall-cli config get ADMIN_EMAIL** if needed.
+**sudo heimdall-ctl config get ADMIN_EMAIL** if needed.
 
 ```bash
-sudo heimdall-cli validate
-sudo heimdall-cli status
-sudo heimdall-cli reset-password admin@heimdall.local
+sudo heimdall-ctl validate
+sudo heimdall-ctl status
+sudo heimdall-ctl reset-password admin@heimdall.local
 ```
 
 Setup does not display the seeded administrator password. **reset-password**
@@ -63,7 +63,7 @@ at **/etc/heimdall-server/nginx/certs/server.crt**. Never distribute server.key.
 
 Configuration and generated database credentials are stored in
 **/etc/heimdall-server/backend.env** (root:heimdall, mode 0640); setup does not
-print those secrets. For failures, run **sudo heimdall-cli logs --lines 100**.
+print those secrets. For failures, run **sudo heimdall-ctl logs --lines 100**.
 The full installation guide is **/usr/share/doc/heimdall-server/INSTALL.md**.
 
 The RPM includes private Node.js, PostgreSQL, Caddy and Nginx runtimes. Setup asks
@@ -82,15 +82,15 @@ setup afterward to apply topology changes. Changing databases does not copy data
 Bundled Caddy supports **--tls-mode acme|internal|custom**. Custom mode also takes
 **--tls-cert** and **--tls-key**. External proxies forward to the configured
 application port. A port conflict returns an error without stopping its owner.
-See **heimdall-cli-setup**(1) for all options.
+See **heimdall-ctl-setup**(1) for all options.
 
 ## UPGRADES AND RECOVERY
 
 ```bash
-sudo heimdall-cli backup
+sudo heimdall-ctl backup
 sudo dnf upgrade ./heimdall-server-*.rpm
-sudo heimdall-cli setup --non-interactive
-sudo heimdall-cli status
+sudo heimdall-ctl setup --non-interactive
+sudo heimdall-ctl status
 ```
 
 Select exactly one upgrade RPM. The transaction requires a successful backup for
@@ -111,7 +111,7 @@ configuration saved by RPM as .rpmsave.
 The **heimdall-server** binary itself takes no command-line options. All
 runtime behavior is controlled through environment variables loaded from
 the configuration files listed below. Service management is performed
-exclusively through **systemctl**(1) or **heimdall-cli**(1).
+exclusively through **systemctl**(1) or **heimdall-ctl**(1).
 
 ## SERVICE MANAGEMENT
 
@@ -148,10 +148,10 @@ sudo journalctl -u heimdall-server -f
 Or use the admin CLI for service control:
 
 ```bash
-sudo heimdall-cli start
-sudo heimdall-cli stop
-sudo heimdall-cli restart
-sudo heimdall-cli status
+sudo heimdall-ctl start
+sudo heimdall-ctl stop
+sudo heimdall-ctl restart
+sudo heimdall-ctl status
 ```
 
 ## FILES
@@ -180,7 +180,7 @@ sudo heimdall-cli status
 :   Application files including the compiled Node.js backend, frontend
     assets, database migrations, seeders, and vendored node_modules.
 
-**/usr/bin/heimdall-cli**
+**/usr/bin/heimdall-ctl**
 
 :   Administrative CLI tool for setup, status, configuration, backup,
     restore, password reset, diagnostics, and service control. Go binary; its administrative commands use the packaged runtime clients.
@@ -298,11 +298,11 @@ privileged-port capabilities.
 Automated setup can set the backend port explicitly:
 
 ```bash
-sudo heimdall-cli setup --non-interactive --port 3000
+sudo heimdall-ctl setup --non-interactive --port 3000
 ```
 
 Reruns and upgrades preserve the selected port. Nginx uses public HTTPS port 443;
-Caddy uses its configured public HTTPS endpoint. Use **heimdall-cli set-port** to
+Caddy uses its configured public HTTPS endpoint. Use **heimdall-ctl set-port** to
 change the backend port on a running installation while preserving that public
 endpoint.
 
@@ -315,7 +315,7 @@ getsebool heimdall_server_connect_postgresql
 ### fapolicyd
 
 The RPM registers all bundled native binaries with the fapolicyd trust
-database at install time via **heimdall-cli fapolicyd**.
+database at install time via **heimdall-ctl fapolicyd**.
 Entries are automatically removed on uninstall.
 
 Policy compilation and privileged container tests do not establish enforcing
@@ -342,7 +342,7 @@ in the configuration file.
 
 ## SEE ALSO
 
-**heimdall-cli**(1), **heimdall-server-backend.env**(5),
+**heimdall-ctl**(1), **heimdall-server-backend.env**(5),
 **heimdall-server-sysconfig**(5), **systemctl**(1), **journalctl**(1),
 **semanage**(8)
 

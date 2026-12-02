@@ -26,12 +26,12 @@ SQL
   exit "$result"
 }
 trap restore_hash EXIT
-if heimdall-cli reset-password missing-reset-user@example.invalid </dev/null >"$scratch/missing.log" 2>&1; then exit 1; fi
+if heimdall-ctl reset-password missing-reset-user@example.invalid </dev/null >"$scratch/missing.log" 2>&1; then exit 1; fi
 if grep -q 'New password:' "$scratch/missing.log"; then exit 1; fi
-if PGOPTIONS='-c default_transaction_read_only=on' heimdall-cli reset-password "$email" </dev/null >"$scratch/readonly.log" 2>&1; then exit 1; fi
+if PGOPTIONS='-c default_transaction_read_only=on' heimdall-ctl reset-password "$email" </dev/null >"$scratch/readonly.log" 2>&1; then exit 1; fi
 if grep -q 'New password:' "$scratch/readonly.log"; then exit 1; fi
 [[ $(query "SELECT \"encryptedPassword\" FROM \"Users\" WHERE email='$email'") == "$before" ]]
-heimdall-cli reset-password "$email" --password 'aB1!cD2@eF3#gH4$' </dev/null >"$scratch/reset.log" 2>&1
+heimdall-ctl reset-password "$email" --password 'aB1!cD2@eF3#gH4$' </dev/null >"$scratch/reset.log" 2>&1
 [[ $(query "SELECT \"encryptedPassword\" FROM \"Users\" WHERE email='$email'") != "$before" ]]
 [[ $(query "SELECT (NOT \"forcePasswordChange\" AND \"passwordChangedAt\" IS NOT NULL AND \"updatedAt\" IS NOT NULL) FROM \"Users\" WHERE email='$email'") == t ]]
 [[ $(query "SELECT md5(COALESCE(string_agg(\"encryptedPassword\", ',' ORDER BY id), '')) FROM \"Users\" WHERE email <> '$email'") == "$others" ]]

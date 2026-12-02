@@ -2,7 +2,7 @@
 
 ```sh
 sudo dnf install ./heimdall-server-*.rpm
-sudo heimdall-cli setup --interactive
+sudo heimdall-ctl setup --interactive
 ```
 
 Select one RPM matching the host's EL major and architecture. The RPM contains
@@ -38,12 +38,12 @@ Heimdall does not initialize or manage an external server or proxy.
 
 ```sh
 # Bundled database; HTTPS terminated by an existing proxy.
-sudo heimdall-cli setup --non-interactive \
+sudo heimdall-ctl setup --non-interactive \
   --database-mode bundled --proxy-mode external \
   --external-url https://heimdall.example.com
 
 # Both services are external. Use disposable/example credentials only as shown.
-sudo heimdall-cli setup --non-interactive \
+sudo heimdall-ctl setup --non-interactive \
   --database-mode external --proxy-mode external \
   --db-host db.example.com --db-port 5432 --db-user heimdall \
   --db-password '<database-password>' --db-name heimdall-server-production \
@@ -126,7 +126,7 @@ To build the current files using Docker:
 
 ```sh
 for release in 0.3.integration 0.4.integration; do
-  docker build --platform linux/arm64 -f packaging/rpm/Dockerfile.ol8 \
+  docker build --platform linux/arm64 -f packaging/rpm/Dockerfile \
     --build-arg BASE_IMAGE=rockylinux/rockylinux:8 \
     --build-arg "HEIMDALL_RELEASE=$release" --target artifacts \
     --output "type=local,dest=packaging/rpm/dist/bundled-arm64/$release" .
@@ -165,7 +165,7 @@ make -C packaging/rpm rpm TOPDIR="$HOME/rpmbuild-heimdall" \
   HEIMDALL_RELEASE=0.3.integration
 ```
 
-For `Dockerfile.ol8`, pass `--build-arg QEMU_GUEST_BASE=0x800000000000` to
+For `Dockerfile`, pass `--build-arg QEMU_GUEST_BASE=0x800000000000` to
 `docker build`. Native builds do not need this workaround. Keep dependency
 install scripts enabled; they also compile the application's native addons.
 
@@ -189,14 +189,15 @@ disable certificate verification. Curl, DNF, Git, Go and Python use the system
 trust store by default on these hosts. The RPM build already configures Node/Yarn
 to use this bundle through `NODE_EXTRA_CA_CERTS`.
 
-For builds using `Dockerfile.ol8`, add the existing secret option to your
+For builds using `Dockerfile`, add the existing secret option to your
 `docker build` command instead:
 
 ```sh
---secret id=corp_ca,src=/path/to/organization-ca.crt
+--secret id=corp_ca,src=/path/to/organization-ca.crt --no-cache-filter trusted-base
 ```
 
-The Dockerfile installs the CA before downloading dependencies. Trust configured
+Rebuild the `trusted-base` stage when adding or rotating the CA because BuildKit
+reuses cached layers across changes to a build secret. Trust configured
 on the Docker host does not automatically carry into the build container. This
 resolves trust for the supplied CA; unrelated self-signed certificates still fail
 verification. See [Red Hat's shared system certificate documentation](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/pdf/securing_networks/securing-networks.pdf).
@@ -218,10 +219,10 @@ verification. See [Red Hat's shared system certificate documentation](https://do
 - For an explicit build from Git, `SOURCE_MODE=head` archives clean committed
   inputs. `SOURCE_MODE=release` additionally requires HEAD at the version tag.
   CI selects these stricter modes explicitly.
-- The CLI and its manuals are built from `apps/heimdall-cli` extracted from the
-  server's Source0 archive into `TOPDIR/heimdall-cli-build`. No separate CLI
-  repository is fetched or patched. `apps/heimdall-cli/VERSION` governs the CLI
-  version independently of the server package version.
+- The CLI and its manuals are built from `apps/heimdall-ctl` extracted from the
+  server's Source0 archive into `TOPDIR/heimdall-ctl-build`. No separate CLI
+  repository is fetched or patched. Both the CLI and the server package use the root
+  `VERSION` from that archive.
 - CLI provenance in workspace mode is `source.<SHA-256 of Source0>` with build
   date `unknown`. HEAD and server release modes record the full Heimdall commit
   and its commit date; server release mode requires the root `vX.Y.Z` tag.
@@ -255,13 +256,22 @@ release for local upgrade fixtures.
 
 ## CI artifacts and test signatures
 
-The Build RPM workflow defines native builds for Rocky Linux 8, 9 and 10 on
-x86_64 and aarch64, using `rockylinux/rockylinux:{8,9,10}`. Its only uploaded
-artifacts are the six
-`heimdall-server-rpm-bundle-{el8,el9,el10}-{x86_64,aarch64}` combinations. The name
-identifies the product, RPM bundle, target EL major and CPU architecture. Each has
-build, signed-install and systemd lifecycle checks; there are no dedicated
-Oracle Linux jobs. Test diagnostics are recorded in workflow logs.
+On pull requests and pushes to master, the Build RPM workflow runs for changes
+to packaging, dependency manifests, and build configuration. Published Heimdall
+releases also build the tagged sources. CI uses `0.<run number>.integration` as
+the RPM release. Set `rpm_revision` when dispatching the workflow to choose the
+positive integer in the middle. For an upgrade test within the same Heimdall
+version, give the newer candidate a higher revision.
+
+Each native Ubuntu runner builds and tests in Rocky Linux 8, 9, or 10 to use
+that target's DNF packages, RPM macros and system libraries. The build job
+installs dependencies directly in the Rocky job container. The lifecycle job
+starts a separate systemd container so it can disconnect the network and
+restart services while the runner continues checking their state.
+
+Each EL major and architecture produces one
+`heimdall-server-rpm-bundle-{el8,el9,el10}-{x86_64,aarch64}` artifact.
+The workflow logs contain the signed-install and lifecycle check results.
 Each installable artifact contains:
 
 - `RPMS/<arch>/`: signed binary RPM.
@@ -293,19 +303,14 @@ sha256sum --check SHA256SUMS
 sudo rpm --import RPM-TEST-GPG-KEY
 sudo dnf install --setopt=localpkg_gpgcheck=1 \
   ./RPMS/*/heimdall-server-*.rpm
-sudo heimdall-cli setup --interactive
+sudo heimdall-ctl setup --interactive
 ```
 
-Use a fresh directory and a public key from that same trusted run. Artifact
-retention is seven days. These keys are not durable distribution signatures;
-production signing and repository hosting remain release work. Publication
-rejects integration RPMs and selects canonical Rocky builds, keeping artifacts
-separate during verification so architecture-specific manifests and signing
-keys cannot overwrite each other.
-
-Releases publish individual binary and source RPMs, public signing keys, runtime
-manifests and checksums. Installations and upgrades resolve OS dependencies
-through the host's configured approved source.
+Use a fresh directory and the public key from the same trusted run. Artifacts
+are retained for seven days. Each build, including those from a published
+release, uses a disposable signing key for acceptance tests.
+Publishing RPMs as production release assets requires a durable signing key
+and a trusted distribution channel for its public key.
 
 ### DNF and systemd acceptance
 
@@ -354,10 +359,10 @@ against `RPM_TEST_GPG_KEY` as well.
 ## Upgrading and recovery
 
 ```sh
-sudo heimdall-cli backup
+sudo heimdall-ctl backup
 sudo dnf upgrade ./heimdall-server-*.rpm
-sudo heimdall-cli setup --non-interactive
-sudo heimdall-cli status
+sudo heimdall-ctl setup --non-interactive
+sudo heimdall-ctl status
 ```
 
 Verify the backup first and select exactly one upgrade RPM. The transaction

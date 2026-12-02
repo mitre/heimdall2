@@ -56,7 +56,7 @@ NGINX
     for proxy_mode in bundled nginx; do
       tls_mode=internal
       if [[ $proxy_mode == nginx ]]; then tls_mode=self-signed; fi
-      if heimdall-cli setup --non-interactive --proxy-mode "$proxy_mode" --tls-mode "$tls_mode" \
+      if heimdall-ctl setup --non-interactive --proxy-mode "$proxy_mode" --tls-mode "$tls_mode" \
         > /tmp/rpm-occupied443.log 2>&1; then
         echo "$proxy_mode unexpectedly accepted occupied port 443." >&2
         exit 1
@@ -71,7 +71,7 @@ NGINX
     sed -i 's/listen 443 ssl/listen 8443 ssl/' /etc/nginx/nginx.conf
     systemctl restart nginx
     fingerprint > /tmp/rpm-system-before
-    heimdall-cli setup --non-interactive --database-mode bundled --proxy-mode bundled \
+    heimdall-ctl setup --non-interactive --database-mode bundled --proxy-mode bundled \
       --db-host 127.0.0.1 --db-port 55432 --db-user heimdall \
       --db-password Rpm-Bundled-Fixture-2026 --tls-mode internal \
       --external-url https://heimdall.example.test
@@ -90,24 +90,24 @@ NGINX
     bash /tmp/rpm-tests/application-ready.sh https://heimdall.example.test \
       --cacert "${roots[0]}" --resolve heimdall.example.test:443:127.0.0.1
     # Switching owned proxies must leave the system Nginx service untouched.
-    heimdall-cli setup --non-interactive --proxy-mode nginx --tls-mode self-signed
+    heimdall-ctl setup --non-interactive --proxy-mode nginx --tls-mode self-signed
     systemctl is-active --quiet heimdall-nginx
     if systemctl is-active --quiet heimdall-caddy; then exit 1; fi
     nginx_cert=/etc/heimdall-server/nginx/certs/server.crt
     sha256sum "$nginx_cert" /etc/heimdall-server/nginx/certs/server.key > /tmp/rpm-coexist-nginx.sha256
     bash /tmp/rpm-tests/application-ready.sh https://heimdall.example.test \
       --cacert "$nginx_cert" --resolve heimdall.example.test:443:127.0.0.1
-    heimdall-cli set-port 3456
+    heimdall-ctl set-port 3456
     bash /tmp/rpm-tests/application-ready.sh https://heimdall.example.test \
       --cacert "$nginx_cert" --resolve heimdall.example.test:443:127.0.0.1
-    heimdall-cli set-port 3000
-    heimdall-cli setup --non-interactive --proxy-mode bundled --tls-mode internal
+    heimdall-ctl set-port 3000
+    heimdall-ctl setup --non-interactive --proxy-mode bundled --tls-mode internal
     if systemctl is-active --quiet heimdall-nginx; then exit 1; fi
     sha256sum --check /tmp/rpm-coexist-ca.sha256 /tmp/rpm-coexist-nginx.sha256
     fingerprint > /tmp/rpm-system-after
     cmp /tmp/rpm-system-before /tmp/rpm-system-after
     # Each replacement is validated before the owned service is stopped.
-    heimdall-cli setup --non-interactive --database-mode external --proxy-mode external \
+    heimdall-ctl setup --non-interactive --database-mode external --proxy-mode external \
       --db-host 127.0.0.1 --db-port 5432 --db-user "$RPM_TEST_DB_USER" \
       --db-password "$RPM_TEST_DB_PASSWORD" --db-name "$RPM_TEST_DB_NAME" \
       --external-url https://heimdall.example.test:8443
@@ -117,7 +117,7 @@ NGINX
     sha256sum --check /tmp/rpm-coexist-ca.sha256
     bash /tmp/rpm-tests/application-ready.sh https://heimdall.example.test:8443 \
       --cacert "$RPM_TEST_PROXY_CA" --resolve heimdall.example.test:8443:127.0.0.1
-    heimdall-cli setup --non-interactive --database-mode bundled --proxy-mode bundled \
+    heimdall-ctl setup --non-interactive --database-mode bundled --proxy-mode bundled \
       --db-host 127.0.0.1 --db-port 55432 --db-user heimdall \
       --db-password Rpm-Bundled-Fixture-2026 --tls-mode internal \
       --external-url https://heimdall.example.test

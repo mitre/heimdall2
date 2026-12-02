@@ -155,7 +155,7 @@ Protect the file and apply it without prompts:
 ```sh
 sudo chown root:heimdall /etc/heimdall-server/backend.env
 sudo chmod 0640 /etc/heimdall-server/backend.env
-sudo heimdall-cli setup --non-interactive
+sudo heimdall-ctl setup --non-interactive
 ```
 
 Creating the file alone does not initialize the database or start services.
@@ -167,7 +167,7 @@ After setup, follow the validation and password-reset steps in
 1. Configure and start the app:
 
    ```sh
-   sudo heimdall-cli setup --interactive
+   sudo heimdall-ctl setup --interactive
    ```
 
    Defaults use private PostgreSQL on `127.0.0.1:55432` and Nginx with
@@ -178,13 +178,13 @@ After setup, follow the validation and password-reset steps in
 2. After setup succeeds, verify the app and generate your web login password:
 
    ```sh
-   sudo heimdall-cli validate
-   sudo heimdall-cli status
-   sudo heimdall-cli reset-password admin@heimdall.local
+   sudo heimdall-ctl validate
+   sudo heimdall-ctl status
+   sudo heimdall-ctl reset-password admin@heimdall.local
    ```
 
    Use your chosen admin email if different; check it with
-   `sudo heimdall-cli config get ADMIN_EMAIL` if needed. Setup does not display
+   `sudo heimdall-ctl config get ADMIN_EMAIL` if needed. Setup does not display
    the seeded administrator password. Save the replacement shown by
    `reset-password`; it is displayed once and is separate from `DATABASE_PASSWORD`.
 
@@ -201,9 +201,9 @@ see [Verify and operate](#verify-and-operate).
 
 | Command                                     | Behavior                                                       |
 | ------------------------------------------- | -------------------------------------------------------------- |
-| `sudo heimdall-cli setup --interactive`     | Ask for configuration values in the wizard.                    |
-| `sudo heimdall-cli setup --non-interactive` | Use saved values, explicit flags and defaults without prompts. |
-| `sudo heimdall-cli setup`                   | Same behavior as non-interactive setup.                        |
+| `sudo heimdall-ctl setup --interactive`     | Ask for configuration values in the wizard.                    |
+| `sudo heimdall-ctl setup --non-interactive` | Use saved values, explicit flags and defaults without prompts. |
+| `sudo heimdall-ctl setup`                   | Same behavior as non-interactive setup.                        |
 
 All three perform full setup: generate missing secrets, check the database,
 run migrations/seeding, configure TLS and host security, and enable/start the
@@ -220,7 +220,7 @@ Database and proxy ownership are independent:
 For a new installation without prompts:
 
 ```sh
-sudo heimdall-cli setup --non-interactive \
+sudo heimdall-ctl setup --non-interactive \
   --database-mode bundled --proxy-mode nginx --tls-mode self-signed \
   --external-url https://heimdall.example.com
 ```
@@ -244,12 +244,12 @@ skip work for that invocation without changing saved ownership.
 
 ## Verify and operate
 
-The CLI runs individual commands. `heimdall-cli --help` lists them without
+The CLI runs individual commands. `heimdall-ctl --help` lists them without
 opening setup; the wizard requires `setup --interactive`.
 
 ```sh
-sudo heimdall-cli validate
-sudo heimdall-cli status
+sudo heimdall-ctl validate
+sudo heimdall-ctl status
 sudo systemctl status heimdall-server --no-pager
 curl -fsS --retry 30 --retry-connrefused --retry-delay 1 \
   --retry-max-time 60 --max-time 5 http://localhost:3000/server
@@ -265,8 +265,8 @@ For administrator access, follow the steps in [Setup](#setup).
 After initial setup, start a stopped application without the wizard:
 
 ```sh
-sudo heimdall-cli start
-sudo heimdall-cli status
+sudo heimdall-ctl start
+sudo heimdall-ctl status
 ```
 
 `start` is equivalent to `sudo systemctl start heimdall-server`; it does not run
@@ -276,8 +276,8 @@ example with `sudo systemctl start heimdall-nginx`.
 For troubleshooting:
 
 ```sh
-sudo heimdall-cli logs --lines 100
-sudo heimdall-cli diag
+sudo heimdall-ctl logs --lines 100
+sudo heimdall-ctl diag
 sudo journalctl -u heimdall-server -u heimdall-postgresql -u heimdall-nginx -u heimdall-caddy -n 100
 ```
 
@@ -287,13 +287,13 @@ For application and authentication settings:
 
 ```sh
 sudoedit /etc/heimdall-server/backend.env
-sudo heimdall-cli validate && sudo systemctl restart heimdall-server
+sudo heimdall-ctl validate && sudo systemctl restart heimdall-server
 ```
 
 Keep the file `root:heimdall`, mode `0640`. See the
 [configuration reference](man/heimdall-server-backend.env.5.md) for available keys.
 
-To set the backend port, use `sudo heimdall-cli set-port 3000`. This updates host
+To set the backend port, use `sudo heimdall-ctl set-port 3000`. This updates host
 port integration and the managed proxy's upstream; Nginx remains on 443 and
 Caddy retains its configured public HTTPS endpoint.
 An external proxy's operator must update its upstream separately.
@@ -313,11 +313,11 @@ not update the installed unit.
 
 Set `EXTERNAL_URL` to the public URL clients use; it also controls login callbacks
 and email links. Clients must resolve that hostname and trust its issuing CA.
-For a managed proxy, change it with `heimdall-cli setup --external-url URL` so
+For a managed proxy, change it with `heimdall-ctl setup --external-url URL` so
 setup validates the proxy and certificate together. `config set EXTERNAL_URL`
 is available for external proxies and direct HTTP deployments.
 
-- **Nginx (default):** generates a self-signed certificate, valid for seven days
+- **Nginx (default):** generates a self-signed certificate, valid for 365 days
   by default (adjustable during interactive setup). Trust
   `/etc/heimdall-server/nginx/certs/server.crt` on clients.
   Setup preserves valid certificates; replace both `server.crt` and `server.key`
@@ -364,7 +364,7 @@ dump can be restored to that server. External PostgreSQL 13–17 therefore needs
 the matching client tools listed in [Requirements](#requirements).
 
 ```sh
-sudo heimdall-cli backup -o /root
+sudo heimdall-ctl backup -o /root
 ```
 
 Store the printed archive securely off-host. Confirm it contains `database.sql`
@@ -380,9 +380,9 @@ archive to another host does not redirect it.
 
 ```sh
 sudo systemctl stop heimdall-server &&
-sudo heimdall-cli restore /root/heimdall-backup-YYYYMMDD-HHMMSS.tar.gz &&
-sudo heimdall-cli setup --non-interactive &&
-sudo heimdall-cli status
+sudo heimdall-ctl restore /root/heimdall-backup-YYYYMMDD-HHMMSS.tar.gz &&
+sudo heimdall-ctl setup --non-interactive &&
+sudo heimdall-ctl status
 ```
 
 Use the actual archive filename. Restore leaves the app stopped until setup
@@ -398,12 +398,12 @@ Verify your backup first. From a fresh, verified bundle, select exactly one RPM
 with a newer application version or, for the same version, a higher RPM release:
 
 ```sh
-sudo heimdall-cli backup -o /root &&
+sudo heimdall-ctl backup -o /root &&
 sha256sum --check SHA256SUMS &&
 sudo rpm --import RPM-TEST-GPG-KEY &&
 sudo dnf upgrade --setopt=localpkg_gpgcheck=1 ./RPMS/*/heimdall-server-*.rpm &&
-sudo heimdall-cli setup --non-interactive &&
-sudo heimdall-cli status
+sudo heimdall-ctl setup --non-interactive &&
+sudo heimdall-ctl status
 ```
 
 An active installation requires the automatic pre-upgrade backup to succeed.
@@ -421,7 +421,7 @@ upgrade. See [upgrade details](BUILD.md#upgrading-and-recovery) and
 Create and verify a backup before removing the package:
 
 ```sh
-sudo heimdall-cli backup -o /root &&
+sudo heimdall-ctl backup -o /root &&
 sudo dnf remove --noautoremove heimdall-server
 ```
 
@@ -455,7 +455,7 @@ See the [server manual](man/heimdall-server.8.md#files) for accounts and file pa
 
 Keep SELinux and fapolicyd enabled. Diagnose failures through service logs and
 `sudo ausearch -m avc -ts recent`; refresh owned fapolicyd entries with
-`sudo heimdall-cli fapolicyd add` when applicable. Stock bundled runtimes do not
+`sudo heimdall-ctl fapolicyd add` when applicable. Stock bundled runtimes do not
 establish FIPS validation, and privileged containers do not establish SELinux
 acceptance. See [security configuration](security/SECURITY.md) and
 [acceptance limits](BUILD.md#acceptance-status).

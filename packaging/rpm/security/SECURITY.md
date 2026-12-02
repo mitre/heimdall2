@@ -89,15 +89,15 @@ certificates, storage, and admin socket behavior require this runtime check;
 do not enable broad HTTP network permissions without measuring a real need.
 Neither a successful module build nor a privileged container closes this gate.
 
-### heimdall-cli (administrative)
+### heimdall-ctl (administrative)
 
-The `heimdall-cli` binary is an administrative tool intended for privileged
+The `heimdall-ctl` binary is an administrative tool intended for privileged
 operators. It has no custom SELinux domain; its actual domain depends on the
 operator's SELinux login/role policy.
 
 ## fapolicyd and FIPS
 
-`heimdall-cli fapolicyd add` refreshes trust for the private Node/PostgreSQL/Caddy/Nginx
+`heimdall-ctl fapolicyd add` refreshes trust for the private Node/PostgreSQL/Caddy/Nginx
 executables, PostgreSQL shared libraries, and application native `.node` addons.
 Install/upgrade invokes the same native CLI command; removal deletes only owned
 trust entries. Mutable configuration, database files, and certificate storage
@@ -122,7 +122,7 @@ After backup, RPM creates root-owned `/etc/heimdall-server/upgrade-pending` and
 stops only the app, private Caddy, private PostgreSQL, and private Nginx. Both the
 unit and launcher block application startup while the marker exists, including
 restart attempts by an older package's uninstall scriptlet. Run
-`sudo heimdall-cli setup --non-interactive` after upgrading. Successful full setup
+`sudo heimdall-ctl setup --non-interactive` after upgrading. Successful full setup
 applies migrations before clearing the marker and starting selected services;
 failed migration, `--skip-db`, and `--reconfigure` leave it in place.
 
@@ -211,11 +211,11 @@ see environment variables via `/proc/<pid>/environ`. For maximum security:
 
 - Restrict access to the Heimdall server to authorized administrators only
 - Consider using a `.pgpass` file (mode 0600) for unattended operations
-- Run `heimdall-cli` commands only from secure terminals
+- Run `heimdall-ctl` commands only from secure terminals
 
 ### Password reset output
 
-The `heimdall-cli reset-password` command prints auto-generated passwords to
+The `heimdall-ctl reset-password` command prints auto-generated passwords to
 stdout in plaintext. To prevent exposure:
 
 - Do not redirect output to log files
@@ -246,7 +246,7 @@ NestJS app (stdout/stderr)
     → journald (primary storage, automatic)
       → rsyslog (routes to file via /etc/rsyslog.d/30-heimdall-server.conf)
         → /var/log/heimdall-server-journal/heimdall-server.log
-        → /var/log/heimdall-server-journal/heimdall-cli.log
+        → /var/log/heimdall-server-journal/heimdall-ctl.log
 ```
 
 ### Viewing logs
@@ -262,7 +262,7 @@ journalctl -u heimdall-server --since "1 hour ago"
 tail -f /var/log/heimdall-server-journal/heimdall-server.log
 
 # CLI admin actions
-tail -f /var/log/heimdall-server-journal/heimdall-cli.log
+tail -f /var/log/heimdall-server-journal/heimdall-ctl.log
 
 # Audit events (if rules activated)
 ausearch -k heimdall-config               # config file changes

@@ -29,10 +29,10 @@ if [[ ${RPM_TEST_COEXIST:-0} == 0 ]]; then
   rpm -qa --qf '%{NAME}\n' > /tmp/heimdall-installed-packages.txt
   if grep -Eq '^(nodejs([0-9]+)?|postgresql([0-9]+)?(-.*)?|caddy|nginx)$' /tmp/heimdall-installed-packages.txt; then exit 1; fi
 fi
-heimdall-cli "${args[@]}"
-[[ "$(heimdall-cli config get PORT | sed -n 's/^PORT=//p')" == "$backend_port" ]]
-[[ "$(heimdall-cli config get HEIMDALL_DATABASE_MODE | sed -n 's/^HEIMDALL_DATABASE_MODE=//p')" == "$db_mode" ]]
-[[ "$(heimdall-cli config get HEIMDALL_PROXY_MODE | sed -n 's/^HEIMDALL_PROXY_MODE=//p')" == "$proxy_mode" ]]
+heimdall-ctl "${args[@]}"
+[[ "$(heimdall-ctl config get PORT | sed -n 's/^PORT=//p')" == "$backend_port" ]]
+[[ "$(heimdall-ctl config get HEIMDALL_DATABASE_MODE | sed -n 's/^HEIMDALL_DATABASE_MODE=//p')" == "$db_mode" ]]
+[[ "$(heimdall-ctl config get HEIMDALL_PROXY_MODE | sed -n 's/^HEIMDALL_PROXY_MODE=//p')" == "$proxy_mode" ]]
 private_process() {
   local unit=$1 executable=$2
   systemctl is-active --quiet "$unit"
@@ -79,10 +79,10 @@ bash /tmp/rpm-tests/application-ready.sh "http://127.0.0.1:$backend_port"
 bash /tmp/rpm-tests/application-ready.sh https://heimdall.example.test "${curl_args[@]}"
 sha256sum /etc/heimdall-server/backend.env > /tmp/rpm-topology-env.sha256
 # The shipped CLI must reject an invalid override without changing live settings.
-if heimdall-cli setup --non-interactive --port 0 > /tmp/rpm-invalid-port.log 2>&1; then exit 1; fi
+if heimdall-ctl setup --non-interactive --port 0 > /tmp/rpm-invalid-port.log 2>&1; then exit 1; fi
 grep -Eq 'port|PORT' /tmp/rpm-invalid-port.log
 sha256sum --check /tmp/rpm-topology-env.sha256
-heimdall-cli setup --non-interactive
+heimdall-ctl setup --non-interactive
 sha256sum --check /tmp/rpm-topology-env.sha256
 if [[ $proxy_mode == nginx ]]; then sha256sum --check /tmp/rpm-topology-cert.sha256; fi
 bash /tmp/rpm-tests/application-ready.sh https://heimdall.example.test "${curl_args[@]}"

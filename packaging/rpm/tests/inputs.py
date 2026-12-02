@@ -94,7 +94,7 @@ class InputsTest(unittest.TestCase):
         self.assertEqual(self.check('head').returncode, 0)
         (self.root / 'notes.txt').write_text('unrelated')
         self.assertEqual(self.check('head').returncode, 0)
-        for path in ('apps/backend/new-file.txt', 'apps/heimdall-cli/new.go',
+        for path in ('apps/backend/new-file.txt', 'apps/heimdall-ctl/new.go',
                      'test/package.json', 'yarn.lock'):
             with self.subTest(path=path):
                 input_file = self.root / path
@@ -361,7 +361,7 @@ class InputsTest(unittest.TestCase):
                 if mode == 'head':
                     self.commit_fixture()
                 # Acquisition/builds have separate fixtures; exercise real staging.
-                result = self.make('-o', 'heimdall-cli', '-o', 'man', '-o', 'runtimes',
+                result = self.make('-o', 'heimdall-ctl', '-o', 'man', '-o', 'runtimes',
                                    'stage', 'SOURCE_MODE=' + mode, 'VERSION=9.9.9',
                                    'HEIMDALL_RELEASE=0.7.integration')
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

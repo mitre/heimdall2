@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [[ -e /etc/heimdall-server/upgrade-pending || -L /etc/heimdall-server/upgrade-pending ]]; then
-  echo 'Upgrade requires successful migrations: sudo heimdall-cli setup --non-interactive' >&2
+  echo 'Upgrade requires successful migrations: sudo heimdall-ctl setup --non-interactive' >&2
   exit 1
 fi
 

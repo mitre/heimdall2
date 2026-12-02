@@ -106,8 +106,8 @@ for (const file of fs.readdirSync(path.join(backend, 'seeders'))) {
   if (file.endsWith('.js')) require(path.join(backend, 'seeders', file));
 }
 NODE
-[[ -x "$scratch/usr/bin/heimdall-cli" ]]
-find "$scratch/usr/share/man/man1" -name 'heimdall-cli-setup.1*' | grep -q .
+[[ -x "$scratch/usr/bin/heimdall-ctl" ]]
+find "$scratch/usr/share/man/man1" -name 'heimdall-ctl-setup.1*' | grep -q .
 [[ -s "$scratch/usr/libexec/heimdall-server/heimdall-Caddyfile" ]]
 [[ -s "$scratch/usr/share/selinux/packages/heimdall-server.pp" ]]
 rpm -qp --requires "$rpm_file" > "$scratch/requires"

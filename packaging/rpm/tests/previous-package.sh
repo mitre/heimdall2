@@ -39,7 +39,7 @@ if systemctl is-active --quiet heimdall-server; then exit 1; fi
 systemctl is-active --quiet postgresql
 [[ $(systemctl show -p MainPID --value postgresql) == "$(cat /tmp/rpm-previous-pg.pid)" ]]
 sha256sum --check /tmp/rpm-previous-pg.sha256
-heimdall-cli setup --non-interactive
+heimdall-ctl setup --non-interactive
 source /etc/heimdall-server/backend.env
 [[ $HEIMDALL_DATABASE_MODE == external && $HEIMDALL_PROXY_MODE == external ]]
 [[ $(printf '%s\0' "$DATABASE_HOST" "$DATABASE_PORT" "$DATABASE_PASSWORD" "$JWT_SECRET" "$API_KEY_SECRET" | sha256sum) == "$(cat /tmp/rpm-previous-secrets.sha256)" ]]

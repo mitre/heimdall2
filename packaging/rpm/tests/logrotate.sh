@@ -5,7 +5,7 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 chmod 0755 "$scratch"
 install -d -m 0750 -o root -g heimdall "$scratch/logs"
-for name in heimdall-server heimdall-cli; do
+for name in heimdall-server heimdall-ctl; do
   printf 'old log entry\n' > "$scratch/logs/$name.log"
   chown root:heimdall "$scratch/logs/$name.log"
   chmod 0640 "$scratch/logs/$name.log"
@@ -17,10 +17,10 @@ sed -e "s|/var/log/heimdall-server-journal|$scratch/logs|g" \
   /etc/logrotate.d/heimdall-server > "$scratch/logrotate.conf"
 for rotation in 1 2; do
   logrotate --force --state "$scratch/state" "$scratch/logrotate.conf"
-  for name in heimdall-server heimdall-cli; do
+  for name in heimdall-server heimdall-ctl; do
     [[ $(stat -c '%U:%G:%a' "$scratch/logs/$name.log") == root:heimdall:640 ]]
     printf 'new log entry\n' >> "$scratch/logs/$name.log"
   done
 done
 gzip -dc "$scratch/logs/heimdall-server.log.2.gz" | grep -Fxq 'old log entry'
-gzip -dc "$scratch/logs/heimdall-cli.log.2.gz" | grep -Fxq 'old log entry'
+gzip -dc "$scratch/logs/heimdall-ctl.log.2.gz" | grep -Fxq 'old log entry'

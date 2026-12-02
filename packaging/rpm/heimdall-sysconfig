@@ -13,8 +13,8 @@
 #
 # Changes here take effect after: systemctl restart heimdall-server
 #
-# Path values can also be set via the heimdall-cli command:
-#   heimdall-cli setup --app-dir=/custom/path
+# Path values can also be set via the heimdall-ctl command:
+#   heimdall-ctl setup --app-dir=/custom/path
 #
 # Or via environment variables with the HEIMDALL_ prefix:
 #   export HEIMDALL_APP_DIR=/custom/path
@@ -44,5 +44,5 @@ HEIMDALL_ENV_FILE=/etc/heimdall-server/backend.env
 # Set exactly true only after taking and verifying a separate backup.
 # Values must be unquoted true or false; this file is never sourced by RPM.
 # Upgrades leave services stopped until successful migration with:
-#   sudo heimdall-cli setup --non-interactive
+#   sudo heimdall-ctl setup --non-interactive
 SKIP_PREUPGRADE_BACKUP=false

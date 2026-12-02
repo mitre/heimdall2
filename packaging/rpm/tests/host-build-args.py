@@ -50,6 +50,9 @@ esac
                     continue
                 args = args_file.read_bytes().decode().split('\0')[:-1]
                 assert args[0] == 'build' and '' not in args, (case, args)
+                dockerfile = REPO / args[args.index('-f') + 1]
+                assert dockerfile.is_file(), (case, dockerfile)
+                assert dockerfile.with_name(dockerfile.name + '.dockerignore').is_file(), (case, dockerfile)
                 assert args.count('--platform') == 1, (case, args)
                 assert args[args.index('--platform') + 1] == platform, (case, args)
                 assert args.count('--secret') == int(use_ca), (case, args)

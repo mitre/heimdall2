@@ -14,7 +14,7 @@
 -w /etc/sysconfig/heimdall-server -p wa -k heimdall-config
 
 ## Application binaries (tampering detection)
--w /usr/bin/heimdall-cli -p wa -k heimdall-bin
+-w /usr/bin/heimdall-ctl -p wa -k heimdall-bin
 -w /usr/bin/heimdall-server -p wa -k heimdall-bin
 
 ## Application data and protected backups (database dump + credentials)
@@ -28,7 +28,7 @@
 -w /usr/lib/systemd/system/heimdall-server.service -p wa -k heimdall-service
 
 ## Admin CLI execution (human-initiated only, per OSPP v4.2 pattern)
--a always,exit -F arch=b64 -F path=/usr/bin/heimdall-cli -F perm=x -F auid>=1000 -F auid!=unset -k heimdall-admin
+-a always,exit -F arch=b64 -F path=/usr/bin/heimdall-ctl -F perm=x -F auid>=1000 -F auid!=unset -k heimdall-admin
 
 ## Track admin CLI execution by root
--a always,exit -F arch=b64 -F path=/usr/bin/heimdall-cli -F perm=x -F auid=0 -k heimdall-admin
+-a always,exit -F arch=b64 -F path=/usr/bin/heimdall-ctl -F perm=x -F auid=0 -k heimdall-admin

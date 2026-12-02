@@ -19,7 +19,7 @@ def run(*args, **kwargs):
     return result.stdout.strip()
 
 
-with tempfile.TemporaryDirectory(prefix='heimdall-cli-inputs-') as temp:
+with tempfile.TemporaryDirectory(prefix='heimdall-ctl-inputs-') as temp:
     root = Path(temp)
     os.environ.setdefault('GOCACHE', str(root / 'go-cache'))
     host_os, host_arch = run('go', 'env', 'GOHOSTOS', 'GOHOSTARCH').splitlines()
@@ -50,23 +50,22 @@ with tempfile.TemporaryDirectory(prefix='heimdall-cli-inputs-') as temp:
     run('git', '-C', str(source), '-c', 'user.name=RPM Test',
         '-c', 'user.email=rpm-test@example.invalid', 'commit', '-qm', 'Server fixture', env=commit_env)
 
-    upstream = source / 'apps/heimdall-cli'
-    for name in ('cmd/heimdall-cli', 'cmd/gen-manpages', 'internal/version'):
+    upstream = source / 'apps/heimdall-ctl'
+    for name in ('cmd/heimdall-ctl', 'cmd/gen-manpages', 'internal/version'):
         (upstream / name).mkdir(parents=True, exist_ok=True)
-    (upstream / 'VERSION').write_text('v0.9.0\n')
-    shutil.copy2(str(RPM.parents[1] / 'apps/heimdall-cli/Makefile'), str(upstream / 'Makefile'))
+    shutil.copy2(str(RPM.parents[1] / 'apps/heimdall-ctl/Makefile'), str(upstream / 'Makefile'))
     (upstream / 'go.mod').write_text(
-        'module github.com/mitre/heimdall2/apps/heimdall-cli\n\ngo 1.20\n')
+        'module github.com/mitre/heimdall2/apps/heimdall-ctl\n\ngo 1.20\n')
     (upstream / 'internal/version/version.go').write_text(
         'package version\nvar Version, Commit, Date string\n')
-    (upstream / 'cmd/heimdall-cli/main.go').write_text('''package main
-import ("fmt"; "github.com/mitre/heimdall2/apps/heimdall-cli/internal/version")
+    (upstream / 'cmd/heimdall-ctl/main.go').write_text('''package main
+import ("fmt"; "github.com/mitre/heimdall2/apps/heimdall-ctl/internal/version")
 func main() { fmt.Println(version.Version, version.Commit, version.Date) }
 ''')
     (upstream / 'cmd/gen-manpages/main.go').write_text('''package main
 import ("os"; "path/filepath"; "runtime")
 func main() {
-    for _, name := range []string{"heimdall-cli.1", "heimdall-cli-setup.1"} {
+    for _, name := range []string{"heimdall-ctl.1", "heimdall-ctl-setup.1"} {
         if err := os.WriteFile(filepath.Join(os.Args[1], name), []byte("fixture manual " + runtime.GOOS + "/" + runtime.GOARCH + "\\n"), 0644); err != nil { panic(err) }
     }
 }
@@ -86,27 +85,27 @@ func main() {
         assert result.returncode != 0, 'accepted ' + message
         assert message in result.stderr, result.stdout + result.stderr
 
-    result = make('heimdall-cli', 'man')
+    result = make('heimdall-ctl', 'man')
     assert result.returncode == 0, result.stdout + result.stderr
-    assert (topdir / 'heimdall-cli-build/go.mod').read_text() == (upstream / 'go.mod').read_text()
-    assert not (topdir / 'heimdall-cli-src').exists()
-    binary = topdir / 'SOURCES/heimdall-cli'
+    assert (topdir / 'heimdall-ctl-build/go.mod').read_text() == (upstream / 'go.mod').read_text()
+    assert not (topdir / 'heimdall-ctl-src').exists()
+    binary = topdir / 'SOURCES/heimdall-ctl'
     archive = topdir / 'SOURCES/heimdall2-2.13.1.tar.gz'
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-    assert b'0.9.0\x00' in binary.read_bytes()
+    assert b'2.13.1\x00' in binary.read_bytes()
     assert ('source.' + digest).encode() + b'\x00' in binary.read_bytes()
     assert b'unknown\x00' in binary.read_bytes()
     with tarfile.open(str(archive)) as packed:
-        assert 'heimdall2-2.13.1/apps/heimdall-cli/go.mod' in packed.getnames()
+        assert 'heimdall2-2.13.1/apps/heimdall-ctl/go.mod' in packed.getnames()
     metadata = run('go', 'version', '-m', str(binary))
     assert 'GOOS=linux\n' in metadata, metadata
     assert 'GOARCH=' + target_arch + '\n' in metadata, metadata
     assert 'vcs.revision=' not in metadata, metadata
-    manual = topdir / 'cli-man/man1/heimdall-cli.1'
+    manual = topdir / 'cli-man/man1/heimdall-ctl.1'
     assert manual.read_text() == 'fixture manual ' + host_os + '/' + host_arch + '\n', manual.read_text()
     binary_bytes = binary.read_bytes()
     # Reuse Source0: gzip headers can timestamp otherwise identical workspace archives.
-    result = make('-o', 'sources', 'heimdall-cli', 'man',
+    result = make('-o', 'sources', 'heimdall-ctl', 'man',
                   'TOPDIR=' + os.path.relpath(str(topdir), str(packaging)))
     assert result.returncode == 0, result.stdout + result.stderr
     assert binary.read_bytes() == binary_bytes
@@ -116,8 +115,8 @@ func main() {
     result = make('man')
     assert result.returncode == 0, result.stdout + result.stderr
     assert not stale.exists()
-    with tarfile.open(str(topdir / 'SOURCES/heimdall-cli-man.tar.gz')) as packed:
-        assert set(packed.getnames()) == {'man1', 'man1/heimdall-cli.1', 'man1/heimdall-cli-setup.1'}
+    with tarfile.open(str(topdir / 'SOURCES/heimdall-ctl-man.tar.gz')) as packed:
+        assert set(packed.getnames()) == {'man1', 'man1/heimdall-ctl.1', 'man1/heimdall-ctl-setup.1'}
     run('bash', str(RPM / 'tests/cli-inputs.sh'), str(topdir))
 
     # HEAD mode excludes ignored working-tree Go sources.
@@ -126,11 +125,11 @@ func main() {
         '-c', 'user.email=rpm-test@example.invalid', 'commit', '-qm', 'In-tree CLI',
         env=commit_env)
     pin = run('git', '-C', str(source), 'rev-parse', 'HEAD')
-    (source / '.git/info/exclude').write_text('apps/heimdall-cli/ignored.go\n')
+    (source / '.git/info/exclude').write_text('apps/heimdall-ctl/ignored.go\n')
     (upstream / 'ignored.go').write_text('this must never compile\n')
-    result = make('heimdall-cli', 'man', 'SOURCE_MODE=head')
+    result = make('heimdall-ctl', 'man', 'SOURCE_MODE=head')
     assert result.returncode == 0, result.stdout + result.stderr
-    assert not (topdir / 'heimdall-cli-build/ignored.go').exists()
+    assert not (topdir / 'heimdall-ctl-build/ignored.go').exists()
     assert pin.encode() + b'\x00' in binary.read_bytes()
     assert any(value in binary.read_bytes() for value in (
         b'2026-09-22T12:00:00+00:00\x00', b'2026-09-22T12:00:00Z\x00'))
@@ -141,20 +140,20 @@ func main() {
     reject('Uncommitted build inputs', 'SOURCE_MODE=head')
     result = make('cli-build-src', 'SOURCE_MODE=workspace')
     assert result.returncode == 0, result.stdout + result.stderr
-    assert (topdir / 'heimdall-cli-build/new.go').exists()
+    assert (topdir / 'heimdall-ctl-build/new.go').exists()
     (upstream / 'new.go').unlink()
 
-    # Server release mode uses the server tag; the CLI has its own version.
+    # Server release mode uses the server tag; the CLI inherits the server version.
     result = make('cli-build-src', 'SOURCE_MODE=release')
     assert result.returncode != 0
     run('git', '-C', str(source), 'tag', 'v2.13.1')
-    result = make('heimdall-cli', 'man', 'SOURCE_MODE=release')
+    result = make('heimdall-ctl', 'man', 'SOURCE_MODE=release')
     assert result.returncode == 0, result.stdout + result.stderr
-    assert b'0.9.0\x00' in binary.read_bytes()
+    assert b'2.13.1\x00' in binary.read_bytes()
 
     # A downloaded source archive needs no Git repository.
     shutil.rmtree(str(source / '.git'))
-    result = make('heimdall-cli', 'man', 'SOURCE_MODE=workspace')
+    result = make('heimdall-ctl', 'man', 'SOURCE_MODE=workspace')
     assert result.returncode == 0, result.stdout + result.stderr
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     assert ('source.' + digest).encode() + b'\x00' in binary.read_bytes()
@@ -164,12 +163,12 @@ func main() {
     generator.write_text('package main\nimport "os"\nfunc main() { os.Exit(1) }\n')
     result = make('man', 'SOURCE_MODE=workspace')
     assert result.returncode != 0
-    assert not (topdir / 'SOURCES/heimdall-cli-man.tar.gz').exists()
-    main = upstream / 'cmd/heimdall-cli/main.go'
+    assert not (topdir / 'SOURCES/heimdall-ctl-man.tar.gz').exists()
+    main = upstream / 'cmd/heimdall-ctl/main.go'
     main.write_text('not valid Go source\n')
-    result = make('heimdall-cli', 'SOURCE_MODE=workspace')
+    result = make('heimdall-ctl', 'SOURCE_MODE=workspace')
     assert result.returncode != 0
-    assert not (topdir / 'SOURCES/heimdall-cli').exists()
+    assert not (topdir / 'SOURCES/heimdall-ctl').exists()
     result = make('clean')
     assert result.returncode == 0, result.stdout + result.stderr
     assert not topdir.exists()

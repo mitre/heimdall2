@@ -14,7 +14,7 @@ EnvironmentFile=-/etc/sysconfig/heimdall-server
 EnvironmentFile=-/etc/heimdall-server/backend.env
 Environment=NODE_ENV=production
 ExecStartPre=/usr/bin/test -x /usr/libexec/heimdall-server/runtime/node/bin/node
-ExecStartPre=/usr/bin/heimdall-cli validate --skip-db
+ExecStartPre=/usr/bin/heimdall-ctl validate --skip-db
 ExecStart=/usr/bin/heimdall-server
 SyslogIdentifier=heimdall-server
 Restart=on-failure

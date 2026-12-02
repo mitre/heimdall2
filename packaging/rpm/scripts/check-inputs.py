@@ -22,7 +22,7 @@ if mode == 'clean':
         if not topdir.is_dir():
             sys.exit('Refusing to clean RPM topdir that is not a directory')
         allowed = {'BUILD', 'BUILDROOT', 'RPMS', 'SOURCES', 'SPECS', 'SRPMS',
-                   'heimdall-cli-src', 'heimdall-cli-build', 'cli-man',
+                   'heimdall-cli-src', 'heimdall-cli-build', 'heimdall-ctl-build', 'cli-man',
                    'RPM-TEST-GPG-KEY', 'runtime-manifest.json', 'SHA256SUMS'}
         unexpected = sorted(child.name for child in topdir.iterdir()
                              if child.name not in allowed)

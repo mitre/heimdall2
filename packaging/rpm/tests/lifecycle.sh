@@ -144,7 +144,7 @@ SHELL
     rm /run/systemd/system/heimdall-server.service.d/rpm-test-failure.conf
     systemctl daemon-reload
     systemctl reset-failed heimdall-server
-    heimdall-cli setup --non-interactive
+    heimdall-ctl setup --non-interactive
     source /etc/heimdall-server/backend.env
     [[ $(printf '%s\0' "$DATABASE_PASSWORD" "$JWT_SECRET" "$API_KEY_SECRET" | sha256sum) == "$(cat /tmp/rpm-secrets.sha256)" ]]
     [[ $OIDC_NAME == 'RPM fixture login' && $LOCAL_LOGIN_DISABLED == false ]]
@@ -155,7 +155,7 @@ SHELL
     uname -m
     rpm -q heimdall-server systemd
     "$node" --version
-    heimdall-cli --version
+    heimdall-ctl --version
     verify_state
     ;;
   upgrade)
@@ -178,19 +178,19 @@ SHELL
     [[ -e /etc/heimdall-server/upgrade-pending ]]
     sha256sum --check /tmp/rpm-lifecycle-env.sha256
     [[ -n "$(find /var/backups/heimdall-server -name '*.tar.gz' -print -quit)" ]]
-    heimdall-cli setup --non-interactive --reconfigure
+    heimdall-ctl setup --non-interactive --reconfigure
     [[ -e /etc/heimdall-server/upgrade-pending ]]
-    heimdall-cli setup --non-interactive --skip-db || true
+    heimdall-ctl setup --non-interactive --skip-db || true
     [[ -e /etc/heimdall-server/upgrade-pending ]]
     if systemctl is-active --quiet heimdall-server; then exit 1; fi
     migration=/usr/share/heimdall-server/apps/backend/migrations/99999999999999-rpm-failure.js
     printf 'module.exports = { up: async () => { throw new Error("RPM migration failure fixture"); }, down: async () => {} };\n' > "$migration"
-    if heimdall-cli setup --non-interactive > /tmp/rpm-migration-failure.log 2>&1; then exit 1; fi
+    if heimdall-ctl setup --non-interactive > /tmp/rpm-migration-failure.log 2>&1; then exit 1; fi
     cat /tmp/rpm-migration-failure.log
     [[ -e /etc/heimdall-server/upgrade-pending ]]
     if systemctl is-active --quiet heimdall-server; then exit 1; fi
     rm "$migration"
-    heimdall-cli setup --non-interactive
+    heimdall-ctl setup --non-interactive
     [[ ! -e /etc/heimdall-server/upgrade-pending ]]
     verify_state
     ;;
@@ -213,7 +213,7 @@ SHELL
     check_signature "${2:?RPM}"
     install_candidate "$2" recover
     cp -p /tmp/rpm-retained.env /etc/heimdall-server/backend.env
-    heimdall-cli setup --non-interactive
+    heimdall-ctl setup --non-interactive
     verify_state
     ;;
   *) echo 'Usage: lifecycle.sh install RPM | setup | upgrade RPM | verify | remove | recover RPM' >&2; exit 64 ;;

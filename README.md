@@ -26,6 +26,7 @@ This repository contains the source code for Heimdall's [Backend](https://github
       - [Running via npm](#running-via-npm)
       - [Running via Docker](#running-via-docker)
     - [Heimdall Server - RPM](#heimdall-server---rpm)
+    - [heimdall-ctl](#heimdall-ctl)
     - [Heimdall Server - Docker](#heimdall-server---docker)
       - [Setup Docker Container (Clean Install)](#setup-docker-container-clean-install)
       - [Updating Docker Container](#updating-docker-container)
@@ -168,11 +169,10 @@ database and proxy options. See the [installation guide](packaging/rpm/README.md
 `VERSION` file; this standalone packaging branch requires candidate-specific
 acceptance before production use.
 
-### Heimdall CLI
+### heimdall-ctl
 
-The bundled administration CLI has its own version. See the
-[CLI guide](apps/heimdall-cli/README.md) and
-[compatibility notes](apps/heimdall-cli/COMPAT.md).
+Each Heimdall release includes the administration CLI for Linux amd64 and arm64.
+The server RPM installs the same version. See the [CLI guide](apps/heimdall-ctl/README.md).
 
 ### Heimdall Server - Docker
 

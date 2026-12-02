@@ -33,7 +33,7 @@ Settings can be specified through multiple mechanisms. When the same
 setting is defined in more than one place, the following priority order
 applies (highest to lowest):
 
-1. CLI flag (e.g., **heimdall-cli setup --app-dir=/custom/path**)
+1. CLI flag (e.g., **heimdall-ctl setup --app-dir=/custom/path**)
 2. Environment variable (e.g., **export HEIMDALL_APP_DIR=/custom/path**)
 3. This configuration file (**/etc/sysconfig/heimdall-server**)
 4. Compile-time default
@@ -96,7 +96,7 @@ file.
 **RESTART_ON_UPGRADE**=_(legacy)_
 
 :   Retained for compatibility only. Upgrade transactions stop owned services and
-    leave /etc/heimdall-server/upgrade-pending. Full **heimdall-cli setup
+    leave /etc/heimdall-server/upgrade-pending. Full **heimdall-ctl setup
     --non-interactive** must successfully migrate before application startup.
     This setting cannot override the migration gate.
 
@@ -143,7 +143,7 @@ HEIMDALL_ENV_FILE=/opt/heimdall/etc/backend.env
 ## SEE ALSO
 
 **heimdall-server**(8), **heimdall-server-backend.env**(5),
-**heimdall-cli**(1), **systemd.exec**(5), **systemctl**(1)
+**heimdall-ctl**(1), **systemd.exec**(5), **systemctl**(1)
 
 ## AUTHORS
 

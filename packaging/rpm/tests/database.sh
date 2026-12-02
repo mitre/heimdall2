@@ -6,7 +6,7 @@ set -euo pipefail
   exit 64
 }
 
-/usr/bin/heimdall-cli setup --non-interactive
+/usr/bin/heimdall-ctl setup --non-interactive
 set -a
 source /etc/heimdall-server/backend.env
 set +a

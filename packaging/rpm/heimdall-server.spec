@@ -21,14 +21,14 @@ Source10:       heimdall_server.fc
 Source11:       heimdall_server.if
 Source13:       heimdall-server.xml
 Source14:       heimdall-server.repo
-Source15:       heimdall-cli
+Source15:       heimdall-ctl
 Source16:       heimdall-Caddyfile
 Source17:       heimdall-sysconfig
 Source18:       heimdall-rsyslog.conf
 Source19:       heimdall-logrotate.conf
 Source20:       40-heimdall.rules
 Source21:       SECURITY.md
-Source22:       heimdall-cli-man.tar.gz
+Source22:       heimdall-ctl-man.tar.gz
 Source23:       node-runtime.tar.xz
 Source24:       postgresql-runtime.tar.bz2
 Source25:       caddy-runtime.tar.gz
@@ -116,7 +116,7 @@ Heimdall Server provides data persistence, authentication, RBAC, and API
 access for Heimdall evaluations.
 
 After installation, run:
-  sudo heimdall-cli setup --interactive
+  sudo heimdall-ctl setup --interactive
 
 Setup and first-login instructions:
   %{_docdir}/%{name}/INSTALL.md
@@ -356,7 +356,7 @@ install -m 0755 %{SOURCE6} %{buildroot}%{_libexecdir}/%{name}/postgres-setup.sh
 install -d %{buildroot}%{_datadir}/selinux/packages
 install -m 0644 selinux/heimdall_server.pp %{buildroot}%{_datadir}/selinux/packages/%{name}.pp
 
-# fapolicyd trust entries are managed by `heimdall-cli fapolicyd add|remove`,
+# fapolicyd trust entries are managed by `heimdall-ctl fapolicyd add|remove`,
 # invoked from the post and preun scriptlets (no shell helper to install).
 
 # firewalld service definition
@@ -370,8 +370,8 @@ install -m 0644 %{SOURCE14} %{buildroot}%{_sysconfdir}/yum.repos.d/%{name}.repo
 # Caddy reverse proxy template
 install -m 0644 %{SOURCE16} %{buildroot}%{_libexecdir}/%{name}/heimdall-Caddyfile
 
-# heimdall-cli admin tool (pre-built Go static binary)
-install -m 0755 %{SOURCE15} %{buildroot}%{_bindir}/heimdall-cli
+# heimdall-ctl admin tool (pre-built Go static binary)
+install -m 0755 %{SOURCE15} %{buildroot}%{_bindir}/heimdall-ctl
 
 # Sysconfig file for service-level path overrides
 install -d %{buildroot}%{_sysconfdir}/sysconfig
@@ -443,7 +443,7 @@ for protected in /var/backups/%{name} /var/log/%{name}-journal; do
     [ -n "$current" ] || current=/
   done
 done
-for logfile in /var/log/%{name}-journal/heimdall-server.log /var/log/%{name}-journal/heimdall-cli.log; do
+for logfile in /var/log/%{name}-journal/heimdall-server.log /var/log/%{name}-journal/heimdall-ctl.log; do
   if [ -e "$logfile" ] || [ -L "$logfile" ]; then
     if [ -L "$logfile" ] || [ ! -f "$logfile" ] || \
        [ "$(stat -c '%%u:%%h' "$logfile")" != 0:1 ] || \
@@ -545,7 +545,10 @@ if [ "$1" -gt 1 ]; then
   done
   if [ "$active" = true ] && [ -s "$config_dir/backend.env" ]; then
     echo "Creating pre-upgrade backup..."
-    if ! heimdall-cli backup -o /var/backups/%{name}; then
+    # The incoming binary is installed after this scriptlet runs.
+    backup_command=%{_bindir}/heimdall-ctl
+    if [ ! -e "$backup_command" ]; then backup_command=%{_bindir}/heimdall-cli; fi
+    if ! "$backup_command" backup -o /var/backups/%{name}; then
       if [ "$skip_backup" != true ]; then
         echo "Backup failed; upgrade aborted. After verifying a separate backup, set SKIP_PREUPGRADE_BACKUP=true in $sysconfig to override." >&2
         exit 1
@@ -614,9 +617,9 @@ if /usr/sbin/selinuxenabled 2>/dev/null; then
 fi
 
 # Register bundled binaries with the fapolicyd trust database.
-# heimdall-cli is a no-op when fapolicyd-cli is not installed, so the
+# heimdall-ctl is a no-op when fapolicyd-cli is not installed, so the
 # command is safe to call unconditionally.
-heimdall-cli fapolicyd add || echo "WARNING: fapolicyd trust refresh failed; resolve before setup." >&2
+heimdall-ctl fapolicyd add || echo "WARNING: fapolicyd trust refresh failed; resolve before setup." >&2
 
 if [ $1 -eq 1 ]; then
   echo ""
@@ -624,14 +627,14 @@ if [ $1 -eq 1 ]; then
   echo " Heimdall Server installed successfully."
   echo ""
   echo " 1. Configure and start the app:"
-  echo "   sudo heimdall-cli setup --interactive"
+  echo "   sudo heimdall-ctl setup --interactive"
   echo ""
   echo " 2. After setup succeeds, generate your web login password:"
-  echo "   sudo heimdall-cli reset-password admin@heimdall.local"
+  echo "   sudo heimdall-ctl reset-password admin@heimdall.local"
   echo "   Use your chosen email if different; save the displayed password."
   echo ""
   echo " 3. Verify the app:"
-  echo "   sudo heimdall-cli validate && sudo heimdall-cli status"
+  echo "   sudo heimdall-ctl validate && sudo heimdall-ctl status"
   echo "   Sign in at the URL shown by setup."
   echo ""
   echo " View configured variables: %{_sysconfdir}/%{name}/backend.env"
@@ -646,7 +649,7 @@ elif [ $1 -eq 2 ]; then
   echo " Backups: /var/backups/%{name}/"
   echo ""
   echo " Apply migrations and start the selected services:"
-  echo "   sudo heimdall-cli setup --non-interactive"
+  echo "   sudo heimdall-ctl setup --non-interactive"
   echo ""
   echo " Services remain stopped until setup succeeds."
   echo "=========================================="
@@ -679,7 +682,7 @@ if [ $1 -eq 0 ]; then
     rm "$dropin" || exit 1
   fi
   # Remove trust while the CLI/payload exist; retain all data/config/accounts.
-  heimdall-cli fapolicyd remove || echo "WARNING: fapolicyd trust cleanup failed." >&2
+  heimdall-ctl fapolicyd remove || echo "WARNING: fapolicyd trust cleanup failed." >&2
 fi
 
 %postun
@@ -801,8 +804,8 @@ fi
 %config %{_sysconfdir}/rsyslog.d/30-%{name}.conf
 %config %{_sysconfdir}/logrotate.d/%{name}
 %{_datadir}/%{name}/security
-%{_bindir}/heimdall-cli
-%{_mandir}/man1/heimdall-cli*.1*
+%{_bindir}/heimdall-ctl
+%{_mandir}/man1/heimdall-ctl*.1*
 
 %changelog
 * Thu Apr 16 2026 alippold - 2.13.1-1

@@ -79,7 +79,7 @@ if name == 'systemctl':
         sys.exit(1 if args[-1] == os.environ.get('FAIL_STOP') else 0)
 elif name == 'rsyslogd':
     sys.exit(int(os.environ.get('FAIL_RSYSLOG_VALIDATION', '0')))
-elif name == 'heimdall-cli' and args[0] == 'backup':
+elif name in ('heimdall-ctl', 'heimdall-cli') and args[0] == 'backup':
     sys.exit(int(os.environ.get('FAIL_BACKUP', '0')))
 elif name == 'semanage':
     state_file = os.environ.get('PORT_STATE')
@@ -98,9 +98,13 @@ elif name == 'semanage':
         sys.exit(1 if args[-1] == os.environ.get('FAIL_PORT_ADD') else 0)
 ''')
     stub.chmod(0o755)
-    for name in ('getent', 'groupadd', 'useradd', 'systemctl', 'heimdall-cli', 'chown', 'chmod',
+    for name in ('getent', 'groupadd', 'useradd', 'systemctl', 'heimdall-ctl', 'chown', 'chmod',
                  'stat', 'semanage', 'semodule', 'systemd-tmpfiles', 'restorecon', 'rsyslogd'):
         (bin_dir / name).symlink_to(stub.name)
+    installed_bin = root / 'usr/bin'
+    installed_bin.mkdir(parents=True)
+    (installed_bin / 'heimdall-ctl').symlink_to(stub)
+    (installed_bin / 'heimdall-cli').symlink_to(stub)
     sbin = root / 'usr/sbin'
     sbin.mkdir(parents=True)
     for name in ('selinuxenabled', 'load_policy'):
@@ -131,7 +135,7 @@ elif name == 'semanage':
         return result, calls
 
     def mutating(calls):
-        return [c for c in calls if c[0] == 'heimdall-cli' or c[:2] == ['systemctl', 'stop']]
+        return [c for c in calls if c[0] in ('heimdall-ctl', 'heimdall-cli') or c[:2] == ['systemctl', 'stop']]
 
     # A package must never bless an application-controlled recovery/log directory.
     for relative in ('var/backups/heimdall-server', 'var/log/heimdall-server-journal'):
@@ -174,7 +178,15 @@ elif name == 'semanage':
     sysconfig.write_text('SKIP_PREUPGRADE_BACKUP=false\n')
     result, calls = run(FAIL_BACKUP='1')
     assert result.returncode != 0 and not marker.exists(), ('failed backup accepted', result.stdout)
-    assert not any(c[:2] == ['systemctl', 'stop'] for c in calls), calls
+    assert [c[:2] for c in mutating(calls)] == [['heimdall-ctl', 'backup']], calls
+
+    # The pre-install scriptlet sees only the preceding package's binary.
+    (installed_bin / 'heimdall-ctl').unlink()
+    result, calls = run()
+    assert result.returncode == 0 and marker.exists(), result.stdout
+    assert mutating(calls)[0][:2] == ['heimdall-cli', 'backup'], calls
+    marker.unlink()
+    (installed_bin / 'heimdall-ctl').symlink_to(stub)
     for status, output in (('1', ''), ('127', ''), ('3', 'unexpected'),
                            ('4', 'garbage'), ('4', 'unknown'), ('4', 'inactive'),
                            ('0', 'inactive'), ('3', 'active')):
@@ -238,7 +250,7 @@ elif name == 'semanage':
     assert result.returncode == 0 and marker.is_file(), (result.stdout, calls)
     assert not (root / 'injected').exists()
     operations = mutating(calls)
-    assert operations[0][:2] == ['heimdall-cli', 'backup'], operations
+    assert operations[0][:2] == ['heimdall-ctl', 'backup'], operations
     assert operations[1:] == [['systemctl', 'stop', unit] for unit in UNITS], operations
     assert marker.stat().st_mode & 0o777 == 0o600
     assert ['chown', 'root:root', str(marker)] in calls, calls
@@ -260,7 +272,7 @@ elif name == 'semanage':
     result, calls = run(ACTIVE_UNITS='heimdall-nginx.service')
     assert result.returncode == 0 and marker.exists(), (result.stdout, calls)
     assert mutating(calls) == [
-        ['heimdall-cli', 'backup', '-o', str(root / 'var/backups/heimdall-server')],
+        ['heimdall-ctl', 'backup', '-o', str(root / 'var/backups/heimdall-server')],
         ['systemctl', 'stop', 'heimdall-nginx.service']], calls
     marker.unlink()
 
@@ -404,8 +416,7 @@ ssh_port_t tcp 22, 8443
 
     # Installation defers port ownership to setup, including when 3000 conflicts.
     ledger.unlink()
-    installed_launcher = root / 'usr/bin/heimdall-server'
-    installed_launcher.parent.mkdir(parents=True)
+    installed_launcher = installed_bin / 'heimdall-server'
     installed_launcher.write_text('#!/bin/bash\n')
     result, calls = run(name='post', count='1', FAIL_PORT_ADD='3000',
                         PORT_MAPPINGS='ntop_port_t tcp 3000\npostgresql_port_t tcp 5432\n')
@@ -444,7 +455,7 @@ ssh_port_t tcp 22, 8443
         service_calls = [c for c in calls if c[0] == 'systemctl' and c[1] in ('stop', 'disable')]
         assert service_calls == [[ 'systemctl', operation, unit] for unit in UNITS
                                  for operation in ('stop', 'disable')], service_calls
-        assert ['heimdall-cli', 'fapolicyd', 'remove'] in calls, calls
+        assert ['heimdall-ctl', 'fapolicyd', 'remove'] in calls, calls
         assert version.read_text() == '18\n' and (config_dir / 'backend.env').exists()
     dropin.unlink()
     dropin.symlink_to(outside)
