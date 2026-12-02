@@ -169,10 +169,18 @@ Scanning archive name: part.zip!ZIP:pua-one.txt
 archive name: part.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 archive name: part.zip!(1)ZIP:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 
+Scanning long-archive-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip
+Scanning ...!ZIP:pua.txt
+Scanning ...!ZIP:pua.txt
+long-archive-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+...!(1)ZIP:pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
 pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 pua.txt FileHash: 208452797f0c4dfc6486c5d6e3d1a0382dafed84e96f3cab33d741f775bff1c7 (sha2-256)
 clean.txt: OK
 clean.txt FileHash: d69e3e80146c95ca5db708e94e0e51991f77301135ef4437ea36c7bfba04888d (sha2-256)
+
+Scanning notes.txt: OK
 
 LibClamAV info: performance: full scan: 17.168ms, prescan cb: 0.000ms, postscan cb: 0.000ms, cache: 11.690ms, filetype: 2.235ms, container: 0.054ms, script: 0.604ms, pe: 0.000ms, raw: 0.624ms, raw container: 0.000ms, map: 0.000ms, bytecode: 0.000ms, kernel: 0.000ms, user: 10.000ms, 
 clean.txt: OK
@@ -189,8 +197,15 @@ LibClamAV debug:   "RootFileType":"CL_TYPE_TEXT_ASCII"
 LibClamAV debug: }
 clean.txt: OK
 
-
 /tmp/unreadable.txt: Failed to open file. ERROR
+
+Scanning outer-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip
+Scanning outer-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip!ZIP:inner-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip
+Scanning outer-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip!ZIP:inner-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip
+Scanning outer-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip!...!ZIP:pua.txt
+Scanning outer-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip!...!ZIP:pua.txt
+outer-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+outer-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip!...!(2)ZIP:pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258

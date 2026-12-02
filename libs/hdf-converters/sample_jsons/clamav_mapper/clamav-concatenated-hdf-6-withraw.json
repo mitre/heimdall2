@@ -9,21 +9,12 @@
             "traverse_to: Handle opened for 'input' directory.",
             "traverse_to: Handle opened for 'input' directory.",
             "traverse_to: Handle opened for 'archive name: part.zip' directory.",
-            "Scanning archive name: part.zip",
-            "Scanning archive name: part.zip!ZIP:empty.txt",
-            "Scanning archive name: part.zip!ZIP:empty.txt",
-            "Scanning archive name: part.zip!ZIP:clean.txt",
-            "Scanning archive name: part.zip!ZIP:clean.txt",
-            "Scanning archive name: part.zip!ZIP:pua-one.txt",
-            "Scanning archive name: part.zip!ZIP:pua-one.txt",
             "traverse_to: Handle opened for 'input' directory.",
             "traverse_to: Handle opened for 'pua-one.txt' directory.",
-            "Scanning pua-one.txt",
             "traverse_to: Handle opened for 'input' directory.",
             "traverse_to: Handle opened for 'empty.txt' directory.",
             "traverse_to: Handle opened for 'input' directory.",
             "traverse_to: Handle opened for 'clean.txt' directory.",
-            "Scanning clean.txt",
             "",
             "----------- SCAN SUMMARY -----------",
             ""
@@ -55,7 +46,7 @@
       "attributes": [],
       "controls": [
         {
-          "code": "archive name: part.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND\narchive name: part.zip!(1)ZIP:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\narchive name: part.zip FileHash: e452349f5649e3b5914f8b0c9ae5486a1213abb763557099709dce258b94f34c (sha2-256)\narchive name: part.zip FileType: CL_TYPE_ZIP\narchive name: part.zip (real path: '/input/archive name: part.zip'): copied to '/input/quarantine/archive name: part.zip'",
+          "code": "Scanning archive name: part.zip\nScanning archive name: part.zip!ZIP:empty.txt\nScanning archive name: part.zip!ZIP:empty.txt\nScanning archive name: part.zip!ZIP:clean.txt\nScanning archive name: part.zip!ZIP:clean.txt\nScanning archive name: part.zip!ZIP:pua-one.txt\nScanning archive name: part.zip!ZIP:pua-one.txt\narchive name: part.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND\narchive name: part.zip!(1)ZIP:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\narchive name: part.zip FileHash: e452349f5649e3b5914f8b0c9ae5486a1213abb763557099709dce258b94f34c (sha2-256)\narchive name: part.zip FileType: CL_TYPE_ZIP\narchive name: part.zip (real path: '/input/archive name: part.zip'): copied to '/input/quarantine/archive name: part.zip'",
           "id": "archive name: part.zip",
           "impact": 0.5,
           "refs": [],
@@ -64,7 +55,7 @@
               "code_desc": "",
               "start_time": "2026:12:01 22:54:43",
               "status": "failed",
-              "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND\n!(1)ZIP:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nFileHash: e452349f5649e3b5914f8b0c9ae5486a1213abb763557099709dce258b94f34c (sha2-256)\nFileType: CL_TYPE_ZIP\n(real path: '/input/archive name: part.zip'): copied to '/input/quarantine/archive name: part.zip'"
+              "message": "Scanning archive name: part.zip\nScanning archive name: part.zip!ZIP:empty.txt\nScanning archive name: part.zip!ZIP:empty.txt\nScanning archive name: part.zip!ZIP:clean.txt\nScanning archive name: part.zip!ZIP:clean.txt\nScanning archive name: part.zip!ZIP:pua-one.txt\nScanning archive name: part.zip!ZIP:pua-one.txt\nPUA.Test.HarmlessText.UNOFFICIAL FOUND\n!(1)ZIP:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nFileHash: e452349f5649e3b5914f8b0c9ae5486a1213abb763557099709dce258b94f34c (sha2-256)\nFileType: CL_TYPE_ZIP\n(real path: '/input/archive name: part.zip'): copied to '/input/quarantine/archive name: part.zip'"
             }
           ],
           "source_location": {},
@@ -79,7 +70,7 @@
           "title": "FOUND - detection reported"
         },
         {
-          "code": "pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\npua-one.txt!(0): PUA.Test.HarmlessText.UNOFFICIAL FOUND\npua-one.txt FileHash: 97bae84b8512eafaff69545073546e33aa94f4abc9ae749b1105130cb49ea599 (sha2-256)\npua-one.txt FileType: CL_TYPE_TEXT_ASCII\npua-one.txt (real path: '/input/pua-one.txt'): copied to '/input/quarantine/pua-one.txt'",
+          "code": "Scanning pua-one.txt\npua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\npua-one.txt!(0): PUA.Test.HarmlessText.UNOFFICIAL FOUND\npua-one.txt FileHash: 97bae84b8512eafaff69545073546e33aa94f4abc9ae749b1105130cb49ea599 (sha2-256)\npua-one.txt FileType: CL_TYPE_TEXT_ASCII\npua-one.txt (real path: '/input/pua-one.txt'): copied to '/input/quarantine/pua-one.txt'",
           "id": "pua-one.txt",
           "impact": 0.5,
           "refs": [],
@@ -88,7 +79,7 @@
               "code_desc": "",
               "start_time": "2026:12:01 22:54:43",
               "status": "failed",
-              "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND\n!(0): PUA.Test.HarmlessText.UNOFFICIAL FOUND\nFileHash: 97bae84b8512eafaff69545073546e33aa94f4abc9ae749b1105130cb49ea599 (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII\n(real path: '/input/pua-one.txt'): copied to '/input/quarantine/pua-one.txt'"
+              "message": "Scanning pua-one.txt\nPUA.Test.HarmlessText.UNOFFICIAL FOUND\n!(0): PUA.Test.HarmlessText.UNOFFICIAL FOUND\nFileHash: 97bae84b8512eafaff69545073546e33aa94f4abc9ae749b1105130cb49ea599 (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII\n(real path: '/input/pua-one.txt'): copied to '/input/quarantine/pua-one.txt'"
             }
           ],
           "source_location": {},
@@ -127,7 +118,7 @@
           "title": "SKIPPED - file was not scanned"
         },
         {
-          "code": "clean.txt FileHash: 79554a6c066ab5b5500a4a788022d5f6d0a2d048dbcee7ef1cf490716c34271d (sha2-256)\nclean.txt FileType: CL_TYPE_TEXT_ASCII",
+          "code": "Scanning clean.txt\nclean.txt FileHash: 79554a6c066ab5b5500a4a788022d5f6d0a2d048dbcee7ef1cf490716c34271d (sha2-256)\nclean.txt FileType: CL_TYPE_TEXT_ASCII",
           "id": "clean.txt",
           "impact": 0.5,
           "refs": [],
@@ -136,7 +127,7 @@
               "code_desc": "",
               "start_time": "2026:12:01 22:54:43",
               "status": "skipped",
-              "skip_message": "FileHash: 79554a6c066ab5b5500a4a788022d5f6d0a2d048dbcee7ef1cf490716c34271d (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
+              "skip_message": "Scanning clean.txt\nFileHash: 79554a6c066ab5b5500a4a788022d5f6d0a2d048dbcee7ef1cf490716c34271d (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
             }
           ],
           "source_location": {},
@@ -153,7 +144,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 6 (2026:12:01 22:54:43)",
-      "sha256": "426b9221df1a87796f678fae1da07438c8914ac52769dad378b9b53962cacc7b",
+      "sha256": "5c75ffda6fe56fa379b585d0451d948a6889a0f2515b023123e1c85995f3ff24",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:01 22:54:43)",

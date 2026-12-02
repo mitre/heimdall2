@@ -209,6 +209,16 @@ export class ClamAvResults {
     return isRemediation ? 'info' : 'unknown';
   }
 
+  private findArchive(file: string, files: Set<string>, currentFile: string): string {
+    let archive = file.startsWith('...!') || file.startsWith(`${currentFile}!`) ? currentFile : '';
+    for (const candidate of files) {
+      if (candidate.length > archive.length && file.startsWith(`${candidate}!`)) {
+        archive = candidate;
+      }
+    }
+    return archive;
+  }
+
   private parseFileEvidence(line: string): undefined | { evidence: Evidence; file: string } {
     // Quarantine actions can annotate a symlink's resolved path. Keep that
     // evidence with the original file instead of interpreting the annotation
@@ -259,7 +269,6 @@ export class ClamAvResults {
     if (!line || ClamAvResults.scanSeparators.includes(line) || line === ClamAvResults.summaryHeader
       || ClamAvResults.progress.test(line) || (line.startsWith('Unloading') && line.endsWith(' tasks'))
       || (line.startsWith("traverse_to: Handle opened for '") && line.endsWith("' directory."))
-      || (line.startsWith('Scanning ') && !line.includes(': '))
       || informationalPrefixes.some(prefix => line.startsWith(prefix))
       || (line.startsWith('*** Scanned ') && line.endsWith(' modules ***'))) {
       return { evidence: { line, message: line, outcome: 'info' }, file: ClamAvResults.scanner };
@@ -352,32 +361,31 @@ export class ClamAvResults {
       finding.evidence.line = line;
       return finding;
     });
-    const files = new Set(parsed.map(finding => finding.file));
+    const files = new Set(parsed.filter(finding => finding.file !== ClamAvResults.scanner && finding.evidence.outcome !== 'unknown').map(finding => finding.file));
+    let currentFile = '';
     for (const finding of parsed) {
       const line = finding.evidence.line.replaceAll(ASCII_BELL, '').trim();
-      if (finding.file === ClamAvResults.scanner && finding.evidence.outcome === 'info') {
-        auxiliaryData.push(finding.evidence.line);
-        continue;
+      if (line.startsWith('Scanning ') && finding.evidence.outcome === 'unknown') {
+        const scannedFile = line.slice(9);
+        finding.file = this.findArchive(scannedFile, files, currentFile) || scannedFile;
+        finding.evidence.message = line;
+        finding.evidence.outcome = 'info';
       }
-      // A verbose progress line can itself contain a filename with ': '.
-      if (line.startsWith('Scanning ') && (files.has(line.slice(9))
-        || (finding.evidence.outcome === 'unknown' && [...files].some(file => line.startsWith(`Scanning ${file}!`))))) {
+      if (finding.file === ClamAvResults.scanner && finding.evidence.outcome === 'info') {
         auxiliaryData.push(finding.evidence.line);
         continue;
       }
       // --archive-verbose reports a final member chain after the outer file's
       // verdict. Keep it as evidence for that archive, not a separate scan.
       if (ClamAvResults.archiveMember.test(finding.file)) {
-        let archive = '';
-        for (const file of files) {
-          if (file.length > archive.length && finding.file.startsWith(`${file}!`)) {
-            archive = file;
-          }
-        }
+        const archive = this.findArchive(finding.file, files, currentFile);
         if (archive) {
+          finding.evidence.message = finding.file.startsWith(`${archive}!`) ? line.slice(archive.length) : line;
           finding.file = archive;
-          finding.evidence.message = line.slice(archive.length);
         }
+      }
+      if (finding.file !== ClamAvResults.scanner) {
+        currentFile = finding.file;
       }
       const hasUnknownDiagnostic = line.startsWith('LibClamAV ')
         && ClamAvResults.diagnosticPrefixes.every(prefix => !line.startsWith(prefix));
