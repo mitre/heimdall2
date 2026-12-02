@@ -106,6 +106,7 @@
             "LibClamAV debug: }",
             "",
             "",
+            "",
             "----------- SCAN SUMMARY -----------",
             "ERROR: Failed to get local time for Start Date.",
             "ERROR: Failed to get local time for End Date.",
@@ -137,6 +138,30 @@
     {
       "attributes": [],
       "controls": [
+        {
+          "code": " *** Memory Scanning is not supported on this OS ***",
+          "id": "ClamAV scanner",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "*** Memory Scanning is not supported on this OS ***"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
         {
           "code": "folder-a/LICENSE.txt: OK\nfolder-a/LICENSE.txt FileHash: a411104a0e54474fa783689fe6123c6841f6d46df2cf2b070eb3138b3d679f3e (sha2-256)\nfolder-a/LICENSE.txt FileType: CL_TYPE_TEXT_ASCII",
           "id": "folder-a/LICENSE.txt",
@@ -1288,11 +1313,35 @@
             ]
           },
           "title": "OK - no viruses found"
+        },
+        {
+          "code": "/tmp/unreadable.txt: Failed to open file. ERROR",
+          "id": "/tmp/unreadable.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "Failed to open file. ERROR"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "2359cd16fa906217a6d17475e46fc748eb7cdc2fcb014e6d9d0136d86c01beb2",
+      "sha256": "ec8d701502e284802d2f0d543ba9c083631d865188aa929939061c49a3eab053",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

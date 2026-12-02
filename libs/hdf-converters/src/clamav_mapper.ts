@@ -147,7 +147,10 @@ export class ClamAvResults {
   private static readonly scanSeparators = ['-'.repeat(79)];
   private static readonly simpleOutcomes = new Set([
     'Access denied', 'Access denied.', "Can't access file", "Can't open directory.",
-    'Empty file', 'No files scanned', 'no reply from clamd', 'No such file or directory', 'noreply from clamd', 'Not a regular file', 'Not supported file type',
+    'Empty file',
+    'Failed to open file',
+    'Failed to open file.',
+    'No files scanned', 'no reply from clamd', 'No such file or directory', 'noreply from clamd', 'Not a regular file', 'Not supported file type',
     'OK', 'Permission denied', 'Removed.', 'Symbolic link',
   ]);
 
@@ -162,7 +165,7 @@ export class ClamAvResults {
 
   private isFileFailure(message: string): boolean {
     const detail = message.endsWith(' ERROR') ? message.slice(0, -6) : message;
-    const errors = ['Access denied', 'Access denied.', "Can't open directory.", 'No files scanned', 'No such file or directory', 'Not a regular file', 'Not supported file type', 'Permission denied'];
+    const errors = ['Access denied', 'Access denied.', "Can't open directory.", 'Failed to open file', 'Failed to open file.', 'No files scanned', 'No such file or directory', 'Not a regular file', 'Not supported file type', 'Permission denied'];
     const actions = ['access', 'copy', 'move', 'open file', 'read', 'remove', 'stat', 'unlink', 'write'];
     return errors.includes(detail) || detail.startsWith('File path check failure:')
       || actions.some(action => detail === `Can't ${action}` || detail.startsWith(`Can't ${action} `));
@@ -262,6 +265,10 @@ export class ClamAvResults {
       return { evidence: { line, message: line, outcome: 'info' }, file: ClamAvResults.scanner };
     }
 
+    if (line === '*** Memory Scanning is not supported on this OS ***') {
+      return { evidence: { line, message: line, outcome: 'not_reviewed' }, file: ClamAvResults.scanner };
+    }
+
     // Inspect diagnostic prefixes before splitting paths: their messages can
     // themselves contain colons, filenames, or an ERROR suffix.
     const diagnostic = ClamAvResults.diagnosticPrefixes.find(prefix => line.startsWith(prefix));
@@ -290,7 +297,25 @@ export class ClamAvResults {
       return { evidence: { line, message: line, outcome }, file: ClamAvResults.scanner };
     }
 
-    return line.startsWith('action_setup: Failed to get realpath of ')
+    const internalFailures = [
+      'action_setup: Failed ',
+      'action_cleanup: Failed ',
+      'traverse_to: Failed ',
+      'traverse_to: Invalid arguments!',
+      'traverse_to: tokenize of target directory returned 0 tokens!',
+      'traverse_unlink: Failed ',
+      'traverse_unlink: Invalid arguments!',
+      'traverse_unlink: Refusing ',
+      'filecopy_to_fd: Failed ',
+      'win32_copy_handle_data: ',
+      'win32_openat: Failed ',
+      'win32_openat: failed ',
+      'scanfile: Invalid args.',
+      'Unable to allocate memory ',
+      'Error creating ',
+      'WideCharToMultiByte() failed ',
+    ];
+    return internalFailures.some(prefix => line.startsWith(prefix))
       ? { evidence: { line, message: line, outcome: 'error' }, file: ClamAvResults.scanner }
       : this.parseFileEvidence(line)
         ?? { evidence: { line, message: line, outcome: this.classifyMessage(line) }, file: ClamAvResults.scanner };

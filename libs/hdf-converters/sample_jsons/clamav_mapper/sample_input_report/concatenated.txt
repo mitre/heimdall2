@@ -289,3 +289,4 @@ End Date:   2026:12:02 04:22:05
 -------------------------------------------------------------------------------
 
 action_setup: Failed to get realpath of /tmp/nonexistent-quarantine
+action_setup: Failed to create quarantine lock file in /tmp/quarantine-readonly: Permission denied

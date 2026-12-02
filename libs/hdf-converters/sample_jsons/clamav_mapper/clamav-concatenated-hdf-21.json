@@ -23,7 +23,7 @@
       "attributes": [],
       "controls": [
         {
-          "code": "action_setup: Failed to get realpath of /tmp/nonexistent-quarantine",
+          "code": "action_setup: Failed to get realpath of /tmp/nonexistent-quarantine\naction_setup: Failed to create quarantine lock file in /tmp/quarantine-readonly: Permission denied",
           "id": "ClamAV scanner",
           "impact": 0.5,
           "refs": [],
@@ -32,7 +32,7 @@
               "code_desc": "",
               "start_time": "",
               "status": "error",
-              "message": "action_setup: Failed to get realpath of /tmp/nonexistent-quarantine"
+              "message": "action_setup: Failed to get realpath of /tmp/nonexistent-quarantine\naction_setup: Failed to create quarantine lock file in /tmp/quarantine-readonly: Permission denied"
             }
           ],
           "source_location": {},
@@ -49,7 +49,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 21",
-      "sha256": "55d1f51bcf274167567a324bc4c6506456d244cbb4cca178a40c95452d3482e3",
+      "sha256": "102d0e86a5b05b222f6820192dff8e795ff049dc3842ee3cbecc76de3ecf7566",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan"

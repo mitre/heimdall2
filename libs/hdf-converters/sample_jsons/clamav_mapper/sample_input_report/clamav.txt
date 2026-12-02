@@ -1,4 +1,5 @@
 WARNING: Failed to set locale
+ *** Memory Scanning is not supported on this OS ***
 Scanning folder-a/LICENSE.txt
 folder-a/LICENSE.txt: OK
 folder-a/LICENSE.txt FileHash: a411104a0e54474fa783689fe6123c6841f6d46df2cf2b070eb3138b3d679f3e (sha2-256)
@@ -183,6 +184,8 @@ LibClamAV debug:   "RootFileType":"CL_TYPE_TEXT_ASCII"
 LibClamAV debug: }
 clean.txt: OK
 
+
+/tmp/unreadable.txt: Failed to open file. ERROR
 
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258
