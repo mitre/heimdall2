@@ -1,0 +1,37 @@
+{
+  "passthrough": {
+    "clamav_summary": {
+      "Known viruses": "3628258",
+      "Engine version": "1.5.4",
+      "Scanned directories": "1",
+      "Scanned files": "0",
+      "Infected files": "0",
+      "Data scanned": "0 B",
+      "Data read": "0 B (ratio 0.00:1)",
+      "Time": "5.418 sec (0 m 5 s)",
+      "Start Date": "2026:11:11 06:23:48",
+      "End Date": "2026:11:11 06:23:53"
+    }
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [],
+      "groups": [],
+      "name": "ClamAV Scan 9 (2026:11:11 06:23:48)",
+      "sha256": "05b92f68d47f450bd0e82edee4a793f1d0d74fbf1cd6ba30d20ff5c49f9efb92",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:11:11 06:23:48)",
+      "version": "1.5.4"
+    }
+  ],
+  "statistics": {
+    "duration": 5.418
+  },
+  "version": "2.15.0"
+}

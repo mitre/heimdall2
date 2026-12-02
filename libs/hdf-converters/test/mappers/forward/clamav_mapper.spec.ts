@@ -43,13 +43,23 @@ describe('clamav_mapper_concatenated', () => {
       fs.readFileSync('sample_jsons/clamav_mapper/sample_input_report/concatenated.txt', { encoding: 'utf8' }),
     );
 
-    // fs.writeFileSync(
-    //   'sample_jsons/clamav_mapper/clamav-concatenated-hdf.json',
-    //   JSON.stringify(mapper.toHdf(), null, 2)
-    // );
+    const converted = mapper.toHdf() as ExecJSON.Execution[];
+    expect(Array.isArray(converted)).toBe(true);
 
-    const expected: ExecJSON.Execution[] = JSON.parse(fs.readFileSync('sample_jsons/clamav_mapper/clamav-concatenated-hdf.json', { encoding: 'utf8' }));
-    expect((mapper.toHdf() as ExecJSON.Execution[]).map(execution => omitVersions(execution))).toEqual(expected.map(execution => omitVersions(execution)));
+    // for (const [index, execution] of converted.entries()) {
+    //   fs.writeFileSync(
+    //     `sample_jsons/clamav_mapper/clamav-concatenated-hdf-${index + 1}.json`,
+    //     JSON.stringify(execution, null, 2)
+    //   );
+    // }
+
+    const filenames = fs.readdirSync('sample_jsons/clamav_mapper')
+      .filter(filename => filename.startsWith('clamav-concatenated-hdf-') && filename.endsWith('.json') && !filename.endsWith('-withraw.json'));
+    filenames.sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
+    const expected = filenames.map((filename): ExecJSON.Execution => JSON.parse(
+      fs.readFileSync(`sample_jsons/clamav_mapper/${filename}`, { encoding: 'utf8' }),
+    ));
+    expect(converted.map(execution => omitVersions(execution))).toEqual(expected.map(execution => omitVersions(execution)));
   });
 });
 
@@ -60,12 +70,22 @@ describe('clamav_mapper_concatenated_withraw', () => {
       true,
     );
 
-    // fs.writeFileSync(
-    //   'sample_jsons/clamav_mapper/clamav-concatenated-hdf-withraw.json',
-    //   JSON.stringify(mapper.toHdf(), null, 2)
-    // );
+    const converted = mapper.toHdf() as ExecJSON.Execution[];
+    expect(Array.isArray(converted)).toBe(true);
 
-    const expected: ExecJSON.Execution[] = JSON.parse(fs.readFileSync('sample_jsons/clamav_mapper/clamav-concatenated-hdf-withraw.json', { encoding: 'utf8' }));
-    expect((mapper.toHdf() as ExecJSON.Execution[]).map(execution => omitVersions(execution))).toEqual(expected.map(execution => omitVersions(execution)));
+    // for (const [index, execution] of converted.entries()) {
+    //   fs.writeFileSync(
+    //     `sample_jsons/clamav_mapper/clamav-concatenated-hdf-${index + 1}-withraw.json`,
+    //     JSON.stringify(execution, null, 2)
+    //   );
+    // }
+
+    const filenames = fs.readdirSync('sample_jsons/clamav_mapper')
+      .filter(filename => filename.startsWith('clamav-concatenated-hdf-') && filename.endsWith('-withraw.json'));
+    filenames.sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
+    const expected = filenames.map((filename): ExecJSON.Execution => JSON.parse(
+      fs.readFileSync(`sample_jsons/clamav_mapper/${filename}`, { encoding: 'utf8' }),
+    ));
+    expect(converted.map(execution => omitVersions(execution))).toEqual(expected.map(execution => omitVersions(execution)));
   });
 });

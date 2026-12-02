@@ -1,0 +1,62 @@
+{
+  "passthrough": {
+    "clamav_summary": {
+      "Known viruses": "1",
+      "Engine version": "1.5.5",
+      "Scanned directories": "0",
+      "Scanned files": "1",
+      "Infected files": "0",
+      "Data scanned": "106 B",
+      "Data read": "53 B (ratio 2.00:1)",
+      "Time": "0.091 sec (0 m 0 s)",
+      "Start Date": "2026:12:02 04:22:04",
+      "End Date": "2026:12:02 04:22:05"
+    }
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "/tmp/metadata.txt FileHash: 3af7c380e0635f1bacc3d846683266f6dbc21d5d8273404066f9e0006575b908 (sha2-256)\n/tmp/metadata.txt FileType: CL_TYPE_TEXT_ASCII",
+          "id": "/tmp/metadata.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:12:02 04:22:04",
+              "status": "skipped",
+              "skip_message": "FileHash: 3af7c380e0635f1bacc3d846683266f6dbc21d5d8273404066f9e0006575b908 (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 19 (2026:12:02 04:22:04)",
+      "sha256": "27b8e596193ee5f93257039904b3aed546c3379ad3186ec58b44def55d536e90",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:12:02 04:22:04)",
+      "version": "1.5.5"
+    }
+  ],
+  "statistics": {
+    "duration": 0.091
+  },
+  "version": "2.15.0"
+}

@@ -1,0 +1,86 @@
+{
+  "passthrough": {
+    "clamav_summary": {
+      "Known viruses": "1",
+      "Engine version": "1.5.5",
+      "Scanned directories": "0",
+      "Scanned files": "1",
+      "Infected files": "0",
+      "Data scanned": "184 B",
+      "Data read": "92 B (ratio 2.00:1)",
+      "Time": "0.091 sec (0 m 0 s)",
+      "Start Date": "2026:12:01 21:57:29",
+      "End Date": "2026:12:01 21:57:29"
+    }
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "LibClamAV Warning: load_oneyara: yara rule contains no supported strings, skipping YARA.HarmlessNoStrings",
+          "id": "ClamAV scanner",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:12:01 21:57:29",
+              "status": "skipped",
+              "skip_message": "LibClamAV Warning: load_oneyara: yara rule contains no supported strings, skipping YARA.HarmlessNoStrings"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "/tmp/ordinary.txt: OK",
+          "id": "/tmp/ordinary.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:12:01 21:57:29",
+              "status": "passed",
+              "message": "OK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 12 (2026:12:01 21:57:29)",
+      "sha256": "2fb62c4c6c9e7ce3e5bded4cbd20787bc971c3b19ba610c6093a111f4a687097",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:12:01 21:57:29)",
+      "version": "1.5.5"
+    }
+  ],
+  "statistics": {
+    "duration": 0.091
+  },
+  "version": "2.15.0"
+}

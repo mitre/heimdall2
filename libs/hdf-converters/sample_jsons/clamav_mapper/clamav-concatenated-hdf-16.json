@@ -1,0 +1,56 @@
+{
+  "passthrough": {
+    "clamav_summary": {
+      "Infected files": "0",
+      "Total errors": "1",
+      "Time": "0.003 sec (0 m 0 s)",
+      "Start Date": "2026:12:01 21:57:30",
+      "End Date": "2026:12:01 21:57:30"
+    }
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "/tmp/ordinary.txt: no reply from clamd",
+          "id": "/tmp/ordinary.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:12:01 21:57:30",
+              "status": "error",
+              "message": "no reply from clamd"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 16 (2026:12:01 21:57:30)",
+      "sha256": "3cfc10fd96a8c4acd9bad87589377b0be44050c192a20c1fcd4cd420d8700172",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:12:01 21:57:30)"
+    }
+  ],
+  "statistics": {
+    "duration": 0.003
+  },
+  "version": "2.15.0"
+}
