@@ -135,6 +135,7 @@ class ClamAvMapper extends BaseConverter<ClamAvReport> {
 }
 
 export class ClamAvResults {
+  private static readonly archiveMember = /!\(\d+\)/v;
   // Output strings were derived from analysis of the ClamAV source: https://github.com/Cisco-Talos/clamav
   private static readonly diagnosticPrefixes = ['ERROR:', 'WARNING:', 'LibClamAV Error:', 'LibClamAV Warning:'];
   private static readonly progress = /^(?:Compiling|Loading):\s+\d.*(?:sigs|tasks)\s*$/v;
@@ -142,7 +143,7 @@ export class ClamAvResults {
   private static readonly simpleOutcomes = new Set([
     'Access denied', 'Access denied.', "Can't access file", "Can't open directory.",
     'Empty file', 'No files scanned', 'No such file or directory', 'Not a regular file', 'Not supported file type',
-    'OK', 'Permission denied', 'Symbolic link',
+    'OK', 'Permission denied', 'Removed.', 'Symbolic link',
   ]);
 
   data: ClamAvReport[];
@@ -198,23 +199,23 @@ export class ClamAvResults {
         file: line.slice(0, realPath),
       };
     }
-    for (const label of [' FileHash: ', ' FileType: ']) {
+    for (const label of [' FileHash: ', ' FileType: ', ": copied to '", ": moved to '"]) {
       const index = line.lastIndexOf(label);
       if (index > 0) {
         return {
-          evidence: { line, message: line.slice(index + 1), outcome: 'info' },
+          evidence: { line, message: line.slice(index + 1).trimStart(), outcome: 'info' },
           file: line.slice(0, index),
         };
       }
     }
-    // Match fixed verdicts from the right, preserving colons in filenames.
-    // Otherwise split at ': ' (not the Windows drive colon), retaining colons
-    // inside signatures and error messages.
+    // Match verdicts from the right, preserving colons in filenames. Other
+    // diagnostics may contain colons within the message itself.
     const lastSeparator = line.lastIndexOf(': ');
     const lastMessage = line.slice(lastSeparator + 2);
     const verdict = lastMessage.endsWith(' ERROR') ? lastMessage.slice(0, -6) : lastMessage;
     const pathFailure = line.indexOf(': File path check failure:');
-    const verdictSeparator = ClamAvResults.simpleOutcomes.has(verdict) || this.isExcluded(lastMessage) ? lastSeparator : line.indexOf(': ');
+    const hasFinalVerdict = ClamAvResults.simpleOutcomes.has(verdict) || lastMessage.endsWith(' FOUND') || this.isExcluded(lastMessage);
+    const verdictSeparator = hasFinalVerdict ? lastSeparator : line.indexOf(': ');
     const separator = pathFailure > 0 ? pathFailure : verdictSeparator;
     if (separator <= 0) {
       return undefined;
@@ -225,7 +226,8 @@ export class ClamAvResults {
   }
 
   private parseEvidence(line: string): undefined | { evidence: Evidence; file: string } {
-    if (!line || ClamAvResults.progress.test(line) || (line.startsWith('Unloading') && line.endsWith(' tasks')) || (line.startsWith('Scanning ') && !line.includes(': '))) {
+    if (!line || ClamAvResults.progress.test(line) || (line.startsWith('Unloading') && line.endsWith(' tasks')) || (line.startsWith('Scanning ') && !line.includes(': '))
+      || (line.startsWith("traverse_to: Handle opened for '") && line.endsWith("' directory."))) {
       return undefined;
     }
 
@@ -284,8 +286,23 @@ export class ClamAvResults {
     for (const finding of parsed) {
       const line = finding.evidence.line.trim();
       // A verbose progress line can itself contain a filename with ': '.
-      if (line.startsWith('Scanning ') && files.has(line.slice(9))) {
+      if (line.startsWith('Scanning ') && (files.has(line.slice(9))
+        || (finding.evidence.outcome === 'unknown' && [...files].some(file => line.startsWith(`Scanning ${file}!`))))) {
         continue;
+      }
+      // --archive-verbose reports a final member chain after the outer file's
+      // verdict. Keep it as evidence for that archive, not a separate scan.
+      if (ClamAvResults.archiveMember.test(finding.file)) {
+        let archive = '';
+        for (const file of files) {
+          if (file.length > archive.length && finding.file.startsWith(`${file}!`)) {
+            archive = file;
+          }
+        }
+        if (archive) {
+          finding.file = archive;
+          finding.evidence.message = line.slice(archive.length);
+        }
       }
       const hasUnknownDiagnostic = line.startsWith('LibClamAV ')
         && ClamAvResults.diagnosticPrefixes.every(prefix => !line.startsWith(prefix));
