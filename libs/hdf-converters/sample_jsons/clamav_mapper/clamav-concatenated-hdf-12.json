@@ -35,7 +35,7 @@
       "controls": [
         {
           "code": "LibClamAV Warning: load_oneyara: yara rule contains no supported strings, skipping YARA.HarmlessNoStrings",
-          "id": "ClamAV scanner",
+          "id": "ClamAV scanner (diagnostics)",
           "impact": 0.5,
           "refs": [],
           "results": [
@@ -84,7 +84,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 12 (2026:12:01 21:57:29)",
-      "sha256": "2fb62c4c6c9e7ce3e5bded4cbd20787bc971c3b19ba610c6093a111f4a687097",
+      "sha256": "ab344ba45a1c072132d5993d417fe255d5a3882cd3297cade0113370fed981cc",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:01 21:57:29)",

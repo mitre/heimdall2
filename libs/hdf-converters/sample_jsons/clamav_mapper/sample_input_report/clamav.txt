@@ -234,6 +234,10 @@ WARNING: invoice FileHash: missing.txt: Can't access file
 ERROR: cli_notes.txt: OK
 LibClamAV Error: notes.txt: OK
 
+WARNING: Only scanning files from --file-list (files passed at cmdline are ignored)
+ClamAV scanner: OK
+ClamAV scanner (diagnostics): OK
+
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258
 Engine version: 1.5.4

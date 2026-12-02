@@ -76,6 +76,7 @@
             "",
             "",
             "",
+            "",
             "----------- SCAN SUMMARY -----------",
             "ERROR: Failed to get local time for Start Date.",
             "ERROR: Failed to get local time for End Date.",
@@ -108,8 +109,8 @@
       "attributes": [],
       "controls": [
         {
-          "code": " *** Memory Scanning is not supported on this OS ***",
-          "id": "ClamAV scanner",
+          "code": " *** Memory Scanning is not supported on this OS ***\nWARNING: Only scanning files from --file-list (files passed at cmdline are ignored)",
+          "id": "ClamAV scanner (diagnostics 2)",
           "impact": 0.5,
           "refs": [],
           "results": [
@@ -117,7 +118,7 @@
               "code_desc": "",
               "start_time": "2026:11:11 06:23:36",
               "status": "skipped",
-              "skip_message": "*** Memory Scanning is not supported on this OS ***"
+              "skip_message": "*** Memory Scanning is not supported on this OS ***\nWARNING: Only scanning files from --file-list (files passed at cmdline are ignored)"
             }
           ],
           "source_location": {},
@@ -1882,11 +1883,59 @@
             ]
           },
           "title": "OK - no viruses found"
+        },
+        {
+          "code": "ClamAV scanner: OK",
+          "id": "ClamAV scanner",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "passed",
+              "message": "OK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
+        },
+        {
+          "code": "ClamAV scanner (diagnostics): OK",
+          "id": "ClamAV scanner (diagnostics)",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "passed",
+              "message": "OK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "426d75cab9b388b9b59a8def88fb91f4a690efc65cadaaf0c3fc8fc0be1c91b2",
+      "sha256": "780c29cc62c3d32d9c2b3c71fc178367fdca9e88fefc007c5bb0311e7c31c8a7",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

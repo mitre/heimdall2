@@ -37,7 +37,7 @@
       "controls": [
         {
           "code": "ERROR: Can't open file or directory",
-          "id": "ClamAV scanner",
+          "id": "ClamAV scanner (diagnostics)",
           "impact": 0.5,
           "refs": [],
           "results": [
@@ -62,7 +62,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 5 (2026:12:01 21:52:06)",
-      "sha256": "6d0ae5ec830e9317186cc1b34db03d8edd1734b9823e0600d163d3a1493d61c8",
+      "sha256": "bcfa7f4bb4d3231b579e90f68c371aa37089a094d84a38b35edc8ff8f4ea9911",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:01 21:52:06)",

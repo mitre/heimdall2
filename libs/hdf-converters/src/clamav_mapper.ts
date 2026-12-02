@@ -153,7 +153,6 @@ export class ClamAvResults {
     'Permission denied',
   ]);
 
-  private static readonly scanner = 'ClamAV scanner';
   private static readonly scanSeparators = ['-'.repeat(38), '-'.repeat(79)];
 
   private static readonly summaryHeader = '----------- SCAN SUMMARY -----------';
@@ -271,7 +270,7 @@ export class ClamAvResults {
     return { evidence: { line, message, outcome: this.classifyMessage(message) }, file };
   }
 
-  private parseEvidence(line: string): { evidence: Evidence; file: string } {
+  private parseEvidence(line: string): { evidence: Evidence; file?: string } {
     const diagnosticPrefixes = ['ERROR:', 'WARNING:', 'LibClamAV Error:', 'LibClamAV Warning:', 'LibClamAV debug:', 'LibClamAV info:'];
     const diagnostic = diagnosticPrefixes.find(prefix => line.startsWith(prefix));
     const diagnosticMessage = diagnostic ? line.slice(diagnostic.length).trimStart() : '';
@@ -300,11 +299,11 @@ export class ClamAvResults {
       || (text.startsWith("traverse_to: Handle opened for '") && text.endsWith("' directory."))
       || informationalPrefixes.some(prefix => text.startsWith(prefix))
       || (text.startsWith('*** Scanned ') && text.endsWith(' modules ***'))) {
-      return { evidence: { line, message: text, outcome: 'info' }, file: ClamAvResults.scanner };
+      return { evidence: { line, message: text, outcome: 'info' } };
     }
 
     if (text === '*** Memory Scanning is not supported on this OS ***') {
-      return { evidence: { line, message: text, outcome: 'not_reviewed' }, file: ClamAvResults.scanner };
+      return { evidence: { line, message: text, outcome: 'not_reviewed' } };
     }
 
     // Inspect diagnostic prefixes before splitting paths: their messages can
@@ -314,7 +313,7 @@ export class ClamAvResults {
       const metadataWarnings = ['Failed to get local time for End Date.', 'Failed to get local time for Start Date.', 'Failed to set locale'];
       const isMetadataWarning = metadataWarnings.includes(message);
       if (diagnostic === 'LibClamAV debug:' || diagnostic === 'LibClamAV info:' || isMetadataWarning) {
-        return { evidence: { line, message: line, outcome: 'info' }, file: ClamAvResults.scanner };
+        return { evidence: { line, message: line, outcome: 'info' } };
       }
       // Library functions and daemon connections can include colon-separated
       // details without naming a scanned file.
@@ -325,13 +324,13 @@ export class ClamAvResults {
       }
       const isUnassessedFile = message.startsWith("Can't access file");
       const outcome = !isUnassessedFile && (diagnostic === 'ERROR:' || diagnostic.endsWith('Error:')) ? 'error' : 'not_reviewed';
-      return { evidence: { line, message: line, outcome }, file: ClamAvResults.scanner };
+      return { evidence: { line, message: line, outcome } };
     }
 
     const replyFailure = 'Failed to parse reply: "';
     if (line.startsWith(replyFailure) && line.endsWith('"')) {
       const outcome = this.classifyMessage(line.slice(replyFailure.length, -1)) === 'limit' ? 'limit' : 'error';
-      return { evidence: { line, message: line, outcome }, file: ClamAvResults.scanner };
+      return { evidence: { line, message: line, outcome } };
     }
 
     const internalFailures = [
@@ -353,13 +352,13 @@ export class ClamAvResults {
       'WideCharToMultiByte() failed ',
     ];
     if (internalFailures.some(prefix => line.startsWith(prefix))) {
-      return { evidence: { line, message: line, outcome: 'error' }, file: ClamAvResults.scanner };
+      return { evidence: { line, message: line, outcome: 'error' } };
     }
     if (line.startsWith('LibClamAV ')) {
-      return { evidence: { line, message: line, outcome: 'unknown' }, file: ClamAvResults.scanner };
+      return { evidence: { line, message: line, outcome: 'unknown' } };
     }
     return this.parseFileEvidence(line)
-      ?? { evidence: { line, message: line, outcome: this.classifyMessage(line) }, file: ClamAvResults.scanner };
+      ?? { evidence: { line, message: line, outcome: this.classifyMessage(line) } };
   }
 
   private groupFinding(file: string, evidence: Evidence[]): ClamAvFinding {
@@ -388,7 +387,7 @@ export class ClamAvResults {
 
   private prepareReport(lines: string[], summary: Record<string, string>, raw: string): ClamAvReport {
     const auxiliaryData: string[] = [];
-    const groups = new Map<string, Evidence[]>();
+    const groups = new Map<string | undefined, Evidence[]>();
     const parsed = lines.map((line, index) => {
       // clamdscan's STDIN no-reply diagnostic ends with a dot on its own line.
       if (line.trim() === '.' && lines[index - 1]?.trim() === 'STDIN: noreply from clamd') {
@@ -401,7 +400,7 @@ export class ClamAvResults {
     const files = new Set<string>();
     const verdictFiles = new Set<string>();
     for (const { evidence, file } of parsed) {
-      if (file === ClamAvResults.scanner) {
+      if (file === undefined) {
         continue;
       }
       if (evidence.outcome !== 'unknown') {
@@ -422,13 +421,13 @@ export class ClamAvResults {
         finding.evidence.message = line;
         finding.evidence.outcome = 'info';
       }
-      if (finding.file === ClamAvResults.scanner && finding.evidence.outcome === 'info') {
+      if (finding.file === undefined && finding.evidence.outcome === 'info') {
         auxiliaryData.push(finding.evidence.line);
         continue;
       }
       // --archive-verbose reports a final member chain after the outer file's
       // verdict. Keep it as evidence for that archive, not a separate scan.
-      if (archiveMember.test(finding.file)) {
+      if (finding.file !== undefined && archiveMember.test(finding.file)) {
         const archive = this.findArchive(finding.file, files, currentFile);
         if (archive) {
           finding.evidence.message = finding.file.startsWith(`${archive}!`) ? line.slice(archive.length) : line;
@@ -438,7 +437,7 @@ export class ClamAvResults {
       if (isStdin && (finding.evidence.message.startsWith('FileHash: ') || finding.evidence.message.startsWith('FileType: '))) {
         finding.file = 'stdin';
       }
-      if (finding.file !== ClamAvResults.scanner) {
+      if (finding.file !== undefined) {
         currentFile = finding.file;
       }
       if (finding.evidence.outcome === 'unknown') {
@@ -455,10 +454,14 @@ export class ClamAvResults {
     // fractional seconds that Start Date and End Date do not provide.
     const [seconds, unit] = (summary.Time ?? '').split(' ', 2);
     const duration = unit === 'sec' && seconds ? Number(seconds) : undefined;
+    let scannerId = 'ClamAV scanner (diagnostics)';
+    for (let number = 2; groups.has(scannerId); number++) {
+      scannerId = `ClamAV scanner (diagnostics ${number})`;
+    }
     return {
       auxiliaryData,
       ...conditionallyProvideAttribute('duration', duration, duration !== undefined && duration >= 0 && Number.isFinite(duration)),
-      findings: Array.from(groups, ([file, evidence]) => this.groupFinding(file, evidence)),
+      findings: Array.from(groups, ([file, evidence]) => this.groupFinding(file ?? scannerId, evidence)),
       raw,
       summary,
     };

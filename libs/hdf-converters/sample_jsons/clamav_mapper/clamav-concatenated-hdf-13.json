@@ -30,7 +30,7 @@
       "controls": [
         {
           "code": "Failed to parse reply: \"INSTREAM size limit exceeded. ERROR\"",
-          "id": "ClamAV scanner",
+          "id": "ClamAV scanner (diagnostics)",
           "impact": 0.5,
           "refs": [],
           "results": [
@@ -55,7 +55,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 13 (2026:12:01 21:57:29)",
-      "sha256": "07ca8c755bba271fcb4c339faa1f3170d48c09cd39e3db24a8e483223fc9a524",
+      "sha256": "97c3bc893c33a131ac2daeece4cad3dbd69bd5f84d5f66ec0db289270821a5fc",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:01 21:57:29)"

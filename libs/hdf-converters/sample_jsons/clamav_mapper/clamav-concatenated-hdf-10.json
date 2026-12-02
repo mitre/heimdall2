@@ -38,7 +38,7 @@
       "controls": [
         {
           "code": "action_setup: Failed to get realpath of /tmp/heimdall-no-quarantine-dir\nLibClamAV Error: cli_loaddbdir: No supported database files found in /tmp/empty-db\nERROR: Can't open file or directory\nLibClamAV Error: cl_load: No such file or directory: OK\nERROR: Can't get file status\nERROR: Can't parse clamd configuration file missing: OK",
-          "id": "ClamAV scanner",
+          "id": "ClamAV scanner (diagnostics)",
           "impact": 0.5,
           "refs": [],
           "results": [
@@ -63,7 +63,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 10 (2026:11:17 06:32:32)",
-      "sha256": "215a035b3de5040b3fe1ca041ca1743752274f94e266fb62c619d4c96bd0bd8d",
+      "sha256": "fa0b65e1f3c98d0ecd94399f4088f6fd7ebaf8babf03ac4b4da02821ce3aa686",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:17 06:32:32)",
