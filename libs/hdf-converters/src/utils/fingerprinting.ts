@@ -1,4 +1,5 @@
 import * as _ from 'lodash';
+import { ASCII_BELL } from './global';
 
 export enum INPUT_TYPES {
   ASFF = 'asff',
@@ -139,9 +140,12 @@ export function fingerprint(guessOptions: {
       return INPUT_TYPES.NESSUS;
     } else if (
       guessOptions.data.includes('----------- SCAN SUMMARY -----------')
-      || splitLines.some(line => line.startsWith('LibClamAV ')
-        || line.startsWith('ERROR: Could not connect to clamd ')
-        || line.startsWith('action_setup: Failed to get realpath of '))
+      || splitLines.some((line) => {
+        const text = line.replaceAll(ASCII_BELL, '').trim();
+        return text.startsWith('LibClamAV ')
+          || text.startsWith('ERROR: Could not connect to clamd ')
+          || text.startsWith('action_setup: Failed to get realpath of ');
+      })
     ) {
       return INPUT_TYPES.CLAMAV;
     } else if (

@@ -92,6 +92,7 @@
             "Scanning archive name: part.zip!ZIP:pua-one.txt",
             "Scanning archive name: part.zip!ZIP:pua-one.txt",
             "",
+            "",
             "LibClamAV info: performance: full scan: 17.168ms, prescan cb: 0.000ms, postscan cb: 0.000ms, cache: 11.690ms, filetype: 2.235ms, container: 0.054ms, script: 0.604ms, pe: 0.000ms, raw: 0.624ms, raw container: 0.000ms, map: 0.000ms, bytecode: 0.000ms, kernel: 0.000ms, user: 10.000ms, ",
             "",
             "LibClamAV debug: {",
@@ -1291,7 +1292,31 @@
           "title": "FOUND - detection reported"
         },
         {
-          "code": "clean.txt: OK\nclean.txt: OK",
+          "code": "pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\n\u0007pua.txt FileHash: 208452797f0c4dfc6486c5d6e3d1a0382dafed84e96f3cab33d741f775bff1c7 (sha2-256)",
+          "id": "pua.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "failed",
+              "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND\nFileHash: 208452797f0c4dfc6486c5d6e3d1a0382dafed84e96f3cab33d741f775bff1c7 (sha2-256)"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
+          "code": "clean.txt: OK\nclean.txt FileHash: d69e3e80146c95ca5db708e94e0e51991f77301135ef4437ea36c7bfba04888d (sha2-256)\nclean.txt: OK\nclean.txt: OK",
           "id": "clean.txt",
           "impact": 0.5,
           "refs": [],
@@ -1300,7 +1325,7 @@
               "code_desc": "",
               "start_time": "2026:11:11 06:23:36",
               "status": "passed",
-              "message": "OK\nOK"
+              "message": "OK\nFileHash: d69e3e80146c95ca5db708e94e0e51991f77301135ef4437ea36c7bfba04888d (sha2-256)\nOK\nOK"
             }
           ],
           "source_location": {},
@@ -1341,7 +1366,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "ec8d701502e284802d2f0d543ba9c083631d865188aa929939061c49a3eab053",
+      "sha256": "562a027776be89f7711867063339227c7c3f59bfbf859a15830bfa9aba1df88c",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

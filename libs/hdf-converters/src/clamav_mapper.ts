@@ -2,7 +2,7 @@ import { ExecJSON } from 'inspecjs';
 import { version as HeimdallToolsVersion } from '../package.json';
 import type { ILookupPath, MappedTransform } from './base-converter';
 import { BaseConverter } from './base-converter';
-import { conditionallyProvideAttribute, DEFAULT_ANTIVIRUS_CCI_TAGS, DEFAULT_ANTIVIRUS_NIST_TAGS } from './utils/global';
+import { ASCII_BELL, conditionallyProvideAttribute, DEFAULT_ANTIVIRUS_CCI_TAGS, DEFAULT_ANTIVIRUS_NIST_TAGS } from './utils/global';
 
 type Outcome = 'error' | 'found' | 'info' | 'limit' | 'not_applicable' | 'not_reviewed' | 'ok' | 'unknown';
 
@@ -348,13 +348,13 @@ export class ClamAvResults {
       if (line.trim() === '.' && lines[index - 1]?.trim() === 'STDIN: noreply from clamd') {
         return { evidence: { line, message: line, outcome: 'info' as const }, file: 'STDIN' };
       }
-      const finding = this.parseEvidence(line.trim());
+      const finding = this.parseEvidence(line.replaceAll(ASCII_BELL, '').trim());
       finding.evidence.line = line;
       return finding;
     });
     const files = new Set(parsed.map(finding => finding.file));
     for (const finding of parsed) {
-      const line = finding.evidence.line.trim();
+      const line = finding.evidence.line.replaceAll(ASCII_BELL, '').trim();
       if (finding.file === ClamAvResults.scanner && finding.evidence.outcome === 'info') {
         auxiliaryData.push(finding.evidence.line);
         continue;
@@ -426,7 +426,7 @@ export class ClamAvResults {
     let isSummary = false;
 
     for (const rawLine of lines) {
-      const line = rawLine.trim();
+      const line = rawLine.replaceAll(ASCII_BELL, '').trim();
       if (line === ClamAvResults.summaryHeader) {
         reports.push({ lines: [...resultLines, rawLine], summary: {} });
         resultLines = [];
@@ -463,7 +463,7 @@ export class ClamAvResults {
     const reports: string[][] = [[]];
     for (const rawLine of raw.split('\n')) {
       const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine;
-      if (ClamAvResults.scanSeparators.includes(line.trim())) {
+      if (ClamAvResults.scanSeparators.includes(line.replaceAll(ASCII_BELL, '').trim())) {
         reports.push([line]);
       } else {
         reports.at(-1)?.push(line);
