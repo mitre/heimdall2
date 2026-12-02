@@ -472,7 +472,10 @@ export class ClamAvResults {
       reports.push({ lines: [], summary: {} });
     }
     // Trailing diagnostics belong to the last scan, not a new execution.
-    reports.at(-1)?.lines.push(...resultLines);
+    const lastScan = reports.at(-1);
+    if (lastScan) {
+      lastScan.lines = [...lastScan.lines, ...resultLines];
+    }
     return reports.map(scan => this.prepareReport(scan.lines, scan.summary, raw));
   }
 
