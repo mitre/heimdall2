@@ -142,9 +142,15 @@ export function fingerprint(guessOptions: {
       guessOptions.data.includes('----------- SCAN SUMMARY -----------')
       || splitLines.some((line) => {
         const text = line.replaceAll(ASCII_BELL, '').trim();
+        const separator = text.lastIndexOf(': ');
+        const file = text.slice(0, separator);
+        const verdict = text.slice(separator + 2);
         return text.startsWith('LibClamAV ')
           || text.startsWith('ERROR: Could not connect to clamd ')
-          || text.startsWith('action_setup: Failed to get realpath of ');
+          || text.startsWith('action_setup: Failed ')
+          || (separator > 0
+            && (file.includes('/') || file.includes('\\') || file.includes('.') || file.toLowerCase() === 'stdin')
+            && (verdict === 'OK' || (verdict.endsWith(' FOUND') && verdict.length > 6)));
       })
     ) {
       return INPUT_TYPES.CLAMAV;
