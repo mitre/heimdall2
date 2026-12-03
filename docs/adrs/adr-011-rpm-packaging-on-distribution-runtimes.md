@@ -98,6 +98,18 @@ by Aaron Lippold on 2026-12-02.
    Node-built frontend, a systemd service and an SELinux policy, with a vendor tarball and no
    bundled runtime, database or proxy.
 
+8. **`heimdall-ctl` can configure everything Heimdall needs on the host, and can repair it.**
+   (Ruled 2026-12-03.) With distribution packages that means setup manages the system
+   services, as the July helpers did: it runs `postgresql-setup` when no cluster exists, makes
+   the `pg_hba.conf` and `postgresql.conf` changes the application's login needs, creates the
+   role and database, writes the proxy's configuration and enables the services. **[V]** July
+   behaviour read from `35d47dee3`. An operator who installs the package and runs
+   `heimdall-ctl setup` ends with a working Heimdall, and running it again puts a broken
+   configuration right. External database and external proxy modes remain for sites that run
+   those themselves. The two narrower options considered were: setup touches only files
+   Heimdall owns (socket peer authentication, a proxy drop-in); and setup configures Heimdall
+   only, leaving the database and proxy to the operator.
+
 The starting text is `packaging/rpm/draft/heimdall-server.spec`. It has not been parsed or built.
 
 ## Open decisions
@@ -125,30 +137,7 @@ Each is the owner's. "Needed before" is the phase that cannot finish without it.
   where fapolicyd's RPM trust covers them, which removes the fapolicyd scriptlets and the
   `heimdall-ctl fapolicyd` command. Recommendation: move it; choose between `%{_prefix}/lib` and
   `%{_libdir}` against the Node.js guideline when Phase 2 is carded. Needed before Phase 2.
-- **D6. What `heimdall-ctl setup` changes on shared system services.** Today it creates and runs
-  private PostgreSQL and proxy instances. With distribution packages the PostgreSQL server and
-  the proxy may be shared with other software on the host. Needed before Phase 3; the Phase 1
-  test sets the database up by hand so it does not wait on this. The options:
-  - **A. Manage the services, as the July helpers did.** Setup runs `postgresql-setup` when no
-    cluster exists, inserts a `scram-sha-256` line into `pg_hba.conf`, appends
-    `password_encryption` to `postgresql.conf`, creates the role and database, writes
-    `/etc/caddy/Caddyfile.d/heimdall-server.caddy` and appends an `import` line to the main
-    Caddyfile if it is missing. **[V]** read from the July helpers. Simplest for a dedicated
-    host; edits files that belong to other packages.
-  - **B. Own only Heimdall's files.** Setup creates the role and database through the `postgres`
-    account and the application connects over the local socket with peer authentication, so
-    `pg_hba.conf` and `postgresql.conf` are not edited and no database password is stored for a
-    local database. The proxy gets one drop-in file in the proxy's own include directory. Setup
-    never edits a file another package owns; initialising a cluster is an explicit option.
-  - **C. Configure Heimdall only.** Setup writes `backend.env` and runs migrations against a
-    database the operator supplies, and prints the commands for everything else.
-  - Recommendation: B, implemented in `heimdall-ctl` (the July helpers are the record of what
-    setup did, not code to restore). Already in place **[V]**: the unit allows `AF_UNIX`; the
-    SELinux policy has `postgresql_stream_connect`; the application passes `DATABASE_HOST`
-    straight to its database driver. To verify before ruling **[U]**: that the application
-    connects with `DATABASE_HOST` set to the socket directory; that the distribution's default
-    `pg_hba.conf` has a `peer` rule for local connections on each release; that the
-    distribution's nginx and EPEL's Caddy read a drop-in directory by default.
+- **D6. Decided 2026-12-03; see Decision 8.**
 - **D7. Owner items kept unchanged in the draft:** the `License:` line (the Node.js guideline
   asks for bundled modules' licenses to be listed); the pre-upgrade backup in `%pre`; the install
   and upgrade banners in `%post` (the Scriptlets guideline says scriptlets should not print
@@ -206,8 +195,8 @@ dependence on module streams or EPEL, and a disconnected install from a single f
   matrix must cover each.
 - EL8 and EL9 deliver Node.js 24 as the `nodejs:24` module stream, which the host and the build
   root must enable; EL10 installs the interpreter as `/usr/bin/node-24`.
-- A shared system PostgreSQL or proxy must be configured without disturbing other users of it
-  (D6).
+- Setup edits configuration that belongs to the system PostgreSQL and proxy packages
+  (Decision 8), so it must not disturb other software using them.
 - The build needs `yarn` from EPEL while D4 stays on Yarn.
 
 **Risks:**
@@ -331,10 +320,16 @@ in, so the existing build keeps running in the meantime.
 - [ ] Builds and installs on EL10 (interpreter `/usr/bin/node-24`) and, if D2 keeps it, EL8.
 - [ ] Each item in the tracking issue's section C confirmed gone, or kept with a reason.
 
-#### Phase 3: Rework `heimdall-ctl` for distribution runtimes (blocked by Phase 2, D3, D6)
+#### Phase 3: Rework `heimdall-ctl` for distribution runtimes (blocked by Phase 2, D3)
 
-- [ ] The private-runtime modes are removed; setup works against the distribution's PostgreSQL
-      and proxy as D6 decides.
+- [ ] The private-runtime modes are removed. `heimdall-ctl setup` on a clean host with the
+      distribution's PostgreSQL and proxy installed ends with a working Heimdall (Decision 8).
+- [ ] Setup is safe to run again: a second run changes nothing on a healthy host and restores
+      a host whose database access, proxy configuration or services have been broken.
+- [ ] Every change setup makes to a file another package owns is made once, is marked as
+      Heimdall's, and the original is saved first.
+- [ ] The setup logic is in `heimdall-ctl`; the July shell helpers are the record of what setup
+      did, not code to restore.
 - [ ] The retired helper stubs (`heimdall-postgres-setup.sh`, `heimdall-configure.sh`) and their
       `Source` lines are removed; `heimdall-setup.sh` is kept or removed with them.
 - [ ] Section B's CLI findings fixed on the reworked code: restore confirmation and
