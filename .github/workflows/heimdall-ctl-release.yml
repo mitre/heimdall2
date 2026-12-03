@@ -57,7 +57,7 @@ jobs:
           mkdir -p "$stage/man/man1" artifacts
           make -C apps/heimdall-ctl build OUTPUT="$stage/heimdall-ctl"
           go -C apps/heimdall-ctl run -mod=readonly ./cmd/gen-manpages "$stage/man/man1"
-          cp apps/heimdall-ctl/{LICENSE.md,README.md} "$stage/"
+          cp LICENSE.md apps/heimdall-ctl/README.md "$stage/"
           test -s "$stage/man/man1/heimdall-ctl.1"
           test -s "$stage/man/man1/heimdall-ctl-setup.1"
           archive="heimdall-ctl_${version}_linux_${ARCH}.tar.gz"
