@@ -81,10 +81,14 @@ BuildRequires:  make
 # nodejs-devel and npm at 24.22.1 and 24.22.3 (module stream 24); 10 carries
 # nodejs24, nodejs24-devel and nodejs24-npm at the same versions. That meets
 # package.json's >= 24.22.1.
-# REVIEW (unverified): on EL10 the headers package is named nodejs24-devel;
-# confirm it provides nodejs-devel, or make this line conditional.
+# On EL10 both nodejs-devel (Node 22) and nodejs24-devel provide the name
+# nodejs-devel (checked in the Rocky 10 AppStream metadata), so the version
+# on this line is what selects the Node 24 headers.
+# REVIEW: EL10's nodejs24 installs /usr/bin/node-24 only; /usr/bin/node
+# belongs to the Node 22 package. The build commands and heimdall-server.sh
+# must call the right interpreter on EL10.
 BuildRequires:  nodejs(engine) >= 24.22.1
-BuildRequires:  nodejs-devel
+BuildRequires:  nodejs-devel >= 24.22.1
 BuildRequires:  python3
 BuildRequires:  /usr/bin/yarn
 # The administration CLI is compiled here from apps/heimdall-ctl.
