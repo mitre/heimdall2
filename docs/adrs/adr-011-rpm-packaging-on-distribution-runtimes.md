@@ -192,13 +192,25 @@ the tracking checklist and the cards refer to them.
   the operator before the package can be installed at all, because the package depends on it;
   the installation instructions say so. External databases remain anything from 13 to 18.
 
+- **D9. How the shipped `heimdall-ctl` meets FIPS: Go's native FIPS 140-3 module.** The CLI is
+  built with the Go Cryptographic Module selected at build time (`GOFIPS140`), which needs no
+  cgo, so the binary stays static, and which turns FIPS 140-3 mode on by default in the built
+  program. From Go's FIPS 140-3 documentation, read 2026-12-03 **(V)**: module v1.0.0 is
+  covered by CMVP certificate #5247 and is available from Go 1.24.8, 1.25.2 and 1.26, which
+  includes the distribution's Go on all three releases (1.26.11, 1.27.4); module v1.26.0
+  (certificate #5581) needs Go 1.26.12 or 1.27.5, newer than the distribution ships today.
+  `crypto/fips140.Enabled` reports whether the mode is active, which is what
+  `heimdall-ctl status` shows. The unused `build-fips` target (boringcrypto), which Go's
+  documentation says is incompatible with the native mode, is removed. The alternative
+  considered was Red Hat's Go toolset routing cryptography to the host's OpenSSL through cgo.
+  Still to verify before the claim is written anywhere **(U)**: that the distribution's
+  `golang` package accepts `GOFIPS140`; that RHEL on x86_64 and aarch64 is among certificate
+  #5247's tested operating environments; and the exact wording documents may use, which is the
+  owner's. Cards `heimdall2-lmnv.19` (verification and wording) and `.20` (the build).
+
 ## Open decisions
 
-- **D9. How the shipped `heimdall-ctl` meets FIPS.** Today it is built `CGO_ENABLED=0` with no
-  FIPS setting, and the Makefile's `build-fips` target (boringcrypto) is called by nothing
-  **(V)**; the draft spec builds it the same way. Compiling with the distribution's Go changes
-  the options, and that has not been researched **(U)**. Needed before Phase 5; cards
-  `heimdall2-lmnv.19` and `.20`.
+None. D1 to D10 are ruled above; what remains to verify for each is listed with it.
 
 ## Alternatives considered
 
@@ -336,7 +348,7 @@ it starts.
 
 #### Phase 0: Agree and record (no code)
 
-- [x] The open decisions ruled (D1 to D8 and D10; D9 still open).
+- [x] The open decisions ruled (D1 to D10).
 - [x] The pull request's author and reviewer told of the change of direction.
 - [ ] This ADR reviewed and its status set.
 - [x] The 44 open cards triaged (2026-12-03): 8 closed (2 overtaken by this design, 6 already
