@@ -2,6 +2,8 @@ version: 2
 updates:
 - package-ecosystem: bundler
   directory: "/libs/inspecjs"
+  cooldown:
+    default-days: 7
   schedule:
     interval: daily
     time: "20:00"
@@ -9,8 +11,22 @@ updates:
   open-pull-requests-limit: 99
 - package-ecosystem: npm
   directory: "/"
+  cooldown:
+    default-days: 7
   schedule:
     interval: daily
     time: "20:00"
     timezone: America/New_York
   open-pull-requests-limit: 99
+- package-ecosystem: gomod
+  directory: /apps/heimdall-ctl
+  cooldown:
+    default-days: 7
+  schedule:
+    interval: weekly
+- package-ecosystem: github-actions
+  directory: /
+  cooldown:
+    default-days: 7
+  schedule:
+    interval: weekly
