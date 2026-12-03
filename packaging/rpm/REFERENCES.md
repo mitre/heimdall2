@@ -66,9 +66,11 @@ policy. It bundles no runtime, database or proxy.
   PostgreSQL 18 in 9.8 and 10.2. nginx 1.24 in 8.10; 1.26 in 9.6 and 10.0.
 - **Rocky Linux AppStream metadata** (exact versions, what each package provides and installs) —
   <https://dl.rockylinux.org/pub/rocky/9/AppStream/x86_64/os/repodata/> and the same path for
-  `8` and `10`. Checked 2026-12-02: Node.js 24.22.3 with npm, Go 1.26.11 or newer, PostgreSQL
-  16 or 18 and nginx are present on all three. On EL8 and EL9 Node.js 24 is the module stream
-  `nodejs:24`; on EL10 it is the package `nodejs24`, whose command is `/usr/bin/node-24`.
+  `8` and `10`. Checked 2026-12-02 and 2026-12-03: Node.js 24.22.3 with npm, Go 1.26.11 or
+  newer, a supported PostgreSQL and nginx are present on all three. On EL8 and EL9 Node.js 24
+  is the module stream `nodejs:24`; on EL10 it is the package `nodejs24`, whose command is
+  `/usr/bin/node-24`. A plain `dnf install postgresql-server` gives PostgreSQL 10 on EL8, 13 on
+  EL9 and 16 on EL10; newer versions on EL8 and EL9 are module streams that must be enabled.
 - **EPEL's yarn package** — <https://src.fedoraproject.org/rpms/yarnpkg/raw/epel9/f/yarnpkg.spec>
   Yarn 1.22.22. This repository uses Yarn 1, and its packaging build script checks for exactly
   that version.

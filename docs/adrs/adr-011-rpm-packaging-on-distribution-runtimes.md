@@ -59,7 +59,8 @@ Forces:
   (`Requires: nodejs`, `BuildRequires: nodejs-devel`). **(V)** read 2026-12-02; links under
   "What to read".
 - **Nothing needs bundling.** RHEL-family 8, 9 and 10 ship Node.js 24.22.3 with npm, Go 1.26.11
-  or newer, PostgreSQL 16 or 18 and nginx 1.24 or 1.26. **(V)** see "Verified facts".
+  or newer, a PostgreSQL the application supports (13 to 18) and nginx. **(V)** see "Verified
+  facts", including which of these need a module stream enabled.
 - **Patching.** A runtime inside the package is updated only by a new Heimdall RPM. The
   packaging README says so: "update them through new Heimdall RPMs". A distribution runtime is
   updated by the site's normal errata process.
@@ -166,6 +167,14 @@ Each is the owner's. "Needed before" is the phase that cannot finish without it.
   **(V)**; the draft spec builds it the same way. Compiling with the distribution's Go changes
   the options, and that has not been researched **(U)**. Needed before Phase 5; cards
   `heimdall2-lmnv.19` and `.20`.
+- **D10. Which PostgreSQL and nginx the package targets on each release, and who enables the
+  module stream.** A plain install gives PostgreSQL 10 on EL8 (below the application's minimum
+  of 13), 13 on EL9 and 16 on EL10; nginx 1.14, 1.20 and 1.26. Newer versions on EL8 and EL9
+  are module streams that something must enable, as with `nodejs:24`. The choices: the
+  release's plain package wherever it is new enough and a stream only where it is not, or the
+  newest stream everywhere; and the operator enables streams from the documentation, or
+  `heimdall-ctl setup` does it (Decision 8 points at setup). No recommendation yet. Needed
+  before Phase 3; Phase 1 uses EL9's plain PostgreSQL 13.
 
 ## Alternatives considered
 
@@ -213,7 +222,9 @@ dependence on module streams or EPEL, and a disconnected install from a single f
 
 **What becomes harder:**
 
-- Runtime versions differ by release (PostgreSQL 16 on EL8 and EL10, 18 on EL9), so the test
+- Runtime versions differ by release (a plain install gives PostgreSQL 10 on EL8, 13 on EL9 and
+  16 on EL10; newer streams exist on EL8 and EL9), so the PostgreSQL version is a choice (D10)
+  and the test
   matrix must cover each.
 - EL8 and EL9 deliver Node.js 24 as the `nodejs:24` module stream, which the host and the build
   root must enable; EL10 installs the interpreter as `/usr/bin/node-24`.
@@ -347,7 +358,7 @@ in, so the existing build keeps running in the meantime.
 - [ ] The `%pre` backup runs before every upgrade of an initialised install, including when
       the services are stopped (card `heimdall2-lmnv.28`).
 
-#### Phase 3: Rework `heimdall-ctl` for distribution runtimes (blocked by Phase 2, D3)
+#### Phase 3: Rework `heimdall-ctl` for distribution runtimes (blocked by Phase 2, D3, D10)
 
 - [ ] The private-runtime modes are removed. `heimdall-ctl setup` on a clean host with the
       distribution's PostgreSQL and proxy installed ends with a working Heimdall (Decision 8).
@@ -410,7 +421,8 @@ ADR-006 (password hashing by a FIPS 140-3 validated module) holds packaging mate
   (the CLI is compiled in `%build`); the statement that `%build` needs network access.
 - **Still authoritative:** §14 on distribution (COPR, GitHub Releases, signing with RSA, the
   air-gapped bundle); §15 on FIPS and the platform; §16 on PostgreSQL password verifiers.
-- **To re-check:** §16's "RHEL 8 AppStream (Postgres 13)", against the PostgreSQL 16.16 found in
+- **To correct there:** §16's "RHEL 8 AppStream (Postgres 13)". RHEL 8's default stream is
+  PostgreSQL 10; 13 is the ordinary package on EL9. Compare the PostgreSQL 16.16 found in
   Rocky Linux 8's AppStream metadata.
 
 ## Verified facts
@@ -420,14 +432,21 @@ Hat's own repositories were not queried; Red Hat's Application Streams page agre
 (RHEL 8.10, 9.7, 10.1). Re-check before relying on a version.
 
 - **EL8:** `nodejs`, `nodejs-devel` 24.22.3 and `npm` 11.19.1 from module stream `nodejs:24`
-  (the default stream is 10); `/usr/bin/node`; `golang` 1.26.11; PostgreSQL 16.16; nginx 1.24.0;
-  `rpmlint` 1.10. **(V)**
+  (the default stream is 10); `/usr/bin/node`; `golang` 1.26.11; `rpmlint` 1.10. PostgreSQL
+  and nginx are module streams too: the defaults are `postgresql:10` and `nginx:1.14`, and the
+  newest are `postgresql:16` (16.16) and `nginx:1.24` (1.24.0). **(V)**
 - **EL9:** the same Node.js packages from module stream `nodejs:24` (no default stream);
-  `/usr/bin/node`; `golang` 1.27.4; PostgreSQL 18.7; nginx 1.26.3; `rpmlint` 1.11. **(V)**
+  `/usr/bin/node`; `golang` 1.27.4; `rpmlint` 1.11. The ordinary packages are PostgreSQL 13.23
+  and nginx 1.20.1; newer ones are module streams, up to `postgresql:18` (18.7) and
+  `nginx:1.26` (1.26.3). **(V)**
 - **EL10:** `nodejs24`, `nodejs24-devel`, `nodejs24-npm` as ordinary packages; the interpreter
   is `/usr/bin/node-24` only; both `nodejs-devel` (Node.js 22) and `nodejs24-devel` provide
-  `nodejs-devel`, so the requirement must carry a version; `golang` 1.27.4; PostgreSQL 16.16;
-  nginx 1.26.3; `rpmlint` in EPEL only. **(V)**
+  `nodejs-devel`, so the requirement must carry a version; `golang` 1.27.4; PostgreSQL 16.16
+  and nginx 1.26.3 as ordinary packages, with no module streams; `rpmlint` in EPEL only. **(V)**
+- **What a plain `dnf install postgresql-server` gives (V, 2026-12-03, same metadata):**
+  PostgreSQL 10 on EL8, 13 on EL9, 16 on EL10. The application needs 13 or newer, so EL8 must
+  have a newer `postgresql` stream enabled; a plain `dnf install nginx` gives 1.14 on EL8 and
+  1.20 on EL9.
 - **Requirements met everywhere:** `package.json` needs Node.js 24.22.1 or newer;
   `apps/heimdall-ctl/go.mod` needs Go 1.26.11. **(V)**
 - **EPEL:** Caddy is the only runtime package that needs it. `yarnpkg` 1.22.22 is in EPEL 8, 9
@@ -435,8 +454,10 @@ Hat's own repositories were not queried; Red Hat's Application Streams page agre
 - **fapolicyd:** default trust is `rpmdb,file`; its RPM filter skips most of `/usr/share`,
   keeping `*.js` but not compiled `.node` addons. **(V)** from fapolicyd's README and filter file.
 - **Not verified (U):** whether `dnf` enables a module stream by itself to satisfy a dependency
-  (believed not); which PostgreSQL a plain `dnf install postgresql-server` selects on each
-  release; that RHEL 8 maintenance support runs to May 2029; everything that needs a real host.
+  (believed not); how long Red Hat maintains each PostgreSQL and nginx stream; everything that
+  needs a real host.
+- **RHEL 8:** Red Hat's errata policy page puts the start of extended support for RHEL 8.10 at
+  2029-06-01, so maintenance support ends in May 2029. **(V)** read 2026-12-03.
 
 ## What to read
 
