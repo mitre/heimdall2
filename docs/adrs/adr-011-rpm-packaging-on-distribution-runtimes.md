@@ -110,6 +110,19 @@ by Aaron Lippold on 2026-12-02.
    Heimdall owns (socket peer authentication, a proxy drop-in); and setup configures Heimdall
    only, leaving the database and proxy to the operator.
 
+Earlier decisions this work is built on, recorded on epic `heimdall2-lmnv`:
+
+- The Go CLI stays and ships in the RPM (2026-11-30, 2026-12-01).
+- `reset-password` runs on the application's own runtime as the administrative entry point,
+  and the Go CLI wraps it (2026-12-01).
+- mise and linting come first (2026-12-01). Whether that still precedes Phase 1 is listed
+  under Phase 0; `rpmbuild` itself uses the distribution's toolchain, and mise covers
+  development and CI.
+- No package-manager change in this pull request (2026-12-01); see D4.
+- Qualification on a FIPS-mode host is required before sign-off.
+- RPM tests have their own guide and stay separate from the CLI's Go tests (stated
+  2026-12-02).
+
 The starting text is `packaging/rpm/draft/heimdall-server.spec`. It has not been parsed or built.
 
 ## Open decisions
@@ -117,8 +130,10 @@ The starting text is `packaging/rpm/draft/heimdall-server.spec`. It has not been
 Each is the owner's. "Needed before" is the phase that cannot finish without it.
 
 - **D1. Where the rework lands.** PR #8828's branch, or a new branch carrying the CLI and the
-  rework; and what the current PR author and reviewer are told. Needed before any push. No
-  recommendation: it turns on working arrangements, not engineering.
+  rework; and what the current PR author and reviewer are told. Needed before any push. On
+  2026-12-01 the decision was to work directly on `feat/rpm-packaging`; the question is whether
+  the change of direction alters that. No recommendation: it turns on working arrangements,
+  not engineering.
 - **D2. Is EL8 supported?** Costs if kept: `gcc-toolset-13` and Python 3.9 to build the native
   addons; systemd 239 ignores four of the unit's hardening settings; the older SELinux base
   policy (interfaces wrapped in `ifndef`); the sysusers macros come from `epel-rpm-macros`; one
@@ -145,6 +160,11 @@ Each is the owner's. "Needed before" is the phase that cannot finish without it.
 - **D8. The disconnected-install artifact.** With distribution runtimes the bundle is the
   Heimdall RPMs plus, at most, a resolved dependency set for sites without a mirror. What it
   contains is decided in Phase 4.
+- **D9. How the shipped `heimdall-ctl` meets FIPS.** Today it is built `CGO_ENABLED=0` with no
+  FIPS setting, and the Makefile's `build-fips` target (boringcrypto) is called by nothing
+  **[V]**; the draft spec builds it the same way. Compiling with the distribution's Go changes
+  the options, and that has not been researched **[U]**. Needed before Phase 5; cards
+  `heimdall2-lmnv.19` and `.20`.
 
 ## Alternatives considered
 
@@ -158,7 +178,8 @@ dependence on module streams or EPEL, and a disconnected install from a single f
   third-party software in the build; runtimes are patched only by new Heimdall releases; the
   package's own README says the bundled runtimes do not establish FIPS validation; three extra
   service units, an 880-line spec and private-runtime modes throughout the CLI; a class of
-  defects that exists only because of the private services (checklist section C).
+  defects that exists only because of the private services (tracking checklist, Phase 2,
+  "confirm gone").
 - **Why rejected:** every runtime it bundles is already shipped and maintained by the
   distribution at a version the application accepts.
 
@@ -219,12 +240,14 @@ dependence on module streams or EPEL, and a disconnected install from a single f
 - The spec, service unit, launcher, sysusers file and SELinux subpackage for the design above.
 - The vendor-bundle script and an offline build.
 - Reworking `heimdall-ctl` and the RPM tests for distribution runtimes.
-- The review findings that hold whatever the design is (tracking issue, section B).
+- Every finding from the 2026-12-02 review, the open cards and the epic's earlier notes. The
+  tracking checklist lists each one once, under the phase that fixes it; the phases below name
+  only the main ones.
 - Host qualification: SELinux enforcing, FIPS mode, fapolicyd, x86_64.
 
 **OUT of scope:**
 
-- Moving the repository to npm, and standardising the toolchain on mise (separate epics).
+- Moving the repository to npm (D4).
 - Signing and publishing releases; COPR; the release `.repo` contents (ADR-006 §14, card
   `heimdall2-lmnv.56`).
 - Submitting to EPEL.
@@ -269,6 +292,7 @@ their turn; the previous plan carded everything at once and went stale in a day.
 #### Phase 0: Agree and record (no code)
 
 - [ ] D1 answered; the PR author and reviewer know the direction.
+- [ ] Whether "mise and linting first" still precedes Phase 1 is confirmed.
 - [ ] This ADR reviewed and its status set.
 - [ ] Tracking issue posted, ordered by these phases.
 - [ ] Each of the 44 open cards under `heimdall2-lmnv` marked keep, rewrite, close as overtaken
@@ -293,7 +317,7 @@ in, so the existing build keeps running in the meantime.
 - [ ] The unit is ordered after `postgresql.service` and its pre-start check and the launcher
       use the distribution's Node.js interpreter, through the one shared definition of its path.
 - [ ] The launcher and `heimdall-db-setup.sh` read `backend.env` as data, not as shell
-      (tracking issue, section B; these files are rewritten here, so the defect is fixed here).
+      (card `heimdall2-lmnv.45`; these files are rewritten here, so the defect is fixed here).
 - [ ] Nothing in the draft package refers to `/usr/libexec/heimdall-server/runtime`, to a
       private service unit, or to a retired helper stub.
 - [ ] `rpmspec -P` parses the spec on Rocky Linux 9.
@@ -318,7 +342,9 @@ in, so the existing build keeps running in the meantime.
 - [ ] sysusers file, `-selinux` subpackage with `ipp_`-prefixed interfaces, `%check`, the
       install location from D5.
 - [ ] Builds and installs on EL10 (interpreter `/usr/bin/node-24`) and, if D2 keeps it, EL8.
-- [ ] Each item in the tracking issue's section C confirmed gone, or kept with a reason.
+- [ ] Each "confirm gone" item in the tracking checklist confirmed gone, or kept with a reason.
+- [ ] The `%pre` backup runs before every upgrade of an initialised install, including when
+      the services are stopped (card `heimdall2-lmnv.28`).
 
 #### Phase 3: Rework `heimdall-ctl` for distribution runtimes (blocked by Phase 2, D3)
 
@@ -332,12 +358,17 @@ in, so the existing build keeps running in the meantime.
       did, not code to restore.
 - [ ] The retired helper stubs (`heimdall-postgres-setup.sh`, `heimdall-configure.sh`) and their
       `Source` lines are removed; `heimdall-setup.sh` is kept or removed with them.
-- [ ] Section B's CLI findings fixed on the reworked code: restore confirmation and
-      `backend.env` handling; `reset-password` prompt, arguments and sessions; the external-proxy
-      firewall rule; firewalld cleanup on erase.
+- [ ] `reset-password` runs on the application's runtime with the CLI as a wrapper: masked
+      prompt, password by standard input, no hash in the process list, existing sessions ended.
+- [ ] The tracking checklist's Phase 3 findings fixed on the reworked code: restore
+      confirmation, restore target and `backend.env` handling; restoring a pre-upgrade backup
+      onto a migrated database; the external-proxy firewall rule; firewalld cleanup on erase;
+      the md5-verifier check for external databases; SELinux port labels and booleans on
+      failure; the proxy configuration setup writes (IPv6, ACME contact).
 
 #### Phase 4: Tests and CI (blocked by Phase 3)
 
+- [ ] An RPM testing guide exists, and whether tmt runs the suite is decided.
 - [ ] The RPM tests run against the new design; the two assertions that cannot fail are fixed.
 - [ ] CI runs install, upgrade, erase, backup and restore, and a failed-migration case.
 - [ ] shellcheck, actionlint and gosec run in CI.
@@ -355,13 +386,15 @@ in, so the existing build keeps running in the meantime.
 
 - [ ] Man pages and the packaging README match the shipped behaviour.
 - [ ] Review threads answered; SonarCloud and GitGuardian findings resolved.
-- [ ] The backend items in section B fixed.
+- [ ] The backend items in the tracking checklist fixed.
 - [ ] ADR-006 §14 updated to point here (on the FIPS branch).
 
 ### How the work is recorded across sessions
 
 - **This ADR:** the design and the rulings. Each decision is recorded here once.
-- **The tracking issue:** the checklist by phase; each line names its card.
+- **The tracking issue:** the checklist by phase; each line names its card or its source.
+  Every finding appears there once. Until it is posted, its text is the untracked file
+  `rpm-rework-2026-12-02/tracking-issue.md` in the working tree.
 - **The board:** cards for the current phase, evidence in card notes, and one state note on
   epic `heimdall2-lmnv` rewritten at the end of every session (where the work is, the next
   card, open decisions).
