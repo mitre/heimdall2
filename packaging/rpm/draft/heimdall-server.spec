@@ -77,9 +77,13 @@ BuildRequires:  make
 # The interpreter and its headers come from the distribution (Fedora Node.js
 # guideline: BuildRequires nodejs-devel, Requires nodejs). RHEL ships Node.js 24
 # in 8.10, 9.7 and 10.1.
-# REVIEW (unverified): package.json asks for >= 24.22.1; confirm each release's
-# Node 24 stream is at or above that before tightening this.
-BuildRequires:  nodejs(engine) >= 24
+# Checked 2026-12-02 against Rocky Linux AppStream: 8 and 9 carry nodejs,
+# nodejs-devel and npm at 24.22.1 and 24.22.3 (module stream 24); 10 carries
+# nodejs24, nodejs24-devel and nodejs24-npm at the same versions. That meets
+# package.json's >= 24.22.1.
+# REVIEW (unverified): on EL10 the headers package is named nodejs24-devel;
+# confirm it provides nodejs-devel, or make this line conditional.
+BuildRequires:  nodejs(engine) >= 24.22.1
 BuildRequires:  nodejs-devel
 BuildRequires:  python3
 BuildRequires:  /usr/bin/yarn
@@ -91,7 +95,7 @@ BuildRequires:  systemd-rpm-macros
 
 %{?systemd_requires}
 
-Requires:       nodejs(engine) >= 24
+Requires:       nodejs(engine) >= 24.22.1
 Requires:       openssl
 Requires:       util-linux
 %if 0%{?rhel} && 0%{?rhel} < 9
