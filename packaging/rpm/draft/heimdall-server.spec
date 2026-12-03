@@ -87,6 +87,10 @@ BuildRequires:  make
 # REVIEW: EL10's nodejs24 installs /usr/bin/node-24 only; /usr/bin/node
 # belongs to the Node 22 package. The build commands and heimdall-server.sh
 # must call the right interpreter on EL10.
+# On EL8 and EL9 the packages are plain nodejs, nodejs-devel and npm and they
+# install /usr/bin/node, but they come from the nodejs:24 module stream. EL8's
+# default stream is 10 and EL9 has no default, so the host (and the build
+# root) must run "dnf module enable nodejs:24" before these can resolve.
 BuildRequires:  nodejs(engine) >= 24.22.1
 BuildRequires:  nodejs-devel >= 24.22.1
 BuildRequires:  python3
