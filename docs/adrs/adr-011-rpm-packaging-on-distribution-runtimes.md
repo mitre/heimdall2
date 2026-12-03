@@ -31,6 +31,20 @@ The packaging has had two designs.
   (`heimdall-postgresql`, `heimdall-nginx`, `heimdall-caddy`) and uses no systemd macros. **[V]**
   read from the spec and the unit files.
 
+The second design is not only in the spec. The files the spec installs were changed with it
+**[V]** (compared with `35d47dee3`, 2026-12-03):
+
+- `heimdall-server.service` is ordered after `heimdall-postgresql.service` and its
+  `ExecStartPre` tests for `/usr/libexec/heimdall-server/runtime/node/bin/node`. In July it was
+  ordered after `postgresql.service` and tested for `/usr/bin/node`.
+- `heimdall-postgres-setup.sh` (177 lines in July), `heimdall-configure.sh` (167) and
+  `heimdall-setup.sh` (501) are now stubs of 4 to 6 lines; their work moved into
+  `heimdall-ctl setup`, which creates and runs the private services.
+- `heimdall-Caddyfile` went from 41 lines to 13.
+
+So replacing the spec alone does not restore the first design. The unit, the launcher, the
+helpers and `heimdall-ctl setup` all have to be reworked with it.
+
 Every review of PR #8828 up to 2026-12-02 worked inside the second design and looked for defects
 in it. None compared it with the first design or with the packaging standard. This ADR exists so
 that comparison is written down once, in the repository, where the people doing the work can
@@ -113,11 +127,28 @@ Each is the owner's. "Needed before" is the phase that cannot finish without it.
   `%{_libdir}` against the Node.js guideline when Phase 2 is carded. Needed before Phase 2.
 - **D6. What `heimdall-ctl setup` changes on shared system services.** Today it creates and runs
   private PostgreSQL and proxy instances. With distribution packages the PostgreSQL server and
-  the proxy may be shared with other software on the host. The July helpers initialised the
-  system PostgreSQL, added one `pg_hba.conf` line, set `password_encryption`, and created the
-  role and database. The options run from "setup does all of that" to "setup writes only
-  Heimdall's own files and documents the rest". Needs a design round with the CLI source open.
-  Needed before Phase 3.
+  the proxy may be shared with other software on the host. Needed before Phase 3; the Phase 1
+  test sets the database up by hand so it does not wait on this. The options:
+  - **A. Manage the services, as the July helpers did.** Setup runs `postgresql-setup` when no
+    cluster exists, inserts a `scram-sha-256` line into `pg_hba.conf`, appends
+    `password_encryption` to `postgresql.conf`, creates the role and database, writes
+    `/etc/caddy/Caddyfile.d/heimdall-server.caddy` and appends an `import` line to the main
+    Caddyfile if it is missing. **[V]** read from the July helpers. Simplest for a dedicated
+    host; edits files that belong to other packages.
+  - **B. Own only Heimdall's files.** Setup creates the role and database through the `postgres`
+    account and the application connects over the local socket with peer authentication, so
+    `pg_hba.conf` and `postgresql.conf` are not edited and no database password is stored for a
+    local database. The proxy gets one drop-in file in the proxy's own include directory. Setup
+    never edits a file another package owns; initialising a cluster is an explicit option.
+  - **C. Configure Heimdall only.** Setup writes `backend.env` and runs migrations against a
+    database the operator supplies, and prints the commands for everything else.
+  - Recommendation: B, implemented in `heimdall-ctl` (the July helpers are the record of what
+    setup did, not code to restore). Already in place **[V]**: the unit allows `AF_UNIX`; the
+    SELinux policy has `postgresql_stream_connect`; the application passes `DATABASE_HOST`
+    straight to its database driver. To verify before ruling **[U]**: that the application
+    connects with `DATABASE_HOST` set to the socket directory; that the distribution's default
+    `pg_hba.conf` has a `peer` rule for local connections on each release; that the
+    distribution's nginx and EPEL's Caddy read a drop-in directory by default.
 - **D7. Owner items kept unchanged in the draft:** the `License:` line (the Node.js guideline
   asks for bundled modules' licenses to be listed); the pre-upgrade backup in `%pre`; the install
   and upgrade banners in `%post` (the Scriptlets guideline says scriptlets should not print
@@ -256,14 +287,26 @@ their turn; the previous plan carded everything at once and went stale in a day.
 
 #### Phase 1: Prove the path on EL9 (blocked by Phase 0's D1 and D4)
 
+The reworked files live beside the draft spec in `packaging/rpm/draft` until Phase 2 swaps them
+in, so the existing build keeps running in the meantime.
+
 **Files:**
 
 - Create: `packaging/rpm/scripts/create-vendor-bundle.sh`
+- Create: `packaging/rpm/draft/heimdall-server.service`, `packaging/rpm/draft/heimdall-server.sh`,
+  `packaging/rpm/draft/heimdall-db-setup.sh` (from the July versions at `35d47dee3` and the
+  current ones)
 - Modify: `packaging/rpm/draft/heimdall-server.spec`, `packaging/rpm/Makefile`
 - Test: a container build script under `packaging/rpm/tests`
 
 **Acceptance criteria:**
 
+- [ ] The unit is ordered after `postgresql.service` and its pre-start check and the launcher
+      use the distribution's Node.js interpreter, through the one shared definition of its path.
+- [ ] The launcher and `heimdall-db-setup.sh` read `backend.env` as data, not as shell
+      (tracking issue, section B; these files are rewritten here, so the defect is fixed here).
+- [ ] Nothing in the draft package refers to `/usr/libexec/heimdall-server/runtime`, to a
+      private service unit, or to a retired helper stub.
 - [ ] `rpmspec -P` parses the spec on Rocky Linux 9.
 - [ ] `rpmbuild` completes with the container's network disabled, using only the source and
       vendor tarballs.
@@ -271,7 +314,9 @@ their turn; the previous plan carded everything at once and went stale in a day.
       waived with a reason.
 - [ ] The package installs with `dnf` on a clean Rocky Linux 9 container with `nodejs:24`
       enabled, pulling Node.js from the distribution.
-- [ ] The application starts against a distribution PostgreSQL and answers on its port.
+- [ ] The application starts under its unit against a distribution PostgreSQL and answers on
+      its port. The test creates the role and database by hand; `heimdall-ctl setup` is
+      reworked in Phase 3.
 - [ ] A written inventory of what in `apps/heimdall-ctl` and `packaging/rpm/tests` depends on
       the bundled runtimes, by file, with the size of each change.
 
@@ -290,9 +335,11 @@ their turn; the previous plan carded everything at once and went stale in a day.
 
 - [ ] The private-runtime modes are removed; setup works against the distribution's PostgreSQL
       and proxy as D6 decides.
+- [ ] The retired helper stubs (`heimdall-postgres-setup.sh`, `heimdall-configure.sh`) and their
+      `Source` lines are removed; `heimdall-setup.sh` is kept or removed with them.
 - [ ] Section B's CLI findings fixed on the reworked code: restore confirmation and
       `backend.env` handling; `reset-password` prompt, arguments and sessions; the external-proxy
-      firewall rule; firewalld cleanup on erase; `backend.env` read as data.
+      firewall rule; firewalld cleanup on erase.
 
 #### Phase 4: Tests and CI (blocked by Phase 3)
 
