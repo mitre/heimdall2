@@ -32,6 +32,7 @@ and HTTPS proxies are also supported.
 - [Private services and data](#private-services-and-data)
 - [Host security](#host-security)
 - [Artifact layout](#artifact-layout)
+- [Packaging references](REFERENCES.md): what to read before changing the package
 
 ## Requirements
 
