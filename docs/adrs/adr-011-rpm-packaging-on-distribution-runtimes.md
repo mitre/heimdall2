@@ -3,7 +3,7 @@
 **Status:** Proposed
 **Date:** 2026-12-03
 **Author:** Aaron Lippold
-**Branch:** `feat/rpm-packaging` (where the rework lands is open decision D1)
+**Branch:** `feat/rpm-packaging`, pull request #8828
 **Epic:** `heimdall2-lmnv`
 **Related:** ADR-006 §14 to §16 (see "Relationship to ADR-006")
 
@@ -115,8 +115,8 @@ by Aaron Lippold on 2026-12-02.
 9. **The repository moves from Yarn 1 to npm.** (Approved 2026-12-03.) The package build then
    installs dependencies with npm, which ships with Node.js on all three releases, so the build
    needs nothing from EPEL, and Fedora's own Node.js tooling, which assumes npm, becomes
-   usable. The migration covers the whole repository, not only the packaging, and is planned
-   and carded as its own piece of work; the vendor bundle and the spec's build steps are
+   usable. The migration covers the whole repository, not only the packaging, and is done
+   on this branch as the first phase of the work; the vendor bundle and the spec's build steps are
    written for npm, after it.
 
 Earlier decisions this work is built on, recorded on epic `heimdall2-lmnv`:
@@ -134,51 +134,71 @@ Earlier decisions this work is built on, recorded on epic `heimdall2-lmnv`:
 
 The starting text is `packaging/rpm/draft/heimdall-server.spec`. It has not been parsed or built.
 
+## Rulings on the open decisions
+
+Ruled by the owner on 2026-12-03 unless another date is given. The D numbers are kept because
+the tracking checklist and the cards refer to them.
+
+- **D1. Where the rework lands.** On `feat/rpm-packaging`, pull request #8828, as decided on
+  2026-12-01. The pull request's author and reviewer have been told of the change of direction.
+- **D2. EL8.** Supported. It is built last (EL9, then EL10, then EL8) so it never blocks the
+  other two. Its costs: `gcc-toolset-13` and Python 3.9 to build the native addons; module
+  streams for Node.js, PostgreSQL and nginx; systemd 239 ignores four of the unit's hardening
+  settings; the older SELinux base policy (interfaces wrapped in `ifndef`); the sysusers macros
+  come from `epel-rpm-macros`.
+- **D3. Proxy.** nginx is the default that setup installs and manages, so a default install
+  needs no repository beyond the distribution's. Caddy (EPEL) stays supported. If Caddy fails
+  the FIPS host check in Phase 5, it is dropped then.
+- **D4. Package manager.** npm (Decision 9). The migration is done inside this work, on this
+  branch. mise for the development and CI toolchain is done with it, in the same pass over the
+  workflow files (this replaces the 2026-12-01 order "mise and linting first"). The lint
+  sweeps (shellcheck, actionlint, gosec, zizmor) run in Phase 4, after the rebuild has deleted
+  the old scripts; from the first commit, every new or rewritten file is lint-clean when
+  written.
+- **D5. Install location: the package follows the filesystem standard in full.** The backend
+  code and its `node_modules`, which include compiled `.node` addons, move from
+  `/usr/share/heimdall-server` to `/usr/lib/heimdall-server`; the built frontend, which is
+  static and architecture-independent, stays under `/usr/share/heimdall-server`, as Fedora's
+  Grafana package does with its static files. FHS 3.0 section 4.6: an application may use one
+  subdirectory under `/usr/lib`, its architecture-dependent data "must be placed within that
+  subdirectory", and architecture-independent static files "must be placed in /usr/share".
+  fapolicyd's RPM trust then covers the compiled files, so the fapolicyd scriptlets and the
+  `heimdall-ctl fapolicyd` command are removed, subject to the Phase 5 host check. Every path
+  the package installs or uses, with the rule behind it, is listed in
+  `packaging/rpm/LAYOUT.md`. Nothing goes in `/usr/local`, `/opt`, `/srv` or `/home`; the
+  Fedora guideline reserves those for the administrator and for vendors.
+- **D6. Setup scope.** Decision 8 (2026-12-03).
+- **D7. Upgrades and the owner items in the spec.**
+  - **Upgrade flow.** A package upgrade only replaces files and leaves the service stopped. The
+    operator then runs `heimdall-ctl setup`, which backs up, migrates and starts, in that order,
+    and refuses to migrate if the backup fails. Scriptlets stay minimal and print nothing, as
+    the Scriptlets guideline asks; the unit's status tells the operator what to run. This
+    replaces the backup attempt in `%pre`, the banners in `%post` and the `RESTART_ON_UPGRADE`
+    switch.
+  - **The `.repo` file** is not shipped until a repository exists. It comes with the signing
+    and publishing work (card `heimdall2-lmnv.56`).
+  - **The `License:` line** stays exactly as it is. A factual list of the licenses of the node
+    and Go modules the package ships is to be produced for the owner first; any change to the
+    line is the owner's wording.
+- **D8. Disconnected installs.** The artifact is the Heimdall RPMs, their checksums, and a
+  documented list of what the host needs from its distribution mirror (packages and module
+  streams). No bundle of dependency RPMs.
+- **D10. PostgreSQL and nginx versions.** Each release's full-life package, by Red Hat's
+  Application Streams life cycle page **(V)**: on EL9 the plain PostgreSQL 13 and nginx 1.20;
+  on EL10 the plain PostgreSQL 16 and nginx 1.26; on EL8, where the defaults (PostgreSQL 10,
+  nginx 1.14) are retired and the full-life PostgreSQL 12 is below the application's minimum,
+  the `postgresql:16` and `nginx:1.24` streams, which run to May 2029. `heimdall-ctl setup`
+  enables those two streams on EL8. The `nodejs:24` stream on EL8 and EL9 has to be enabled by
+  the operator before the package can be installed at all, because the package depends on it;
+  the installation instructions say so. External databases remain anything from 13 to 18.
+
 ## Open decisions
 
-Each is the owner's. "Needed before" is the phase that cannot finish without it.
-
-- **D1. Where the rework lands.** PR #8828's branch, or a new branch carrying the CLI and the
-  rework; and what the current PR author and reviewer are told. Needed before any push. On
-  2026-12-01 the decision was to work directly on `feat/rpm-packaging`; the question is whether
-  the change of direction alters that. No recommendation: it turns on working arrangements,
-  not engineering.
-- **D2. Is EL8 supported?** Costs if kept: `gcc-toolset-13` and Python 3.9 to build the native
-  addons; systemd 239 ignores four of the unit's hardening settings; the older SELinux base
-  policy (interfaces wrapped in `ifndef`); the sysusers macros come from `epel-rpm-macros`; one
-  third of the build matrix. Needed before Phase 2's EL8 leg. EL9 is built first so this does
-  not block.
-- **D3. Default proxy.** nginx is in RHEL; Caddy is in EPEL only. Recommendation: nginx as the
-  default, Caddy supported, so an installed Heimdall needs no repository beyond the
-  distribution's. Needed before Phase 3.
-- **D4. Decided 2026-12-03; see Decision 9.** Still open under it: whether the migration lands
-  on `master` as its own pull request before this work continues, or inside this work.
-- **D5. Install location.** The application tree holds compiled `.node` addons, which are
-  architecture-specific, under `/usr/share`. Moving the tree out of `/usr/share` puts those files
-  where fapolicyd's RPM trust covers them, which removes the fapolicyd scriptlets and the
-  `heimdall-ctl fapolicyd` command. Recommendation: move it; choose between `%{_prefix}/lib` and
-  `%{_libdir}` against the Node.js guideline when Phase 2 is carded. Needed before Phase 2.
-- **D6. Decided 2026-12-03; see Decision 8.**
-- **D7. Owner items kept unchanged in the draft:** the `License:` line (the Node.js guideline
-  asks for bundled modules' licenses to be listed); the pre-upgrade backup in `%pre`; the install
-  and upgrade banners in `%post` (the Scriptlets guideline says scriptlets should not print
-  messages); the `RESTART_ON_UPGRADE` switch; the `.repo` file.
-- **D8. The disconnected-install artifact.** With distribution runtimes the bundle is the
-  Heimdall RPMs plus, at most, a resolved dependency set for sites without a mirror. What it
-  contains is decided in Phase 4.
 - **D9. How the shipped `heimdall-ctl` meets FIPS.** Today it is built `CGO_ENABLED=0` with no
   FIPS setting, and the Makefile's `build-fips` target (boringcrypto) is called by nothing
   **(V)**; the draft spec builds it the same way. Compiling with the distribution's Go changes
   the options, and that has not been researched **(U)**. Needed before Phase 5; cards
   `heimdall2-lmnv.19` and `.20`.
-- **D10. Which PostgreSQL and nginx the package targets on each release, and who enables the
-  module stream.** A plain install gives PostgreSQL 10 on EL8 (below the application's minimum
-  of 13), 13 on EL9 and 16 on EL10; nginx 1.14, 1.20 and 1.26. Newer versions on EL8 and EL9
-  are module streams that something must enable, as with `nodejs:24`. The choices: the
-  release's plain package wherever it is new enough and a stream only where it is not, or the
-  newest stream everywhere; and the operator enables streams from the documentation, or
-  `heimdall-ctl setup` does it (Decision 8 points at setup). No recommendation yet. Needed
-  before Phase 3; Phase 1 uses EL9's plain PostgreSQL 13.
 
 ## Alternatives considered
 
@@ -227,7 +247,7 @@ dependence on module streams or EPEL, and a disconnected install from a single f
 **What becomes harder:**
 
 - Runtime versions differ by release (a plain install gives PostgreSQL 10 on EL8, 13 on EL9 and
-  16 on EL10; newer streams exist on EL8 and EL9), so the PostgreSQL version is a choice (D10)
+  16 on EL10; newer streams exist on EL8 and EL9), so the PostgreSQL version differs by release (D10)
   and the test
   matrix must cover each.
 - EL8 and EL9 deliver Node.js 24 as the `nodejs:24` module stream, which the host and the build
@@ -257,6 +277,7 @@ dependence on module streams or EPEL, and a disconnected install from a single f
 **IN scope:**
 
 - The spec, service unit, launcher, sysusers file and SELinux subpackage for the design above.
+- Moving the repository from Yarn to npm, and the toolchain to mise (D4).
 - The vendor-bundle script and an offline build.
 - Reworking `heimdall-ctl` and the RPM tests for distribution runtimes.
 - Every finding from the 2026-12-02 review, the open cards and the epic's earlier notes. The
@@ -266,8 +287,6 @@ dependence on module streams or EPEL, and a disconnected install from a single f
 
 **OUT of scope:**
 
-- The npm migration itself (Decision 9): it is a prerequisite of Phase 1's build steps, with
-  its own plan and cards.
 - Signing and publishing releases; COPR; the release `.repo` contents (ADR-006 §14, card
   `heimdall2-lmnv.56`).
 - Submitting to EPEL.
@@ -307,23 +326,41 @@ dependence on module streams or EPEL, and a disconnected install from a single f
 
 ### Phases
 
-Only the next phase is carded in detail. Later phases stay as lines on the tracking issue until
-their turn; the previous plan carded everything at once and went stale in a day.
+Every phase is carded on epic `heimdall2-lmnv` (ruled 2026-12-03: all kept cards are rewritten
+for this design now, not phase by phase). Because cards written ahead go stale, each card is
+re-read against the code and this ADR before work on it starts.
 
 #### Phase 0: Agree and record (no code)
 
-- [ ] D1 answered; the PR author and reviewer know the direction.
-- [ ] Whether "mise and linting first" still precedes Phase 1 is confirmed.
+- [x] The open decisions ruled (D1 to D8 and D10; D9 still open).
+- [x] The pull request's author and reviewer told of the change of direction.
 - [ ] This ADR reviewed and its status set.
+- [ ] The 44 open cards triaged: 6 closed (overtaken, or already done on the branch), 36
+      rewritten for this design, 2 held (`heimdall2-lmnv.58` until Phase 2 removes its code,
+      `.29` until the Phase 5 fapolicyd check).
 - [ ] Tracking issue posted, ordered by these phases.
-- [ ] Each of the 44 open cards under `heimdall2-lmnv` marked keep, rewrite, close as overtaken
-      or already done, from a table reviewed before any card changes.
+- [ ] A factual list of the licenses of the node and Go modules the package ships, for the
+      owner (D7).
 
-#### Phase 1: Prove the path on EL9 (blocked by D1; its build steps by the npm migration)
+#### Toolchain: npm and mise (first; blocks the build steps of Phase 1)
+
+Done on this branch, in one pass over the root scripts, the workflows and the Dockerfiles.
+
+- [ ] `package-lock.json` replaces `yarn.lock`; the workspaces stay `apps/*`, `libs/*`, `test`;
+      the one Yarn resolution (`fast-glob` 3.3.3) becomes an npm override.
+- [ ] Root and library `package.json` scripts, `lerna.json`, `Procfile`, `cmd.sh`, both
+      Dockerfiles, the 10 workflows and the developer documentation use npm. No tracked file
+      outside history and changelogs mentions yarn.
+- [ ] Node.js, Go and the lint tools are pinned in `mise.toml` with a checksummed lock, and
+      every workflow takes its toolchain from mise (cards `heimdall2-lmnv.46`, `.47`).
+- [ ] Proof: on npm, a clean install, the build, lint and every test suite pass; the
+      application runs; the container image builds.
+
+#### Phase 1: Prove the path on EL9 (build steps blocked by the toolchain phase)
 
 The unit, launcher and db-setup rework and the inventory do not depend on the package manager
-and can start before the migration lands. The vendor bundle, the spec's `%build` and the
-offline build wait for it; the draft spec's Yarn commands are replaced then.
+and can start at once. The vendor bundle, the spec's `%build` and the offline build are written
+for npm; the draft spec's Yarn commands are replaced then.
 
 The reworked files live beside the draft spec in `packaging/rpm/draft` until Phase 2 swaps them
 in, so the existing build keeps running in the meantime.
@@ -351,30 +388,39 @@ in, so the existing build keeps running in the meantime.
 - [ ] `rpmlint` runs on the spec and both built packages; every remaining message is fixed or
       waived with a reason.
 - [ ] The package installs with `dnf` on a clean Rocky Linux 9 container with `nodejs:24`
-      enabled, pulling Node.js from the distribution.
-- [ ] The application starts under its unit against a distribution PostgreSQL and answers on
-      its port. The test creates the role and database by hand; `heimdall-ctl setup` is
-      reworked in Phase 3.
+      enabled, pulling Node.js from the distribution; whether `dnf` enables the stream by itself
+      is recorded.
+- [ ] The application starts under its unit against the distribution's plain PostgreSQL 13 and
+      answers on its port. The test creates the role and database by hand; `heimdall-ctl setup`
+      is reworked in Phase 3.
 - [ ] A written inventory of what in `apps/heimdall-ctl` and `packaging/rpm/tests` depends on
       the bundled runtimes, by file, with the size of each change.
 
-**Verification:** fixed when the phase is carded; it must run the build with no network.
+**Verification:** fixed when the phase starts; it must run the build with no network.
 
-#### Phase 2: Complete the package (blocked by Phase 1, D2, D5)
+#### Phase 2: Complete the package (blocked by Phase 1)
 
 - [ ] The new spec replaces `packaging/rpm/heimdall-server.spec`; the runtime sources, private
       units, `runtime-lock.json` and the toolchain downloads are deleted.
-- [ ] sysusers file, `-selinux` subpackage with `ipp_`-prefixed interfaces, `%check`, the
-      install location from D5.
-- [ ] Builds and installs on EL10 (interpreter `/usr/bin/node-24`) and, if D2 keeps it, EL8.
+- [ ] The layout in `packaging/rpm/LAYOUT.md` is what the package installs (D5): code under
+      `/usr/lib/heimdall-server`, static files under `/usr/share/heimdall-server`; the fapolicyd
+      scriptlets go.
+- [ ] sysusers file, `-selinux` subpackage with `ipp_`-prefixed interfaces, `%check`.
+- [ ] Upgrade flow (D7): scriptlets only replace files, print nothing and leave the service
+      stopped until setup has migrated; no backup in `%pre`, no banners, no
+      `RESTART_ON_UPGRADE`; no `.repo` file.
+- [ ] Builds and installs on EL10 (interpreter `/usr/bin/node-24`), then on EL8 (D2).
 - [ ] Each "confirm gone" item in the tracking checklist confirmed gone, or kept with a reason.
-- [ ] The `%pre` backup runs before every upgrade of an initialised install, including when
-      the services are stopped (card `heimdall2-lmnv.28`).
 
-#### Phase 3: Rework `heimdall-ctl` for distribution runtimes (blocked by Phase 2, D3, D10)
+#### Phase 3: Rework `heimdall-ctl` for distribution runtimes (blocked by Phase 2)
 
-- [ ] The private-runtime modes are removed. `heimdall-ctl setup` on a clean host with the
-      distribution's PostgreSQL and proxy installed ends with a working Heimdall (Decision 8).
+- [ ] The private-runtime modes are removed. `heimdall-ctl setup` on a clean host ends with a
+      working Heimdall (Decision 8): nginx by default, Caddy on request (D3); the release's
+      PostgreSQL and nginx, with the `postgresql:16` and `nginx:1.24` streams enabled on EL8
+      (D10).
+- [ ] On upgrade, setup backs up, then migrates, then starts, and refuses to migrate when the
+      backup fails; this covers an install whose services were stopped (D7; card
+      `heimdall2-lmnv.28`).
 - [ ] Setup is safe to run again: a second run changes nothing on a healthy host and restores
       a host whose database access, proxy configuration or services have been broken.
 - [ ] Every change setup makes to a file another package owns is made once, is marked as
@@ -395,15 +441,20 @@ in, so the existing build keeps running in the meantime.
 
 - [ ] An RPM testing guide exists, and whether tmt runs the suite is decided.
 - [ ] The RPM tests run against the new design; the two assertions that cannot fail are fixed.
-- [ ] CI runs install, upgrade, erase, backup and restore, and a failed-migration case.
-- [ ] shellcheck, actionlint and gosec run in CI.
-- [ ] D8 decided and the disconnected-install artifact built by CI.
+- [ ] CI runs install, upgrade, erase, backup and restore, and a failed-migration case, on each
+      release's PostgreSQL.
+- [ ] The lint sweeps: shellcheck, actionlint, golangci-lint, gosec and zizmor run in CI with
+      their findings fixed (D4).
+- [ ] CI builds the disconnected-install artifact: the RPMs, checksums and the dependency list
+      (D8).
 
 #### Phase 5: Host qualification (blocked by Phase 4)
 
 - [ ] SELinux enforcing run, FIPS-mode run and fapolicyd run on RHEL hosts, x86_64 included.
 - [ ] The RHEL Node.js 24 package confirmed as a shared-OpenSSL build using the host's FIPS
       provider.
+- [ ] `heimdall-ctl` in FIPS mode (D9), and proxy TLS in FIPS mode for nginx and for Caddy (D3).
+- [ ] fapolicyd trusts the files under `/usr/lib/heimdall-server` with no entries of ours (D5).
 - [ ] The test-host definition (`packaging/test-infra/fips-ec2` on the FIPS branch) available to
       this work.
 
@@ -412,6 +463,7 @@ in, so the existing build keeps running in the meantime.
 - [ ] Man pages and the packaging README match the shipped behaviour.
 - [ ] Review threads answered; SonarCloud and GitGuardian findings resolved.
 - [ ] The backend items in the tracking checklist fixed.
+- [ ] The branch is up to date with `master`.
 - [ ] ADR-006 §14 updated to point here (on the FIPS branch).
 
 ### How the work is recorded across sessions
@@ -469,6 +521,13 @@ Hat's own repositories were not queried; Red Hat's Application Streams page agre
 - **Not verified (U):** whether `dnf` enables a module stream by itself to satisfy a dependency
   (believed not); how long Red Hat maintains each PostgreSQL and nginx stream; everything that
   needs a real host.
+- **How long Red Hat maintains each stream (V, Application Streams life cycle page):** full
+  life of the release for PostgreSQL 13 and nginx 1.20 on RHEL 9, PostgreSQL 16 and nginx 1.26
+  on RHEL 10, and PostgreSQL 12 on RHEL 8. On RHEL 8, PostgreSQL 10 retired in May 2024 and 13
+  in May 2026; 15 retires in May 2028; 16 and nginx 1.24 in May 2029. On RHEL 9, PostgreSQL 16
+  retires in May 2029 and 18 in November 2030. **Node.js 24 retires in April 2028 on all
+  three releases** (Node.js 26: April 2029), so the application has to accept a newer Node.js
+  before then.
 - **RHEL 8:** Red Hat's errata policy page puts the start of extended support for RHEL 8.10 at
   2029-06-01, so maintenance support ends in May 2029. **(V)** read 2026-12-03.
 
