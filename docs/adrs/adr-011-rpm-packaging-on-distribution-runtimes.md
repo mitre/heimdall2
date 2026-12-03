@@ -1,0 +1,385 @@
+# ADR-011: Package heimdall-server as a Standard RPM on Distribution Runtimes
+
+**Status:** Proposed
+**Date:** 2026-12-03
+**Author:** Aaron Lippold
+**Branch:** `feat/rpm-packaging` (where the rework lands is open decision D1)
+**Epic:** `heimdall2-lmnv`
+**Related:** ADR-006 §14 to §16 (see "Relationship to ADR-006")
+
+Evidence markers, as in ADR-006: **[V]** verified, with how it was checked; **[U]** not verified.
+
+## Context
+
+`heimdall-server` is delivered to RHEL-family hosts (EL8, EL9, EL10; x86_64 and aarch64) as an
+RPM. Many target sites are disconnected, run SELinux enforcing, fapolicyd and FIPS mode, and
+patch from mirrored Red Hat repositories.
+
+The packaging has had two designs.
+
+- **July 2026, commit `35d47dee3`.** A 399-line spec that used the distribution's packages:
+  `Requires: nodejs >= 22`, `Recommends: postgresql-server`, `postgresql` and `caddy`, the
+  `%systemd_post` and `%systemd_preun` macros, a service unit ordered after `postgresql.service`
+  and a launcher that runs `/usr/bin/node`. Setup of the system PostgreSQL (`postgresql-setup`,
+  one `scram-sha-256` line in `pg_hba.conf`, the role and the database) lived in shell helpers.
+  **[V]** read from the commit.
+- **October 2026 onward, the spec on `feat/rpm-packaging` today.** An 880-line spec, replaced in
+  `408e85d5e` (2026-10-12) and `ca42fc3de` (2026-10-14), that carries Node.js, PostgreSQL, Caddy
+  and nginx inside the package (`Provides: bundled(nodejs)`, `bundled(postgresql)`,
+  `bundled(caddy)`, `bundled(nginx)`), compiles PostgreSQL and nginx from source during the build
+  (`./configure` at lines 219 and 226), ships three private service units
+  (`heimdall-postgresql`, `heimdall-nginx`, `heimdall-caddy`) and uses no systemd macros. **[V]**
+  read from the spec and the unit files.
+
+Every review of PR #8828 up to 2026-12-02 worked inside the second design and looked for defects
+in it. None compared it with the first design or with the packaging standard. This ADR exists so
+that comparison is written down once, in the repository, where the people doing the work can
+read it.
+
+Forces:
+
+- **The standard.** The Fedora Packaging Guidelines say to avoid bundling, to build with no
+  network access, to use the systemd, sysusers and SELinux macros, and that scriptlets exit zero.
+  The Node.js guideline is specific: bundle the node modules, not the interpreter
+  (`Requires: nodejs`, `BuildRequires: nodejs-devel`). **[V]** read 2026-12-02; links under
+  "What to read".
+- **Nothing needs bundling.** RHEL-family 8, 9 and 10 ship Node.js 24.22.3 with npm, Go 1.26.11
+  or newer, PostgreSQL 16 or 18 and nginx 1.24 or 1.26. **[V]** see "Verified facts".
+- **Patching.** A runtime inside the package is updated only by a new Heimdall RPM. The
+  packaging README says so: "update them through new Heimdall RPMs". A distribution runtime is
+  updated by the site's normal errata process.
+- **FIPS.** The packaging README states "Stock bundled runtimes do not establish FIPS
+  validation." ADR-006 §15 records that Red Hat's Node.js is a shared-OpenSSL build that takes
+  the host's FIPS provider. **[V]** for the UBI 9 Node 22 container; **[U]** for the RHEL Node 24
+  package, which goes on the host-check list.
+- **Disconnected sites.** These sites already mirror the distribution's repositories; that is
+  how every other package on the host arrives.
+
+## Decision
+
+Rebuild the package to the Fedora packaging standard, starting from the July spec. Direction set
+by Aaron Lippold on 2026-12-02.
+
+1. **Runtimes come from the distribution.** Node.js by `Requires: nodejs(engine) >= 24.22.1`;
+   PostgreSQL and the reverse proxy as distribution packages, weak dependencies so that an
+   external database or proxy remains possible. No runtime tarballs, no `bundled()` provides for
+   runtimes, and no third-party software compiled in `%build`.
+2. **The package builds two things only:** the application (frontend, backend and its
+   `node_modules`, which is the bundling the Node.js guideline allows) and the `heimdall-ctl`
+   administration CLI.
+3. **The build is offline.** Every JavaScript and Go dependency arrives in a vendor tarball
+   listed as a `Source`, produced ahead of the build by one script. `rpmbuild` runs with the
+   network disabled.
+4. **Standard macros, not hand-written scriptlets:** `%systemd_post`, `%systemd_preun`,
+   `%systemd_postun_with_restart`; a `sysusers.d` file for the service account; the SELinux
+   policy in a `-selinux` subpackage built as the SELinux Independent Policy guide's daemon
+   example shows, with custom interfaces renamed to the `ipp_` prefix that guide requires.
+5. **`heimdall-ctl` stays in this repository** at `apps/heimdall-ctl`, is compiled in `%build`
+   and carries the application's version from the root `VERSION` file. (Decided earlier; this
+   replaces ADR-006 §14 on that point.)
+6. **Ordinary packaging hygiene:** configuration under `/etc` as `%config(noreplace)`, nothing
+   marked `%config` under `/usr`, a real `%check`, and `rpmlint` run on the spec and the built
+   packages with every waiver justified in `.rpmlintrc`.
+7. **The model package is Fedora's `grafana.spec`,** which has the same shape: a Go binary, a
+   Node-built frontend, a systemd service and an SELinux policy, with a vendor tarball and no
+   bundled runtime, database or proxy.
+
+The starting text is `packaging/rpm/draft/heimdall-server.spec`. It has not been parsed or built.
+
+## Open decisions
+
+Each is the owner's. "Needed before" is the phase that cannot finish without it.
+
+- **D1. Where the rework lands.** PR #8828's branch, or a new branch carrying the CLI and the
+  rework; and what the current PR author and reviewer are told. Needed before any push. No
+  recommendation: it turns on working arrangements, not engineering.
+- **D2. Is EL8 supported?** Costs if kept: `gcc-toolset-13` and Python 3.9 to build the native
+  addons; systemd 239 ignores four of the unit's hardening settings; the older SELinux base
+  policy (interfaces wrapped in `ifndef`); the sysusers macros come from `epel-rpm-macros`; one
+  third of the build matrix. Needed before Phase 2's EL8 leg. EL9 is built first so this does
+  not block.
+- **D3. Default proxy.** nginx is in RHEL; Caddy is in EPEL only. Recommendation: nginx as the
+  default, Caddy supported, so an installed Heimdall needs no repository beyond the
+  distribution's. Needed before Phase 3.
+- **D4. Package manager.** Stay on Yarn 1 (EPEL's `yarnpkg` is 1.22.22, the version this
+  repository pins) or move to npm (ships with Node.js on all three releases; Fedora's tooling
+  assumes it). Recommendation: keep Yarn for this work and move to npm as a separate epic on
+  `master`; the Yarn-specific part of the build is the vendor script and one `%build` stanza.
+  Needed before Phase 1's vendor script is final.
+- **D5. Install location.** The application tree holds compiled `.node` addons, which are
+  architecture-specific, under `/usr/share`. Moving the tree out of `/usr/share` puts those files
+  where fapolicyd's RPM trust covers them, which removes the fapolicyd scriptlets and the
+  `heimdall-ctl fapolicyd` command. Recommendation: move it; choose between `%{_prefix}/lib` and
+  `%{_libdir}` against the Node.js guideline when Phase 2 is carded. Needed before Phase 2.
+- **D6. What `heimdall-ctl setup` changes on shared system services.** Today it creates and runs
+  private PostgreSQL and proxy instances. With distribution packages the PostgreSQL server and
+  the proxy may be shared with other software on the host. The July helpers initialised the
+  system PostgreSQL, added one `pg_hba.conf` line, set `password_encryption`, and created the
+  role and database. The options run from "setup does all of that" to "setup writes only
+  Heimdall's own files and documents the rest". Needs a design round with the CLI source open.
+  Needed before Phase 3.
+- **D7. Owner items kept unchanged in the draft:** the `License:` line (the Node.js guideline
+  asks for bundled modules' licenses to be listed); the pre-upgrade backup in `%pre`; the install
+  and upgrade banners in `%post` (the Scriptlets guideline says scriptlets should not print
+  messages); the `RESTART_ON_UPGRADE` switch; the `.repo` file.
+- **D8. The disconnected-install artifact.** With distribution runtimes the bundle is the
+  Heimdall RPMs plus, at most, a resolved dependency set for sites without a mirror. What it
+  contains is decided in Phase 4.
+
+## Alternatives considered
+
+### Alternative A: Keep the bundled design (do nothing)
+
+One self-contained package: the same PostgreSQL 18 and the same proxy on every release, no
+dependence on module streams or EPEL, and a disconnected install from a single file.
+
+- **Pros:** uniform runtime versions across EL8, EL9 and EL10; no host repository configuration.
+- **Cons:** departs from the packaging standard on bundling, on network access and on compiling
+  third-party software in the build; runtimes are patched only by new Heimdall releases; the
+  package's own README says the bundled runtimes do not establish FIPS validation; three extra
+  service units, an 880-line spec and private-runtime modes throughout the CLI; a class of
+  defects that exists only because of the private services (checklist section C).
+- **Why rejected:** every runtime it bundles is already shipped and maintained by the
+  distribution at a version the application accepts.
+
+### Alternative B: The July spec unchanged
+
+- **Pros:** already uses distribution runtimes and the systemd macros; smallest change.
+- **Cons:** `%build` runs `yarn install` against the network; the CLI is a prebuilt
+  architecture-specific binary (`Source15`), so a source RPM cannot be rebuilt on another
+  architecture; the account is created with `useradd`; the SELinux policy is in the main package.
+- **Why rejected:** it is the right design with four mechanics short of the standard. This ADR
+  is that spec with those four corrected.
+
+### Alternative C: Submit the package to EPEL
+
+- **Pros:** distribution-grade review and build infrastructure.
+- **Cons:** needs a `Provides: bundled(npm(...))` manifest and a package sponsor (ADR-006 §14).
+- **Why not now:** the offline build removes the mechanical blocker ADR-006 named, but the rest
+  is out of scope. This design does not rule it out later.
+
+## Consequences
+
+**What becomes easier:**
+
+- Security updates for Node.js, PostgreSQL, OpenSSL and the proxy arrive through the site's
+  normal patching.
+- FIPS posture follows the host: one OpenSSL, Red Hat's.
+- The spec, the service units and the CLI shrink; a source RPM rebuilds on either architecture.
+- The package can be checked with the tools every RPM is checked with (`rpmlint`,
+  install, upgrade and erase runs).
+
+**What becomes harder:**
+
+- Runtime versions differ by release (PostgreSQL 16 on EL8 and EL10, 18 on EL9), so the test
+  matrix must cover each.
+- EL8 and EL9 deliver Node.js 24 as the `nodejs:24` module stream, which the host and the build
+  root must enable; EL10 installs the interpreter as `/usr/bin/node-24`.
+- A shared system PostgreSQL or proxy must be configured without disturbing other users of it
+  (D6).
+- The build needs `yarn` from EPEL while D4 stays on Yarn.
+
+**Risks:**
+
+- **The draft spec does not build as written.** Mitigation: Phase 1 proves it on one release
+  before anything else is planned in detail.
+- **The CLI rework is larger than expected.** A rough count finds "bundled" on 207 non-test
+  lines across 15 CLI files (121 in `setup.go`) and in 19 of the 34 RPM test files. Mitigation:
+  Phase 1 ends with a measured inventory, and Phase 3 is carded from it.
+- **Work continues on the bundled design in parallel.** Mitigation: D1 comes first.
+- **Upgrades from a bundled-design install.** Nothing has been published, so there is no
+  installed base to migrate. If that changes before merge, a migration path becomes in scope.
+
+## Implementation plan
+
+### Scope
+
+**IN scope:**
+
+- The spec, service unit, launcher, sysusers file and SELinux subpackage for the design above.
+- The vendor-bundle script and an offline build.
+- Reworking `heimdall-ctl` and the RPM tests for distribution runtimes.
+- The review findings that hold whatever the design is (tracking issue, section B).
+- Host qualification: SELinux enforcing, FIPS mode, fapolicyd, x86_64.
+
+**OUT of scope:**
+
+- Moving the repository to npm, and standardising the toolchain on mise (separate epics).
+- Signing and publishing releases; COPR; the release `.repo` contents (ADR-006 §14, card
+  `heimdall2-lmnv.56`).
+- Submitting to EPEL.
+- Migration from a bundled-design install.
+
+### Quality standards (inherited by every card)
+
+- **Use what RPM and the distribution provide.** A macro before a hand-written scriptlet; a
+  distribution package before a download; `postgresql-setup`, `semanage` and `firewall-cmd`
+  before a reimplementation.
+- **Question the design first.** Before changing a file, read its history and the guideline
+  that governs it. A departure from the standard is the first thing reported, not a footnote.
+- **Follow the existing test layers.** CLI changes follow `apps/heimdall-ctl/docs/testing.md`
+  (failing test first, mutation-checked). RPM behaviour is tested by the shell suite in
+  `packaging/rpm/tests`, kept separate from the CLI's Go tests.
+- **Test strategy per layer.** Spec: `rpmspec` parse, offline `rpmbuild`, `rpmlint`.
+  Scriptlets and file layout: install, upgrade and erase in a container. CLI: Go unit and
+  functional tests. Host policy (SELinux, fapolicyd, firewalld, FIPS): a real host; a container
+  result is not evidence for these.
+- **Security in every card, not at the end.** Root never acts on a path a service account
+  controls; secrets never appear in arguments, logs or process listings; nothing is downloaded
+  without verification; configuration files are parsed as data, never executed.
+- **Verification commands are sourced from CI,** not composed for the card.
+- **Not applicable:** accessibility and frontend performance (no UI changes); database
+  migrations (no schema changes).
+
+### Shared abstractions (built first)
+
+- **The vendor-bundle script** is the only place that knows which package manager fills the
+  bundle (D4).
+- **One definition of the Node.js interpreter path** (`/usr/bin/node`, or `/usr/bin/node-24` on
+  EL10), used by the spec, the launcher and the unit.
+- **One RPM test-target guard** for "this is a disposable test host" (card `heimdall2-lmnv.55`),
+  used by every destructive test.
+- **One set of database and proxy mode names** in the CLI, replacing `bundled`.
+
+### Phases
+
+Only the next phase is carded in detail. Later phases stay as lines on the tracking issue until
+their turn; the previous plan carded everything at once and went stale in a day.
+
+#### Phase 0: Agree and record (no code)
+
+- [ ] D1 answered; the PR author and reviewer know the direction.
+- [ ] This ADR reviewed and its status set.
+- [ ] Tracking issue posted, ordered by these phases.
+- [ ] Each of the 44 open cards under `heimdall2-lmnv` marked keep, rewrite, close as overtaken
+      or already done, from a table reviewed before any card changes.
+
+#### Phase 1: Prove the path on EL9 (blocked by Phase 0's D1 and D4)
+
+**Files:**
+
+- Create: `packaging/rpm/scripts/create-vendor-bundle.sh`
+- Modify: `packaging/rpm/draft/heimdall-server.spec`, `packaging/rpm/Makefile`
+- Test: a container build script under `packaging/rpm/tests`
+
+**Acceptance criteria:**
+
+- [ ] `rpmspec -P` parses the spec on Rocky Linux 9.
+- [ ] `rpmbuild` completes with the container's network disabled, using only the source and
+      vendor tarballs.
+- [ ] `rpmlint` runs on the spec and both built packages; every remaining message is fixed or
+      waived with a reason.
+- [ ] The package installs with `dnf` on a clean Rocky Linux 9 container with `nodejs:24`
+      enabled, pulling Node.js from the distribution.
+- [ ] The application starts against a distribution PostgreSQL and answers on its port.
+- [ ] A written inventory of what in `apps/heimdall-ctl` and `packaging/rpm/tests` depends on
+      the bundled runtimes, by file, with the size of each change.
+
+**Verification:** fixed when the phase is carded; it must run the build with no network.
+
+#### Phase 2: Complete the package (blocked by Phase 1, D2, D5)
+
+- [ ] The new spec replaces `packaging/rpm/heimdall-server.spec`; the runtime sources, private
+      units, `runtime-lock.json` and the toolchain downloads are deleted.
+- [ ] sysusers file, `-selinux` subpackage with `ipp_`-prefixed interfaces, `%check`, the
+      install location from D5.
+- [ ] Builds and installs on EL10 (interpreter `/usr/bin/node-24`) and, if D2 keeps it, EL8.
+- [ ] Each item in the tracking issue's section C confirmed gone, or kept with a reason.
+
+#### Phase 3: Rework `heimdall-ctl` for distribution runtimes (blocked by Phase 2, D3, D6)
+
+- [ ] The private-runtime modes are removed; setup works against the distribution's PostgreSQL
+      and proxy as D6 decides.
+- [ ] Section B's CLI findings fixed on the reworked code: restore confirmation and
+      `backend.env` handling; `reset-password` prompt, arguments and sessions; the external-proxy
+      firewall rule; firewalld cleanup on erase; `backend.env` read as data.
+
+#### Phase 4: Tests and CI (blocked by Phase 3)
+
+- [ ] The RPM tests run against the new design; the two assertions that cannot fail are fixed.
+- [ ] CI runs install, upgrade, erase, backup and restore, and a failed-migration case.
+- [ ] shellcheck, actionlint and gosec run in CI.
+- [ ] D8 decided and the disconnected-install artifact built by CI.
+
+#### Phase 5: Host qualification (blocked by Phase 4)
+
+- [ ] SELinux enforcing run, FIPS-mode run and fapolicyd run on RHEL hosts, x86_64 included.
+- [ ] The RHEL Node.js 24 package confirmed as a shared-OpenSSL build using the host's FIPS
+      provider.
+- [ ] The test-host definition (`packaging/test-infra/fips-ec2` on the FIPS branch) available to
+      this work.
+
+#### Phase 6: Merge readiness (blocked by Phase 5)
+
+- [ ] Man pages and the packaging README match the shipped behaviour.
+- [ ] Review threads answered; SonarCloud and GitGuardian findings resolved.
+- [ ] The backend items in section B fixed.
+- [ ] ADR-006 §14 updated to point here (on the FIPS branch).
+
+### How the work is recorded across sessions
+
+- **This ADR:** the design and the rulings. Each decision is recorded here once.
+- **The tracking issue:** the checklist by phase; each line names its card.
+- **The board:** cards for the current phase, evidence in card notes, and one state note on
+  epic `heimdall2-lmnv` rewritten at the end of every session (where the work is, the next
+  card, open decisions).
+
+## Relationship to ADR-006
+
+ADR-006 (password hashing by a FIPS 140-3 validated module) holds packaging material in §14 to
+§16. It is on `feature/fips-compliant-password-hashing`, not on this branch.
+
+- **Superseded by this ADR:** §14 "Why the CLI stays separate" and rejected alternative 7 (the
+  CLI is in this repository); the `HEIMDALL_CLI_REF` clone and the prebuilt `Source15` binary
+  (the CLI is compiled in `%build`); the statement that `%build` needs network access.
+- **Still authoritative:** §14 on distribution (COPR, GitHub Releases, signing with RSA, the
+  air-gapped bundle); §15 on FIPS and the platform; §16 on PostgreSQL password verifiers.
+- **To re-check:** §16's "RHEL 8 AppStream (Postgres 13)", against the PostgreSQL 16.16 found in
+  Rocky Linux 8's AppStream metadata.
+
+## Verified facts
+
+Checked 2026-12-02 against the AppStream repository metadata of Rocky Linux 8, 9 and 10. Red
+Hat's own repositories were not queried; Red Hat's Application Streams page agrees on Node.js 24
+(RHEL 8.10, 9.7, 10.1). Re-check before relying on a version.
+
+- **EL8:** `nodejs`, `nodejs-devel` 24.22.3 and `npm` 11.19.1 from module stream `nodejs:24`
+  (the default stream is 10); `/usr/bin/node`; `golang` 1.26.11; PostgreSQL 16.16; nginx 1.24.0;
+  `rpmlint` 1.10. **[V]**
+- **EL9:** the same Node.js packages from module stream `nodejs:24` (no default stream);
+  `/usr/bin/node`; `golang` 1.27.4; PostgreSQL 18.7; nginx 1.26.3; `rpmlint` 1.11. **[V]**
+- **EL10:** `nodejs24`, `nodejs24-devel`, `nodejs24-npm` as ordinary packages; the interpreter
+  is `/usr/bin/node-24` only; both `nodejs-devel` (Node.js 22) and `nodejs24-devel` provide
+  `nodejs-devel`, so the requirement must carry a version; `golang` 1.27.4; PostgreSQL 16.16;
+  nginx 1.26.3; `rpmlint` in EPEL only. **[V]**
+- **Requirements met everywhere:** `package.json` needs Node.js 24.22.1 or newer;
+  `apps/heimdall-ctl/go.mod` needs Go 1.26.11. **[V]**
+- **EPEL:** Caddy is the only runtime package that needs it. `yarnpkg` 1.22.22 is in EPEL 8, 9
+  and 10. The sysusers macros for EL8 are in `epel-rpm-macros`. **[V]**
+- **fapolicyd:** default trust is `rpmdb,file`; its RPM filter skips most of `/usr/share`,
+  keeping `*.js` but not compiled `.node` addons. **[V]** from fapolicyd's README and filter file.
+- **Not verified [U]:** whether `dnf` enables a module stream by itself to satisfy a dependency
+  (believed not); which PostgreSQL a plain `dnf install postgresql-server` selects on each
+  release; that RHEL 8 maintenance support runs to May 2029; everything that needs a real host.
+
+## What to read
+
+- [Fedora Packaging Guidelines](https://docs.fedoraproject.org/en-US/packaging-guidelines/):
+  bundling, build-time network access, configuration files, rpmlint, test suites.
+- [Scriptlets](https://docs.fedoraproject.org/en-US/packaging-guidelines/Scriptlets/),
+  [Users and Groups](https://docs.fedoraproject.org/en-US/packaging-guidelines/UsersAndGroups/),
+  [Systemd](https://docs.fedoraproject.org/en-US/packaging-guidelines/Systemd/).
+- [Node.js Packaging Guidelines](https://docs.fedoraproject.org/en-US/packaging-guidelines/Node.js/).
+- [SELinux Independent Policy](https://fedoraproject.org/wiki/SELinux/IndependentPolicy).
+- [EPEL packaging](https://docs.fedoraproject.org/en-US/epel/epel-packaging/).
+- The model package: Fedora's
+  [grafana.spec](https://src.fedoraproject.org/rpms/grafana/raw/rawhide/f/grafana.spec) and the
+  script that makes its vendor tarball,
+  [create_bundles.sh](https://src.fedoraproject.org/rpms/grafana/raw/rawhide/f/create_bundles.sh).
+- [RHEL Application Streams Life Cycle](https://access.redhat.com/support/policy/updates/rhel-app-streams-life-cycle).
+- fapolicyd [README](https://github.com/linux-application-whitelisting/fapolicyd/blob/main/README.md)
+  and [RPM filter](https://github.com/linux-application-whitelisting/fapolicyd/blob/main/init/fapolicyd-filter.conf).
+- Testing RPMs: [Fedora CI](https://docs.fedoraproject.org/en-US/ci/) and
+  [tmt](https://tmt.readthedocs.io/en/stable/).
+- In this repository: the July spec at `35d47dee3:packaging/rpm/heimdall-server.spec`; the draft
+  at `packaging/rpm/draft/heimdall-server.spec`.
