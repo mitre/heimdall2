@@ -13,6 +13,7 @@
 #   Users and Groups              https://docs.fedoraproject.org/en-US/packaging-guidelines/UsersAndGroups/
 #   Node.js guideline             https://docs.fedoraproject.org/en-US/packaging-guidelines/Node.js/
 #   EPEL packaging                https://docs.fedoraproject.org/en-US/epel/epel-packaging/
+#   SELinux Independent Policy    https://fedoraproject.org/wiki/SELinux/IndependentPolicy
 #   Fedora grafana.spec (model)   https://src.fedoraproject.org/rpms/grafana/raw/rawhide/f/grafana.spec
 #   RHEL Application Streams      https://access.redhat.com/support/policy/updates/rhel-app-streams-life-cycle
 
@@ -85,7 +86,6 @@ BuildRequires:  /usr/bin/yarn
 # The administration CLI is compiled here from apps/heimdall-ctl.
 # REVIEW (unverified): go.mod asks for go 1.26.11; confirm what each EL release ships.
 BuildRequires:  golang
-BuildRequires:  selinux-policy-devel
 BuildRequires:  bzip2
 BuildRequires:  systemd-rpm-macros
 
@@ -99,8 +99,10 @@ Requires(pre):  shadow-utils
 %else
 %{?sysusers_requires_compat}
 %endif
-# Pull the policy in only where SELinux is present (same form as Fedora's grafana).
-Requires:       (%{name}-selinux = %{version}-%{release} if selinux-policy-%{selinuxtype})
+# This ensures that the *-selinux package and all its dependencies are not pulled
+# into containers and other systems that do not use SELinux
+# (SELinux Independent Policy guide, "Adding dependency").
+Requires:       (%{name}-selinux if selinux-policy-%{selinuxtype})
 
 # PostgreSQL is needed for local deployments but users may provide a remote
 # database.  Recommends pulls it in by default while allowing opt-out.
@@ -121,8 +123,9 @@ Summary:        SELinux policy module for Heimdall Server
 BuildArch:      noarch
 Requires:       selinux-policy-%{selinuxtype}
 Requires(post): selinux-policy-%{selinuxtype}
-Requires(post): policycoreutils-python-utils
-Requires(postun): policycoreutils-python-utils
+BuildRequires:  selinux-policy-devel
+# selinux_requires, not selinux_requires_min: the scriptlets label a port, and
+# the guide requires this form so semanage is available during installation.
 %{?selinux_requires}
 
 %description selinux
@@ -358,22 +361,36 @@ else
   systemctl daemon-reload >/dev/null 2>&1 || true
 fi
 
+# The scriptlets below are the SELinux Independent Policy guide's version for
+# daemons/services: relabelling happens in %%post and %%postun so the labels
+# are in place before the service starts.
+
+# SELinux contexts are saved so that only affected files can be
+# relabeled after the policy module installation
 %pre selinux
 %selinux_relabel_pre -s %{selinuxtype}
 
 %post selinux
 %selinux_modules_install -s %{selinuxtype} %{_datadir}/selinux/packages/%{selinuxtype}/%{modulename}.pp.bz2
-# Register port 3000 (ignore if already registered)
-semanage port -a -t heimdall_server_port_t -p tcp 3000 >/dev/null 2>&1 || :
+%selinux_relabel_post -s %{selinuxtype}
+# first install: label the default application port (guide, "Port Labeling")
+if [ $1 -eq 1 ]; then
+    %{_sbindir}/semanage port -a -t heimdall_server_port_t -p tcp 3000 || true
+fi
+if [ "$1" -le "1" ]; then # First install
+   # The daemon needs to be restarted for the custom label to be applied.
+   # This will fail in case "post selinux" is executed before the service file is installed,
+   # but then it is safe to ignore since the service will first start with the proper label
+   %systemd_postun_with_restart %{name}.service &> /dev/null || true;
+fi
 
 %postun selinux
 if [ $1 -eq 0 ]; then
-  semanage port -d -t heimdall_server_port_t -p tcp 3000 >/dev/null 2>&1 || :
-  %selinux_modules_uninstall -s %{selinuxtype} %{modulename}
+    # Delete port labeling when the package is removed
+    %{_sbindir}/semanage port -d -t heimdall_server_port_t -p tcp 3000 || true
+    %selinux_modules_uninstall -s %{selinuxtype} %{modulename}
+    %selinux_relabel_post -s %{selinuxtype}
 fi
-
-%posttrans selinux
-%selinux_relabel_post -s %{selinuxtype}
 
 %files
 %license LICENSE.md
@@ -407,7 +424,7 @@ fi
 %{_sysusersdir}/%{name}.conf
 
 %files selinux
-%{_datadir}/selinux/packages/%{selinuxtype}/%{modulename}.pp.bz2
+%{_datadir}/selinux/packages/%{selinuxtype}/%{modulename}.pp.*
 %{_datadir}/selinux/devel/include/distributed/%{modulename}.if
 %ghost %verify(not md5 size mode mtime) %{_sharedstatedir}/selinux/%{selinuxtype}/active/modules/200/%{modulename}
 
