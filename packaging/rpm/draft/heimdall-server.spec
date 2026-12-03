@@ -96,8 +96,9 @@ BuildRequires:  nodejs-devel >= 24.22.1
 BuildRequires:  python3
 BuildRequires:  /usr/bin/yarn
 # The administration CLI is compiled here from apps/heimdall-ctl.
-# REVIEW (unverified): go.mod asks for go 1.26.11; confirm what each EL release ships.
-BuildRequires:  golang
+# go.mod asks for go 1.26.11. Checked 2026-12-02 against Rocky Linux AppStream:
+# golang is 1.26.11 on EL8 and 1.27.4 on EL9 and EL10.
+BuildRequires:  golang >= 1.26.11
 BuildRequires:  bzip2
 BuildRequires:  systemd-rpm-macros
 
@@ -292,7 +293,9 @@ test -x apps/backend/node_modules/.bin/sequelize
 
 %pre
 %if 0%{?rhel} && 0%{?rhel} < 9
-# REVIEW (unverified): assumes EL8 lacks the sysusers compat macro.
+# The sysusers macros exist for EL8 in epel-rpm-macros (macros.sysusers, epel8
+# branch). REVIEW: use them with BuildRequires: epel-rpm-macros, or keep this
+# hand-written form; decide together with whether EL8 stays supported.
 getent group heimdall >/dev/null || groupadd -r heimdall
 getent passwd heimdall >/dev/null || \
   useradd -r -g heimdall -d %{_datadir}/%{name} -s /sbin/nologin \
