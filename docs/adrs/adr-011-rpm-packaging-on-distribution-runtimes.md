@@ -7,7 +7,8 @@
 **Epic:** `heimdall2-lmnv`
 **Related:** ADR-006 §14 to §16 (see "Relationship to ADR-006")
 
-Evidence markers, as in ADR-006: **[V]** verified, with how it was checked; **[U]** not verified.
+Evidence markers: **(V)** verified, with how it was checked; **(U)** not verified. (ADR-006 uses
+the same two letters in square brackets.)
 
 ## Context
 
@@ -22,17 +23,17 @@ The packaging has had two designs.
   `%systemd_post` and `%systemd_preun` macros, a service unit ordered after `postgresql.service`
   and a launcher that runs `/usr/bin/node`. Setup of the system PostgreSQL (`postgresql-setup`,
   one `scram-sha-256` line in `pg_hba.conf`, the role and the database) lived in shell helpers.
-  **[V]** read from the commit.
+  **(V)** read from the commit.
 - **October 2026 onward, the spec on `feat/rpm-packaging` today.** An 880-line spec, replaced in
   `408e85d5e` (2026-10-12) and `ca42fc3de` (2026-10-14), that carries Node.js, PostgreSQL, Caddy
   and nginx inside the package (`Provides: bundled(nodejs)`, `bundled(postgresql)`,
   `bundled(caddy)`, `bundled(nginx)`), compiles PostgreSQL and nginx from source during the build
   (`./configure` at lines 219 and 226), ships three private service units
-  (`heimdall-postgresql`, `heimdall-nginx`, `heimdall-caddy`) and uses no systemd macros. **[V]**
+  (`heimdall-postgresql`, `heimdall-nginx`, `heimdall-caddy`) and uses no systemd macros. **(V)**
   read from the spec and the unit files.
 
 The second design is not only in the spec. The files the spec installs were changed with it
-**[V]** (compared with `35d47dee3`, 2026-12-03):
+**(V)** (compared with `35d47dee3`, 2026-12-03):
 
 - `heimdall-server.service` is ordered after `heimdall-postgresql.service` and its
   `ExecStartPre` tests for `/usr/libexec/heimdall-server/runtime/node/bin/node`. In July it was
@@ -55,16 +56,16 @@ Forces:
 - **The standard.** The Fedora Packaging Guidelines say to avoid bundling, to build with no
   network access, to use the systemd, sysusers and SELinux macros, and that scriptlets exit zero.
   The Node.js guideline is specific: bundle the node modules, not the interpreter
-  (`Requires: nodejs`, `BuildRequires: nodejs-devel`). **[V]** read 2026-12-02; links under
+  (`Requires: nodejs`, `BuildRequires: nodejs-devel`). **(V)** read 2026-12-02; links under
   "What to read".
 - **Nothing needs bundling.** RHEL-family 8, 9 and 10 ship Node.js 24.22.3 with npm, Go 1.26.11
-  or newer, PostgreSQL 16 or 18 and nginx 1.24 or 1.26. **[V]** see "Verified facts".
+  or newer, PostgreSQL 16 or 18 and nginx 1.24 or 1.26. **(V)** see "Verified facts".
 - **Patching.** A runtime inside the package is updated only by a new Heimdall RPM. The
   packaging README says so: "update them through new Heimdall RPMs". A distribution runtime is
   updated by the site's normal errata process.
 - **FIPS.** The packaging README states "Stock bundled runtimes do not establish FIPS
   validation." ADR-006 §15 records that Red Hat's Node.js is a shared-OpenSSL build that takes
-  the host's FIPS provider. **[V]** for the UBI 9 Node 22 container; **[U]** for the RHEL Node 24
+  the host's FIPS provider. **(V)** for the UBI 9 Node 22 container; **(U)** for the RHEL Node 24
   package, which goes on the host-check list.
 - **Disconnected sites.** These sites already mirror the distribution's repositories; that is
   how every other package on the host arrives.
@@ -102,7 +103,7 @@ by Aaron Lippold on 2026-12-02.
    (Ruled 2026-12-03.) With distribution packages that means setup manages the system
    services, as the July helpers did: it runs `postgresql-setup` when no cluster exists, makes
    the `pg_hba.conf` and `postgresql.conf` changes the application's login needs, creates the
-   role and database, writes the proxy's configuration and enables the services. **[V]** July
+   role and database, writes the proxy's configuration and enables the services. **(V)** July
    behaviour read from `35d47dee3`. An operator who installs the package and runs
    `heimdall-ctl setup` ends with a working Heimdall, and running it again puts a broken
    configuration right. External database and external proxy modes remain for sites that run
@@ -142,8 +143,8 @@ Each is the owner's. "Needed before" is the phase that cannot finish without it.
 - **D3. Default proxy.** nginx is in RHEL; Caddy is in EPEL only. Recommendation: nginx as the
   default, Caddy supported, so an installed Heimdall needs no repository beyond the
   distribution's. Needed before Phase 3.
-- **D4. Package manager.** Stay on Yarn 1 (EPEL's `yarnpkg` is 1.22.22, the version this
-  repository pins) or move to npm (ships with Node.js on all three releases; Fedora's tooling
+- **D4. Package manager.** Stay on Yarn 1 (EPEL's `yarnpkg` is 1.22.22, the version the
+  packaging build script checks for) or move to npm (ships with Node.js on all three releases; Fedora's tooling
   assumes it). Recommendation: keep Yarn for this work and move to npm as a separate epic on
   `master`; the Yarn-specific part of the build is the vendor script and one `%build` stanza.
   Needed before Phase 1's vendor script is final.
@@ -162,8 +163,8 @@ Each is the owner's. "Needed before" is the phase that cannot finish without it.
   contains is decided in Phase 4.
 - **D9. How the shipped `heimdall-ctl` meets FIPS.** Today it is built `CGO_ENABLED=0` with no
   FIPS setting, and the Makefile's `build-fips` target (boringcrypto) is called by nothing
-  **[V]**; the draft spec builds it the same way. Compiling with the distribution's Go changes
-  the options, and that has not been researched **[U]**. Needed before Phase 5; cards
+  **(V)**; the draft spec builds it the same way. Compiling with the distribution's Go changes
+  the options, and that has not been researched **(U)**. Needed before Phase 5; cards
   `heimdall2-lmnv.19` and `.20`.
 
 ## Alternatives considered
@@ -420,20 +421,20 @@ Hat's own repositories were not queried; Red Hat's Application Streams page agre
 
 - **EL8:** `nodejs`, `nodejs-devel` 24.22.3 and `npm` 11.19.1 from module stream `nodejs:24`
   (the default stream is 10); `/usr/bin/node`; `golang` 1.26.11; PostgreSQL 16.16; nginx 1.24.0;
-  `rpmlint` 1.10. **[V]**
+  `rpmlint` 1.10. **(V)**
 - **EL9:** the same Node.js packages from module stream `nodejs:24` (no default stream);
-  `/usr/bin/node`; `golang` 1.27.4; PostgreSQL 18.7; nginx 1.26.3; `rpmlint` 1.11. **[V]**
+  `/usr/bin/node`; `golang` 1.27.4; PostgreSQL 18.7; nginx 1.26.3; `rpmlint` 1.11. **(V)**
 - **EL10:** `nodejs24`, `nodejs24-devel`, `nodejs24-npm` as ordinary packages; the interpreter
   is `/usr/bin/node-24` only; both `nodejs-devel` (Node.js 22) and `nodejs24-devel` provide
   `nodejs-devel`, so the requirement must carry a version; `golang` 1.27.4; PostgreSQL 16.16;
-  nginx 1.26.3; `rpmlint` in EPEL only. **[V]**
+  nginx 1.26.3; `rpmlint` in EPEL only. **(V)**
 - **Requirements met everywhere:** `package.json` needs Node.js 24.22.1 or newer;
-  `apps/heimdall-ctl/go.mod` needs Go 1.26.11. **[V]**
+  `apps/heimdall-ctl/go.mod` needs Go 1.26.11. **(V)**
 - **EPEL:** Caddy is the only runtime package that needs it. `yarnpkg` 1.22.22 is in EPEL 8, 9
-  and 10. The sysusers macros for EL8 are in `epel-rpm-macros`. **[V]**
+  and 10. The sysusers macros for EL8 are in `epel-rpm-macros`. **(V)**
 - **fapolicyd:** default trust is `rpmdb,file`; its RPM filter skips most of `/usr/share`,
-  keeping `*.js` but not compiled `.node` addons. **[V]** from fapolicyd's README and filter file.
-- **Not verified [U]:** whether `dnf` enables a module stream by itself to satisfy a dependency
+  keeping `*.js` but not compiled `.node` addons. **(V)** from fapolicyd's README and filter file.
+- **Not verified (U):** whether `dnf` enables a module stream by itself to satisfy a dependency
   (believed not); which PostgreSQL a plain `dnf install postgresql-server` selects on each
   release; that RHEL 8 maintenance support runs to May 2029; everything that needs a real host.
 
