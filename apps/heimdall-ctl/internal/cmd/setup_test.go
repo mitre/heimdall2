@@ -1895,9 +1895,13 @@ func TestBundledSetupPreflightPreservesConfiguration(t *testing.T) {
 				r.DatabaseMode = "external"
 				exec.Results[r.Paths.RuntimePath("postgresql", "bin", "psql")+" -X"] = FakeExecResult{Stdout: "190001"}
 			case "caddy validation":
-				exec.Results["runuser -u heimdall-caddy"] = FakeExecResult{ExitCode: 1}
+				exec.Results[caddyValidationCommand(r.Paths)] = FakeExecResult{ExitCode: 1}
 			}
-			require.Error(t, r.Run())
+			err := r.Run()
+			require.Error(t, err)
+			if kind == "caddy validation" {
+				require.ErrorContains(t, err, "validating private Caddy configuration")
+			}
 			require.Equal(t, before, r.Env.(*FakeEnvManager).Env)
 			require.Empty(t, r.Systemd.(*FakeSystemdRunner).Actions)
 			for _, call := range exec.Calls {

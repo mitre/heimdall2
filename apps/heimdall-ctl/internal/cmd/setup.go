@@ -2400,15 +2400,10 @@ func (r *SetupRunner) prepareCaddyDirectories(dir string) error {
 		return err
 	}
 	// Validation uses exactly the service account and private state locations.
-	for _, path := range []string{"/var/lib/heimdall-caddy/data", "/var/lib/heimdall-caddy/config"} {
-		if err := r.FS.MkdirAll(path, 0700); err != nil {
-			return err
-		}
-		if err := runChecked(r.Exec, "chown", "heimdall-caddy:heimdall-caddy", path); err != nil {
-			return err
-		}
-	}
-	return nil
+	// The proxy account owns their parent and can replace either name with a
+	// symlink at any moment, so root never creates or changes them: the account
+	// makes its own directories and a redirected name gains it nothing.
+	return runChecked(r.Exec, "runuser", "-u", bundledCaddyService, "--", "mkdir", "-p", "-m", "0700", "/var/lib/heimdall-caddy/data", "/var/lib/heimdall-caddy/config")
 }
 
 func (u *caddyUpdate) stageCaddyConfiguration(candidate string) error {

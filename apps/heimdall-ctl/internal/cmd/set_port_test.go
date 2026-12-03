@@ -81,7 +81,7 @@ func TestSetPortBundledRollbackAndConfigDelegation(t *testing.T) {
 			sd := &portFailureSystemd{FakeSystemdRunner: setup.Systemd.(*FakeSystemdRunner), failure: failure}
 			sd.ActiveServices[bundledCaddyService] = true
 			if failure == "validate" {
-				exec.Results["runuser -u heimdall-caddy"] = FakeExecResult{ExitCode: 1}
+				exec.Results[caddyValidationCommand(setup.Paths)] = FakeExecResult{ExitCode: 1}
 			}
 			port := &SetPortRunner{Exec: exec, Env: setup.Env, Systemd: sd, FS: fs, Paths: setup.Paths, Out: setup.Out}
 			cfg := &ConfigRunner{Env: setup.Env, Out: setup.Out, Port: port}
@@ -96,6 +96,7 @@ func TestSetPortBundledRollbackAndConfigDelegation(t *testing.T) {
 				require.Equal(t, "old config\n", string(fs.Files[setup.Paths.ConfigDir+"/caddy/Caddyfile"]))
 			}
 			if failure == "validate" {
+				require.ErrorContains(t, err, "validating private Caddy configuration")
 				require.Empty(t, sd.Actions)
 			}
 		})
