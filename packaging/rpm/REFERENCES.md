@@ -107,6 +107,8 @@ policy. It bundles no runtime, database or proxy.
   design, the open decisions and the phased plan.
 - **The draft spec** (`packaging/rpm/draft/heimdall-server.spec`): the starting text for the
   rebuild, built from the July spec.
+- **The layout** ([LAYOUT.md](LAYOUT.md)): where the package puts every file, and the rule
+  behind each location.
 
 ## After reading, you should be able to answer
 

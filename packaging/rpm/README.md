@@ -33,6 +33,7 @@ and HTTPS proxies are also supported.
 - [Host security](#host-security)
 - [Artifact layout](#artifact-layout)
 - [Packaging references](REFERENCES.md): what to read before changing the package
+- [Package and system layout](LAYOUT.md): where every file goes and why (target design)
 
 ## Requirements
 
