@@ -312,8 +312,14 @@ dependence on module streams or EPEL, and a disconnected install from a single f
 - **Question the design first.** Before changing a file, read its history and the guideline
   that governs it. A departure from the standard is the first thing reported, not a footnote.
 - **Follow the existing test layers.** CLI changes follow `apps/heimdall-ctl/docs/testing.md`
-  (failing test first, mutation-checked). RPM behaviour is tested by the shell suite in
+  (failing test first, mutation-checked). RPM behaviour is tested by the suite in
   `packaging/rpm/tests`, kept separate from the CLI's Go tests.
+- **Standard tools before custom tests** (ruled 2026-12-03). A check that `rpmlint`,
+  `rpminspect` or a tmt plan already makes is that tool's configuration, not a script of ours,
+  as in Fedora's own packaging: its grafana and postgresql16 packages run their tests with tmt
+  and keep no folder of custom test scripts. What no standard tool covers stays a custom test,
+  in shell by default, or in Python with the standard library only where it parses JSON, spec
+  files or tarballs.
 - **Test strategy per layer.** Spec: `rpmspec` parse, offline `rpmbuild`, `rpmlint`.
   Scriptlets and file layout: install, upgrade and erase in a container. CLI: Go unit and
   functional tests. Host policy (SELinux, fapolicyd, firewalld, FIPS): a real host; a container
