@@ -72,8 +72,9 @@ policy. It bundles no runtime, database or proxy.
   `/usr/bin/node-24`. A plain `dnf install postgresql-server` gives PostgreSQL 10 on EL8, 13 on
   EL9 and 16 on EL10; newer versions on EL8 and EL9 are module streams that must be enabled.
 - **EPEL's yarn package** — <https://src.fedoraproject.org/rpms/yarnpkg/raw/epel9/f/yarnpkg.spec>
-  Yarn 1.22.22. This repository uses Yarn 1, and its packaging build script checks for exactly
-  that version.
+  Yarn 1.22.22. This repository uses Yarn 1 today and its packaging build script checks for
+  exactly that version; the repository is moving to npm, which ships with Node.js on all three
+  releases, so this entry becomes history.
 - **EPEL 8 sysusers macros** — <https://src.fedoraproject.org/rpms/epel-rpm-macros/raw/epel8/f/macros.sysusers>
 
 ## 4. fapolicyd

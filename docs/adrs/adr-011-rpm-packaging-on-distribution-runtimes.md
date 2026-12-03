@@ -112,6 +112,13 @@ by Aaron Lippold on 2026-12-02.
    Heimdall owns (socket peer authentication, a proxy drop-in); and setup configures Heimdall
    only, leaving the database and proxy to the operator.
 
+9. **The repository moves from Yarn 1 to npm.** (Approved 2026-12-03.) The package build then
+   installs dependencies with npm, which ships with Node.js on all three releases, so the build
+   needs nothing from EPEL, and Fedora's own Node.js tooling, which assumes npm, becomes
+   usable. The migration covers the whole repository, not only the packaging, and is planned
+   and carded as its own piece of work; the vendor bundle and the spec's build steps are
+   written for npm, after it.
+
 Earlier decisions this work is built on, recorded on epic `heimdall2-lmnv`:
 
 - The Go CLI stays and ships in the RPM (2026-11-30, 2026-12-01).
@@ -120,7 +127,7 @@ Earlier decisions this work is built on, recorded on epic `heimdall2-lmnv`:
 - mise and linting come first (2026-12-01). Whether that still precedes Phase 1 is listed
   under Phase 0; `rpmbuild` itself uses the distribution's toolchain, and mise covers
   development and CI.
-- No package-manager change in this pull request (2026-12-01); see D4.
+- No package-manager change in this pull request (2026-12-01). Superseded by Decision 9.
 - Qualification on a FIPS-mode host is required before sign-off.
 - RPM tests have their own guide and stay separate from the CLI's Go tests (stated
   2026-12-02).
@@ -144,11 +151,8 @@ Each is the owner's. "Needed before" is the phase that cannot finish without it.
 - **D3. Default proxy.** nginx is in RHEL; Caddy is in EPEL only. Recommendation: nginx as the
   default, Caddy supported, so an installed Heimdall needs no repository beyond the
   distribution's. Needed before Phase 3.
-- **D4. Package manager.** Stay on Yarn 1 (EPEL's `yarnpkg` is 1.22.22, the version the
-  packaging build script checks for) or move to npm (ships with Node.js on all three releases; Fedora's tooling
-  assumes it). Recommendation: keep Yarn for this work and move to npm as a separate epic on
-  `master`; the Yarn-specific part of the build is the vendor script and one `%build` stanza.
-  Needed before Phase 1's vendor script is final.
+- **D4. Decided 2026-12-03; see Decision 9.** Still open under it: whether the migration lands
+  on `master` as its own pull request before this work continues, or inside this work.
 - **D5. Install location.** The application tree holds compiled `.node` addons, which are
   architecture-specific, under `/usr/share`. Moving the tree out of `/usr/share` puts those files
   where fapolicyd's RPM trust covers them, which removes the fapolicyd scriptlets and the
@@ -230,7 +234,10 @@ dependence on module streams or EPEL, and a disconnected install from a single f
   root must enable; EL10 installs the interpreter as `/usr/bin/node-24`.
 - Setup edits configuration that belongs to the system PostgreSQL and proxy packages
   (Decision 8), so it must not disturb other software using them.
-- The build needs `yarn` from EPEL while D4 stays on Yarn.
+- The npm migration (Decision 9) has to land before the vendor bundle and the spec's build
+  steps can be final. It touches the root scripts (9 of 14 call yarn), 10 workflows (43
+  lines), both Dockerfiles, `lerna.json`, two library `package.json` files and the docs: 42
+  tracked files mention yarn, not counting `yarn.lock`. **(V)** counted 2026-12-03.
 
 **Risks:**
 
@@ -259,7 +266,8 @@ dependence on module streams or EPEL, and a disconnected install from a single f
 
 **OUT of scope:**
 
-- Moving the repository to npm (D4).
+- The npm migration itself (Decision 9): it is a prerequisite of Phase 1's build steps, with
+  its own plan and cards.
 - Signing and publishing releases; COPR; the release `.repo` contents (ADR-006 §14, card
   `heimdall2-lmnv.56`).
 - Submitting to EPEL.
@@ -289,7 +297,8 @@ dependence on module streams or EPEL, and a disconnected install from a single f
 ### Shared abstractions (built first)
 
 - **The vendor-bundle script** is the only place that knows which package manager fills the
-  bundle (D4).
+  bundle (npm, Decision 9). Whether Fedora's `nodejs-packaging-bundler` can produce it for a
+  workspace repository is checked first **(U)**.
 - **One definition of the Node.js interpreter path** (`/usr/bin/node`, or `/usr/bin/node-24` on
   EL10), used by the spec, the launcher and the unit.
 - **One RPM test-target guard** for "this is a disposable test host" (card `heimdall2-lmnv.55`),
@@ -310,7 +319,11 @@ their turn; the previous plan carded everything at once and went stale in a day.
 - [ ] Each of the 44 open cards under `heimdall2-lmnv` marked keep, rewrite, close as overtaken
       or already done, from a table reviewed before any card changes.
 
-#### Phase 1: Prove the path on EL9 (blocked by Phase 0's D1 and D4)
+#### Phase 1: Prove the path on EL9 (blocked by D1; its build steps by the npm migration)
+
+The unit, launcher and db-setup rework and the inventory do not depend on the package manager
+and can start before the migration lands. The vendor bundle, the spec's `%build` and the
+offline build wait for it; the draft spec's Yarn commands are replaced then.
 
 The reworked files live beside the draft spec in `packaging/rpm/draft` until Phase 2 swaps them
 in, so the existing build keeps running in the meantime.
