@@ -354,7 +354,7 @@ it starts.
 - [x] The 44 open cards triaged (2026-12-03): 8 closed (2 overtaken by this design, 6 already
       done or settled on the branch), 35 rewritten for this design, 16 new cards added, and
       `heimdall2-lmnv.58` held until Phase 2 removes its code.
-- [ ] Tracking issue posted, ordered by these phases.
+- [x] Tracking issue posted, ordered by these phases: mitre/heimdall2 issue #9088.
 - [ ] A factual list of the licenses of the node and Go modules the package ships, for the
       owner (D7).
 
@@ -486,8 +486,7 @@ in, so the existing build keeps running in the meantime.
 
 - **This ADR:** the design and the rulings. Each decision is recorded here once.
 - **The tracking issue:** the checklist by phase; each line names its card or its source.
-  Every finding appears there once. Until it is posted, its text is the untracked file
-  `rpm-rework-2026-12-02/tracking-issue.md` in the working tree.
+  Every finding appears there once. It is mitre/heimdall2 issue #9088.
 - **The board:** cards for the current phase, evidence in card notes, and one state note on
   epic `heimdall2-lmnv` rewritten at the end of every session (where the work is, the next
   card, open decisions).
