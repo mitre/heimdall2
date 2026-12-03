@@ -326,18 +326,22 @@ dependence on module streams or EPEL, and a disconnected install from a single f
 
 ### Phases
 
-Every phase is carded on epic `heimdall2-lmnv` (ruled 2026-12-03: all kept cards are rewritten
-for this design now, not phase by phase). Because cards written ahead go stale, each card is
-re-read against the code and this ADR before work on it starts.
+The cards are on epic `heimdall2-lmnv`. Ruled 2026-12-03: every existing card whose topic still
+stands was rewritten for this design at once, not phase by phase; the toolchain, Phase 1 and
+the backbone of Phase 2 were carded new. The `heimdall-ctl` rework in Phase 3 is carded from
+the Phase 1 inventory by a planning card, because it cannot be sized before the inventory
+exists. Tracking-checklist lines with no card yet are carded when their phase starts. Because
+cards written ahead go stale, each card is re-read against the code and this ADR before work on
+it starts.
 
 #### Phase 0: Agree and record (no code)
 
 - [x] The open decisions ruled (D1 to D8 and D10; D9 still open).
 - [x] The pull request's author and reviewer told of the change of direction.
 - [ ] This ADR reviewed and its status set.
-- [ ] The 44 open cards triaged: 6 closed (overtaken, or already done on the branch), 36
-      rewritten for this design, 2 held (`heimdall2-lmnv.58` until Phase 2 removes its code,
-      `.29` until the Phase 5 fapolicyd check).
+- [x] The 44 open cards triaged (2026-12-03): 8 closed (2 overtaken by this design, 6 already
+      done or settled on the branch), 35 rewritten for this design, 16 new cards added, and
+      `heimdall2-lmnv.58` held until Phase 2 removes its code.
 - [ ] Tracking issue posted, ordered by these phases.
 - [ ] A factual list of the licenses of the node and Go modules the package ships, for the
       owner (D7).
