@@ -6,6 +6,15 @@
 # grafana package as the model: Node.js, PostgreSQL and the proxy come from the
 # distribution, nothing is bundled or compiled except the application and its
 # CLI, and the build is offline. Open points are marked REVIEW.
+#
+# Read these before changing this file:
+#   Fedora Packaging Guidelines   https://docs.fedoraproject.org/en-US/packaging-guidelines/
+#   Scriptlets                    https://docs.fedoraproject.org/en-US/packaging-guidelines/Scriptlets/
+#   Users and Groups              https://docs.fedoraproject.org/en-US/packaging-guidelines/UsersAndGroups/
+#   Node.js guideline             https://docs.fedoraproject.org/en-US/packaging-guidelines/Node.js/
+#   EPEL packaging                https://docs.fedoraproject.org/en-US/epel/epel-packaging/
+#   Fedora grafana.spec (model)   https://src.fedoraproject.org/rpms/grafana/raw/rawhide/f/grafana.spec
+#   RHEL Application Streams      https://access.redhat.com/support/policy/updates/rhel-app-streams-life-cycle
 
 Name:           heimdall-server
 # The packaging Makefile substitutes the root VERSION file here, so the app,
