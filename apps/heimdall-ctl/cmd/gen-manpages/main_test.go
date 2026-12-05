@@ -245,6 +245,17 @@ func TestStageCommandPages(t *testing.T) {
 	}
 	tempIsEmpty("after a page that cannot be rewritten")
 
+	// A staged entry that cannot be read as a page (here a directory): an error
+	// naming it, and no pages. A page must never be skipped silently.
+	pages, err = stageCommandPages(func(dir string) error {
+		write(t, dir, "a.1", page("A"))
+		return os.Mkdir(filepath.Join(dir, "b.1"), 0755)
+	})
+	if err == nil || !strings.Contains(err.Error(), "b.1") || pages != nil {
+		t.Errorf("unreadable page: pages %v, err %v", pages, err)
+	}
+	tempIsEmpty("after a page that cannot be read")
+
 	// The generator itself failing: its error, and no pages.
 	failed := errors.New("generator failed")
 	pages, err = stageCommandPages(func(dir string) error {
