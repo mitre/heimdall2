@@ -1,4 +1,4 @@
-# heimdall-server 8 "Heimdall Server" "Heimdall Server Manual"
+# HEIMDALL-SERVER 8 "Heimdall Server" "Heimdall Server Manual"
 
 ## NAME
 

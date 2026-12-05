@@ -1,4 +1,4 @@
-# heimdall-server-backend.env 5 "Heimdall Server" "Heimdall Server Manual"
+# HEIMDALL-SERVER-BACKEND.ENV 5 "Heimdall Server" "Heimdall Server Manual"
 
 ## NAME
 
@@ -331,19 +331,19 @@ The callback URL for Okta is **{EXTERNAL_URL}/authn/okta_callback**.
 
 :   Okta OAuth/OIDC client secret.
 
-**OKTA_ISSUER_URL**=_(auto-discovered from OKTA_DOMAIN)_
+**OKTA_ISSUER_URL**=_(auto-discovered from OKTA\_DOMAIN)_
 
 :   Override the OIDC issuer URL.
 
-**OKTA_AUTHORIZATION_URL**=_(auto-discovered from OKTA_DOMAIN)_
+**OKTA_AUTHORIZATION_URL**=_(auto-discovered from OKTA\_DOMAIN)_
 
 :   Override the authorization endpoint.
 
-**OKTA_TOKEN_URL**=_(auto-discovered from OKTA_DOMAIN)_
+**OKTA_TOKEN_URL**=_(auto-discovered from OKTA\_DOMAIN)_
 
 :   Override the token endpoint.
 
-**OKTA_USER_INFO_URL**=_(auto-discovered from OKTA_DOMAIN)_
+**OKTA_USER_INFO_URL**=_(auto-discovered from OKTA\_DOMAIN)_
 
 :   Override the userinfo endpoint.
 

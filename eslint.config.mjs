@@ -26,7 +26,15 @@ import vue from 'eslint-plugin-vue';
 
 export default defineConfig([
   {
-    ignores: ['**/dist', '**/lib', '**/node_modules', 'libs/inspecjs/src/generated_parsers/**'],
+    ignores: [
+      '**/dist',
+      '**/lib',
+      '**/node_modules',
+      'libs/inspecjs/src/generated_parsers/**',
+      // Manual page sources in go-md2man format, not repository markdown: gen-manpages
+      // converts them to roff and its tests check them (apps/heimdall-ctl/cmd/gen-manpages).
+      'packaging/rpm/man/*.md',
+    ],
     name: 'global ignores',
   },
   {

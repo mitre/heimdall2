@@ -1,4 +1,4 @@
-# heimdall-server-sysconfig 5 "Heimdall Server" "Heimdall Server Manual"
+# HEIMDALL-SERVER-SYSCONFIG 5 "Heimdall Server" "Heimdall Server Manual"
 
 ## NAME
 

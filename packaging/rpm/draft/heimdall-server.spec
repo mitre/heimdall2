@@ -168,7 +168,8 @@ CGO_ENABLED=0 go build -mod=vendor -trimpath -buildvcs=false \
   -ldflags "-X ${ctl_module}/internal/version.Version=%{version} -X ${ctl_module}/internal/version.Commit=%{heimdall_commit} -X ${ctl_module}/internal/version.Date=%{heimdall_date}" \
   -o heimdall-ctl ./cmd/heimdall-ctl
 mkdir -p man/man1
-go run -mod=vendor ./cmd/gen-manpages man/man1
+# Section 1 from the command tree; sections 5 and 8 from the markdown sources.
+go run -mod=vendor ./cmd/gen-manpages man/man1 ../../packaging/rpm/man man
 popd
 
 # Build SELinux policy module
@@ -263,9 +264,13 @@ install -d %{buildroot}%{_datadir}/%{name}/security
 install -m 0644 %{SOURCE20} %{buildroot}%{_datadir}/%{name}/security/40-heimdall.rules
 install -m 0644 %{SOURCE21} %{buildroot}%{_datadir}/%{name}/security/SECURITY.md
 
-# Man pages (generated from the CLI command tree in %%build)
-install -d %{buildroot}%{_mandir}/man1
+# Man pages (generated in %%build: section 1 from the CLI command tree,
+# sections 5 and 8 from packaging/rpm/man)
+install -d %{buildroot}%{_mandir}/man1 %{buildroot}%{_mandir}/man5 %{buildroot}%{_mandir}/man8
 install -p -m 0644 apps/heimdall-ctl/man/man1/*.1 %{buildroot}%{_mandir}/man1/
+install -p -m 0644 apps/heimdall-ctl/man/man5/%{name}-backend.env.5 %{buildroot}%{_mandir}/man5/
+install -p -m 0644 apps/heimdall-ctl/man/man5/%{name}-sysconfig.5 %{buildroot}%{_mandir}/man5/
+install -p -m 0644 apps/heimdall-ctl/man/man8/%{name}.8 %{buildroot}%{_mandir}/man8/
 
 # Service account definition
 install -D -p -m 0644 %{SOURCE23} %{buildroot}%{_sysusersdir}/%{name}.conf
@@ -436,6 +441,9 @@ fi
 %{_datadir}/%{name}/security
 %{_bindir}/heimdall-ctl
 %{_mandir}/man1/heimdall-ctl*.1*
+%{_mandir}/man5/%{name}-backend.env.5*
+%{_mandir}/man5/%{name}-sysconfig.5*
+%{_mandir}/man8/%{name}.8*
 %{_sysusersdir}/%{name}.conf
 
 %files selinux
