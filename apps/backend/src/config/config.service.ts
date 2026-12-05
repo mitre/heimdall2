@@ -2,14 +2,12 @@ import {SequelizeOptions} from 'sequelize-typescript';
 import AppConfig from '../../config/app_config';
 import {StartupSettingsDto} from './dto/startup-settings.dto';
 
+export type RegistrationScope = 'local' | 'sso';
+
 export class ConfigService {
-  private readonly appConfig: AppConfig;
+  private readonly appConfig = new AppConfig();
   public defaultGithubBaseURL = 'https://github.com/';
   public defaultGithubAPIURL = 'https://api.github.com/';
-
-  constructor() {
-    this.appConfig = new AppConfig();
-  }
 
   public sensitiveKeys = [
     /cookie/i,
@@ -22,8 +20,8 @@ export class ConfigService {
     /data/i
   ];
 
-  isRegistrationAllowed(): boolean {
-    return this.get('REGISTRATION_DISABLED')?.toLowerCase() !== 'true';
+  isRegistrationAllowed(scope: RegistrationScope = 'local'): boolean {
+    return !this.appConfig.getDisabledRegistrationScopes().includes(scope);
   }
 
   isLocalLoginAllowed(): boolean {
