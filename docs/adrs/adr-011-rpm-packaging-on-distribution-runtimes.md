@@ -154,7 +154,8 @@ the tracking checklist and the cards refer to them.
   workflow files (this replaces the 2026-12-01 order "mise and linting first"). The lint
   sweeps (shellcheck, actionlint, gosec, zizmor) run in Phase 4, after the rebuild has deleted
   the old scripts; from the first commit, every new or rewritten file is lint-clean when
-  written.
+  written. The repository-wide ESLint reformat of the application code is not part of this
+  work (ruled 2026-12-04; see "OUT of scope").
 - **D5. Install location: the package follows the filesystem standard in full.** The backend
   code and its `node_modules`, which include compiled `.node` addons, move from
   `/usr/share/heimdall-server` to `/usr/lib/heimdall-server`; the built frontend, which is
@@ -303,6 +304,12 @@ dependence on module streams or EPEL, and a disconnected install from a single f
   `heimdall2-lmnv.56`).
 - Submitting to EPEL.
 - Migration from a bundled-design install.
+- The repository-wide ESLint reformat of the application code. On 2026-12-04 the root lint
+  run reported 63,686 errors in tracked files, 59,604 of them auto-fixable and most of them
+  formatting (quotes, trailing commas, object layout); 42,749 are in
+  `libs/hdf-converters/src`. That reformat is its own piece of work (card `heimdall2-fhtn`).
+  Until it lands, the root `lint:ci` script keeps its `|| true`, and this work's lint rule
+  is: every new or changed file is lint-clean, and the lint run completes without crashing.
 
 ### Quality standards (inherited by every card)
 
