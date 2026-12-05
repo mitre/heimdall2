@@ -1,0 +1,56 @@
+{
+  "passthrough": {
+    "clamav_summary": {
+      "Infected files": "0",
+      "Total errors": "1",
+      "Time": "0.001 sec (0 m 0 s)",
+      "Start Date": "2026:12:01 21:58:28",
+      "End Date": "2026:12:01 21:58:28"
+    }
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "ERROR: Can't access file /tmp/path-does-not-exist",
+          "id": "ClamAV scanner",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:12:01 21:58:28",
+              "status": "skipped",
+              "skip_message": "ERROR: Can't access file /tmp/path-does-not-exist"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 15 (2026:12:01 21:58:28)",
+      "sha256": "741ea56b3f5dfd8ec3ecf4fe915b3dde024018755918c0c2250b3ad60cf39f7e",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:12:01 21:58:28)"
+    }
+  ],
+  "statistics": {
+    "duration": 0.001
+  },
+  "version": "2.15.0"
+}

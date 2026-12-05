@@ -1,0 +1,56 @@
+{
+  "passthrough": {
+    "clamav_summary": {
+      "Infected files": "0",
+      "Total errors": "1",
+      "Time": "0.001 sec (0 m 0 s)",
+      "Start Date": "2026:12:01 21:13:36",
+      "End Date": "2026:12:01 21:13:36"
+    }
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "ERROR: Could not connect to clamd on LocalSocket /tmp/heimdall-no-daemon.sock: No such file or directory",
+          "id": "ClamAV scanner",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:12:01 21:13:36",
+              "status": "error",
+              "message": "ERROR: Could not connect to clamd on LocalSocket /tmp/heimdall-no-daemon.sock: No such file or directory"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 11 (2026:12:01 21:13:36)",
+      "sha256": "55b97e118d4f9ad40bd92a36355eca70d21f1c403deeeaef5567766ea82ba917",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:12:01 21:13:36)"
+    }
+  ],
+  "statistics": {
+    "duration": 0.001
+  },
+  "version": "2.15.0"
+}

@@ -1,0 +1,86 @@
+{
+  "passthrough": {
+    "clamav_summary": {
+      "Known viruses": "1",
+      "Engine version": "1.5.5",
+      "Scanned directories": "0",
+      "Scanned files": "2",
+      "Infected files": "1",
+      "Data scanned": "190 B",
+      "Data read": "95 B (ratio 2.00:1)",
+      "Time": "0.089 sec (0 m 0 s)",
+      "Start Date": "2026:12:01 21:49:24",
+      "End Date": "2026:12:01 21:49:24"
+    }
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "C:\\scan folder\\clean.txt: OK",
+          "id": "C:\\scan folder\\clean.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:12:01 21:49:24",
+              "status": "passed",
+              "message": "OK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
+        },
+        {
+          "code": "C:\\scan folder\\pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND",
+          "id": "C:\\scan folder\\pua.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:12:01 21:49:24",
+              "status": "failed",
+              "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 18 (2026:12:01 21:49:24)",
+      "sha256": "31a1a93106bd1187ae586e915b288df66fc0cdb552ccd4721aa8a8e3f8bd948a",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:12:01 21:49:24)",
+      "version": "1.5.5"
+    }
+  ],
+  "statistics": {
+    "duration": 0.089
+  },
+  "version": "2.15.0"
+}

@@ -1,0 +1,120 @@
+WARNING: Failed to set locale
+Scanning folder-a/LICENSE.txt
+folder-a/LICENSE.txt: OK
+folder-a/LICENSE.txt FileHash: a411104a0e54474fa783689fe6123c6841f6d46df2cf2b070eb3138b3d679f3e (sha2-256)
+folder-a/LICENSE.txt FileType: CL_TYPE_TEXT_ASCII
+Scanning name with spaces: and colon.txt
+name with spaces: and colon.txt: OK
+name with spaces: and colon.txt FileHash: d072c71bfeca1ea60c5b93486df03438091386f4c6b1b1acb3e0082d9dadf784 (sha2-256)
+name with spaces: and colon.txt FileType: CL_TYPE_TEXT_ASCII
+folder-b/LICENSE.txt: Empty file
+excluded.txt: Excluded
+unreadable.txt: Access denied
+link.txt: Symbolic link
+Scanning large.bin
+large.bin: Heuristics.Limits.Exceeded.MaxFileSize FOUND
+large.bin: Virus(es) detected ERROR
+WARNING: pipe: Not supported file type
+missing.txt: No such file or directory
+WARNING: missing.txt: Can't access file
+/proc/version: Excluded (/proc)
+
+detections.txt: Test.LDB.UNOFFICIAL FOUND
+detections.txt: Test.NDB.UNOFFICIAL FOUND
+detections.txt: copied to '/quarantine/detections.txt'
+mixed.bin: Virus(es) detected ERROR
+mixed.bin: Heuristics.Limits.Exceeded.MaxFileSize FOUND
+mixed.bin: Test.NDB.UNOFFICIAL FOUND
+
+pua-test.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+file name: part.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+file name: part.txt FileHash: 64dddb19a868290ad34b69ce369cfb1e3ab44c7bbe5148591c601b35846ae212 (sha2-256)
+file name: part.txt FileType: CL_TYPE_TEXT_ASCII
+
+archive.tar: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+archive.tar!(1)POSIX_TAR:pua-test.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+stdin: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+empty-only.zip: OK
+
+Scanning clean.zip
+Scanning clean.zip!ZIP:empty.txt
+Scanning clean.zip!ZIP:empty.txt
+Scanning clean.zip!ZIP:clean.txt
+Scanning clean.zip!ZIP:clean.txt
+clean.zip: OK
+
+Scanning mixed.zip
+Scanning mixed.zip!ZIP:empty.txt
+Scanning mixed.zip!ZIP:empty.txt
+Scanning mixed.zip!ZIP:clean.txt
+Scanning mixed.zip!ZIP:clean.txt
+Scanning mixed.zip!ZIP:pua-one.txt
+Scanning mixed.zip!ZIP:pua-one.txt
+mixed.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+mixed.zip!(1)ZIP:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+Scanning mixed.tar
+Scanning mixed.tar!POSIX_TAR:empty.txt
+Scanning mixed.tar!POSIX_TAR:clean.txt
+Scanning mixed.tar!POSIX_TAR:pua-one.txt
+mixed.tar: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+mixed.tar!(1)POSIX_TAR:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+Scanning multiple.zip
+Scanning multiple.zip!ZIP:empty.txt
+Scanning multiple.zip!ZIP:empty.txt
+Scanning multiple.zip!ZIP:clean.txt
+Scanning multiple.zip!ZIP:clean.txt
+Scanning multiple.zip!ZIP:pua-one.txt
+Scanning multiple.zip!ZIP:pua-one.txt
+Scanning multiple.zip!ZIP:pua-two.txt
+Scanning multiple.zip!ZIP:pua-two.txt
+multiple.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+multiple.zip: PUA.Test.HarmlessText2.UNOFFICIAL FOUND
+multiple.zip!(1)ZIP:pua-two.txt: PUA.Test.HarmlessText2.UNOFFICIAL FOUND
+
+Scanning multiple.tar
+Scanning multiple.tar!POSIX_TAR:empty.txt
+Scanning multiple.tar!POSIX_TAR:clean.txt
+Scanning multiple.tar!POSIX_TAR:pua-one.txt
+Scanning multiple.tar!POSIX_TAR:pua-two.txt
+multiple.tar: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+multiple.tar: PUA.Test.HarmlessText2.UNOFFICIAL FOUND
+multiple.tar!(1)POSIX_TAR:pua-two.txt: PUA.Test.HarmlessText2.UNOFFICIAL FOUND
+
+move name: part.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+move name: part.txt (real path: '/input/move name: part.txt'): moved to '/input/quarantine/move name: part.txt'
+
+remove.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+remove.txt (real path: '/input/remove.txt'): Removed.
+
+symlink.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+symlink.txt (real path: '/input/symlink-target.txt'): copied to '/input/quarantine/symlink-target.txt'
+
+encrypted.zip: Heuristics.Encrypted.Zip FOUND
+
+Scanning archive name: part.zip
+Scanning archive name: part.zip!ZIP:empty.txt
+Scanning archive name: part.zip!ZIP:empty.txt
+Scanning archive name: part.zip!ZIP:clean.txt
+Scanning archive name: part.zip!ZIP:clean.txt
+Scanning archive name: part.zip!ZIP:pua-one.txt
+Scanning archive name: part.zip!ZIP:pua-one.txt
+archive name: part.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+archive name: part.zip!(1)ZIP:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628258
+Engine version: 1.5.4
+Scanned directories: 0
+Scanned files: 4
+Infected files: 2
+Total errors: 2
+Data scanned: 4.24 KiB
+Data read: 132.30 KiB (ratio 0.03:1)
+Time: 5.683 sec (0 m 5 s)
+Start Date: 2026:11:11 06:23:36
+End Date:   2026:11:11 06:23:42

@@ -1,0 +1,63 @@
+{
+  "passthrough": {
+    "clamav_summary": {
+      "Known viruses": "0",
+      "Engine version": "1.5.5",
+      "Scanned directories": "0",
+      "Scanned files": "0",
+      "Infected files": "0",
+      "Data scanned": "0 B",
+      "Data read": "0 B (ratio 0.00:1)",
+      "Time": "0.055 sec (0 m 0 s)",
+      "Start Date": "2026:12:01 21:52:06",
+      "End Date": "2026:12:01 21:52:06"
+    },
+    "raw": "\n-------------------------------------------------------------------------------\n\nempty.txt: Empty file\n\n----------- SCAN SUMMARY -----------\nKnown viruses: 3628258\nEngine version: 1.5.4\nScanned directories: 0\nScanned files: 0\nInfected files: 0\nData scanned: 0 B\nData read: 0 B (ratio 0.00:1)\nTime: 6.223 sec (0 m 6 s)\nStart Date: 2026:11:12 21:39:33\nEnd Date:   2026:11:12 21:39:39\n\n-------------------------------------------------------------------------------\n\n\n----------- SCAN SUMMARY -----------\nKnown viruses: 3628258\nEngine version: 1.5.4\nScanned directories: 0\nScanned files: 1\nInfected files: 0\nData scanned: 100 B\nData read: 50 B (ratio 2.00:1)\nTime: 5.869 sec (0 m 5 s)\nStart Date: 2026:11:12 21:39:39\nEnd Date:   2026:11:12 21:39:45\n\n-------------------------------------------------------------------------------\n\nempty.txt: Access denied\n\n----------- SCAN SUMMARY -----------\nKnown viruses: 3628258\nEngine version: 1.5.4\nScanned directories: 0\nScanned files: 0\nInfected files: 0\nTotal errors: 1\nData scanned: 0 B\nData read: 50 B (ratio 0.00:1)\nTime: 5.709 sec (0 m 5 s)\nStart Date: 2026:11:12 21:39:45\nEnd Date:   2026:11:12 21:39:51\n\n-------------------------------------------------------------------------------\n\nERROR: Can't open file or directory\n\n-------------------------------------------------------------------------------\n\nERROR: Can't open file or directory\n\n----------- SCAN SUMMARY -----------\nKnown viruses: 0\nEngine version: 1.5.5\nScanned directories: 0\nScanned files: 0\nInfected files: 0\nData scanned: 0 B\nData read: 0 B (ratio 0.00:1)\nTime: 0.055 sec (0 m 0 s)\nStart Date: 2026:12:01 21:52:06\nEnd Date:   2026:12:01 21:52:06\n\n-------------------------------------------------------------------------------\n\ntraverse_to: Handle opened for 'input' directory.\ntraverse_to: Handle opened for 'input' directory.\ntraverse_to: Handle opened for 'archive name: part.zip' directory.\nScanning archive name: part.zip\nScanning archive name: part.zip!ZIP:empty.txt\nScanning archive name: part.zip!ZIP:empty.txt\nScanning archive name: part.zip!ZIP:clean.txt\nScanning archive name: part.zip!ZIP:clean.txt\nScanning archive name: part.zip!ZIP:pua-one.txt\nScanning archive name: part.zip!ZIP:pua-one.txt\narchive name: part.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND\narchive name: part.zip!(1)ZIP:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\narchive name: part.zip FileHash: e452349f5649e3b5914f8b0c9ae5486a1213abb763557099709dce258b94f34c (sha2-256)\narchive name: part.zip FileType: CL_TYPE_ZIP\narchive name: part.zip (real path: '/input/archive name: part.zip'): copied to '/input/quarantine/archive name: part.zip'\ntraverse_to: Handle opened for 'input' directory.\ntraverse_to: Handle opened for 'pua-one.txt' directory.\nScanning pua-one.txt\npua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\npua-one.txt!(0): PUA.Test.HarmlessText.UNOFFICIAL FOUND\npua-one.txt FileHash: 97bae84b8512eafaff69545073546e33aa94f4abc9ae749b1105130cb49ea599 (sha2-256)\npua-one.txt FileType: CL_TYPE_TEXT_ASCII\npua-one.txt (real path: '/input/pua-one.txt'): copied to '/input/quarantine/pua-one.txt'\ntraverse_to: Handle opened for 'input' directory.\ntraverse_to: Handle opened for 'empty.txt' directory.\nempty.txt: Empty file\ntraverse_to: Handle opened for 'input' directory.\ntraverse_to: Handle opened for 'clean.txt' directory.\nScanning clean.txt\nclean.txt FileHash: 79554a6c066ab5b5500a4a788022d5f6d0a2d048dbcee7ef1cf490716c34271d (sha2-256)\nclean.txt FileType: CL_TYPE_TEXT_ASCII\n\n----------- SCAN SUMMARY -----------\nKnown viruses: 2\nEngine version: 1.5.5\nScanned directories: 0\nScanned files: 3\nInfected files: 2\nData scanned: 665 B\nData read: 490 B (ratio 1.36:1)\nTime: 0.101 sec (0 m 0 s)\nStart Date: 2026:12:01 22:54:43\nEnd Date:   2026:12:01 22:54:43\n\n-------------------------------------------------------------------------------\n\nclean.zip FileHash: 506ee8d9a4af41453bf6ebb6dcd2a7eaa1931658df399e8262e660312c682969 (sha2-256)\nclean.zip FileType: CL_TYPE_ZIP\n\n----------- SCAN SUMMARY -----------\nKnown viruses: 1\nEngine version: 1.5.5\nScanned directories: 0\nScanned files: 0\nInfected files: 0\nTotal errors: 1\nData scanned: 0 B\nData read: 258 B (ratio 0.00:1)\nTime: 0.093 sec (0 m 0 s)\nStart Date: 2026:12:01 23:04:29\nEnd Date:   2026:12:01 23:04:30\n\nempty.txt: Empty file\n\n----------- SCAN SUMMARY -----------\nKnown viruses: 3628258\nEngine version: 1.5.4\nScanned directories: 0\nScanned files: 0\nInfected files: 0\nData scanned: 0 B\nData read: 0 B (ratio 0.00:1)\nTime: 5.321 sec (0 m 5 s)\nStart Date: 2026:11:11 06:23:42\nEnd Date:   2026:11:11 06:23:47\n\n\n----------- SCAN SUMMARY -----------\nKnown viruses: 3628258\nEngine version: 1.5.4\nScanned directories: 1\nScanned files: 0\nInfected files: 0\nData scanned: 0 B\nData read: 0 B (ratio 0.00:1)\nTime: 5.418 sec (0 m 5 s)\nStart Date: 2026:11:11 06:23:48\nEnd Date:   2026:11:11 06:23:53\n\naction_setup: Failed to get realpath of /tmp/heimdall-no-quarantine-dir\n\nLibClamAV Error: cli_loaddbdir: No supported database files found in /tmp/empty-db\nERROR: Can't open file or directory\n\n----------- SCAN SUMMARY -----------\nKnown viruses: 0\nEngine version: 1.5.4\nScanned directories: 0\nScanned files: 0\nInfected files: 0\nData scanned: 0 B\nData read: 0 B (ratio 0.00:1)\nTime: 0.060 sec (0 m 0 s)\nStart Date: 2026:11:17 06:32:32\nEnd Date:   2026:11:17 06:32:32\n\nERROR: Could not connect to clamd on LocalSocket /tmp/heimdall-no-daemon.sock: No such file or directory\r\n\r\n----------- SCAN SUMMARY -----------\r\nInfected files: 0\r\nTotal errors: 1\r\nTime: 0.001 sec (0 m 0 s)\r\nStart Date: 2026:12:01 21:13:36\r\nEnd Date:   2026:12:01 21:13:36\r\n\r\nLibClamAV Warning: load_oneyara: yara rule contains no supported strings, skipping YARA.HarmlessNoStrings\r\n/tmp/ordinary.txt: OK\r\n\r\n----------- SCAN SUMMARY -----------\r\nKnown viruses: 1\r\nEngine version: 1.5.5\r\nScanned directories: 0\r\nScanned files: 1\r\nInfected files: 0\r\nData scanned: 184 B\r\nData read: 92 B (ratio 2.00:1)\r\nTime: 0.091 sec (0 m 0 s)\r\nStart Date: 2026:12:01 21:57:29\r\nEnd Date:   2026:12:01 21:57:29\r\n\r\nFailed to parse reply: \"INSTREAM size limit exceeded. ERROR\"\r\n\r\n----------- SCAN SUMMARY -----------\r\nInfected files: 0\r\nTotal errors: 1\r\nTime: 0.017 sec (0 m 0 s)\r\nStart Date: 2026:12:01 21:57:29\r\nEnd Date:   2026:12:01 21:57:29\r\n\r\nINSTREAM size limit exceeded. ERROR\r\nFailed to parse reply: \"INSTREAM size limit exceeded. ERROR\"\r\n\r\n----------- SCAN SUMMARY -----------\r\nInfected files: 0\r\nTime: 0.001 sec (0 m 0 s)\r\nStart Date: 2026:12:01 21:58:28\r\nEnd Date:   2026:12:01 21:58:28\r\n\r\nERROR: Can't access file /tmp/path-does-not-exist\r\n\r\n----------- SCAN SUMMARY -----------\r\nInfected files: 0\r\nTotal errors: 1\r\nTime: 0.001 sec (0 m 0 s)\r\nStart Date: 2026:12:01 21:58:28\r\nEnd Date:   2026:12:01 21:58:28\r\n\r\n/tmp/ordinary.txt: no reply from clamd\r\n\r\n----------- SCAN SUMMARY -----------\r\nInfected files: 0\r\nTotal errors: 1\r\nTime: 0.003 sec (0 m 0 s)\r\nStart Date: 2026:12:01 21:57:30\r\nEnd Date:   2026:12:01 21:57:30\r\n\r\nSTDIN: noreply from clamd\r\n.\r\n----------- SCAN SUMMARY -----------\r\nInfected files: 0\r\nTime: 0.003 sec (0 m 0 s)\r\nStart Date: 2026:12:01 21:57:30\r\nEnd Date:   2026:12:01 21:57:30\r\n\r\nC:\\scan folder\\clean.txt: OK\r\nC:\\scan folder\\pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\r\n\r\n----------- SCAN SUMMARY -----------\r\nKnown viruses: 1\r\nEngine version: 1.5.5\r\nScanned directories: 0\r\nScanned files: 2\r\nInfected files: 1\r\nData scanned: 190 B\r\nData read: 95 B (ratio 2.00:1)\r\nTime: 0.089 sec (0 m 0 s)\r\nStart Date: 2026:12:01 21:49:24\r\nEnd Date:   2026:12:01 21:49:24\r\n\n-------------------------------------------------------------------------------\n\n/tmp/metadata.txt FileHash: 3af7c380e0635f1bacc3d846683266f6dbc21d5d8273404066f9e0006575b908 (sha2-256)\n/tmp/metadata.txt FileType: CL_TYPE_TEXT_ASCII\n\n----------- SCAN SUMMARY -----------\nKnown viruses: 1\nEngine version: 1.5.5\nScanned directories: 0\nScanned files: 1\nInfected files: 0\nData scanned: 106 B\nData read: 53 B (ratio 2.00:1)\nTime: 0.091 sec (0 m 0 s)\nStart Date: 2026:12:02 04:22:04\nEnd Date:   2026:12:02 04:22:05\n\n-------------------------------------------------------------------------------\n\n/tmp/metadata.txt FileHash: 3af7c380e0635f1bacc3d846683266f6dbc21d5d8273404066f9e0006575b908 (sha2-256)\n/tmp/metadata.txt FileType: CL_TYPE_TEXT_ASCII\n\n-------------------------------------------------------------------------------\n\naction_setup: Failed to get realpath of /tmp/nonexistent-quarantine\n"
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "ERROR: Can't open file or directory",
+          "id": "ClamAV scanner",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:12:01 21:52:06",
+              "status": "error",
+              "message": "ERROR: Can't open file or directory"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 5 (2026:12:01 21:52:06)",
+      "sha256": "6d0ae5ec830e9317186cc1b34db03d8edd1734b9823e0600d163d3a1493d61c8",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:12:01 21:52:06)",
+      "version": "1.5.5"
+    }
+  ],
+  "statistics": {
+    "duration": 0.055
+  },
+  "version": "2.15.0"
+}

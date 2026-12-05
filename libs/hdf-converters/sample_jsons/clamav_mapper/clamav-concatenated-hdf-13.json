@@ -1,0 +1,56 @@
+{
+  "passthrough": {
+    "clamav_summary": {
+      "Infected files": "0",
+      "Total errors": "1",
+      "Time": "0.017 sec (0 m 0 s)",
+      "Start Date": "2026:12:01 21:57:29",
+      "End Date": "2026:12:01 21:57:29"
+    }
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "Failed to parse reply: \"INSTREAM size limit exceeded. ERROR\"",
+          "id": "ClamAV scanner",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:12:01 21:57:29",
+              "status": "skipped",
+              "skip_message": "Failed to parse reply: \"INSTREAM size limit exceeded. ERROR\""
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 13 (2026:12:01 21:57:29)",
+      "sha256": "07ca8c755bba271fcb4c339faa1f3170d48c09cd39e3db24a8e483223fc9a524",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:12:01 21:57:29)"
+    }
+  ],
+  "statistics": {
+    "duration": 0.017
+  },
+  "version": "2.15.0"
+}
