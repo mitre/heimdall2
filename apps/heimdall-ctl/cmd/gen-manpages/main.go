@@ -18,16 +18,116 @@ import (
 // pageDate is the one date printed on every manual page, in every section.
 var pageDate = time.Date(2026, 9, 22, 0, 0, 0, 0, time.UTC)
 
+// isoDate is pageDate in the form man-pages(7) asks for; mandoc warns on any other.
+func isoDate() string { return pageDate.Format("2006-01-02") }
+
+// titleLine matches the .TH line Cobra writes: the page title, the section and
+// the date, each in double quotes, then either the end of the line or a space and
+// the remaining fields. Nothing may be attached to the date's closing quote.
+var titleLine = regexp.MustCompile(`^(\.TH "[^"]*" "[^"]*" )("[^"]*")((?: .*)?)$`)
+
+// setTitleDate returns a copy of page with the date in its .TH title line changed
+// from Cobra's form ("Sep 2026") to isoDate. Nothing else is changed. It is an
+// error if the page has no line starting with .TH, if that line is not in the form
+// Cobra writes, or if its third field is not Cobra's date: each means Cobra's
+// output is no longer what this rewrite was written for, and guessing would print
+// a wrong header.
+func setTitleDate(name string, page []byte) ([]byte, error) {
+	start := 0
+	if !bytes.HasPrefix(page, []byte(".TH ")) {
+		at := bytes.Index(page, []byte("\n.TH "))
+		if at < 0 {
+			return nil, fmt.Errorf("%s: generated page has no .TH title line", name)
+		}
+		start = at + 1
+	}
+	end := len(page)
+	if newline := bytes.IndexByte(page[start:], '\n'); newline >= 0 {
+		end = start + newline
+	}
+	fields := titleLine.FindSubmatch(page[start:end])
+	if fields == nil {
+		return nil, fmt.Errorf("%s: the title line is not in the expected form `.TH \"TITLE\" \"SECTION\" \"DATE\" ...`: %q",
+			name, page[start:end])
+	}
+	cobraDate := `"` + pageDate.Format("Jan 2006") + `"`
+	if string(fields[2]) != cobraDate {
+		return nil, fmt.Errorf("%s: the title line's date field is %s, expected %s", name, fields[2], cobraDate)
+	}
+	out := make([]byte, 0, len(page)+len(isoDate()))
+	out = append(out, page[:start]...)
+	out = append(out, fields[1]...)
+	out = append(out, `"`+isoDate()+`"`...)
+	out = append(out, fields[3]...)
+	return append(out, page[end:]...), nil
+}
+
+// manPage is one generated page: its file name and its roff text.
+type manPage struct {
+	name string
+	roff []byte
+}
+
+// stageCommandPages runs build in a private temporary directory and returns the
+// pages it wrote, sorted by name, each with its title date set by setTitleDate.
+// The temporary directory is removed before returning, whatever happens, and a
+// failure to remove it is reported. No page is returned unless every page is good.
+func stageCommandPages(build func(dir string) error) (pages []manPage, err error) {
+	staging, err := os.MkdirTemp("", "gen-manpages-")
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		if cleanup := os.RemoveAll(staging); cleanup != nil {
+			pages, err = nil, errors.Join(err, cleanup)
+		}
+	}()
+	if err := build(staging); err != nil {
+		return nil, err
+	}
+	entries, err := os.ReadDir(staging) // sorted by name
+	if err != nil {
+		return nil, err
+	}
+	for _, entry := range entries {
+		roff, err := os.ReadFile(filepath.Join(staging, entry.Name()))
+		if err != nil {
+			return nil, err
+		}
+		if roff, err = setTitleDate(entry.Name(), roff); err != nil {
+			return nil, err
+		}
+		pages = append(pages, manPage{name: entry.Name(), roff: roff})
+	}
+	if len(pages) == 0 {
+		return nil, errors.New("no section 1 pages were generated")
+	}
+	return pages, nil
+}
+
+// generate writes the heimdall-ctl section 1 pages to dir.
+//
+// Cobra can only write the date as "Sep 2026". The pages are therefore generated
+// into a temporary directory and given the same YYYY-MM-DD date as the section 5
+// and 8 pages; only when every page is ready are they written to dir, in name
+// order. Files already in dir that this run did not generate are never touched.
 func generate(dir string) error {
-	if err := os.MkdirAll(dir, 0755); err != nil {
+	staged, err := stageCommandPages(func(staging string) error {
+		root := cmd.NewRootCmd()
+		root.DisableAutoGenTag = true
+		return doc.GenManTree(root, &doc.GenManHeader{
+			Section: "1", Date: &pageDate,
+			Source: "Heimdall", Manual: "Heimdall administration",
+		}, staging)
+	})
+	if err != nil {
 		return err
 	}
-	root := cmd.NewRootCmd()
-	root.DisableAutoGenTag = true
-	return doc.GenManTree(root, &doc.GenManHeader{
-		Section: "1", Date: &pageDate,
-		Source: "Heimdall", Manual: "Heimdall administration",
-	}, dir)
+	pages := make([]sectionPage, 0, len(staged))
+	for _, page := range staged {
+		pages = append(pages, sectionPage{dir: dir, path: filepath.Join(dir, page.name), roff: page.roff})
+	}
+	return writeSectionPages(pages)
 }
 
 // sectionSource matches a manual page source named NAME.SECTION.md: a lower-case
@@ -39,7 +139,7 @@ var sectionSource = regexp.MustCompile(`^([a-z0-9][a-z0-9._-]*)\.([1-9])\.md$`)
 // supplies pageDate so every page agrees.
 var sectionTitle = regexp.MustCompile(`^# (\S+) ([1-9]) ("[^"\s][^"]*" "[^"\s][^"]*")$`)
 
-// sectionPage is one converted manual page and where it goes.
+// sectionPage is one finished manual page, of any section, and where it goes.
 type sectionPage struct {
 	dir, path string
 	roff      []byte
@@ -99,7 +199,7 @@ func prepareSectionPages(srcDir, manRoot string) ([]sectionPage, error) {
 			return nil, fmt.Errorf("%s: the page has no content after its title line", file)
 		}
 		// man-pages(7) asks for the date as YYYY-MM-DD; mandoc warns on any other form.
-		dated := fmt.Sprintf("# %s %s %q %s\n", fields[1], fields[2], pageDate.Format("2006-01-02"), fields[3])
+		dated := fmt.Sprintf("# %s %s %q %s\n", fields[1], fields[2], isoDate(), fields[3])
 		dir := filepath.Join(manRoot, "man"+section)
 		pages = append(pages, sectionPage{
 			dir:  dir,
@@ -113,7 +213,8 @@ func prepareSectionPages(srcDir, manRoot string) ([]sectionPage, error) {
 	return pages, nil
 }
 
-// writeSectionPages writes pages that prepareSectionPages has checked.
+// writeSectionPages writes pages that are already checked and converted, in the
+// order given. It is the only place this program writes a page, for every section.
 func writeSectionPages(pages []sectionPage) error {
 	for _, page := range pages {
 		if err := os.MkdirAll(page.dir, 0755); err != nil {

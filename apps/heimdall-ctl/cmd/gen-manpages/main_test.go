@@ -8,6 +8,9 @@ import (
 	"sort"
 	"strings"
 	"testing"
+
+	"github.com/mitre/heimdall2/apps/heimdall-ctl/internal/cmd"
+	"github.com/spf13/cobra/doc"
 )
 
 func TestGenerateCommandPages(t *testing.T) {
@@ -30,6 +33,283 @@ func TestGenerateCommandPages(t *testing.T) {
 	}
 	if !strings.Contains(strings.ReplaceAll(string(data), "\\-", "-"), "skip-tls") {
 		t.Fatal("setup flags missing")
+	}
+}
+
+// cobraPageNames lists the pages Cobra itself generates for the command tree, so
+// the test below compares against the real set and not a number.
+func cobraPageNames(t *testing.T) []string {
+	t.Helper()
+	dir := t.TempDir()
+	root := cmd.NewRootCmd()
+	root.DisableAutoGenTag = true
+	if err := doc.GenManTree(root, &doc.GenManHeader{Section: "1"}, dir); err != nil {
+		t.Fatal(err)
+	}
+	return filesUnder(t, dir)
+}
+
+// emptyTemp points the temporary directory at a fresh, empty one and returns a
+// check that it is empty again: whatever generate stages must be cleaned up.
+func emptyTemp(t *testing.T) func(when string) {
+	t.Helper()
+	tmp := t.TempDir()
+	t.Setenv("TMPDIR", tmp)
+	return func(when string) {
+		t.Helper()
+		entries, err := os.ReadDir(tmp)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(entries) != 0 {
+			t.Errorf("%s: %d entries left in the temporary directory, first %s", when, len(entries), entries[0].Name())
+		}
+	}
+}
+
+// Every section 1 page carries the same date, in the same YYYY-MM-DD form, as the
+// section 5 and 8 pages. Cobra can only write "Sep 2026", which mandoc cannot parse.
+func TestGenerateCommandPagesUseTheSharedDate(t *testing.T) {
+	tempIsEmpty := emptyTemp(t)
+	dir := t.TempDir()
+	const other = ".TH \"OTHER\" \"1\" \"Sep 2026\" \"x\" \"y\"\n"
+	write(t, dir, "other.1", other)
+	if err := generate(dir); err != nil {
+		t.Fatal(err)
+	}
+	tempIsEmpty("after a successful run")
+
+	// A file this run did not generate is still there, exactly as it was.
+	data, err := os.ReadFile(filepath.Join(dir, "other.1"))
+	if err != nil || string(data) != other {
+		t.Errorf("other.1 was removed or changed: %q, %v", data, err)
+	}
+
+	// Exactly Cobra's pages, plus that file, and nothing else.
+	want := append(cobraPageNames(t), "other.1")
+	sort.Strings(want)
+	got := filesUnder(t, dir)
+	if strings.Join(got, " ") != strings.Join(want, " ") {
+		t.Fatalf("files in the target directory:\n got %v\nwant %v", got, want)
+	}
+	if len(got) < 10 {
+		t.Fatalf("only %d pages; the command tree should give many more", len(got))
+	}
+	for _, name := range got {
+		if name == "other.1" {
+			continue
+		}
+		data, err := os.ReadFile(filepath.Join(dir, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		title := strings.ToUpper(strings.TrimSuffix(name, ".1"))
+		want := ".nh\n.TH \"" + title + "\" \"1\" \"2026-09-22\" \"Heimdall\" \"Heimdall administration\""
+		// Cobra writes the hyphens between command words as "\-".
+		header := firstLines(string(data), 2)
+		if got := strings.ReplaceAll(header, `\-`, "-"); got != want {
+			t.Errorf("%s: starts %q, want %q", name, got, want)
+		}
+		// The date itself, checked on the line as written: its hyphens are not escaped.
+		if !strings.HasSuffix(header, ` "1" "2026-09-22" "Heimdall" "Heimdall administration"`) {
+			t.Errorf("%s: the date field is not written verbatim: %q", name, header)
+		}
+	}
+}
+
+// A failed write reports the error, still cleans up what was staged, and has
+// written the pages in name order: everything before the one that failed is
+// there, nothing after it is.
+func TestGenerateWritesInNameOrderAndCleansUpWhenAWriteFails(t *testing.T) {
+	tempIsEmpty := emptyTemp(t)
+	names := cobraPageNames(t)
+	if len(names) < 5 {
+		t.Fatalf("only %d pages; the test needs pages on both sides of the blocked one", len(names))
+	}
+	blocked := names[len(names)/2]
+	dir := t.TempDir()
+	// A directory where a page must go: the write to that name cannot succeed.
+	if err := os.Mkdir(filepath.Join(dir, blocked), 0755); err != nil {
+		t.Fatal(err)
+	}
+	err := generate(dir)
+	if err == nil || !strings.Contains(err.Error(), blocked) {
+		t.Errorf("want an error naming %s, got %v", blocked, err)
+	}
+	tempIsEmpty("after a failed write")
+	for _, name := range names {
+		info, err := os.Stat(filepath.Join(dir, name))
+		switch {
+		case name < blocked && (err != nil || !info.Mode().IsRegular()):
+			t.Errorf("%s sorts before %s and should have been written: %v", name, blocked, err)
+		case name > blocked && !errors.Is(err, os.ErrNotExist):
+			t.Errorf("%s sorts after %s and should not have been written: %v", name, blocked, err)
+		}
+	}
+}
+
+// When staging cannot even start, generate reports it and creates nothing.
+func TestGenerateReportsAStagingFailure(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "out")
+	t.Setenv("TMPDIR", filepath.Join(t.TempDir(), "missing"))
+	// The error is the missing temporary directory itself, not some other failure.
+	if err := generate(dir); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("want the missing-temporary-directory error, got %v", err)
+	}
+	if _, err := os.Stat(dir); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("generate created the target directory although staging failed: %v", err)
+	}
+}
+
+// A temporary directory that cannot be removed is an error, joined with whatever
+// else went wrong, and no pages are returned.
+func TestStageCommandPagesReportsCleanupFailure(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("root can always remove the directory; the failure cannot be provoked")
+	}
+	tmp := t.TempDir()
+	t.Setenv("TMPDIR", tmp)
+	info, err := os.Stat(tmp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	original := info.Mode().Perm()
+	lock := func() {
+		if err := os.Chmod(tmp, 0555); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Put back exactly the permissions the directory had.
+	unlock := func() {
+		if err := os.Chmod(tmp, original); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Cleanup(unlock)
+	page := ".nh\n.TH \"A\" \"1\" \"Sep 2026\" \"s\" \"m\"\n.SH NAME\n"
+
+	// Everything else succeeds, the removal fails.
+	pages, err := stageCommandPages(func(dir string) error {
+		write(t, dir, "a.1", page)
+		lock()
+		return nil
+	})
+	unlock()
+	if pages != nil || !errors.Is(err, fs.ErrPermission) {
+		t.Errorf("cleanup failure alone: pages %v, err %v", pages, err)
+	}
+
+	// The generator fails and so does the removal: both errors are reported.
+	failed := errors.New("generator failed")
+	pages, err = stageCommandPages(func(dir string) error {
+		lock()
+		return failed
+	})
+	unlock()
+	if pages != nil || !errors.Is(err, failed) || !errors.Is(err, fs.ErrPermission) {
+		t.Errorf("generator and cleanup failure: pages %v, err %v", pages, err)
+	}
+}
+
+func TestStageCommandPages(t *testing.T) {
+	page := func(name string) string {
+		return ".nh\n.TH \"" + name + "\" \"1\" \"Sep 2026\" \"s\" \"m\"\n.SH NAME\n"
+	}
+	tempIsEmpty := emptyTemp(t)
+
+	// Pages come back sorted by name, each with its date rewritten.
+	pages, err := stageCommandPages(func(dir string) error {
+		write(t, dir, "b.1", page("B"))
+		write(t, dir, "a.1", page("A"))
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(pages) != 2 || pages[0].name != "a.1" || pages[1].name != "b.1" {
+		t.Fatalf("pages: %+v", pages)
+	}
+	if want := ".nh\n.TH \"A\" \"1\" \"2026-09-22\" \"s\" \"m\"\n.SH NAME\n"; string(pages[0].roff) != want {
+		t.Errorf("a.1: got %q, want %q", pages[0].roff, want)
+	}
+	tempIsEmpty("after staging")
+
+	// One page Cobra's rewrite does not fit: an error naming it, and no pages.
+	pages, err = stageCommandPages(func(dir string) error {
+		write(t, dir, "a.1", page("A"))
+		write(t, dir, "bad.1", ".nh\n.SH NAME\n")
+		return nil
+	})
+	if err == nil || !strings.Contains(err.Error(), "bad.1") || pages != nil {
+		t.Errorf("bad page: pages %v, err %v", pages, err)
+	}
+	tempIsEmpty("after a page that cannot be rewritten")
+
+	// The generator itself failing: its error, and no pages.
+	failed := errors.New("generator failed")
+	pages, err = stageCommandPages(func(dir string) error {
+		write(t, dir, "a.1", page("A"))
+		return failed
+	})
+	if !errors.Is(err, failed) || pages != nil {
+		t.Errorf("failing generator: pages %v, err %v", pages, err)
+	}
+	tempIsEmpty("after a failing generator")
+
+	// No pages at all is an error, not an empty success.
+	pages, err = stageCommandPages(func(string) error { return nil })
+	if err == nil || !strings.Contains(err.Error(), "no section 1 pages") || pages != nil {
+		t.Errorf("no pages: pages %v, err %v", pages, err)
+	}
+	tempIsEmpty("after a generator that wrote nothing")
+}
+
+func TestSetTitleDate(t *testing.T) {
+	const title = `.TH "HEIMDALL-CTL" "1" "Sep 2026" "Heimdall" "Heimdall administration"`
+	const dated = `.TH "HEIMDALL-CTL" "1" "2026-09-22" "Heimdall" "Heimdall administration"`
+	good := []struct{ why, page, want string }{
+		{"the same text in the body stays",
+			".nh\n" + title + "\n.SH NAME\nreleased \"Sep 2026\"\n",
+			".nh\n" + dated + "\n.SH NAME\nreleased \"Sep 2026\"\n"},
+		{"a title line that ends the file", title, dated},
+		{"a title line at the very start", title + "\n.SH NAME\n", dated + "\n.SH NAME\n"},
+		{"a preamble longer than the title line",
+			".\\\" " + strings.Repeat("x", 200) + "\n.nh\n.TH \"X\" \"1\" \"Sep 2026\"\n.SH NAME\n",
+			".\\\" " + strings.Repeat("x", 200) + "\n.nh\n.TH \"X\" \"1\" \"2026-09-22\"\n.SH NAME\n"},
+		{"the date as the last thing on the line",
+			".nh\n.TH \"X\" \"1\" \"Sep 2026\"\nbody\n", ".nh\n.TH \"X\" \"1\" \"2026-09-22\"\nbody\n"},
+		{"the same text again in a later field",
+			".nh\n.TH \"X\" \"1\" \"Sep 2026\" \"Sep 2026\" \"m\"\n", ".nh\n.TH \"X\" \"1\" \"2026-09-22\" \"Sep 2026\" \"m\"\n"},
+	}
+	for _, c := range good {
+		input := []byte(c.page)
+		got, err := setTitleDate("page.1", input)
+		if err != nil || string(got) != c.want {
+			t.Errorf("%s: got %q, %v; want %q", c.why, got, err, c.want)
+		}
+		if string(input) != c.page {
+			t.Errorf("%s: the input was modified", c.why)
+		}
+	}
+
+	bad := []struct{ page, want string }{
+		{".nh\n.SH NAME\n", "no .TH title line"},
+		{"", "no .TH title line"},
+		{".nh\nsee .TH \"X\" \"1\" \"Sep 2026\" \"a\" \"b\"\n", "no .TH title line"},
+		{".nh\n.TH \"X\" \"1\" \"Oct 2026\" \"a\" \"b\"\n", "date field"},
+		{".nh\n.TH \"X\" \"1\" \"Oct 2026\" \"Sep 2026\" \"b\"\n", "date field"},
+		{".nh\n.TH \"X\" \"1\" \"a\" \"b\"\n.SH NAME\n\"Sep 2026\"\n", "date field"},
+		{".nh\n.TH \"X\" \"1\" Sep 2026 \"a\" \"b\"\n", "not in the expected form"},
+		{".nh\n.TH \"X\" \"1\" \"Sep 2026\"junk\n", "not in the expected form"},
+		{".nh\n.TH \"X\" \"1\" \"Sep 2026\"\"a\"\n", "not in the expected form"},
+		{".nh\n.TH \"X\" \"1\"\n", "not in the expected form"},
+		{".nh\n.TH X 1 \"Sep 2026\"\n", "not in the expected form"},
+	}
+	for _, c := range bad {
+		got, err := setTitleDate("page.1", []byte(c.page))
+		if err == nil || got != nil || !strings.Contains(err.Error(), "page.1") || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%q: error should name the page and say %q: got %q, %v", c.page, c.want, got, err)
+		}
 	}
 }
 
@@ -167,6 +447,24 @@ func TestGenerateSectionPagesConvertsOnlySources(t *testing.T) {
 	}
 }
 
+// Checking the sources never writes, whatever order they are read in. This is what
+// makes "nothing is written when any source is bad" hold for every file name,
+// including one that sorts before every valid name.
+func TestPrepareSectionPagesWritesNothing(t *testing.T) {
+	// An output root that does not exist yet: checking must not create even that.
+	out := filepath.Join(t.TempDir(), "out")
+	pages, err := prepareSectionPages(sourceDir, out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(pages) != 3 {
+		t.Errorf("prepared %d pages, want 3", len(pages))
+	}
+	if _, err := os.Stat(out); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("checking the sources created the output root: %v", err)
+	}
+}
+
 func TestGenerateSectionPagesRejectsBadSources(t *testing.T) {
 	good := "# PAGE 5 \"a\" \"b\"\n" + goodBody
 	cases := []struct{ file, content, want string }{
@@ -193,7 +491,8 @@ func TestGenerateSectionPagesRejectsBadSources(t *testing.T) {
 	for _, c := range cases {
 		src := t.TempDir()
 		// A valid source beside the bad one: nothing may be written, whichever is read
-		// first. "0-good" sorts before every bad name here except ".hidden.5.md".
+		// first. "0-good" sorts before every bad name here except ".hidden.5.md";
+		// TestPrepareSectionPagesWritesNothing covers the rule for any order.
 		write(t, src, "0-good.8.md", "# 0-GOOD 8 \"a\" \"b\"\n"+goodBody)
 		write(t, src, c.file, c.content)
 		out := t.TempDir()
