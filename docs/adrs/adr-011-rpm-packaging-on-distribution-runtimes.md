@@ -335,6 +335,14 @@ dependence on module streams or EPEL, and a disconnected install from a single f
   controls; secrets never appear in arguments, logs or process listings; nothing is downloaded
   without verification; configuration files are parsed as data, never executed.
 - **Verification commands are sourced from CI,** not composed for the card.
+- **Procedures follow the ASD-STE100 writing rules** (ruled 2026-12-05). This covers the text an
+  administrator follows: the man pages, the install, upgrade and removal steps, and the setup
+  sections of the READMEs. One instruction per sentence, written as a command. Active voice and
+  simple tenses. At most 20 words in a procedural sentence and 25 in a descriptive one. One
+  term for each thing and each action, used the same way everywhere. This is the standard's
+  writing rules only: its controlled dictionary is not checked word by word, so the documents
+  make no claim of compliance. Design reasoning in an ADR, code, commit messages and card notes
+  are outside the rule, and a document is brought into line when a card already changes it.
 - **Not applicable:** accessibility and frontend performance (no UI changes); database
   migrations (no schema changes).
 
