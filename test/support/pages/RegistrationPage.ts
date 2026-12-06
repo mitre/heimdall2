@@ -4,7 +4,14 @@ export default class RegistrationPage {
   register(user: CreateUserDto): void {
     this.registerNoSubmit(user);
     cy.waitUntil(() => cy.get('#register').should('not.be.disabled'));
+    // Wait for the server's answer to the registration. A test that opens
+    // another page right after this call would otherwise race it: the login
+    // could run before the user exists.
+    cy.intercept({ method: 'POST', pathname: '/users', times: 1 }).as(
+      'registration',
+    );
     cy.get('#register').click();
+    cy.wait('@registration');
   }
   registerNoSubmit(user: CreateUserDto): void {
     cy.visit('/signup');
