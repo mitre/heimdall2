@@ -18,6 +18,11 @@ updates:
     time: "20:00"
     timezone: America/New_York
   open-pull-requests-limit: 99
+  ignore:
+    # 2.x needs Vue 3 and Vuex 4; the frontend is on Vue 2 and Vuex 3, where
+    # 1.x is the supported line. Remove this with the Vue 3 migration.
+    - dependency-name: "vuex-module-decorators"
+      update-types: ["version-update:semver-major"]
 - package-ecosystem: gomod
   directory: /apps/heimdall-ctl
   cooldown:

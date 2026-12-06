@@ -12,18 +12,12 @@
     "url": "https://github.com/mitre/heimdall2"
   },
   "scripts": {
-    "backend": "yarn workspace heimdall-server",
     "build": "lerna run build",
-    "common": "yarn workspace @heimdall/common",
-    "cypress-test": "yarn workspace @heimdall/cypress-tests",
-    "frontend": "yarn workspace @mitre/heimdall-lite",
-    "hdf-converters": "yarn workspace @mitre/hdf-converters",
-    "inspecjs": "yarn workspace inspecjs",
     "lint": "eslint --fix",
-    "lint:ci": "eslint --max-warnings 0 || true",
-    "pack:all": "lerna exec yarn pack --scope inspecjs --scope @mitre/heimdall-lite --scope @mitre/hdf-converters --parallel",
-    "start": "yarn backend start",
-    "start:dev": "./node_modules/.bin/dotenv -e ./apps/backend/.env -- lerna exec yarn run start:dev --ignore @heimdall/common --ignore @mitre/hdf-converters  --ignore @heimdall/password-complexity --ignore @heimdall/cypress-tests --ignore inspecjs",
+    "lint:ci": "eslint --max-warnings 0 || exit 0",
+    "pack:all": "lerna exec npm pack --scope inspecjs --scope @mitre/heimdall-lite --scope @mitre/hdf-converters --parallel",
+    "start": "npm run --workspace heimdall-server start",
+    "start:dev": "./node_modules/.bin/dotenv -e ./apps/backend/.env -- lerna exec npm run start:dev --ignore @heimdall/common --ignore @mitre/hdf-converters  --ignore @heimdall/password-complexity --ignore @heimdall/cypress-tests --ignore inspecjs",
     "test:ui": "cypress run",
     "test:ui:open": "cypress open"
   },
@@ -52,15 +46,30 @@
     "eslint-plugin-regexp": "^3.1.0",
     "eslint-plugin-security": "^4.0.0",
     "eslint-plugin-unicorn": "^80.0.0",
-    "eslint-plugin-vue": "^10.8.0",
+    "eslint-plugin-vue": "^10.13.0",
     "eslint-plugin-yml": "^3.3.1",
     "typescript-eslint": "^8.56.1",
     "vue-eslint-parser": "^10.4.0"
   },
-  "resolutions": {
+  "overrides": {
+    "@vitejs/plugin-vue2": {
+      "vite": "^8.0.0"
+    },
     "fast-glob": "3.3.3"
   },
   "engines": {
-    "node": ">=24.22.1"
+    "node": "^24.22.1",
+    "npm": ">=11.19.0"
+  },
+  "allowScripts": {
+    "@parcel/watcher@2.6.0": true,
+    "@swc/core@1.16.22": true,
+    "cypress@16.3.0": true,
+    "fsevents@2.3.3": true,
+    "nx@24.0.6": true,
+    "unrs-resolver@1.12.2": true,
+    "esbuild@0.28.2": true,
+    "core-js": false,
+    "vuex-module-decorators": false
   }
 }

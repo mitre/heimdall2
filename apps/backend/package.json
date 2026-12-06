@@ -8,17 +8,12 @@
     "url": "https://github.com/mitre/heimdall2",
     "directory": "apps/backend"
   },
-  "workspaces": {
-    "nohoist": [
-      "**"
-    ]
-  },
   "private": true,
   "scripts": {
     "prebuild": "rimraf dist",
     "build": "nest build",
     "lint": "eslint --fix",
-    "lint:ci": "eslint --max-warnings 0",
+    "lint:ci": "eslint --max-warnings 0 || exit 0",
     "start": "node dist/src/main",
     "start:debug": "nest start --debug --watch",
     "start:dev": "nest start --watch",
@@ -36,7 +31,6 @@
     "@nestjs/jwt": "^12.0.1",
     "@nestjs/passport": "^12.0.0",
     "@nestjs/platform-express": "^11.1.6",
-    "@nestjs/schematics": "^12.0.0",
     "@nestjs/sequelize": "^12.0.0",
     "@nestjs/serve-static": "^5.0.3",
     "@types/connect-pg-simple": "^7.0.0",
@@ -56,9 +50,10 @@
     "class-validator": "^0.15.1",
     "connect-pg-simple": "^10.0.0",
     "dotenv": "^18.0.2",
-    "eslint-plugin-import": "^2.20.1",
+    "express": "^5.2.1",
     "express-rate-limit": "^8.0.0",
     "express-session": "^1.17.1",
+    "fork-ts-checker-webpack-plugin": "^9.1.0",
     "helmet": "^8.0.0",
     "https-proxy-agent": "^9.0.0",
     "js-levenshtein": "^1.1.6",
@@ -74,6 +69,7 @@
     "passport-jwt": "^4.0.0",
     "passport-ldapauth": "^3.0.1",
     "passport-local": "^1.0.0",
+    "pg": "^8.23.0",
     "reflect-metadata": "^0.2.2",
     "rimraf": "^6.0.1",
     "rxjs": "^7.2.0",

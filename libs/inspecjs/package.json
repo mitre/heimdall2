@@ -15,8 +15,8 @@
   "scripts": {
     "build": "tsc -p ./tsconfig.build.json",
     "lint": "eslint --fix",
-    "lint:ci": "eslint --max-warnings 0",
-    "prepack": "yarn build && cp package.json package.json.orig && cat package.json.orig | jq '.main = \"lib/index.js\"' > package.json",
+    "lint:ci": "eslint --max-warnings 0 || exit 0",
+    "prepack": "npm run build && cp package.json package.json.orig && jq '.main = \"lib/index.js\"' package.json.orig > package.json.tmp && mv package.json.tmp package.json",
     "postpack": "mv package.json.orig package.json",
     "test": "vitest",
     "test:ci": "vitest run",

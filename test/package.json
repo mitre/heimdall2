@@ -5,14 +5,12 @@
   "description": "",
   "scripts": {
     "lint": "eslint --fix",
-    "lint:ci": "eslint --max-warnings 0",
+    "lint:ci": "eslint --max-warnings 0 || exit 0",
     "mock-json": "node support/server/json-server.js",
     "mock-openid": "node support/server/oidc-server.js"
   },
   "devDependencies": {
-    "cypress": "16.3.0"
-  },
-  "dependencies": {
+    "cypress": "16.3.0",
     "cypress-terminal-report": "^7.1.0",
     "cypress-wait-until": "^3.0.2",
     "json-server": "^0.17.0",

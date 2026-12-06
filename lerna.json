@@ -5,5 +5,5 @@
     "test"
   ],
   "version": "2.15.0",
-  "npmClient": "npx yarn"
+  "npmClient": "npm"
 }
