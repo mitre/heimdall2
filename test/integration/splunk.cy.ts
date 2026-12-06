@@ -5,6 +5,7 @@ import {
   SPLUNK_AUTHENTICATION
 } from '../../apps/backend/test/constants/users-test.constant';
 import UploadModal from '../support/components/UploadModal';
+import { itNeeds } from '../support/helpers/service_helper';
 import SplunkPage from '../support/pages/SplunkPage';
 import SplunkTabVerifier from '../support/verifiers/SplunkTabVerifier';
 import ToastVerifier from '../support/verifiers/ToastVerifier';
@@ -27,14 +28,14 @@ context('Splunk', () => {
 
   // The test
   describe('Splunk Form', () => {
-    it('authenticates a user with valid Splunk credentials', () => {
+    itNeeds('splunk')('authenticates a user with valid Splunk credentials', () => {
       uploadModal.switchToTab('splunk');
       splunkTabVerifier.splunkPresent();
       splunkPage.splunkLogin(SPLUNK_AUTHENTICATION);
       toastVerifier.toastTextContains('You have successfully signed in');
     });
 
-    it('fails to authenticate a Splunk user with invalid credentials', () => {
+    itNeeds('splunk')('fails to authenticate a Splunk user with invalid credentials', () => {
       uploadModal.switchToTab('splunk');
       splunkTabVerifier.splunkPresent();
       splunkPage.splunkLogin(BAD_SPLUNK_AUTHENTICATION);
