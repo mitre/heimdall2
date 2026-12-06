@@ -4,6 +4,7 @@ import {Strategy} from 'passport-gitlab2';
 import {ConfigService} from '../config/config.service';
 import {User} from '../users/user.model';
 import {AuthnService} from './authn.service';
+import { guardTokenRequestsOf } from './oauth_token_answer';
 
 interface UserEmail {
   value: string;
@@ -31,6 +32,7 @@ export class GitlabStrategy extends PassportStrategy(Strategy, 'gitlab') {
       callbackURL:
         `${configService.getExternalUrl()}/authn/gitlab/callback` || 'disabled'
     });
+    guardTokenRequestsOf(this);
   }
 
   async validate(

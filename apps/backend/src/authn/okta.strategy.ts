@@ -5,6 +5,7 @@ import {Strategy} from '@govtechsg/passport-openidconnect';
 import winston from 'winston';
 import {ConfigService} from '../config/config.service';
 import {AuthnService} from './authn.service';
+import { guardTokenRequestsOf } from './oauth_token_answer';
 
 type Profile = {
   provider: string;
@@ -77,6 +78,13 @@ export class OktaStrategy extends PassportStrategy(Strategy as any, 'okta') {
         return this.validate(_issuer, profile, done);
       }
     );
+    // The login library writes the body of a failed token answer to the
+    // console. The guard passes the failure on with no body.
+    guardTokenRequestsOf(this, (statusCode) => {
+      this.logger.warn(
+        `The token request of the okta login failed with HTTP ${statusCode}. The answer of the login server is not written.`,
+      );
+    });
   }
 
   async validate(

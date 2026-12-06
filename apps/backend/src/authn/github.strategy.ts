@@ -6,6 +6,7 @@ import { Strategy } from 'passport-oauth2';
 import { ConfigService } from '../config/config.service';
 import type { User } from '../users/user.model';
 import { AuthnService } from './authn.service';
+import { guardTokenRequestsOf } from './oauth_token_answer';
 
 // GitHub's own client, with its plugin that reads a list to its last page.
 const GithubClient = Octokit.plugin(paginateRest);
@@ -58,6 +59,7 @@ export class GithubStrategy extends PassportStrategy(Strategy, 'github') {
     this.api = api;
     // passport-oauth2 names every strategy oauth2.
     this.name = 'github';
+    guardTokenRequestsOf(this);
   }
 
   async validate(accessToken: string): Promise<User> {
