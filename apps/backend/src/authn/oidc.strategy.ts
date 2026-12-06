@@ -6,6 +6,7 @@ import winston from 'winston';
 import {ConfigService} from '../config/config.service';
 import {GroupsService} from '../groups/groups.service';
 import {AuthnService} from './authn.service';
+import { guardTokenRequestsOf } from './oauth_token_answer';
 
 interface OIDCProfile {
   id: string;
@@ -96,6 +97,13 @@ export class OidcStrategy extends PassportStrategy(Strategy as any, 'oidc') {
         );
       }
     );
+    // The login library writes the body of a failed token answer to the
+    // console. The guard passes the failure on with no body.
+    guardTokenRequestsOf(this, (statusCode) => {
+      this.logger.warn(
+        `The token request of the oidc login failed with HTTP ${statusCode}. The answer of the login server is not written.`,
+      );
+    });
   }
 
   async validate(

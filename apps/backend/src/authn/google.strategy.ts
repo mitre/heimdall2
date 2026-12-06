@@ -4,6 +4,7 @@ import {OAuth2Strategy} from 'passport-google-oauth';
 import {ConfigService} from '../config/config.service';
 import {User} from '../users/user.model';
 import {AuthnService} from './authn.service';
+import { guardTokenRequestsOf } from './oauth_token_answer';
 
 interface UserEmail {
   value: string;
@@ -31,6 +32,7 @@ export class GoogleStrategy extends PassportStrategy(OAuth2Strategy, 'google') {
         `${configService.getExternalUrl()}/authn/google/callback` || 'disabled',
       scope: ['email', 'profile']
     });
+    guardTokenRequestsOf(this);
   }
 
   async validate(

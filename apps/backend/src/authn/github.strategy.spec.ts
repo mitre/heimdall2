@@ -1,12 +1,7 @@
-import { createServer } from 'node:http';
-import type { Server } from 'node:http';
-import { format } from 'node:util';
 import { BadGatewayException, UnauthorizedException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import express from 'express';
-import type { Request as BrowserRequest, Response as BrowserResponse, NextFunction } from 'express';
-import passport from 'passport';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { refuseSecretsIn, startHeimdall, startLoginServer, watchOutput } from '../../test/helpers/login_test_servers';
 import { ConfigService } from '../config/config.service';
 import type { User } from '../users/user.model';
 import { AuthnService } from './authn.service';
@@ -15,13 +10,13 @@ import { githubAddresses, GithubStrategy } from './github.strategy';
 const ACCESS_TOKEN = 'gho_AccessTokenOfTheUserInThisTest';
 const CLIENT_ID = 'client-id-of-this-heimdall';
 const CLIENT_SECRET = 'client-secret-of-this-heimdall';
-const CONSOLE_LEVELS = ['debug', 'error', 'info', 'log', 'warn'] as const;
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8' };
 const NOT_VERIFIED = 'Please verify your email with Github before logging into Heimdall.';
 const NO_PRIMARY = 'GitHub did not return one primary email address for this account.';
 const NO_PROFILE = 'GitHub did not return a usable profile for this account.';
 const NO_USABLE_ANSWER = 'Heimdall got no usable answer from GitHub.';
 const PAGE_TOO_LONG = 'GitHub returned a page of email addresses that is longer than Heimdall asked for.';
+const SECRETS = { 'access token': ACCESS_TOKEN, 'client secret': CLIENT_SECRET };
 const RATE_LIMITED = 'GitHub limits the requests of Heimdall for this account at this time. Try again later.';
 const TOO_MANY_PAGES = 'GitHub returned more pages of email addresses than Heimdall reads.';
 const WARNING_OF_THE_CLIENT = 'The GitHub client gave a warning for a request of the GitHub login.';
@@ -75,28 +70,8 @@ function noAnswer(): Promise<Response> {
   return Promise.reject(new TypeError('fetch failed'));
 }
 
-// The port that the system gave to a server on this machine.
-function originOf(server: Server): string {
-  const address = server.address();
-  if (address === null || typeof address === 'string') {
-    throw new Error('The test server has no port.');
-  }
-  return `http://127.0.0.1:${address.port}`;
-}
-
 function refusedByGithub(status: number) {
   return `GitHub refused the access of Heimdall to the account (HTTP ${status}).`;
-}
-
-// A guard for every test: no secret is in anything that was written. Call it
-// after the mocks are restored, so that its own failure can be written.
-function refuseSecretsIn(written: string[]) {
-  const everythingWritten = written.join('\n');
-  for (const [name, secret] of [['access token', ACCESS_TOKEN], ['client secret', CLIENT_SECRET]]) {
-    if (everythingWritten.includes(secret)) {
-      throw new Error(`The ${name} was written to the console or to an output stream.`);
-    }
-  }
 }
 
 // The settings that the strategy reads: the GitHub application of this
@@ -132,79 +107,22 @@ async function startGithub() {
     ['GET /user/emails', [emailEntry('primary@example.com', { primary: true, verified: true })]],
     ['POST /login/oauth/access_token', { access_token: ACCESS_TOKEN, scope: 'user:email', token_type: 'bearer' }],
   ]);
-  const server = createServer((request, response) => {
-    const method = request.method ?? '';
-    const path = request.url ?? '';
-    const sent: Buffer[] = [];
-    request.on('data', (chunk: Buffer) => {
-      sent.push(chunk);
-    });
-    request.on('end', () => {
-      requests.push({ authorization: request.headers.authorization ?? null, method, path });
-      if (method === 'POST') {
-        const form = new URLSearchParams(Buffer.concat(sent).toString());
-        tokenExchanges.push(Object.fromEntries(form));
-      }
-      const answer = answers.get(`${method} ${new URL(path, 'http://github.test').pathname}`);
-      // An answer that is an address sends the client to that address.
-      if (answer instanceof URL) {
-        response.writeHead(302, { location: answer.href });
-        response.end();
-        return;
-      }
-      response.writeHead(answer === undefined ? 404 : 200, JSON_HEADERS);
-      response.end(JSON.stringify(answer ?? { message: 'Not Found' }));
-    });
-  });
-  await new Promise<void>((resolve) => {
-    server.listen(0, '127.0.0.1', resolve);
-  });
-  return { answers, origin: originOf(server), requests, stop: () => stopped(server), tokenExchanges };
-}
-
-// The side of Heimdall, as far as the login needs it: an express application
-// with one address that passport guards with the strategy named github, as
-// the application's controller does. A browser is a fetch that follows no
-// redirect. An error that passport passes on is kept, and answered with 500.
-async function startHeimdall() {
-  const errors: unknown[] = [];
-  const app = express();
-  app.get(
-    '/authn/github',
-    passport.authenticate('github', { session: false }),
-    (request: BrowserRequest, response: BrowserResponse) => {
-      response.json({ knownUser: request.user === knownUser });
-    },
-  );
-  // express knows an error handler by its four parameters.
-  app.use((error: unknown, _request: BrowserRequest, response: BrowserResponse, next: NextFunction) => {
-    errors.push(error);
-    if (response.headersSent) {
-      next(error);
+  const server = await startLoginServer(({ authorization, body, method, path }, response) => {
+    requests.push({ authorization, method, path });
+    if (method === 'POST') {
+      tokenExchanges.push(Object.fromEntries(new URLSearchParams(body)));
+    }
+    const answer = answers.get(`${method} ${new URL(path, 'http://github.test').pathname}`);
+    // An answer that is an address sends the client to that address.
+    if (answer instanceof URL) {
+      response.writeHead(302, { location: answer.href });
+      response.end();
       return;
     }
-    response.status(500).json({});
+    response.writeHead(answer === undefined ? 404 : 200, JSON_HEADERS);
+    response.end(JSON.stringify(answer ?? { message: 'Not Found' }));
   });
-  const server = await new Promise<Server>((resolve) => {
-    const listening = app.listen(0, '127.0.0.1', () => {
-      resolve(listening);
-    });
-  });
-  return {
-    errors,
-    stop: () => stopped(server),
-    visit: (query: Record<string, string>) =>
-      fetch(`${originOf(server)}/authn/github?${new URLSearchParams(query).toString()}`, { redirect: 'manual' }),
-  };
-}
-
-function stopped(server: Server): Promise<void> {
-  return new Promise((resolve) => {
-    server.closeAllConnections();
-    server.close(() => {
-      resolve();
-    });
-  });
+  return { answers, origin: server.origin, requests, stop: server.stop, tokenExchanges };
 }
 
 // The strategy as the application builds it: Nest resolves its two
@@ -223,24 +141,6 @@ async function strategyWith(deployment: { api?: string; site?: string; withoutAp
     ],
   }).compile();
   return { strategy: moduleReference.get(GithubStrategy), validateOrCreateUser };
-}
-
-// Everything that a test writes to the console or to the output streams,
-// as text. Node formats a console call the same way.
-function watchOutput(): string[] {
-  const written: string[] = [];
-  for (const stream of [process.stdout, process.stderr]) {
-    vi.spyOn(stream, 'write').mockImplementation((chunk) => {
-      written.push(String(chunk));
-      return true;
-    });
-  }
-  for (const level of CONSOLE_LEVELS) {
-    vi.spyOn(console, level).mockImplementation((...parts: unknown[]) => {
-      written.push(format(...parts));
-    });
-  }
-  return written;
 }
 
 const PRIMARY_SECOND = [
@@ -325,7 +225,7 @@ describe('The GitHub login', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
-    refuseSecretsIn(written);
+    refuseSecretsIn(written, SECRETS);
   });
 
   it('uses the email marked primary, not the first in the list', async () => {
@@ -764,7 +664,7 @@ describe('The GitHub login through passport', () => {
 
   beforeEach(async () => {
     github = await startGithub();
-    heimdall = await startHeimdall();
+    heimdall = await startHeimdall('github');
     written = watchOutput();
   });
 
@@ -772,7 +672,7 @@ describe('The GitHub login through passport', () => {
     await heimdall.stop();
     await github.stop();
     vi.restoreAllMocks();
-    refuseSecretsIn(written);
+    refuseSecretsIn(written, SECRETS);
   });
 
   it('has the name github', async () => {
@@ -787,7 +687,9 @@ describe('The GitHub login through passport', () => {
     const answer = await heimdall.visit({ code: 'the-code-from-github' });
 
     expect(heimdall.errors).toEqual([]);
-    expect([answer.status, await answer.json()]).toEqual([200, { knownUser: true }]);
+    expect(answer.status).toBe(200);
+    expect(heimdall.users).toHaveLength(1);
+    expect(heimdall.users.at(0)).toBe(knownUser);
     expect(github.tokenExchanges).toEqual([
       {
         client_id: CLIENT_ID,
@@ -808,8 +710,11 @@ describe('The GitHub login through passport', () => {
 
   it.each([
     ['refuses the code', { error: 'bad_verification_code', error_description: 'The code passed is incorrect or expired.' }],
+    // The guard of the token request refuses a token that is not text,
+    // before passport reads it (oauth_token_answer.ts).
     ['gives an access token that is false', { access_token: false, token_type: 'bearer' }],
     ['gives an access token that is 0', { access_token: 0, token_type: 'bearer' }],
+    ['gives an access token that is a number', { access_token: 12_345, token_type: 'bearer' }],
     ['gives an access token that is empty', { access_token: '', token_type: 'bearer' }],
   ])('ends as an error, with no login and no further request, when GitHub %s', async (_label, tokenAnswer) => {
     github.answers.set('POST /login/oauth/access_token', tokenAnswer);
@@ -818,23 +723,8 @@ describe('The GitHub login through passport', () => {
     const answer = await heimdall.visit({ code: 'a-code-that-was-used-before' });
 
     expect(answer.status).toBe(500);
-    expect(heimdall.errors).toEqual([new Error('Failed to obtain access token')]);
-    expect(github.requests).toEqual([
-      { authorization: null, method: 'POST', path: '/login/oauth/access_token' },
-    ]);
-    expect(validateOrCreateUser).not.toHaveBeenCalled();
-  });
-
-  // passport-oauth2 accepts every access token that is not empty. GitHub's
-  // client accepts text only.
-  it('ends as a gateway error, with no further request, when the access token that GitHub gives is not text', async () => {
-    github.answers.set('POST /login/oauth/access_token', { access_token: 12_345, token_type: 'bearer' });
-    const { validateOrCreateUser } = await strategyWith({ api: github.origin, site: github.origin });
-
-    const answer = await heimdall.visit({ code: 'the-code-from-github' });
-
-    expect(answer.status).toBe(500);
-    expect(heimdall.errors).toEqual([new BadGatewayException(NO_USABLE_ANSWER)]);
+    expect(heimdall.errors).toHaveLength(1);
+    expect(heimdall.errors.at(0)).toMatchObject({ message: 'Failed to obtain access token' });
     expect(github.requests).toEqual([
       { authorization: null, method: 'POST', path: '/login/oauth/access_token' },
     ]);
