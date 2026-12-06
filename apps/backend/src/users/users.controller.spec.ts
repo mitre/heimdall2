@@ -4,6 +4,8 @@ import {
   ForbiddenException,
   NotFoundException
 } from '@nestjs/common';
+import { GUARDS_METADATA } from '@nestjs/common/constants';
+import { Reflector } from '@nestjs/core';
 import {SequelizeModule} from '@nestjs/sequelize';
 import {Test, TestingModule} from '@nestjs/testing';
 import {
@@ -335,9 +337,8 @@ describe('UsersController Unit Tests', () => {
     });
 
     it('is reachable only through the test guard', () => {
-      const guards: unknown[] =
-        Reflect.getMetadata('__guards__', UsersController.prototype.clear) ??
-        [];
+      const route = Object.getOwnPropertyDescriptor(UsersController.prototype, 'clear');
+      const guards: unknown = new Reflector().get(GUARDS_METADATA, route?.value);
 
       expect(guards).toEqual([TestGuard]);
     });
