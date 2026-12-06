@@ -88,6 +88,34 @@ describe('The command that the harness runs', () => {
     expect(status).toBe(0);
   });
 
+  // The command would end by itself with status 0 after five seconds. Status
+  // 1 before that time shows that the interruption ended it.
+  it('ends the command and returns status 1 when the run is interrupted', async () => {
+    const interruption = new AbortController();
+    const started = Date.now();
+    const running = runCommand(
+      [process.execPath, '-e', 'setTimeout(() => {}, 5000)'],
+      {},
+      interruption.signal,
+    );
+    setTimeout(() => {
+      interruption.abort();
+    }, 300);
+
+    await expect(running).resolves.toBe(1);
+    expect(Date.now() - started).toBeLessThan(4000);
+  });
+
+  it('does not run the command when the run is already interrupted', async () => {
+    const status = await runCommand(
+      [process.execPath, '-e', 'process.exitCode = 0'],
+      {},
+      AbortSignal.abort(),
+    );
+
+    expect(status).toBe(1);
+  });
+
   it('rejects when the command cannot be started', async () => {
     await expect(runCommand(['/nonexistent/command-for-the-siem-harness'], {})).rejects.toThrow('ENOENT');
   });
