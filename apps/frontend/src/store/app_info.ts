@@ -1,5 +1,5 @@
+import { gt, valid } from 'semver';
 import Store from '@/store/store';
-import axios from 'axios';
 import {
   Action,
   getModule,
@@ -54,30 +54,43 @@ export class AppInfo extends VuexModule implements IAppInfoState {
 
   @Action
   public async CheckForUpdates() {
-    if (this.checkedForUpdates === false) {
-      // Call axios.create() to skip the default interceptors setup in main.ts
-      axios
-        .create()
-        .get<{name: string}[]>(
-          'https://api.github.com/repos/mitre/heimdall2/tags',
-          {
-            // Null out the request headers for this request
-            // in order to avoid sending the local app authorization
-            // to Github.
-            headers: new axios.AxiosHeaders({common: ''})
-          }
-        )
-        .then(({data}) => {
-          const latest = data[0].name.replace('v', '');
-          this.context.commit('SET_VERSION', latest);
-          if (latest !== this.version) {
-            this.context.commit('SET_UPDATE_NOTIFICATION', true);
-          }
-        })
-        .finally(() => {
-          // Guard to stop checking for updates every tab change
-          this.context.commit('SET_CHECKED_FOR_UPDATES', true);
-        });
+    if (this.checkedForUpdates) {
+      return;
+    }
+    // Set the guard before the request starts, so that page changes that
+    // happen while it is in flight do not start a second one.
+    this.context.commit('SET_CHECKED_FOR_UPDATES', true);
+
+    // The check is best effort: a deployment with no route to GitHub is
+    // normal, and the user has nothing to act on. So every failure ends
+    // here quietly.
+    try {
+      // GitHub's own client sends this request with the browser's fetch. It
+      // does not use the app's axios instance, so it cannot carry the app's
+      // authorization to GitHub. It is loaded here, as its own chunk, so
+      // that a browser that cannot load or parse it loses only this check.
+      const { request } = await import(/* webpackChunkName: "github-client" */ '@octokit/request');
+      const { data } = await request('GET /repos/{owner}/{repo}/releases/latest', {
+        owner: 'mitre',
+        repo: 'heimdall2',
+      });
+      // HTTP 200 does not prove that GitHub answered (a proxy can answer in
+      // its place), so the tag is checked: valid() gives the version without
+      // a leading "v", or null when the text is not a version.
+      const tag: unknown = data.tag_name;
+      const latest = typeof tag === 'string' ? valid(tag) : null;
+      if (latest === null) {
+        return;
+      }
+      this.context.commit('SET_VERSION', latest);
+      // A build can be ahead of the latest published release. Only a higher
+      // release is an update.
+      const running = valid(this.version);
+      if (running !== null && gt(latest, running)) {
+        this.context.commit('SET_UPDATE_NOTIFICATION', true);
+      }
+    } catch {
+      // Nothing to do: see the comment above the try.
     }
   }
 
