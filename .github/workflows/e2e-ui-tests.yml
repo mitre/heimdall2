@@ -15,6 +15,9 @@ jobs:
     env:
       CYPRESS_TESTING: true
       NODE_ENV: test
+      # The run fails before any test when a service below does not answer.
+      # Without this setting the tests of an absent service are skipped.
+      HEIMDALL_E2E_SERVICES: required
     services:
       postgres:
         image: postgres:latest
