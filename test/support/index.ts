@@ -11,12 +11,11 @@ const databaseHelper = new DatabaseHelper();
 
 beforeEach(function () {
   // This mocks the 'check for updates' functionality to avoid
-  // 403 errors on testing
-  cy.intercept('https://api.github.com/repos/mitre/heimdall2/tags', [
-    {
-      name: 'v9.9.9'
-    }
-  ]);
+  // 403 errors on testing (GitHub limits requests that have no login)
+  cy.intercept(
+    'https://api.github.com/repos/mitre/heimdall2/releases/latest',
+    { tag_name: 'v9.9.9' },
+  );
 
   databaseHelper.clear();
 });
