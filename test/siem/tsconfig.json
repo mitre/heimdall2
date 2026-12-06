@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "declaration": false,
+    "declarationMap": false,
+    "incremental": false,
+    "inlineSources": false,
+    "noEmit": true,
+    "sourceMap": false
+  },
+  "include": ["*.mjs"]
+}
