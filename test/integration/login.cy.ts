@@ -6,6 +6,7 @@ import {
   LOGIN_AUTHENTICATION
 } from '../../apps/backend/test/constants/users-test.constant';
 import Dropdown from '../support/components/Dropdown';
+import { itNeeds } from '../support/helpers/service_helper';
 import LoginPage from '../support/pages/LoginPage';
 import LoginPageVerifier from '../support/verifiers/LoginPageVerifier';
 import ToastVerifier from '../support/verifiers/ToastVerifier';
@@ -40,7 +41,7 @@ context('Login', () => {
       // Make sure all the fields exist
       userModalVerifier.verifyFieldsExist();
     });
-    it('authenticates an ldap user with valid credentials', () => {
+    itNeeds('ldap')('authenticates an ldap user with valid credentials', () => {
       loginPage.switchToLDAPAuth();
       loginPageVerifier.ldapLoginFormPresent();
       loginPage.ldapLogin(LDAP_AUTHENTICATION);
@@ -76,7 +77,7 @@ context('Login', () => {
           'Please verify your name and email with your identity provider before logging into Heimdall.'
         );
       });
-      it('fails to authenticate an ldap user with invalid credentials', () => {
+      itNeeds('ldap')('fails to authenticate an ldap user with invalid credentials', () => {
         loginPage.switchToLDAPAuth();
         loginPage.ldapLogin(BAD_LDAP_AUTHENTICATION);
         toastVerifier.toastTextContains('Unauthorized');

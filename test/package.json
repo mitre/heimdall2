@@ -9,6 +9,7 @@
     "mock-json": "node support/server/json-server.js",
     "mock-openid": "node support/server/oidc-server.js",
     "siem": "node siem/run.mjs",
+    "test:services": "vitest run --root services",
     "test:siem": "vitest run --root siem"
   },
   "devDependencies": {
