@@ -80,28 +80,11 @@ async function portWithAListener(): Promise<number> {
   return address.port;
 }
 
-// A port of this machine with no listener: the system gave it, and its
-// listener is closed.
-async function portWithNoListener(): Promise<number> {
-  const port = await portWithAListener();
-  const server = servers.pop();
-  if (server !== undefined) {
-    await closed(server);
-  }
-  return port;
-}
-
 afterEach(async () => {
   await Promise.all(servers.splice(0).map(server => closed(server)));
 });
 
 describe('The check of one service', () => {
-  it('reports a service as absent when nothing listens on its port', async () => {
-    const port = await portWithNoListener();
-
-    await expect(isListening({ host: '127.0.0.1', name: 'ldap', port }, 1000)).resolves.toBe(false);
-  });
-
   it('reports a service as present when something listens on its port', async () => {
     const port = await portWithAListener();
 
@@ -128,29 +111,46 @@ describe('The check of one service', () => {
 });
 
 describe('The check of the services before a run', () => {
-  it('gives each service as present or absent, with no error, when services are not required', async () => {
-    const present: Service = { host: '127.0.0.1', name: 'splunk', port: await portWithAListener() };
-    const absent: Service = { host: '127.0.0.1', name: 'ldap', port: await portWithNoListener() };
+  const LDAP: Service = { host: 'ldap.example.test', name: 'ldap', port: 10_389 };
+  const S3: Service = { host: 's3.example.test', name: 's3', port: 7070 };
+  const SPLUNK: Service = { host: 'splunk.example.test', name: 'splunk', port: 8089 };
 
-    await expect(checkServices([present, absent], { required: false, timeLimit: 1000 })).resolves.toEqual({
-      ldap: false,
-      splunk: true,
-    });
+  // A network where the given services answer and every other one refuses
+  // the connection.
+  function networkWith(present: Service[]) {
+    return (target: { host: string; port: number }) => {
+      const connection = controlledConnection();
+      const isPresent = present.some(service => service.host === target.host && service.port === target.port);
+      queueMicrotask(() => {
+        connection.happens(isPresent ? 'connect' : 'error');
+      });
+      return connection.connectTo(target);
+    };
+  }
+
+  it('gives each service as present or absent, with no error, when services are not required', async () => {
+    const options = { connectTo: networkWith([SPLUNK]), required: false, timeLimit: 1000 };
+
+    await expect(checkServices([SPLUNK, LDAP], options)).resolves.toEqual({ ldap: false, splunk: true });
   });
 
   it('ends with an error that names each absent service with its host and port when services are required', async () => {
-    const present: Service = { host: '127.0.0.1', name: 'splunk', port: await portWithAListener() };
-    const ldap: Service = { host: '127.0.0.1', name: 'ldap', port: await portWithNoListener() };
-    const s3: Service = { host: '127.0.0.1', name: 's3', port: await portWithNoListener() };
+    const options = { connectTo: networkWith([SPLUNK]), required: true, timeLimit: 1000 };
 
-    await expect(checkServices([present, ldap, s3], { required: true, timeLimit: 1000 })).rejects.toThrow(
+    await expect(checkServices([SPLUNK, LDAP, S3], options)).rejects.toThrow(
       new Error(
-        `The end-to-end tests require these services, and they do not answer: ldap (127.0.0.1:${ldap.port}), s3 (127.0.0.1:${s3.port}).`,
+        'The end-to-end tests require these services, and they do not answer: ldap (ldap.example.test:10389), s3 (s3.example.test:7070).',
       ),
     );
   });
 
   it('ends with no error when services are required and all of them answer', async () => {
+    const options = { connectTo: networkWith([SPLUNK]), required: true, timeLimit: 1000 };
+
+    await expect(checkServices([SPLUNK], options)).resolves.toEqual({ splunk: true });
+  });
+
+  it('asks the network of this machine when it is given no other', async () => {
     const splunk: Service = { host: '127.0.0.1', name: 'splunk', port: await portWithAListener() };
 
     await expect(checkServices([splunk], { required: true, timeLimit: 1000 })).resolves.toEqual({ splunk: true });
@@ -213,13 +213,17 @@ describe('The services that the end-to-end tests use', () => {
     expect(S3_ENDPOINT).toBe('http://127.0.0.1:7070');
   });
 
+  // The Splunk form of the application reads the port of an address in this
+  // way (apps/frontend, upload_tabs/splunk/AuthStep.vue): the port of the
+  // address, and 8089 when the address has none. An address with the port of
+  // its scheme has none, as URL reads it.
   it.each([
     ['an address with a port', 'https://splunk.example.test:9443', 'splunk.example.test', 9443],
-    ['an https address with no port', 'https://splunk.example.test', 'splunk.example.test', 443],
-    ['an https address with its own port', 'https://splunk.example.test:443', 'splunk.example.test', 443],
-    ['an http address with no port', 'http://splunk.example.test', 'splunk.example.test', 80],
+    ['an https address with no port', 'https://splunk.example.test', 'splunk.example.test', 8089],
+    ['an https address with the port of https', 'https://splunk.example.test:443', 'splunk.example.test', 8089],
+    ['an http address with no port', 'http://splunk.example.test', 'splunk.example.test', 8089],
     ['an IPv6 address', 'https://[::1]:8089', '::1', 8089],
-  ])('read the host and the port of Splunk from %s', (_label, address, host, port) => {
+  ])('read the host and the port of Splunk from %s, as the Splunk form of the application does', (_label, address, host, port) => {
     const settings = { ...GOOD_SETTINGS, SPLUNK_HOST_URL: address };
 
     expect(servicesOfTheTests(settings).find(service => service.name === 'splunk')).toEqual({ host, name: 'splunk', port });

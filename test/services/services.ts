@@ -24,6 +24,10 @@ type Connection = {
   setTimeout: (timeLimit: number) => void;
 };
 
+// How the check connects to a port: the network of this machine, or what a
+// spec gives in its place.
+type ConnectTo = (target: { host: string; port: number }) => Connection;
+
 // The S3 gateway of the tests. Its address is here and nowhere else: the
 // configuration gives it to the spec.
 export const S3_ENDPOINT = 'http://127.0.0.1:7070';
@@ -35,6 +39,12 @@ export const REQUIRED_SETTING = 'HEIMDALL_E2E_SERVICES';
 const FIRST_PORT = 1;
 const LAST_PORT = 65_535;
 
+// The port of Splunk when its address has none. The Splunk form of the
+// application reads an address in this way
+// (apps/frontend/src/components/global/upload_tabs/splunk/AuthStep.vue), so
+// the check asks the port that the tests then use.
+const SPLUNK_PORT_WITH_NO_PORT = 8089;
+
 export function areServicesRequired(environment: Record<string, string | undefined>): boolean {
   return environment.HEIMDALL_E2E_SERVICES === 'required';
 }
@@ -44,10 +54,13 @@ export function areServicesRequired(environment: Record<string, string | undefin
 // error that names it.
 export async function checkServices(
   services: Service[],
-  options: { required: boolean; timeLimit: number },
+  options: { connectTo?: ConnectTo; required: boolean; timeLimit: number },
 ): Promise<Record<string, boolean>> {
   const answers = await Promise.all(
-    services.map(async service => ({ isPresent: await isListening(service, options.timeLimit), service })),
+    services.map(async service => ({
+      isPresent: await isListening(service, options.timeLimit, options.connectTo),
+      service,
+    })),
   );
   const absent = answers.filter(answer => !answer.isPresent).map(answer => answer.service);
   if (options.required && absent.length > 0) {
@@ -62,7 +75,7 @@ export async function checkServices(
 export function isListening(
   service: Service,
   timeLimit: number,
-  connectTo: (target: { host: string; port: number }) => Connection = target => connect(target),
+  connectTo: ConnectTo = target => connect(target),
 ): Promise<boolean> {
   return new Promise((resolve) => {
     const connection = connectTo({ host: service.host, port: service.port });
@@ -95,7 +108,7 @@ export function servicesOfTheTests(settings: Record<string, string | undefined>)
   if (!hasUsablePort(ldap)) {
     throw new Error(`The settings of the tests give no usable address for ldap (${ldapHost}:${ldapPort}).`);
   }
-  return [ldap, serviceAt('splunk', splunkAddress), serviceAt('s3', S3_ENDPOINT)];
+  return [ldap, serviceAt('splunk', splunkAddress, SPLUNK_PORT_WITH_NO_PORT), serviceAt('s3', S3_ENDPOINT)];
 }
 
 // The settings that the tests run with: the text of the settings file of the
@@ -121,18 +134,18 @@ function hasUsablePort(service: Service): boolean {
     && Number.isSafeInteger(service.port) && service.port >= FIRST_PORT && service.port <= LAST_PORT;
 }
 
-// The host and the port of an http or https address. An address with no port
-// has the port of its scheme. An IPv6 host is given with no brackets.
-function serviceAt(name: ServiceName, address: string): Service {
+// The host and the port of an address. An address with no port has the given
+// port; with none given, it is not usable. An IPv6 host is given with no
+// brackets.
+function serviceAt(name: ServiceName, address: string, portWithNoPort?: number): Service {
   if (!URL.canParse(address)) {
     throw new Error(`The settings of the tests give no usable address for ${name} (${address}).`);
   }
   const url = new URL(address);
-  const portOfTheScheme = url.protocol === 'https:' ? 443 : 80;
   const service: Service = {
     host: url.hostname.startsWith('[') ? url.hostname.slice(1, -1) : url.hostname,
     name,
-    port: url.port === '' ? portOfTheScheme : Number(url.port),
+    port: Number(url.port || portWithNoPort),
   };
   if (!hasUsablePort(service)) {
     throw new Error(`The settings of the tests give no usable address for ${name} (${address}).`);

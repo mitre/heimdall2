@@ -532,7 +532,7 @@ Three groups of tests use a service outside the application:
 - The tests in `test/integration/splunk.cy.ts` use Splunk on port 8089.
 - The test in `test/integration/s3.cy.ts` uses an S3 gateway on port 7070.
 
-Before the tests start, Cypress asks each service one time if it answers.
+Before the tests start, Cypress asks each service one time if it answers. It asks the addresses of the test settings in `apps/backend/test/.env-ci`. A setting in the environment of the Cypress command wins over that file, for example `LDAP_HOST` and `LDAP_PORT`.
 
 - On a developer machine, the tests of a service that does not answer are skipped. The output of the run names each service that does not answer.
 - In the pipeline, the setting `HEIMDALL_E2E_SERVICES=required` is set. With this setting, a service that does not answer stops the run before the first test.
