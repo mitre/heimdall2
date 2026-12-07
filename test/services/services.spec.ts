@@ -9,7 +9,9 @@ import {
   S3_ENDPOINT,
   servicesOfTheTests,
   settingsOfTheTests,
+  splunkAddressOf,
 } from './services';
+import type { Service } from './services';
 
 // Lines as the settings file of the tests has them (apps/backend/test/.env-ci).
 const SETTINGS_FILE = [
@@ -20,8 +22,7 @@ const SETTINGS_FILE = [
   '',
   'SPLUNK_HOST_URL=https://localhost:8089',
 ].join('\n');
-// An address that no host answers (RFC 5737, a network for documentation).
-const HOST_THAT_DOES_NOT_ANSWER = '192.0.2.1';
+const GOOD_SETTINGS = { LDAP_HOST: 'localhost', LDAP_PORT: '10389', SPLUNK_HOST_URL: 'https://localhost:8089' };
 
 const servers: Server[] = [];
 
@@ -31,6 +32,38 @@ function closed(server: Server): Promise<void> {
       resolve();
     });
   });
+}
+
+// A connection that the test controls: it records what the check does with
+// it, and the test says what happens to it.
+function controlledConnection() {
+  const handlers = new Map<string, () => void>();
+  const attempts: { host: string; port: number }[] = [];
+  const timeLimits: number[] = [];
+  const ended = { times: 0 };
+  const connection = {
+    destroy: () => {
+      ended.times += 1;
+    },
+    once: (event: string, handler: () => void) => {
+      handlers.set(event, handler);
+    },
+    setTimeout: (timeLimit: number) => {
+      timeLimits.push(timeLimit);
+    },
+  };
+  return {
+    attempts,
+    connectTo: (target: { host: string; port: number }) => {
+      attempts.push(target);
+      return connection;
+    },
+    ended,
+    happens: (event: 'connect' | 'error' | 'timeout') => {
+      handlers.get(event)?.();
+    },
+    timeLimits,
+  };
 }
 
 // A port of this machine with a listener.
@@ -58,24 +91,15 @@ async function portWithNoListener(): Promise<number> {
   return port;
 }
 
-async function timed<T>(work: () => Promise<T>): Promise<{ milliseconds: number; result: T }> {
-  const start = performance.now();
-  const result = await work();
-  return { milliseconds: performance.now() - start, result };
-}
-
 afterEach(async () => {
   await Promise.all(servers.splice(0).map(server => closed(server)));
 });
 
 describe('The check of one service', () => {
-  it('reports a service as absent when nothing listens on its port, after one attempt', async () => {
+  it('reports a service as absent when nothing listens on its port', async () => {
     const port = await portWithNoListener();
 
-    const { milliseconds, result } = await timed(() => isListening({ host: '127.0.0.1', name: 'ldap', port }, 1000));
-
-    expect(result).toBe(false);
-    expect(milliseconds).toBeLessThan(1000);
+    await expect(isListening({ host: '127.0.0.1', name: 'ldap', port }, 1000)).resolves.toBe(false);
   });
 
   it('reports a service as present when something listens on its port', async () => {
@@ -84,20 +108,29 @@ describe('The check of one service', () => {
     await expect(isListening({ host: '127.0.0.1', name: 'ldap', port }, 1000)).resolves.toBe(true);
   });
 
-  it('reports a service as absent when its host does not answer, and waits no longer than the time limit', async () => {
-    const { milliseconds, result } = await timed(
-      () => isListening({ host: HOST_THAT_DOES_NOT_ANSWER, name: 'ldap', port: 10_389 }, 300),
-    );
+  it.each<['connect' | 'error' | 'timeout', boolean]>([
+    ['connect', true],
+    ['error', false],
+    ['timeout', false],
+  ])('makes one attempt with the time limit, and after "%s" gives %s and ends the connection', async (event, isPresent) => {
+    const connection = controlledConnection();
 
-    expect(result).toBe(false);
-    expect(milliseconds).toBeLessThan(1000);
+    const answer = isListening({ host: 'ldap.example.test', name: 'ldap', port: 10_389 }, 1500, connection.connectTo);
+    const endedBeforeTheEvent = connection.ended.times;
+    connection.happens(event);
+
+    await expect(answer).resolves.toBe(isPresent);
+    expect(connection.attempts).toEqual([{ host: 'ldap.example.test', port: 10_389 }]);
+    expect(connection.timeLimits).toEqual([1500]);
+    expect(endedBeforeTheEvent).toBe(0);
+    expect(connection.ended.times).toBe(1);
   });
 });
 
 describe('The check of the services before a run', () => {
   it('gives each service as present or absent, with no error, when services are not required', async () => {
-    const present = { host: '127.0.0.1', name: 'splunk', port: await portWithAListener() };
-    const absent = { host: '127.0.0.1', name: 'ldap', port: await portWithNoListener() };
+    const present: Service = { host: '127.0.0.1', name: 'splunk', port: await portWithAListener() };
+    const absent: Service = { host: '127.0.0.1', name: 'ldap', port: await portWithNoListener() };
 
     await expect(checkServices([present, absent], { required: false, timeLimit: 1000 })).resolves.toEqual({
       ldap: false,
@@ -106,9 +139,9 @@ describe('The check of the services before a run', () => {
   });
 
   it('ends with an error that names each absent service with its host and port when services are required', async () => {
-    const present = { host: '127.0.0.1', name: 'splunk', port: await portWithAListener() };
-    const ldap = { host: '127.0.0.1', name: 'ldap', port: await portWithNoListener() };
-    const s3 = { host: '127.0.0.1', name: 's3', port: await portWithNoListener() };
+    const present: Service = { host: '127.0.0.1', name: 'splunk', port: await portWithAListener() };
+    const ldap: Service = { host: '127.0.0.1', name: 'ldap', port: await portWithNoListener() };
+    const s3: Service = { host: '127.0.0.1', name: 's3', port: await portWithNoListener() };
 
     await expect(checkServices([present, ldap, s3], { required: true, timeLimit: 1000 })).rejects.toThrow(
       new Error(
@@ -118,7 +151,7 @@ describe('The check of the services before a run', () => {
   });
 
   it('ends with no error when services are required and all of them answer', async () => {
-    const splunk = { host: '127.0.0.1', name: 'splunk', port: await portWithAListener() };
+    const splunk: Service = { host: '127.0.0.1', name: 'splunk', port: await portWithAListener() };
 
     await expect(checkServices([splunk], { required: true, timeLimit: 1000 })).resolves.toEqual({ splunk: true });
   });
@@ -135,8 +168,43 @@ describe('The setting that makes an absent service an error', () => {
   });
 });
 
+describe('The settings that the end-to-end tests run with', () => {
+  it('are the settings file of the tests, read as Node reads an env file', () => {
+    const text = [SETTINGS_FILE, '# LDAP_BINDDN=commented', 'LDAP_SEARCHBASE="ou=people,dc=example" # the base'].join('\n');
+
+    expect(settingsOfTheTests(text, {})).toEqual({
+      LDAP_ENABLED: 'true',
+      LDAP_HOST: 'localhost',
+      LDAP_PORT: '10389',
+      LDAP_SEARCHBASE: 'ou=people,dc=example',
+      SPLUNK_HOST_URL: 'https://localhost:8089',
+    });
+  });
+
+  it('take a setting from the environment before the settings file', () => {
+    expect(settingsOfTheTests(SETTINGS_FILE, { LDAP_HOST: 'ldap.example.test', OTHER: 'value' })).toEqual({
+      LDAP_ENABLED: 'true',
+      LDAP_HOST: 'ldap.example.test',
+      LDAP_PORT: '10389',
+      OTHER: 'value',
+      SPLUNK_HOST_URL: 'https://localhost:8089',
+    });
+  });
+
+  // The backend reads its settings in the same way: an empty value in the
+  // environment does not hide the value of the file.
+  it('keep the value of the settings file when the environment has the name with no value', () => {
+    expect(settingsOfTheTests(SETTINGS_FILE, { LDAP_HOST: '', LDAP_PORT: undefined })).toEqual({
+      LDAP_ENABLED: 'true',
+      LDAP_HOST: 'localhost',
+      LDAP_PORT: '10389',
+      SPLUNK_HOST_URL: 'https://localhost:8089',
+    });
+  });
+});
+
 describe('The services that the end-to-end tests use', () => {
-  it('are read from the settings file of the tests: LDAP and Splunk, and the S3 gateway of the module', () => {
+  it('are LDAP and Splunk from the settings of the tests, and the S3 gateway of the module', () => {
     expect(servicesOfTheTests(settingsOfTheTests(SETTINGS_FILE, {}))).toEqual([
       { host: 'localhost', name: 'ldap', port: 10_389 },
       { host: 'localhost', name: 'splunk', port: 8089 },
@@ -145,18 +213,17 @@ describe('The services that the end-to-end tests use', () => {
     expect(S3_ENDPOINT).toBe('http://127.0.0.1:7070');
   });
 
-  it('take a setting from the environment before the settings file', () => {
-    const settings = settingsOfTheTests(SETTINGS_FILE, {
-      LDAP_HOST: 'ldap.example.test',
-      LDAP_PORT: '636',
-      SPLUNK_HOST_URL: 'https://splunk.example.test:9443',
-    });
+  it.each([
+    ['an address with a port', 'https://splunk.example.test:9443', 'splunk.example.test', 9443],
+    ['an https address with no port', 'https://splunk.example.test', 'splunk.example.test', 443],
+    ['an https address with its own port', 'https://splunk.example.test:443', 'splunk.example.test', 443],
+    ['an http address with no port', 'http://splunk.example.test', 'splunk.example.test', 80],
+    ['an IPv6 address', 'https://[::1]:8089', '::1', 8089],
+  ])('read the host and the port of Splunk from %s', (_label, address, host, port) => {
+    const settings = { ...GOOD_SETTINGS, SPLUNK_HOST_URL: address };
 
-    expect(servicesOfTheTests(settings)).toEqual([
-      { host: 'ldap.example.test', name: 'ldap', port: 636 },
-      { host: 'splunk.example.test', name: 'splunk', port: 9443 },
-      { host: '127.0.0.1', name: 's3', port: 7070 },
-    ]);
+    expect(servicesOfTheTests(settings).find(service => service.name === 'splunk')).toEqual({ host, name: 'splunk', port });
+    expect(splunkAddressOf(settings)).toBe(address);
   });
 
   it.each([
@@ -170,10 +237,15 @@ describe('The services that the end-to-end tests use', () => {
     );
   });
 
-  it('read a comment line of the settings file as no setting of a service', () => {
-    const settings = settingsOfTheTests(['# LDAP_PORT=1', 'LDAP_HOST=localhost', '#LDAP_PORT=2'].join('\n'), {});
-
-    expect(settings.LDAP_HOST).toBe('localhost');
-    expect(settings.LDAP_PORT).toBeUndefined();
+  it.each([
+    ['an LDAP port that is not a number', { ...GOOD_SETTINGS, LDAP_PORT: 'abc' }, 'ldap (localhost:abc)'],
+    ['an LDAP port of 0', { ...GOOD_SETTINGS, LDAP_PORT: '0' }, 'ldap (localhost:0)'],
+    ['an LDAP port above 65535', { ...GOOD_SETTINGS, LDAP_PORT: '70000' }, 'ldap (localhost:70000)'],
+    ['an LDAP port with a fraction', { ...GOOD_SETTINGS, LDAP_PORT: '389.5' }, 'ldap (localhost:389.5)'],
+    ['a Splunk address that is not an address', { ...GOOD_SETTINGS, SPLUNK_HOST_URL: 'not an address' }, 'splunk (not an address)'],
+  ])('refuse settings with %s', (_label, settings, named) => {
+    expect(() => servicesOfTheTests(settings)).toThrow(
+      new Error(`The settings of the tests give no usable address for ${named}.`),
+    );
   });
 });
