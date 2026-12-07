@@ -1,4 +1,5 @@
 import type { ServerResponse } from 'node:http';
+import { UnauthorizedException } from '@nestjs/common';
 import passport from 'passport';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { refuseSecretsIn, startHeimdall, startLoginServer, watchOutput } from '../../test/helpers/login_test_servers';
@@ -34,11 +35,7 @@ type Login = {
   name: string;
 };
 
-function authnServiceForNoUser(): AuthnService {
-  const authnService: AuthnService = Object.create(AuthnService.prototype);
-  vi.spyOn(authnService, 'validateOrCreateUser').mockRejectedValue(new Error('No login reaches the user store in this spec.'));
-  return authnService;
-}
+const USER_STORE_FAULT = new Error('The user store of this spec has a fault.');
 
 // The settings that a strategy reads. A setting that is not given is not
 // configured.
@@ -51,6 +48,19 @@ function configWith(values: Record<string, string>): ConfigService {
   return config;
 }
 
+// A token answer that the Okta and OIDC library accepts for the login server
+// at this address: an access token and an ID token with the claims that the
+// library asks for. The library does not check the signature.
+function goodToken(origin: string): Answer {
+  const now = Math.floor(Date.now() / 1000);
+  const claims = { aud: CLIENT_ID, exp: now + 600, iat: now, iss: origin, sub: 'the-subject' };
+  return json({
+    access_token: 'an-access-token',
+    id_token: `header.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.signature`,
+    token_type: 'bearer',
+  });
+}
+
 function json(body: unknown, status = 200): Answer {
   return (response) => {
     response.writeHead(status, JSON_HEADERS).end(JSON.stringify(body));
@@ -60,6 +70,13 @@ function json(body: unknown, status = 200): Answer {
 // A fault of the login server, as text.
 function serverFault(response: ServerResponse) {
   response.writeHead(500, { 'content-type': 'text/plain' }).end(SERVER_TEXT);
+}
+
+// A user store that has a fault for every login.
+function userStoreWithAFault() {
+  const authnService: AuthnService = Object.create(AuthnService.prototype);
+  const validateOrCreateUser = vi.spyOn(authnService, 'validateOrCreateUser').mockRejectedValue(USER_STORE_FAULT);
+  return { authnService, validateOrCreateUser };
 }
 
 const LOGINS: Login[] = [
@@ -131,6 +148,8 @@ const LOGINS: Login[] = [
 describe.each(LOGINS)('The token request of the $name login', (login) => {
   let heimdall: Awaited<ReturnType<typeof startHeimdall>>;
   let loginServer: Awaited<ReturnType<typeof startLoginServer>>;
+  let userStore = userStoreWithAFault();
+  let profileAnswer: Answer | undefined;
   let tokenAnswer: Answer = json(null);
   let tokenRequests = 0;
   let written: string[] = [];
@@ -139,7 +158,7 @@ describe.each(LOGINS)('The token request of the $name login', (login) => {
   // a first request, as a browser does.
   async function loginWithACode() {
     const groupsService: GroupsService = Object.create(GroupsService.prototype);
-    login.build(loginServer.origin, { authnService: authnServiceForNoUser(), groupsService });
+    login.build(loginServer.origin, { authnService: userStore.authnService, groupsService });
     if (!login.hasState) {
       return heimdall.visit({ code: CODE });
     }
@@ -149,11 +168,17 @@ describe.each(LOGINS)('The token request of the $name login', (login) => {
   }
 
   beforeEach(async () => {
+    userStore = userStoreWithAFault();
+    profileAnswer = undefined;
     tokenRequests = 0;
     loginServer = await startLoginServer(({ method }, response) => {
       if (method === 'POST') {
         tokenRequests += 1;
         tokenAnswer(response);
+        return;
+      }
+      if (profileAnswer !== undefined) {
+        profileAnswer(response);
         return;
       }
       response.writeHead(404, JSON_HEADERS).end(JSON.stringify({ message: 'Not Found' }));
@@ -206,6 +231,57 @@ describe.each(LOGINS)('The token request of the $name login', (login) => {
       );
     });
     expect(written.join('\n')).not.toContain(SERVER_TEXT);
+  });
+
+  // These two strategies give the login library an async function. Its
+  // failure must reach passport as a login error. With no catch, the failure
+  // is a rejected promise that nothing handles, and Node ends the process.
+  it.runIf(login.hasState)('ends as a login error, not as the end of the process, when the user store has a fault', async () => {
+    tokenAnswer = goodToken(loginServer.origin);
+    profileAnswer = json({
+      email: 'ada@example.com',
+      email_verified: true,
+      family_name: 'Lovelace',
+      given_name: 'Ada',
+      name: 'Ada Lovelace',
+      sub: 'the-subject',
+    });
+
+    const answer = await loginWithACode();
+
+    expect(answer.status).toBe(500);
+    expect(heimdall.errors).toEqual([USER_STORE_FAULT]);
+    expect(heimdall.users).toEqual([]);
+  });
+
+  // An account of the login server can have no email and no name.
+  it.runIf(login.hasState)('refuses a login whose profile has no email and no name, and does not ask the user store', async () => {
+    tokenAnswer = goodToken(loginServer.origin);
+    profileAnswer = json({ sub: 'the-subject' });
+
+    const answer = await loginWithACode();
+
+    expect(answer.status).toBe(500);
+    expect(heimdall.errors).toEqual([
+      new UnauthorizedException(login.name === 'okta'
+        ? 'Incorrect Username or Password'
+        : 'Please verify your name and email with your identity provider before logging into Heimdall.'),
+    ]);
+    expect(userStore.validateOrCreateUser).not.toHaveBeenCalled();
+    expect(heimdall.users).toEqual([]);
+  });
+
+  // The Okta strategy reads the name of the profile. The login library gives
+  // no name when the account has no name claim.
+  it.runIf(login.name === 'okta')('refuses a login whose profile has an email and no name, and does not ask the user store', async () => {
+    tokenAnswer = goodToken(loginServer.origin);
+    profileAnswer = json({ email: 'ada@example.com', sub: 'the-subject' });
+
+    const answer = await loginWithACode();
+
+    expect(answer.status).toBe(500);
+    expect(heimdall.errors).toEqual([new UnauthorizedException('Incorrect Username or Password')]);
+    expect(userStore.validateOrCreateUser).not.toHaveBeenCalled();
   });
 
   // The library of these two reads the ID token of the answer with no check
