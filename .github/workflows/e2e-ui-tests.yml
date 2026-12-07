@@ -91,6 +91,15 @@ jobs:
           aws --endpoint-url http://127.0.0.1:7070 s3 cp libs/hdf-converters/sample_jsons/nessus_mapper/nessus-hdf-10.0.0.1.json s3://mybucket/nessus-hdf.json
           aws --endpoint-url http://127.0.0.1:7070 s3 ls s3://mybucket
 
+      # Cypress asks each test service one time before the first spec, and
+      # the job requires them (HEIMDALL_E2E_SERVICES). Give the LDAP and
+      # Splunk containers time to listen: up to 3 minutes for each.
+      - name: Wait for the LDAP and Splunk test services
+        run: |
+          for port in 10389 8089; do
+            timeout 180 bash -c "until (echo > /dev/tcp/127.0.0.1/$port) 2>/dev/null; do sleep 2; done"
+          done
+
       - name: Cypress run
         uses: cypress-io/github-action@v7
         with:
