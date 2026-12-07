@@ -8,6 +8,7 @@ import {
   S3_ENDPOINT,
   servicesOfTheTests,
   settingsOfTheTests,
+  splunkAddressOf,
 } from './test/services/services';
 
 export default defineConfig({
@@ -38,7 +39,12 @@ export default defineConfig({
           );
         }
       }
-      config.expose = { ...config.expose, s3Endpoint: S3_ENDPOINT, services };
+      config.expose = {
+        ...config.expose,
+        s3Endpoint: S3_ENDPOINT,
+        services,
+        splunkAddress: splunkAddressOf(settings),
+      };
       return config;
     },
     baseUrl: 'http://127.0.0.1:3000',
