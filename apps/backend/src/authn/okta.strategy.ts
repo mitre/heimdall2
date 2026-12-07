@@ -11,12 +11,13 @@ type Profile = {
   provider: string;
   id: string;
   displayName: string;
-  name: {
+  // An account of the login server can have no email and no name.
+  emails?: { value: string }[];
+  name?: {
     familyName: string;
     givenName: string;
     middleName: string;
   };
-  emails: {value: string}[];
 };
 
 @Injectable()
@@ -75,7 +76,14 @@ export class OktaStrategy extends PassportStrategy(Strategy as any, 'okta') {
         //eslint-disable-next-line @typescript-eslint/no-explicit-any
         done: any
       ) => {
-        return this.validate(_issuer, profile, done);
+        // A failure of validate must reach passport as a login error. With
+        // no catch it is a rejected promise that nothing handles, and Node
+        // ends the process.
+        try {
+          await this.validate(_issuer, profile, done);
+        } catch (error) {
+          done(error);
+        }
       }
     );
     // The login library writes the body of a failed token answer to the
@@ -95,9 +103,10 @@ export class OktaStrategy extends PassportStrategy(Strategy as any, 'okta') {
   ) {
     this.logger.debug('in okta strategy file');
     this.logger.debug(JSON.stringify(profile, null, 2));
-    if (profile.emails.length > 0 && profile.emails[0].value) {
+    const email = profile.emails?.at(0)?.value;
+    if (email && profile.name) {
       const user = await this.authnService.validateOrCreateUser(
-        profile.emails[0].value,
+        email,
         profile.name.givenName,
         profile.name.familyName,
         'okta'
