@@ -72,3 +72,6 @@ certs/*.pem
 
 # Database Content
 data/*
+
+# Playwright MCP browser snapshots and logs (can hold form values)
+.playwright-mcp/
