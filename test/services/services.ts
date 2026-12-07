@@ -12,8 +12,17 @@
 //
 // This module has no import of a test runner, so any runner can use it.
 import { connect } from 'node:net';
+import { parseEnv } from 'node:util';
 
-export type Service = { host: string; name: string; port: number };
+export type Service = { host: string; name: ServiceName; port: number };
+export type ServiceName = 'ldap' | 's3' | 'splunk';
+
+// What the check needs of a connection to a port.
+type Connection = {
+  destroy: () => void;
+  once: (event: 'connect' | 'error' | 'timeout', handler: () => void) => void;
+  setTimeout: (timeLimit: number) => void;
+};
 
 // The S3 gateway of the tests. Its address is here and nowhere else: the
 // configuration gives it to the spec.
@@ -22,6 +31,9 @@ export const S3_ENDPOINT = 'http://127.0.0.1:7070';
 // The setting that makes an absent service an error: CI sets it to
 // "required".
 export const REQUIRED_SETTING = 'HEIMDALL_E2E_SERVICES';
+
+const FIRST_PORT = 1;
+const LAST_PORT = 65_535;
 
 export function areServicesRequired(environment: Record<string, string | undefined>): boolean {
   return environment.HEIMDALL_E2E_SERVICES === 'required';
@@ -45,22 +57,27 @@ export async function checkServices(
   return Object.fromEntries(answers.map(answer => [answer.service.name, answer.isPresent]));
 }
 
-// One attempt to connect to the port of the service, with a time limit.
-export function isListening(service: Service, timeLimit: number): Promise<boolean> {
+// One attempt to connect to the port of the service, with a time limit. A
+// spec can give its own connection in place of the network.
+export function isListening(
+  service: Service,
+  timeLimit: number,
+  connectTo: (target: { host: string; port: number }) => Connection = target => connect(target),
+): Promise<boolean> {
   return new Promise((resolve) => {
-    const socket = connect({ host: service.host, port: service.port });
+    const connection = connectTo({ host: service.host, port: service.port });
     const end = (isPresent: boolean) => {
-      socket.destroy();
+      connection.destroy();
       resolve(isPresent);
     };
-    socket.setTimeout(timeLimit);
-    socket.once('connect', () => {
+    connection.setTimeout(timeLimit);
+    connection.once('connect', () => {
       end(true);
     });
-    socket.once('timeout', () => {
+    connection.once('timeout', () => {
       end(false);
     });
-    socket.once('error', () => {
+    connection.once('error', () => {
       end(false);
     });
   });
@@ -69,32 +86,56 @@ export function isListening(service: Service, timeLimit: number): Promise<boolea
 // The services, with the addresses that the tests use: LDAP and Splunk from
 // the settings of the tests, the S3 gateway from this module.
 export function servicesOfTheTests(settings: Record<string, string | undefined>): Service[] {
-  const { LDAP_HOST: ldapHost, LDAP_PORT: ldapPort, SPLUNK_HOST_URL: splunkAddress } = settings;
+  const { LDAP_HOST: ldapHost, LDAP_PORT: ldapPort } = settings;
+  const splunkAddress = splunkAddressOf(settings);
   if (ldapHost === undefined || ldapPort === undefined || splunkAddress === undefined) {
     throw new Error('The settings of the tests have no LDAP_HOST and LDAP_PORT, or no SPLUNK_HOST_URL.');
   }
-  const splunk = new URL(splunkAddress);
-  const s3 = new URL(S3_ENDPOINT);
-  return [
-    { host: ldapHost, name: 'ldap', port: Number(ldapPort) },
-    { host: splunk.hostname, name: 'splunk', port: Number(splunk.port) },
-    { host: s3.hostname, name: 's3', port: Number(s3.port) },
-  ];
+  const ldap: Service = { host: ldapHost, name: 'ldap', port: Number(ldapPort) };
+  if (!hasUsablePort(ldap)) {
+    throw new Error(`The settings of the tests give no usable address for ldap (${ldapHost}:${ldapPort}).`);
+  }
+  return [ldap, serviceAt('splunk', splunkAddress), serviceAt('s3', S3_ENDPOINT)];
 }
 
 // The settings that the tests run with: the text of the settings file of the
-// tests (apps/backend/test/.env-ci), and the environment, which wins over
-// the file.
+// tests (apps/backend/test/.env-ci), read as Node reads an env file, and the
+// environment. A name that the environment has with a value wins over the
+// file, as in the backend.
 export function settingsOfTheTests(
   textOfTheSettingsFile: string,
   environment: Record<string, string | undefined>,
 ): Record<string, string | undefined> {
-  const fromFile = new Map<string, string>();
-  for (const line of textOfTheSettingsFile.split('\n')) {
-    const separator = line.indexOf('=');
-    if (separator > 0) {
-      fromFile.set(line.slice(0, separator).trim(), line.slice(separator + 1).trim());
-    }
+  const withAValue = Object.entries(environment).filter(([, value]) => value !== undefined && value !== '');
+  return { ...parseEnv(textOfTheSettingsFile), ...Object.fromEntries(withAValue) };
+}
+
+// The address of Splunk that the tests use. The check and the spec take it
+// from here, so they cannot use two different addresses.
+export function splunkAddressOf(settings: Record<string, string | undefined>): string | undefined {
+  return settings.SPLUNK_HOST_URL;
+}
+
+function hasUsablePort(service: Service): boolean {
+  return service.host !== ''
+    && Number.isSafeInteger(service.port) && service.port >= FIRST_PORT && service.port <= LAST_PORT;
+}
+
+// The host and the port of an http or https address. An address with no port
+// has the port of its scheme. An IPv6 host is given with no brackets.
+function serviceAt(name: ServiceName, address: string): Service {
+  if (!URL.canParse(address)) {
+    throw new Error(`The settings of the tests give no usable address for ${name} (${address}).`);
   }
-  return { ...Object.fromEntries(fromFile), ...environment };
+  const url = new URL(address);
+  const portOfTheScheme = url.protocol === 'https:' ? 443 : 80;
+  const service: Service = {
+    host: url.hostname.startsWith('[') ? url.hostname.slice(1, -1) : url.hostname,
+    name,
+    port: url.port === '' ? portOfTheScheme : Number(url.port),
+  };
+  if (!hasUsablePort(service)) {
+    throw new Error(`The settings of the tests give no usable address for ${name} (${address}).`);
+  }
+  return service;
 }

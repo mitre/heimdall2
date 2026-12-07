@@ -9,7 +9,7 @@
 //
 // Use: itNeeds('ldap')('authenticates an ldap user', () => { ... });
 
-type ServiceName = 'ldap' | 's3' | 'splunk';
+import type { ServiceName } from '../../services/services';
 
 export function itNeeds(service: ServiceName): Mocha.PendingTestFunction | Mocha.TestFunction {
   const answers: unknown = Cypress.expose('services');
@@ -26,9 +26,19 @@ export function itNeeds(service: ServiceName): Mocha.PendingTestFunction | Mocha
 
 // The address of the S3 gateway of the tests, from the configuration.
 export function s3Endpoint(): string {
-  const endpoint: unknown = Cypress.expose('s3Endpoint');
-  if (typeof endpoint !== 'string') {
-    throw new TypeError('The configuration gave no address for the S3 gateway. See cypress.config.ts.');
+  return addressOf('s3Endpoint', 'the S3 gateway');
+}
+
+// The address of Splunk that the tests use, from the configuration. The
+// check before the run asks the same address.
+export function splunkAddress(): string {
+  return addressOf('splunkAddress', 'Splunk');
+}
+
+function addressOf(key: 's3Endpoint' | 'splunkAddress', service: string): string {
+  const address: unknown = Cypress.expose(key);
+  if (typeof address !== 'string' || address === '') {
+    throw new TypeError(`The configuration gave no address for ${service}. See cypress.config.ts.`);
   }
-  return endpoint;
+  return address;
 }
