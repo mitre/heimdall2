@@ -19,6 +19,9 @@ export const LOGIN_ANSWER_SIZE_LIMIT = 1_048_576;
 export const LOGIN_SERVER_TIME_LIMIT = 10;
 
 export type LoginClient = {
+  // The address of Heimdall that the login server sends the browser back to.
+  // Nothing when the settings give none: every login is then refused.
+  callbackAddress: string | undefined;
   config: client.Configuration;
   // The options of the Strategy of openid-client/passport.
   options: StrategyOptions;
@@ -55,22 +58,46 @@ export type LoginSettings = {
   tokenURL: string;
 };
 
+// The reason that passport gets for a login that the login server sends back
+// as denied.
+const DENIED = 'The login server refused the login.';
+
 // The Passport strategy of a login. It is the strategy of the library, with
-// one addition: with no callback address in the settings, every request of a
-// login ends with the refusal, before the library reads anything of the
-// request. With no callback address the library would build one from the
-// request, and it reads the request's address before its own error handling.
+// three additions.
+// - With no callback address in the settings, every request of a login ends
+//   with the refusal, before the library reads anything of the request. With
+//   no callback address the library would build one from the request, and it
+//   reads the request's address before its own error handling.
+// - A login that comes back as denied fails with a fixed reason. The library
+//   gives the description and every other value of the callback as the
+//   reason, and the application writes the reason of a failed login to a
+//   cookie and to its log. A callback is a request that anybody can write.
+// - The library asks the strategy for the address of each request, and its
+//   own answer is built from the Host of the request, or from a forwarding
+//   header when the application trusts a proxy. A header that is not a host
+//   ends that as an exception outside the library's error handling, and a
+//   header with a query or fragment mark hides the query of the callback.
+//   The strategy gives the callback address of the settings with the query of
+//   the request. The library needs no more: with a callback address in its
+//   options it reads only the query of this address.
+// One request of passport to the strategy: the strategy with the functions
+// that passport adds for the request.
+type LoginAttempt = passport.StrategyCreated<LoginStrategy, LoginStrategy & passport.StrategyCreatedStatic>;
+
 export class LoginStrategy extends Strategy {
   // Public: passport's type of a strategy in a request has no private members.
+  readonly callbackAddress: string | undefined;
+
   readonly refusal: InternalServerErrorException | undefined;
 
   constructor(login: LoginClient, verify: VerifyFunction) {
     super(login.options, verify);
+    this.callbackAddress = login.callbackAddress;
     this.refusal = login.refusal;
   }
 
   override authenticate<TOptions extends AuthenticateOptions>(
-    this: passport.StrategyCreated<LoginStrategy, LoginStrategy & passport.StrategyCreatedStatic>,
+    this: LoginAttempt,
     request: Request,
     options: TOptions,
   ): void {
@@ -78,7 +105,27 @@ export class LoginStrategy extends Strategy {
       this.error(this.refusal);
       return;
     }
-    Strategy.prototype.authenticate.call(this, request, options);
+    // The request of passport, with a function of its own for a failed login.
+    const attempt: LoginAttempt = Object.create(this, {
+      fail: {
+        value: (...reason: unknown[]) => {
+          Reflect.apply(this.fail, this, isADenial(reason.at(0)) ? [{ message: DENIED }, ...reason.slice(1)] : reason);
+        },
+      },
+    });
+    Strategy.prototype.authenticate.call(attempt, request, options);
+  }
+
+  override currentUrl(request: Request): URL {
+    if (this.callbackAddress === undefined) {
+      return super.currentUrl(request);
+    }
+    const address = new URL(this.callbackAddress);
+    // The query of the request with its mark: the setter takes one mark away,
+    // and writes a fragment mark of the request as a part of the query.
+    const mark = request.originalUrl.indexOf('?');
+    address.search = mark === -1 ? '' : request.originalUrl.slice(mark);
+    return address;
   }
 }
 
@@ -140,6 +187,7 @@ export function loginClientOf(settings: LoginSettings): LoginClient {
     client.allowInsecureRequests(config);
   }
   return {
+    callbackAddress: settings.callbackURL,
     config,
     options: {
       ...(settings.callbackURL !== undefined && { callbackURL: settings.callbackURL }),
@@ -187,7 +235,9 @@ function fetchWithASizeLimit(limit: number): client.CustomFetch {
     for await (const part of answer.body) {
       read += part.byteLength;
       if (read > limit) {
-        throw new Error(`The answer of the login server is larger than ${limit} bytes.`);
+        // An error of the library's own class: the library passes it on as
+        // it is, and gives every other error a text of its own.
+        throw new client.ClientError(`The answer of the login server is larger than ${limit} bytes.`);
       }
       parts.push(part);
     }
@@ -195,18 +245,28 @@ function fetchWithASizeLimit(limit: number): client.CustomFetch {
   };
 }
 
+// The reason that the library gives for a denied login: the values of the
+// callback, which have the error of the login server among them.
+function isADenial(reason: unknown): boolean {
+  // An object for every value, also for no reason at all.
+  return 'error' in new Object(reason);
+}
+
 function isHttp(address: string): boolean {
   return protocolOf(address) === 'http:';
 }
 
 // An http or https address with no query, no fragment, no user name and no
-// password: the form of an address of Heimdall.
+// password: the form of an address of Heimdall. The text is asked for the
+// mark of a query and of a fragment, not the parts of the address: a mark
+// with nothing after it gives an empty part, and such an address is not the
+// one that a login server compares.
 function isPlainWebAddress(address: string): boolean {
-  if (!isWebAddress(address)) {
+  if (!isWebAddress(address) || address.includes('?') || address.includes('#')) {
     return false;
   }
   const parts = new URL(address);
-  return parts.search === '' && parts.hash === '' && parts.username === '' && parts.password === '';
+  return parts.username === '' && parts.password === '';
 }
 
 function isWebAddress(address: string): boolean {
