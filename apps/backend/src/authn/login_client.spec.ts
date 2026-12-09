@@ -175,6 +175,110 @@ describe('The client of a login server', () => {
     expect(attempt.error.mock.calls).toEqual([[login.refusal]]);
   });
 
+  // passport gives a strategy the options of one request, and the library
+  // reads them: a prompt is asked of the login server.
+  it('gives the options of a request to the library: the prompt of the request is in the address that the browser is sent to', async () => {
+    const attempt = requestAttemptOf(new LoginStrategy(loginClientOf(SETTINGS), vi.fn()));
+
+    attempt.authenticate(expressRequestOf('heimdall.example.test', '/authn/example'), { prompt: 'login' });
+    await vi.waitFor(() => {
+      expect(attempt.redirect).toHaveBeenCalledTimes(1);
+    });
+
+    const address = new URL(String(attempt.redirect.mock.calls.at(0)?.at(0)));
+    expect(`${address.origin}${address.pathname}`).toBe(SETTINGS.authorizationURL);
+    expect(address.searchParams.get('prompt')).toBe('login');
+    expect(attempt.error).not.toHaveBeenCalled();
+  });
+
+  // The Host of a request is what the client of the request says it is.
+  it('sends the browser to the login server with the callback address of the settings, also for a request with a forged Host', async () => {
+    const attempt = requestAttemptOf(new LoginStrategy(loginClientOf(SETTINGS), vi.fn()));
+
+    attempt.authenticate(expressRequestOf('attacker.example', '/authn/example'), {});
+    await vi.waitFor(() => {
+      expect(attempt.redirect).toHaveBeenCalledTimes(1);
+    });
+
+    const address = new URL(String(attempt.redirect.mock.calls.at(0)?.at(0)));
+    expect(address.searchParams.get('redirect_uri')).toBe(SETTINGS.callbackURL);
+    expect(address.href).not.toContain('attacker.example');
+    expect(attempt.error).not.toHaveBeenCalled();
+  });
+
+  // The library gives passport the description of a denial, and every other
+  // value of the callback, as the reason of the failure. The error filter of
+  // the application writes that reason to a cookie and to the log, and the
+  // callback is a request that anybody can write.
+  it('refuses a login that comes back as denied with a fixed reason, with no value of the callback in it', async () => {
+    const fail = vi.fn();
+    const strategy = new LoginStrategy(loginClientOf(SETTINGS), vi.fn());
+    const attempt = Object.assign(requestAttemptOf(strategy), { fail });
+    const query = new URLSearchParams({ error: 'access_denied', error_description: SERVER_TEXT, state: 'the-state' }).toString();
+    const session = { 'the state of the example login': { code_verifier: 'v'.repeat(43), state: 'the-state' } };
+
+    attempt.authenticate({ ...expressRequestOf('heimdall.example.test', `/authn/example/callback?${query}`), session }, {});
+    await vi.waitFor(() => {
+      expect(fail).toHaveBeenCalledTimes(1);
+    });
+
+    expect(fail.mock.calls).toEqual([[{ message: 'The login server refused the login.' }]]);
+    expect(attempt.error).not.toHaveBeenCalled();
+  });
+
+  // The other reason that the library gives is its own fixed text.
+  it('gives passport the reason of the library, as it is, for a callback with no stored state', async () => {
+    const fail = vi.fn();
+    const strategy = new LoginStrategy(loginClientOf(SETTINGS), vi.fn());
+    const attempt = Object.assign(requestAttemptOf(strategy), { fail });
+
+    attempt.authenticate(expressRequestOf('heimdall.example.test', '/authn/example/callback?code=a-code&state=a-state'), {});
+    await vi.waitFor(() => {
+      expect(fail).toHaveBeenCalledTimes(1);
+    });
+
+    expect(fail.mock.calls).toEqual([[{ message: 'Unable to verify authorization request state' }]]);
+  });
+
+  // The library reads the address of a request from its Host, or from a
+  // forwarding header when the application trusts a proxy, before its own
+  // error handling. The strategy gives it the callback address of the
+  // settings with the query of the request, so no header is read.
+  it.each(['[', 'attacker.example#', 'attacker.example/?code=1#'])('sends the browser to the login server, with the callback address of the settings, for a request with the Host "%s"', async (host) => {
+    const attempt = requestAttemptOf(new LoginStrategy(loginClientOf(SETTINGS), vi.fn()));
+
+    attempt.authenticate(expressRequestOf(host, '/authn/example'), {});
+    await vi.waitFor(() => {
+      expect(attempt.redirect).toHaveBeenCalledTimes(1);
+    });
+
+    const address = new URL(String(attempt.redirect.mock.calls.at(0)?.at(0)));
+    expect(`${address.origin}${address.pathname}`).toBe(SETTINGS.authorizationURL);
+    expect(address.searchParams.get('redirect_uri')).toBe(SETTINGS.callbackURL);
+    expect(attempt.error).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['/authn/example/callback?code=a-code&state=a-state', 'https://heimdall.example.test/authn/example/callback?code=a-code&state=a-state'],
+    ['/authn/example', 'https://heimdall.example.test/authn/example/callback'],
+    ['/authn/example/callback?code=a-code#part', 'https://heimdall.example.test/authn/example/callback?code=a-code%23part'],
+    ['/authn/example/callback?a=1?b=2', 'https://heimdall.example.test/authn/example/callback?a=1?b=2'],
+    // The name of this value starts with a question mark: it is not a code.
+    ['/authn/example/callback??code=a-code', 'https://heimdall.example.test/authn/example/callback??code=a-code'],
+  ])('gives the library the callback address of the settings with the query of the request "%s", whatever the Host', (url, address) => {
+    const attempt = requestAttemptOf(new LoginStrategy(loginClientOf(SETTINGS), vi.fn()));
+
+    expect(attempt.currentUrl(expressRequestOf('attacker.example', url)).href).toBe(address);
+  });
+
+  // With no callback address every login is refused before this is asked.
+  it('gives the address of the request, as the library does, when the settings have no callback address', () => {
+    const login = loginClientOf({ ...SETTINGS, callbackURL: undefined });
+    const attempt = requestAttemptOf(new LoginStrategy(login, vi.fn()));
+
+    expect(attempt.currentUrl(expressRequestOf('heimdall.example.test', '/authn/example?a=b')).href).toBe('http://heimdall.example.test/authn/example?a=b');
+  });
+
   // The same check as for EXTERNAL_URL: a callback with a query, a fragment, a
   // user name or a password is not the address of Heimdall.
   it.each([
@@ -186,6 +290,9 @@ describe('The client of a login server', () => {
     'https://',
     'https://heimdall.example.test/authn/example/callback?a=b',
     'https://heimdall.example.test/authn/example/callback#x',
+    'https://heimdall.example.test/authn/example/callback?',
+    'https://heimdall.example.test/authn/example/callback#',
+    'https://heimdall.example.test/authn/example/callback?#',
     'https://user@heimdall.example.test/authn/example/callback',
     'https://:pass@heimdall.example.test/authn/example/callback',
   ])('refuses the callback "%s", which is not a plain http or https address', (callbackURL) => {
@@ -293,6 +400,9 @@ describe('The callback address of a login', () => {
     'http:',
     'https://heimdall.example.test/?a=b',
     'https://heimdall.example.test/#x',
+    'https://heimdall.example.test?',
+    'https://heimdall.example.test/#',
+    'https://heimdall.example.test/?#',
     'https://user:pass@heimdall.example.test',
     'https://user@heimdall.example.test',
     'https://:pass@heimdall.example.test',
@@ -391,7 +501,10 @@ describe('The profile request of a login', () => {
 
     const answer = fetchOfTheClient(settings.profileURL, { body: undefined, headers: {}, method: 'GET', redirect: 'manual' });
 
-    await expect(answer).rejects.toEqual(new Error('The answer of the login server is larger than 1000 bytes.'));
+    // An error of the library's own class: the library passes it on as it
+    // is, and gives every other error a text of its own.
+    await expect(answer).rejects.toEqual(new client.ClientError('The answer of the login server is larger than 1000 bytes.'));
+    await expect(answer).rejects.toBeInstanceOf(client.ClientError);
   });
 
   it('accepts an answer of exactly the size limit', async () => {

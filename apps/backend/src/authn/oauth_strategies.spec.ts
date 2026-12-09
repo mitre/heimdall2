@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { ServerResponse } from 'node:http';
 import { BadGatewayException, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
+import * as client from 'openid-client';
 import passport from 'passport';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { refuseSecretsIn, startHeimdall, startLoginServer, watchOutput } from '../../test/helpers/login_test_servers';
@@ -21,12 +22,14 @@ import { OktaStrategy } from './okta.strategy';
 // Heimdall. The second block is for the strategies on openid-client, which
 // checks every answer of the login server itself.
 
+const ACCESS_TOKEN = 'an-access-token';
 const CLIENT_ID = 'the-client-id-of-this-test';
 const CLIENT_SECRET = 'the-client-secret-of-this-test';
 const CODE = 'the-code-of-this-test';
 const FAILED = 'Failed to obtain access token';
 const JSON_HEADERS = { 'content-type': 'application/json' };
-const SECRETS = { 'client secret': CLIENT_SECRET, code: CODE };
+// What no login may write: also the access token of the token answer.
+const SECRETS = { 'access token': ACCESS_TOKEN, 'client secret': CLIENT_SECRET, code: CODE };
 const SERVER_TEXT = 'a text that only the login server knows';
 
 type Answer = (response: ServerResponse) => void;
@@ -495,7 +498,8 @@ describe.each(CLIENT_LOGINS)('The $name login on openid-client', (login) => {
     await heimdall.stop();
     await loginServer.stop();
     vi.restoreAllMocks();
-    refuseSecretsIn(written, SECRETS);
+    // Also the account of the profile: this login writes nothing of it.
+    refuseSecretsIn(written, { ...SECRETS, 'email of the profile': String(login.goodProfile.email), 'name of the profile': String(login.goodProfile.name) });
   });
 
   it('sends the browser to the login server with the client, the scope, the callback address, a state and a PKCE S256 challenge', async () => {
@@ -624,7 +628,7 @@ describe.each(CLIENT_LOGINS)('The $name login on openid-client', (login) => {
     const answer = await loginWithACode();
 
     expect(answer.status).toBe(500);
-    expect(heimdall.errors).toHaveLength(1);
+    expect(heimdall.errors).toEqual([new client.ClientError('The answer of the login server is larger than 1048576 bytes.')]);
     expect(requestsTo(login.profilePath)).toEqual([]);
     expect(validateOrCreateUser).not.toHaveBeenCalled();
     expect(heimdall.users).toEqual([]);
@@ -687,9 +691,13 @@ describe.each(CLIENT_LOGINS)('The $name login on openid-client', (login) => {
 
     const answer = await loginWithACode();
 
+    // The time limit of a request to the login server is 10 seconds. The
+    // login ends at that limit, not before it and not at a later limit of
+    // the test or of the server, with the library's error for a time limit.
+    expect(Date.now() - started).toBeGreaterThanOrEqual(9000);
     expect(Date.now() - started).toBeLessThan(15_000);
     expect(answer.status).toBe(500);
-    expect(heimdall.errors).toHaveLength(1);
+    expect(heimdall.errors).toEqual([expect.objectContaining({ code: 'OAUTH_TIMEOUT', name: 'ClientError' })]);
     expect(heimdall.users).toEqual([]);
   });
 
@@ -791,15 +799,18 @@ describe.each(CLIENT_LOGINS)('The $name login on openid-client', (login) => {
 
 describe('The callback address of the gitlab login', () => {
   let heimdall: Awaited<ReturnType<typeof startHeimdall>>;
+  let written: string[] = [];
 
   beforeEach(async () => {
     heimdall = await startHeimdall('gitlab', { trustProxy: true, withSession: true });
+    written = watchOutput();
   });
 
   afterEach(async () => {
     passport.unuse('gitlab');
     await heimdall.stop();
     vi.restoreAllMocks();
+    refuseSecretsIn(written, SECRETS);
   });
 
   // The application trusts forwarding headers in production. A forged one
@@ -854,10 +865,37 @@ describe('The callback address of the gitlab login', () => {
 
     expect(address.searchParams.get('redirect_uri')).toBe('https://heimdall.example.test/authn/gitlab/callback');
   });
+
+  // The second leg: the token request names the callback address again, and
+  // the login server compares it with the one of the first leg.
+  it.each(['attacker.example', 'attacker.example#', 'attacker.example/?x=1#', '['])('is EXTERNAL_URL in the token request, also when the callback has the forged X-Forwarded-Host "%s"', async (forgedHost) => {
+    vi.spyOn(AuthnService.prototype, 'validateOrCreateUser').mockResolvedValue(Object.create(null));
+    const tokenRequests: string[] = [];
+    const loginServer = await startLoginServer((request, response) => {
+      if (request.method === 'POST') {
+        tokenRequests.push(request.body);
+      }
+      const body = request.method === 'POST' ? GOOD_PLAIN_TOKEN : { email: 'ada@example.com', name: 'Ada Lovelace' };
+      response.writeHead(200, JSON_HEADERS).end(JSON.stringify(body));
+    });
+    const authnService: AuthnService = Object.create(AuthnService.prototype);
+    new GitlabStrategy(authnService, configWith({ GITLAB_BASEURL: loginServer.origin, GITLAB_CLIENTID: CLIENT_ID }, 'https://heimdall.example.test'));
+    const forged = { 'x-forwarded-host': forgedHost, 'x-forwarded-proto': 'https' };
+    const first = await heimdall.visit({}, { headers: forged, path: '/authn/gitlab' });
+    const state = new URL(first.headers.get('location') ?? '').searchParams.get('state') ?? '';
+
+    const answer = await heimdall.visit({ code: CODE, state }, { headers: forged, path: '/authn/gitlab/callback' });
+    await loginServer.stop();
+
+    expect(heimdall.errors).toEqual([]);
+    expect(answer.status).toBe(200);
+    expect(tokenRequests.map(body => new URLSearchParams(body).get('redirect_uri'))).toEqual(['https://heimdall.example.test/authn/gitlab/callback']);
+  });
 });
 
 describe('The settings of the gitlab login', () => {
   let heimdall: Awaited<ReturnType<typeof startHeimdall>>;
+  let written: string[] = [];
 
   async function sentTo(settings: Record<string, string>): Promise<URL> {
     const authnService: AuthnService = Object.create(AuthnService.prototype);
@@ -868,12 +906,14 @@ describe('The settings of the gitlab login', () => {
 
   beforeEach(async () => {
     heimdall = await startHeimdall('gitlab', { withSession: true });
+    written = watchOutput();
   });
 
   afterEach(async () => {
     passport.unuse('gitlab');
     await heimdall.stop();
     vi.restoreAllMocks();
+    refuseSecretsIn(written, SECRETS);
   });
 
   it.each<[string, Record<string, string>, string]>([
