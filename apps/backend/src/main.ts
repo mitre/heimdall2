@@ -56,13 +56,15 @@ async function bootstrap() {
   );
   app.use(json({limit: '50mb'}));
   app.use(passport.initialize());
+  // The session secret is read at every start: a SESSION_SECRET that is too
+  // short stops the start also when no session is used yet.
+  const sessionSecret = sessionSecretOf(configService);
   // Sessions was previously set to only be used for oauth callbacks
   // but now is used for Tenable authentication as well.
   if (
     configService.enabledOauthStrategies().length ||
     configService.getTenableHostUrl().length
   ) {
-    const sessionSecret = sessionSecretOf(configService);
     if (sessionSecret.warning !== undefined) {
       logger.warn(sessionSecret.warning);
     }
