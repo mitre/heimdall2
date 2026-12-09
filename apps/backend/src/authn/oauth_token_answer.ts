@@ -41,11 +41,12 @@ const NO_GUARD = 'This login strategy has no OAuth client with a request functio
 //   library that writes the body of a failed answer to the console.
 export function guardTokenRequestsOf(strategy: object, reportFailedAnswer?: (statusCode: number) => void): void {
   const client: unknown = Reflect.get(strategy, '_oauth2');
-  const request: unknown = typeof client === 'object' && client !== null
-    ? Reflect.get(client, '_request')
-    : undefined;
-  if (typeof client !== 'object' || client === null || typeof request !== 'function') {
-    throw new Error(NO_GUARD);
+  if (typeof client !== 'object' || client === null) {
+    throw new TypeError(NO_GUARD);
+  }
+  const request: unknown = Reflect.get(client, '_request');
+  if (typeof request !== 'function') {
+    throw new TypeError(NO_GUARD);
   }
   const isGuarded = Reflect.set(
     client,
@@ -104,16 +105,16 @@ function isTokenWithAnObject(value: unknown): boolean {
   if (typeof value !== 'string') {
     return false;
   }
-  const claims = value.split('.', 2).at(1);
-  if (claims === undefined) {
-    return false;
-  }
+  const [, claims] = value.split('.', 2);
   try {
+    // A token with no second part, and a second part that is not JSON in
+    // base64, both end in the catch.
     const decoded: unknown = JSON.parse(Buffer.from(claims, 'base64').toString());
     return typeof decoded === 'object' && decoded !== null && !Array.isArray(decoded);
   } catch {
-    return false;
+    // Not a token with a JSON value in it.
   }
+  return false;
 }
 
 function isVisibleAscii(value: unknown): boolean {
@@ -135,11 +136,12 @@ function read(data: string): unknown {
 
 // The failure of a request as the oauth library gives it: an object with the
 // status and the body of the answer, or an Error when no answer came.
-function withoutBody(error: unknown, reportFailedAnswer: (statusCode: number) => void): unknown {
-  if (typeof error !== 'object' || error === null
-    || !('statusCode' in error) || typeof error.statusCode !== 'number') {
+// The caller gives a value that is not null and not undefined.
+function withoutBody(error: NonNullable<unknown>, reportFailedAnswer: (statusCode: number) => void): unknown {
+  const statusCode: unknown = typeof error === 'object' ? Reflect.get(error, 'statusCode') : undefined;
+  if (typeof statusCode !== 'number') {
     return error;
   }
-  reportFailedAnswer(error.statusCode);
-  return { statusCode: error.statusCode };
+  reportFailedAnswer(statusCode);
+  return { statusCode };
 }
