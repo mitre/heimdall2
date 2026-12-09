@@ -5,7 +5,7 @@ import { refuseSecretsIn, startHeimdall, startLoginServer, watchOutput } from '.
 import { ConfigService } from '../config/config.service';
 import type { User } from '../users/user.model';
 import { AuthnService } from './authn.service';
-import { githubAddresses, GithubStrategy } from './github.strategy';
+import { failureOf, githubAddresses, GithubStrategy } from './github.strategy';
 
 const ACCESS_TOKEN = 'gho_AccessTokenOfTheUserInThisTest';
 const CLIENT_ID = 'client-id-of-this-heimdall';
@@ -326,6 +326,31 @@ describe('The GitHub login', () => {
     expect(validateOrCreateUser).not.toHaveBeenCalled();
   });
 
+  // The client removes the prefix only at the start of a token. A token with
+  // the word after a space is not empty for the client: the requests are made.
+  it('makes its requests when the word bearer is not at the start of the access token', async () => {
+    githubAnswers({ emails: json(PRIMARY_SECOND) });
+    const { strategy } = await strategyWith({});
+
+    await expect(strategy.validate(' bearer ')).resolves.toBe(knownUser);
+    expect(seen).toHaveLength(2);
+  });
+
+  it('accepts a page of the emails that has exactly as many entries as Heimdall asked for', async () => {
+    githubAnswers({
+      emails: json([
+        emailEntry('primary@example.com', { primary: true, verified: true }),
+        ...Array.from({ length: 99 }, (_entry, index) =>
+          emailEntry(`other-${index}@example.com`, { primary: false, verified: true })),
+      ]),
+    });
+
+    const { login, validateOrCreateUser } = await loginWith();
+
+    await expect(login).resolves.toBe(knownUser);
+    expect(validateOrCreateUser.mock.calls).toEqual([['primary@example.com', 'Ada', 'King Lovelace', 'github']]);
+  });
+
   it.each([
     ['is not verified', false],
     ['has a verified flag that is text, not true', 'true'],
@@ -369,7 +394,10 @@ describe('The GitHub login', () => {
       ],
     ],
     ['a primary entry with an empty address', [emailEntry('', { primary: true, verified: true })]],
+    ['a primary entry whose address is a number, not text', [{ email: 42, primary: true, verified: true }]],
     ['a list whose only entry is null', [null]],
+    ['a list whose only entry is a number', [42]],
+    ['a list whose only entry is text', ['primary@example.com']],
     ['an answer that is not a list', { message: 'This is not a list of emails.' }],
     ['one entry that is not in a list', emailEntry('primary@example.com', { primary: true, verified: true })],
     [
@@ -551,6 +579,11 @@ describe('The GitHub login', () => {
       new BadGatewayException(PAGE_TOO_LONG),
     ],
     [
+      'GitHub does not know the address of the emails, in an answer with no requests that remain',
+      { emails: json({ message: 'Not Found' }, { headers: { 'x-ratelimit-remaining': '0' }, status: 404 }) },
+      new BadGatewayException(failedAtGithub(404)),
+    ],
+    [
       'GitHub does not know the address of the emails',
       { emails: json({ message: 'Not Found' }, { status: 404 }) },
       new BadGatewayException(failedAtGithub(404)),
@@ -654,6 +687,38 @@ describe('The GitHub login', () => {
     expect(refusal).toEqual(expected);
     expect(JSON.stringify([refusal, String(refusal)])).not.toContain(ACCESS_TOKEN);
     expect(validateOrCreateUser).not.toHaveBeenCalled();
+  });
+});
+
+// GitHub's client gives an error object, with the answer of GitHub in it
+// when there was one. The function also gets every other value that a
+// request can end with, and must not end with an exception of its own.
+describe('The error that ends the GitHub login after a failed request', () => {
+  it.each<[string, unknown]>([
+    ['text', 'a failure that is text'],
+    ['nothing', undefined],
+    ['the value null', null],
+    ['an error with no answer', new TypeError('fetch failed')],
+    ['an answer that is the value null', { response: null }],
+    ['an answer that is text', { response: 'text' }],
+    ['an answer with no status', { response: { headers: {} } }],
+    ['an answer whose status is text', { response: { headers: {}, status: '401' } }],
+  ])('is "no usable answer" for a failure that is %s', (_label, failure) => {
+    expect(failureOf(failure)).toEqual(new BadGatewayException(NO_USABLE_ANSWER));
+  });
+
+  it.each<[string, unknown]>([
+    ['no headers', { response: { status: 403 } }],
+    ['headers that are the value null', { response: { headers: null, status: 403 } }],
+    ['headers that are text', { response: { headers: 'x-ratelimit-remaining: 0', status: 403 } }],
+  ])('is a refused access, not a rate limit, for a 403 answer with %s', (_label, failure) => {
+    expect(failureOf(failure)).toEqual(new UnauthorizedException(refusedByGithub(403)));
+  });
+
+  it('is the same error for an error that already ends the login', () => {
+    const refusal = new UnauthorizedException(NO_PRIMARY);
+
+    expect(failureOf(refusal)).toBe(refusal);
   });
 });
 
