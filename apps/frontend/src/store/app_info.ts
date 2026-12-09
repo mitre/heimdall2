@@ -76,17 +76,16 @@ export class AppInfo extends VuexModule implements IAppInfoState {
       });
       // HTTP 200 does not prove that GitHub answered (a proxy can answer in
       // its place), so the tag is checked: valid() gives the version without
-      // a leading "v", or null when the text is not a version.
-      const tag: unknown = data.tag_name;
-      const latest = typeof tag === 'string' ? valid(tag) : null;
+      // a leading "v", or null for a value that is not the text of a version.
+      const latest = valid(data.tag_name);
       if (latest === null) {
         return;
       }
       this.context.commit('SET_VERSION', latest);
       // A build can be ahead of the latest published release. Only a higher
-      // release is an update.
-      const running = valid(this.version);
-      if (running !== null && gt(latest, running)) {
+      // release is an update. For a running version that is not a version,
+      // gt() throws, and the check ends below with no notification.
+      if (gt(latest, this.version)) {
         this.context.commit('SET_UPDATE_NOTIFICATION', true);
       }
     } catch {
