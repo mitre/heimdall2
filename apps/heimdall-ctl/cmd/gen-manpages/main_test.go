@@ -1,7 +1,9 @@
 package main
 
 import (
+	"bytes"
 	"errors"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -539,7 +541,7 @@ func TestRun(t *testing.T) {
 	scratch := t.TempDir()
 	in := func(name string) string { return filepath.Join(scratch, name) }
 	for _, args := range [][]string{{}, {in("a"), in("b")}, {in("a"), in("b"), in("c"), in("d")}} {
-		if err := run(args); !errors.Is(err, errUsage) || !strings.Contains(err.Error(), "Usage: gen-manpages") {
+		if err := run(args); !errors.Is(err, errUsage) || err.Error() != "wrong number of arguments" {
 			t.Errorf("run(%v): want the usage error, got %v", args, err)
 		}
 	}
@@ -576,5 +578,27 @@ func TestRun(t *testing.T) {
 		if _, err := os.Stat(filepath.Join(root, page)); err != nil {
 			t.Errorf("three arguments: %v", err)
 		}
+	}
+}
+
+// report writes an error for the person who ran the program, and gives the
+// exit status: 64 (EX_USAGE) with the usage text for a wrong number of
+// arguments, 1 for any other error.
+func TestReport(t *testing.T) {
+	var written bytes.Buffer
+	if status := report(errUsage, &written); status != 64 {
+		t.Errorf("report(errUsage): want status 64, got %d", status)
+	}
+	if want := "wrong number of arguments\n" + usage + "\n"; written.String() != want {
+		t.Errorf("report(errUsage): want %q, got %q", want, written.String())
+	}
+
+	written.Reset()
+	other := errors.New("a page cannot be read")
+	if status := report(fmt.Errorf("staging: %w", other), &written); status != 1 {
+		t.Errorf("report(other): want status 1, got %d", status)
+	}
+	if want := "staging: a page cannot be read\n"; written.String() != want {
+		t.Errorf("report(other): want %q, got %q", want, written.String())
 	}
 }

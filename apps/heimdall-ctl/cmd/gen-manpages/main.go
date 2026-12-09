@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -232,8 +233,9 @@ const usage = `Usage: gen-manpages MAN1_DIRECTORY [SOURCE_DIRECTORY MAN_ROOT]
 Writes the heimdall-ctl section 1 pages to MAN1_DIRECTORY. With SOURCE_DIRECTORY
 and MAN_ROOT, also converts each NAME.SECTION.md source to MAN_ROOT/manSECTION.`
 
-// errUsage reports a wrong number of arguments.
-var errUsage = errors.New(usage)
+// errUsage reports a wrong number of arguments. main writes the usage text
+// after it.
+var errUsage = errors.New("wrong number of arguments")
 
 // run generates the pages for the given command-line arguments (without the program name).
 func run(args []string) error {
@@ -257,10 +259,18 @@ func run(args []string) error {
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		if errors.Is(err, errUsage) {
-			os.Exit(64)
-		}
-		os.Exit(1)
+		os.Exit(report(err, os.Stderr))
 	}
+}
+
+// report writes err for the person who ran the program and gives the exit
+// status: 64 (EX_USAGE) with the usage text for a wrong number of arguments,
+// 1 for any other error.
+func report(err error, stderr io.Writer) int {
+	_, _ = fmt.Fprintln(stderr, err)
+	if errors.Is(err, errUsage) {
+		_, _ = fmt.Fprintln(stderr, usage)
+		return 64
+	}
+	return 1
 }
