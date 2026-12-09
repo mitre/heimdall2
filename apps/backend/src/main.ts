@@ -10,7 +10,7 @@ import passport from 'passport';
 import winston from 'winston';
 import {AppModule} from './app.module';
 import {ConfigService} from './config/config.service';
-import {generateDefault} from './token/token.providers';
+import {sessionSecretOf} from './config/session_secret';
 
 const line = '_______________________________________________\n';
 const loggingTimeFormat = 'MMM-DD-YYYY HH:mm:ss Z';
@@ -62,6 +62,10 @@ async function bootstrap() {
     configService.enabledOauthStrategies().length ||
     configService.getTenableHostUrl().length
   ) {
+    const sessionSecret = sessionSecretOf(configService);
+    if (sessionSecret.warning !== undefined) {
+      logger.warn(sessionSecret.warning);
+    }
     app.use(
       session({
         cookie: {
@@ -71,7 +75,7 @@ async function bootstrap() {
         proxy: trustProxy === true ? true : undefined,
         resave: false,
         saveUninitialized: false,
-        secret: generateDefault(),
+        secret: sessionSecret.secret,
         store: new (postgresSessionStore(session))({
           conObject: {
             ...configService.getDbConfig(),
