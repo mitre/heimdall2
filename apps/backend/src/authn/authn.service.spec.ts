@@ -1,5 +1,5 @@
 import { Writable } from 'node:stream';
-import { ForbiddenException, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { hashSync } from 'bcryptjs';
 import { sign as signedWith } from 'jsonwebtoken';
@@ -12,6 +12,8 @@ import { UsersService } from '../users/users.service';
 import { AuthnService } from './authn.service';
 
 const FAULT = new Error('The database of this spec has a fault.');
+// What the user store ends a lookup with when it has no such user.
+const NO_SUCH_USER = new NotFoundException('User with given id not found');
 
 // A write to a database takes time.
 function aMoment(): Promise<void> {
@@ -102,7 +104,7 @@ describe('The user of a login through another service', () => {
     const { create, findByEmail, service, user } = serviceWithOneUser();
     const done: string[] = [];
     findByEmail.mockReset()
-      .mockRejectedValueOnce(new Error('The user store has no user with this email.'))
+      .mockRejectedValueOnce(NO_SUCH_USER)
       .mockImplementation(() => {
         done.push('looked up');
         return Promise.resolve(user);
@@ -120,7 +122,7 @@ describe('The user of a login through another service', () => {
 
   it('ends with the fault, and looks nothing up again, when the new user cannot be made', async () => {
     const { create, findByEmail, service, updateLoginMetadata } = serviceWithOneUser();
-    findByEmail.mockReset().mockRejectedValueOnce(new Error('The user store has no user with this email.'));
+    findByEmail.mockReset().mockRejectedValueOnce(NO_SUCH_USER);
     create.mockRejectedValue(FAULT);
 
     await expect(service.validateOrCreateUser('ada@example.com', 'Old', 'Name', 'gitlab')).rejects.toBe(FAULT);
@@ -128,10 +130,22 @@ describe('The user of a login through another service', () => {
     expect(updateLoginMetadata).not.toHaveBeenCalled();
   });
 
+  // A lookup that fails is not a lookup that finds no user: a database with a
+  // fault must not make the service try to store a new account.
+  it('ends with the fault, and makes no user, when the lookup of the user fails with another error than "no such user"', async () => {
+    const { create, findByEmail, service, updateLoginMetadata } = serviceWithOneUser();
+    findByEmail.mockReset().mockRejectedValueOnce(FAULT);
+
+    await expect(service.validateOrCreateUser('ada@example.com', 'Old', 'Name', 'gitlab')).rejects.toBe(FAULT);
+    expect(create).not.toHaveBeenCalled();
+    expect(findByEmail).toHaveBeenCalledTimes(1);
+    expect(updateLoginMetadata).not.toHaveBeenCalled();
+  });
+
   // The first login of an account: the user store has no user of the email.
   it('makes a user for an email that the user store does not have, with a random password that nobody knows', async () => {
     const { create, findByEmail, service, updateLoginMetadata, user } = serviceWithOneUser();
-    findByEmail.mockReset().mockRejectedValueOnce(new Error('The user store has no user with this email.')).mockResolvedValue(user);
+    findByEmail.mockReset().mockRejectedValueOnce(NO_SUCH_USER).mockResolvedValue(user);
 
     await expect(service.validateOrCreateUser('ada@example.com', 'Old', 'Name', 'gitlab')).resolves.toBe(user);
 
@@ -153,8 +167,8 @@ describe('The user of a login through another service', () => {
   it('gives each new user another password', async () => {
     const { create, findByEmail, service, user } = serviceWithOneUser();
     findByEmail.mockReset()
-      .mockRejectedValueOnce(new Error('The user store has no user with this email.')).mockResolvedValueOnce(user)
-      .mockRejectedValueOnce(new Error('The user store has no user with this email.')).mockResolvedValueOnce(user);
+      .mockRejectedValueOnce(NO_SUCH_USER).mockResolvedValueOnce(user)
+      .mockRejectedValueOnce(NO_SUCH_USER).mockResolvedValueOnce(user);
 
     await service.validateOrCreateUser('ada@example.com', 'Old', 'Name', 'gitlab');
     await service.validateOrCreateUser('grace@example.com', 'Old', 'Name', 'gitlab');

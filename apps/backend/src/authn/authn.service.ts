@@ -1,6 +1,7 @@
 import {
   ForbiddenException,
   Injectable,
+  NotFoundException,
   UnauthorizedException
 } from '@nestjs/common';
 import {JwtService} from '@nestjs/jwt';
@@ -105,7 +106,12 @@ export class AuthnService {
     let user: User;
     try {
       user = await this.usersService.findByEmail(email);
-    } catch {
+    } catch (error) {
+      // Only "no such user" starts a new account. A lookup that fails for
+      // another reason (the database, for example) ends the login.
+      if (!(error instanceof NotFoundException)) {
+        throw error;
+      }
       const randomPass = crypto.randomBytes(128).toString('hex');
       const createUser: CreateUserDto = {
         email: email,
