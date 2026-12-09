@@ -10,9 +10,12 @@
     "mock-openid": "node support/server/oidc-server.js",
     "siem": "node siem/run.mjs",
     "test:services": "vitest run --root services",
-    "test:siem": "vitest run --root siem"
+    "test:siem": "vitest run --root siem",
+    "test:mutation": "stryker run"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
     "cypress": "16.3.0",
     "cypress-terminal-report": "^7.1.0",
     "cypress-wait-until": "^3.0.2",

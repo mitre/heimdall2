@@ -27,7 +27,8 @@
     "postpack": "mv package.json.orig package.json && rm README.md",
     "start:dev": "vue-cli-service serve",
     "test": "vitest",
-    "test:ci": "vitest run"
+    "test:ci": "vitest run",
+    "test:mutation": "stryker run"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.425.0",
@@ -96,6 +97,8 @@
     "winston": "^3.6.0"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
     "@vitejs/plugin-vue2": "^2.3.4",
     "@vue/test-utils": "^1.0.3",
     "esbuild": "^0.28.2",

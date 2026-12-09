@@ -18,6 +18,7 @@
     "pack:all": "lerna exec npm pack --scope inspecjs --scope @mitre/heimdall-lite --scope @mitre/hdf-converters --parallel",
     "start": "npm run --workspace heimdall-server start",
     "start:dev": "./node_modules/.bin/dotenv -e ./apps/backend/.env -- lerna exec npm run start:dev --ignore @heimdall/common --ignore @mitre/hdf-converters  --ignore @heimdall/password-complexity --ignore @heimdall/cypress-tests --ignore inspecjs",
+    "test:mutation": "npm run test:mutation --workspaces --if-present",
     "test:ui": "cypress run",
     "test:ui:open": "cypress open"
   },
