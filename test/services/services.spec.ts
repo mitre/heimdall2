@@ -231,6 +231,15 @@ describe('The services that the end-to-end tests use', () => {
   });
 
   it.each([
+    ['the first port', '1', 1],
+    ['the last port', '65535', 65_535],
+  ])('accept %s as the port of LDAP', (_label, text, port) => {
+    const services = servicesOfTheTests({ ...GOOD_SETTINGS, LDAP_PORT: text });
+
+    expect(services.find(service => service.name === 'ldap')).toEqual({ host: GOOD_SETTINGS.LDAP_HOST, name: 'ldap', port });
+  });
+
+  it.each([
     ['no setting at all', {}],
     ['no LDAP_HOST', { LDAP_PORT: '10389', SPLUNK_HOST_URL: 'https://localhost:8089' }],
     ['no LDAP_PORT', { LDAP_HOST: 'localhost', SPLUNK_HOST_URL: 'https://localhost:8089' }],
@@ -246,7 +255,9 @@ describe('The services that the end-to-end tests use', () => {
     ['an LDAP port of 0', { ...GOOD_SETTINGS, LDAP_PORT: '0' }, 'ldap (localhost:0)'],
     ['an LDAP port above 65535', { ...GOOD_SETTINGS, LDAP_PORT: '70000' }, 'ldap (localhost:70000)'],
     ['an LDAP port with a fraction', { ...GOOD_SETTINGS, LDAP_PORT: '389.5' }, 'ldap (localhost:389.5)'],
+    ['an empty LDAP host', { ...GOOD_SETTINGS, LDAP_HOST: '' }, `ldap (:${GOOD_SETTINGS.LDAP_PORT})`],
     ['a Splunk address that is not an address', { ...GOOD_SETTINGS, SPLUNK_HOST_URL: 'not an address' }, 'splunk (not an address)'],
+    ['a Splunk address with the port 0', { ...GOOD_SETTINGS, SPLUNK_HOST_URL: 'https://splunk.example.test:0' }, 'splunk (https://splunk.example.test:0)'],
   ])('refuse settings with %s', (_label, settings, named) => {
     expect(() => servicesOfTheTests(settings)).toThrow(
       new Error(`The settings of the tests give no usable address for ${named}.`),
