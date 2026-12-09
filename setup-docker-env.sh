@@ -22,6 +22,10 @@ if ! grep -qF "JWT_SECRET" .env; then
 	echo "JWT_SECRET=$(openssl rand -hex 64)" >> .env
 fi
 
+if ! grep -qF "SESSION_SECRET" .env; then
+	echo "SESSION_SECRET=$(openssl rand -hex 64)" >> .env
+fi
+
 if ! grep -qF "API_KEY_SECRET" .env; then
 	read -p ".env does not contain API_KEY_SECRET, would you like to enable API Keys? [Y/n]" -n 1 -r
 	echo ""
