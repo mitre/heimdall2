@@ -46,16 +46,21 @@ export function refuseSecretsIn(written: string[], secrets: Record<string, strin
 // as the application's controller does. A browser is a fetch that follows no
 // redirect and keeps the session cookie. The user that passport accepts is
 // kept; an error that passport passes on is kept, and answered with 500.
-export async function startHeimdall(strategy: string, options: { withSession?: boolean } = {}) {
+// The same guard is at /authn/login and at the two addresses of the
+// application for the strategy: /authn/<name> and /authn/<name>/callback.
+export async function startHeimdall(strategy: string, options: { trustProxy?: boolean; withSession?: boolean } = {}) {
   const errors: unknown[] = [];
   const users: unknown[] = [];
   let cookie = '';
   const app = express();
+  if (options.trustProxy === true) {
+    app.set('trust proxy', true);
+  }
   if (options.withSession === true) {
     app.use(session({ resave: false, saveUninitialized: true, secret: 'the-session-secret-of-this-test' }));
   }
   app.get(
-    '/authn/login',
+    ['/authn/login', `/authn/${strategy}`, `/authn/${strategy}/callback`],
     passport.authenticate(strategy, { session: false }),
     (request: BrowserRequest, response: BrowserResponse) => {
       users.push(request.user);
@@ -78,12 +83,13 @@ export async function startHeimdall(strategy: string, options: { withSession?: b
   });
   return {
     errors,
+    origin: originOf(server),
     stop: () => stopped(server),
     users,
-    visit: async (query: Record<string, string>) => {
+    visit: async (query: Record<string, string>, { headers = {}, path = '/authn/login' }: { headers?: Record<string, string>; path?: string } = {}) => {
       const answer = await fetch(
-        `${originOf(server)}/authn/login?${new URLSearchParams(query).toString()}`,
-        { headers: cookie === '' ? {} : { cookie }, redirect: 'manual' },
+        `${originOf(server)}${path}?${new URLSearchParams(query).toString()}`,
+        { headers: cookie === '' ? headers : { ...headers, cookie }, redirect: 'manual' },
       );
       const [given] = answer.headers.getSetCookie();
       if (given !== undefined) {
