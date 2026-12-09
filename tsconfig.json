@@ -22,5 +22,5 @@
 
     "skipLibCheck": true
   },
-  "exclude": ["**/node_modules"]
+  "exclude": ["**/.stryker-tmp", "**/node_modules"]
 }

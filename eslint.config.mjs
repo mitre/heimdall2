@@ -27,6 +27,11 @@ import vue from 'eslint-plugin-vue';
 export default defineConfig([
   {
     ignores: [
+      // The copies of the sources that a mutation test run works on, and its reports.
+      '**/.stryker-tmp',
+      'apps/backend/reports',
+      'apps/frontend/reports',
+      'test/reports',
       '**/dist',
       '**/lib',
       '**/node_modules',

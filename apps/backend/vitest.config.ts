@@ -1,8 +1,10 @@
 import swc from 'unplugin-swc';
-import {defineConfig} from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
+    // The copies of the specs that a mutation test run works on.
+    exclude: [...configDefaults.exclude, '.stryker-tmp/**'],
     hookTimeout: 20000,
     testTimeout: 20000,
     fileParallelism: false,

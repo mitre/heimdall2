@@ -30,6 +30,13 @@ coverage
 .cache
 test/screenshots
 test/videos
+# Mutation testing (StrykerJS): its sandbox copies and its reports
+/apps/backend/.stryker-tmp
+/apps/backend/reports
+/apps/frontend/.stryker-tmp
+/apps/frontend/reports
+/test/.stryker-tmp
+/test/reports
 
 # IDEs and editors
 /.idea
@@ -70,3 +77,6 @@ certs/*.pem
 
 # Database Content
 data/*
+
+# Python byte code of the RPM test scripts
+__pycache__/
