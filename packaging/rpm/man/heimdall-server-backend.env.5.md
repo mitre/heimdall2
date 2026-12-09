@@ -161,10 +161,12 @@ external/external and preserve their endpoints. Temporary **--skip-db** and
     a login in progress through an external login server, and the
     connection to Tenable. It is a separate key from JWT_SECRET.
     **heimdall-ctl setup** generates it as 64 random bytes in hex when it is
-    missing, and keeps an existing value. It must be at least 32 bytes long:
-    the backend does not start with a shorter value. When it is not set, the
-    backend uses a random key that only one process knows and writes a
-    warning to its log. A login in progress then fails when the backend
+    missing, and keeps an existing value. It must be at least 32 bytes long,
+    not counting spaces at its ends: the backend does not start with a
+    shorter value, and **heimdall-ctl** does not write one. When it is not
+    set, the backend uses a random key that only one process knows. If an
+    external login server or Tenable is configured, it also writes a warning
+    to its log, because a login in progress then fails when the backend
     restarts, or when the login continues on another replica. All replicas
     of one installation must have the same value. A change of the value ends
     the logins in progress and the Tenable connections one time; the session

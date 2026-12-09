@@ -393,9 +393,11 @@ type FakePrompter struct {
 	Selects       map[string]int    // prompt text → selected index
 	IsTTY         bool
 	Err           error // returned by all methods when non-nil
+	Asked         []string // every question, in the order of the calls
 }
 
 func (f *FakePrompter) Input(prompt, defaultValue string) (string, error) {
+	f.Asked = append(f.Asked, prompt)
 	if f.Err != nil {
 		return "", f.Err
 	}
@@ -410,6 +412,7 @@ func (f *FakePrompter) Input(prompt, defaultValue string) (string, error) {
 }
 
 func (f *FakePrompter) Password(prompt string) (string, error) {
+	f.Asked = append(f.Asked, prompt)
 	if f.Err != nil {
 		return "", f.Err
 	}
@@ -420,6 +423,7 @@ func (f *FakePrompter) Password(prompt string) (string, error) {
 }
 
 func (f *FakePrompter) Confirm(prompt string, defaultValue bool) (bool, error) {
+	f.Asked = append(f.Asked, prompt)
 	if f.Err != nil {
 		return false, f.Err
 	}
@@ -430,6 +434,7 @@ func (f *FakePrompter) Confirm(prompt string, defaultValue bool) (bool, error) {
 }
 
 func (f *FakePrompter) Select(prompt, defaultValue string, options []string) (int, error) {
+	f.Asked = append(f.Asked, prompt)
 	if f.Err != nil {
 		return 0, f.Err
 	}

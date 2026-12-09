@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"unicode"
 )
 
 const defaultTLSCertDays = "365"
@@ -198,6 +199,47 @@ func KeysForCategory(catID string) []string {
 // Match the backend's ms duration syntax; JWT lifetimes must be positive.
 var jwtDurationPattern = regexp.MustCompile(`(?i)^((?:[0-9]+)?\.?[0-9]+) *(milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|years?|yrs?|y)?$`)
 
+// sessionSecretMinimumBytes is the shortest SESSION_SECRET that the backend
+// starts with (apps/backend/src/config/session_secret.ts).
+const sessionSecretMinimumBytes = 32
+
+// sessionSecretFix says how to replace a SESSION_SECRET that is too short. It
+// names no command that takes the new secret as an argument: an argument is
+// in the process list and in the history of the shell.
+const sessionSecretFix = "Replace the value of SESSION_SECRET in the environment file of the backend, on every replica, with 64 random bytes in hex (openssl rand -hex 64)"
+
+// validateSessionSecret refuses a SESSION_SECRET that the backend does not
+// start with. Like the backend, it does not count the spaces at the ends of
+// the value, and it takes an empty value as no value: the backend then makes
+// a key for each process. The message has no part of the value.
+func validateSessionSecret(value string) error {
+	text := trimmedLikeTheBackend(value)
+	if text != "" && len(text) < sessionSecretMinimumBytes {
+		return fmt.Errorf("SESSION_SECRET must be at least %d bytes long (64 random bytes in hex are 128 characters)", sessionSecretMinimumBytes)
+	}
+	return nil
+}
+
+// trimmedLikeTheBackend takes the spaces at the ends of a value away as the
+// backend does (String.prototype.trim of JavaScript), so that the tool and
+// the backend count the same bytes. JavaScript takes a byte order mark as a
+// space and the next-line character not; Go's own rule is the other way.
+func trimmedLikeTheBackend(value string) string {
+	return strings.TrimFunc(value, func(r rune) bool {
+		return r == '\uFEFF' || (unicode.IsSpace(r) && r != '\u0085')
+	})
+}
+
+// checkExistingSessionSecret stops setup on a SESSION_SECRET that is there
+// and that the backend does not start with. Setup does not keep it without a
+// word and does not replace it: other replicas can have the same value.
+func checkExistingSessionSecret(existing map[string]string) error {
+	if err := validateSessionSecret(existing["SESSION_SECRET"]); err != nil {
+		return WrapError(err, "configuration failed", sessionSecretFix)
+	}
+	return nil
+}
+
 // ValidateValue validates a value against the schema entry for key.
 // Returns nil if valid or no schema entry exists, error otherwise.
 func ValidateValue(key, value string) error {
@@ -207,6 +249,11 @@ func ValidateValue(key, value string) error {
 	}
 	if key == "JWT_EXPIRE_TIME" {
 		if err := validateJWTDuration(value); err != nil {
+			return err
+		}
+	}
+	if key == "SESSION_SECRET" {
+		if err := validateSessionSecret(value); err != nil {
 			return err
 		}
 	}

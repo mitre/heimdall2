@@ -2244,6 +2244,190 @@ func TestSessionSecret_PreservedWhenSet(t *testing.T) {
 	}
 }
 
+// The interactive choice "Edit configuration" of a configured installation
+// keeps the secret too.
+func TestSessionSecret_PreservedWhenTheConfigurationIsEdited(t *testing.T) {
+	r, out, _ := newTestSetupRunner()
+	r.Interactive = true
+	prompter := interactivePrompter()
+	prompter.Selects["What would you like to do?"] = 1 // Edit configuration
+	r.Prompter = prompter
+	r.Env.(*FakeEnvManager).Env = map[string]string{
+		"DATABASE_HOST": "127.0.0.1", "DATABASE_PORT": "5432", "DATABASE_USERNAME": "heimdall",
+		"DATABASE_PASSWORD": "keep-password", "DATABASE_NAME": "prod",
+		"JWT_SECRET": "keep-jwt", "API_KEY_SECRET": "keep-api",
+		"SESSION_SECRET": "existing-session-secret-do-not-overwrite",
+	}
+
+	require.NoError(t, r.stepConfigure())
+
+	assert.Equal(t, "existing-session-secret-do-not-overwrite", r.Env.(*FakeEnvManager).Env["SESSION_SECRET"])
+	assert.NotContains(t, out.String(), "SESSION_SECRET auto-generated")
+}
+
+// A configured installation with no SESSION_SECRET gets one also on the
+// interactive paths.
+func TestSessionSecret_FilledInOnTheInteractivePaths(t *testing.T) {
+	for _, choice := range []int{0, 1} { // Re-run with current config, Edit configuration
+		t.Run(fmt.Sprintf("choice=%d", choice), func(t *testing.T) {
+			r, out, _ := newTestSetupRunner()
+			r.Interactive = true
+			prompter := interactivePrompter()
+			prompter.Selects["What would you like to do?"] = choice
+			r.Prompter = prompter
+			r.Env.(*FakeEnvManager).Env = map[string]string{
+				"DATABASE_HOST": "127.0.0.1", "DATABASE_PORT": "5432", "DATABASE_USERNAME": "heimdall",
+				"DATABASE_PASSWORD": "keep-password", "DATABASE_NAME": "prod",
+				"JWT_SECRET": "keep-jwt", "API_KEY_SECRET": "keep-api",
+			}
+
+			require.NoError(t, r.stepConfigure())
+
+			env := r.Env.(*FakeEnvManager).Env
+			assert.Regexp(t, sessionSecretPattern, env["SESSION_SECRET"])
+			assert.Contains(t, out.String(), "  SESSION_SECRET auto-generated")
+			assert.Equal(t, "keep-jwt", env["JWT_SECRET"])
+		})
+	}
+}
+
+// A value of spaces is no value: setup generates a secret.
+func TestSessionSecret_GeneratedWhenTheValueIsOnlySpaces(t *testing.T) {
+	r, out, _ := newTestSetupRunner()
+	r.Env.(*FakeEnvManager).Env = map[string]string{"SESSION_SECRET": "    "}
+
+	require.NoError(t, r.stepConfigure())
+
+	assert.Regexp(t, sessionSecretPattern, r.Env.(*FakeEnvManager).Env["SESSION_SECRET"])
+	assert.Contains(t, out.String(), "  SESSION_SECRET auto-generated")
+}
+
+// Setup keeps a secret that is there. One that the backend refuses is not
+// kept without a word: setup stops and says how to replace it.
+func TestSessionSecret_SetupStopsOnAShortValue(t *testing.T) {
+	for _, interactive := range []bool{false, true} {
+		t.Run(fmt.Sprintf("interactive=%t", interactive), func(t *testing.T) {
+			r, out, _ := newTestSetupRunner()
+			r.Interactive = interactive
+			if interactive {
+				r.Prompter = interactivePrompter()
+			}
+			r.Env.(*FakeEnvManager).Env = map[string]string{"SESSION_SECRET": "a-short-secret"}
+
+			err := r.stepConfigure()
+
+			require.Error(t, err)
+			assert.Contains(t, err.Error(), "SESSION_SECRET must be at least 32 bytes long")
+			assert.NotContains(t, err.Error(), "a-short-secret")
+			assert.NotContains(t, out.String(), "a-short-secret")
+			assert.Equal(t, "a-short-secret", r.Env.(*FakeEnvManager).Env["SESSION_SECRET"], "setup must not change the file")
+		})
+	}
+}
+
+// A short value stops setup before it says that it generated anything, and
+// before it asks a question.
+func TestSessionSecret_SetupStopsOnAShortValueBeforeAnyOtherWork(t *testing.T) {
+	for _, interactive := range []bool{false, true} {
+		t.Run(fmt.Sprintf("interactive=%t", interactive), func(t *testing.T) {
+			r, out, _ := newTestSetupRunner()
+			r.Interactive = interactive
+			prompter := interactivePrompter()
+			if interactive {
+				r.Prompter = prompter
+			}
+			r.Env.(*FakeEnvManager).Env = map[string]string{"SESSION_SECRET": "a-short-secret"}
+
+			err := r.stepConfigure()
+
+			require.Error(t, err)
+			assert.Contains(t, err.Error(), "SESSION_SECRET must be at least 32 bytes long")
+			assert.NotContains(t, out.String(), "auto-generated")
+			assert.Empty(t, prompter.Asked, "setup must ask nothing before it stops")
+		})
+	}
+}
+
+// A configured installation with a short value, and a run that asks: the one
+// question is what to do with the configuration. "Re-run" and "Edit" stop
+// right after it. "Start fresh" takes the configuration away, so setup goes
+// on and generates a secret.
+func TestSessionSecret_TheRunThatAsksStopsRightAfterTheChoice(t *testing.T) {
+	configured := func() map[string]string {
+		return map[string]string{
+			"DATABASE_HOST": "127.0.0.1", "DATABASE_PORT": "5432", "DATABASE_USERNAME": "heimdall",
+			"DATABASE_PASSWORD": "keep-password", "DATABASE_NAME": "prod",
+			"JWT_SECRET": "keep-jwt", "API_KEY_SECRET": "keep-api",
+			"SESSION_SECRET": "a-short-secret",
+		}
+	}
+	for _, choice := range []int{0, 1} { // Re-run with current config, Edit configuration
+		t.Run(fmt.Sprintf("choice=%d", choice), func(t *testing.T) {
+			r, out, _ := newTestSetupRunner()
+			r.Interactive = true
+			prompter := interactivePrompter()
+			prompter.Selects["What would you like to do?"] = choice
+			r.Prompter = prompter
+			r.Env.(*FakeEnvManager).Env = configured()
+
+			err := r.stepConfigure()
+
+			require.Error(t, err)
+			assert.Contains(t, err.Error(), "SESSION_SECRET must be at least 32 bytes long")
+			assert.Equal(t, []string{"What would you like to do?"}, prompter.Asked)
+			assert.NotContains(t, out.String(), "auto-generated")
+			assert.Equal(t, configured(), r.Env.(*FakeEnvManager).Env, "setup must not change the file")
+		})
+	}
+	t.Run("choice=2", func(t *testing.T) { // Start fresh
+		r, out, _ := newTestSetupRunner()
+		r.Interactive = true
+		prompter := interactivePrompter()
+		prompter.Selects["What would you like to do?"] = 2
+		r.Prompter = prompter
+		r.Env.(*FakeEnvManager).Env = configured()
+
+		require.NoError(t, r.stepConfigure())
+
+		assert.Regexp(t, sessionSecretPattern, r.Env.(*FakeEnvManager).Env["SESSION_SECRET"])
+		assert.Contains(t, out.String(), "  SESSION_SECRET auto-generated")
+	})
+}
+
+// The plan of a dry run is not a plan that works: a dry run stops too.
+func TestSessionSecret_DryRunStopsOnAShortValue(t *testing.T) {
+	r, out, _ := newTestSetupRunner()
+	r.DryRun = true
+	r.Env.(*FakeEnvManager).Env = map[string]string{"SESSION_SECRET": "a-short-secret"}
+
+	err := r.Run()
+
+	require.Error(t, err)
+	var cliErr *CLIError
+	require.ErrorAs(t, err, &cliErr)
+	assert.Contains(t, cliErr.Detail, "SESSION_SECRET must be at least 32 bytes long")
+	assert.Equal(t, sessionSecretFix, cliErr.Suggestion)
+	assert.NotContains(t, out.String(), "a-short-secret")
+}
+
+// The whole run, as the command starts it: the error that the person sees
+// has the way to replace the value.
+func TestSessionSecret_TheRunShowsHowToReplaceAShortValue(t *testing.T) {
+	r, out, _ := newTestSetupRunner()
+	r.NonInteract = true
+	r.Env.(*FakeEnvManager).Env = map[string]string{"SESSION_SECRET": "a-short-secret"}
+
+	err := r.Run()
+
+	require.Error(t, err)
+	shown := FormatCLIError(err, false)
+	assert.Contains(t, shown, "SESSION_SECRET must be at least 32 bytes long")
+	assert.Contains(t, shown, "Fix: "+sessionSecretFix)
+	assert.NotContains(t, shown+out.String(), "a-short-secret")
+	assert.NotContains(t, out.String(), "auto-generated")
+	assert.Equal(t, "a-short-secret", r.Env.(*FakeEnvManager).Env["SESSION_SECRET"], "setup must not change the file")
+}
+
 // An installation configured before SESSION_SECRET existed gets one on its
 // next setup run, and keeps every other secret.
 func TestSessionSecret_FilledInOnALaterRunOfAConfiguredInstallation(t *testing.T) {

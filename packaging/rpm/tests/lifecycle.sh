@@ -146,7 +146,11 @@ SHELL
     systemctl daemon-reload
     systemctl reset-failed heimdall-server
     heimdall-ctl setup --non-interactive
+    # The values of the first read are taken away: a secret that a later
+    # setup removed from the file must not be found in this shell.
+    unset DATABASE_PASSWORD JWT_SECRET SESSION_SECRET API_KEY_SECRET
     source /etc/heimdall-server/backend.env
+    [[ -n $DATABASE_PASSWORD && -n $JWT_SECRET && -n $SESSION_SECRET && -n $API_KEY_SECRET ]]
     [[ $(printf '%s\0' "$DATABASE_PASSWORD" "$JWT_SECRET" "$SESSION_SECRET" "$API_KEY_SECRET" | sha256sum) == "$(cat /tmp/rpm-secrets.sha256)" ]]
     [[ $OIDC_NAME == 'RPM fixture login' && $LOCAL_LOGIN_DISABLED == false ]]
     sha256sum /etc/heimdall-server/backend.env > /tmp/rpm-lifecycle-env.sha256

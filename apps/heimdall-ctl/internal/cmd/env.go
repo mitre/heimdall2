@@ -169,15 +169,17 @@ func updateEnvContent(data []byte, entries map[string]string) (string, error) {
 	return content, nil
 }
 
-// MaskSecret masks a secret value for display: first 3 + *** + last 3.
+// secretMask is what the tool prints in place of a secret value.
+const secretMask = "********"
+
+// MaskSecret masks a secret value for display. Every value gets the same
+// mask: no character of the value and not its length is shown (a short
+// password would be mostly visible with its first and last characters).
 func MaskSecret(val string) string {
 	if val == "" {
 		return "(empty)"
 	}
-	if len(val) <= 6 {
-		return "***"
-	}
-	return val[:3] + "***" + val[len(val)-3:]
+	return secretMask
 }
 
 func updateEnvLines(lines []string, entries, encoded map[string]string, seen map[string]bool) {

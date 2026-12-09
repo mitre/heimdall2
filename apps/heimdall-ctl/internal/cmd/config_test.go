@@ -89,17 +89,25 @@ func TestConfigGet_MasksSecretValue(t *testing.T) {
 	if strings.Contains(out, "supersecretpassword") {
 		t.Error("secret value should be masked")
 	}
-	if !strings.Contains(out, "sup***ord") {
-		t.Errorf("expected masked value sup***ord, got: %s", out)
+	// The key and one fixed mask, with no part of the value.
+	if !strings.HasPrefix(out, "DATABASE_PASSWORD=********\n") {
+		t.Errorf("expected the key with the fixed mask as the first line, got: %s", out)
+	}
+	if strings.Contains(out, "sup***") || strings.Contains(out, "supersecret") {
+		t.Errorf("no part of the value may be shown, got: %s", out)
 	}
 }
 
 func TestConfig_MasksCredentials(t *testing.T) {
 	for _, tc := range []struct{ key, value, secret, masked string }{
-		{"DATABASE_URL", "postgres://app:example-password@db.example/prod", "example-password", "pos***rod"},
-		{"DATABASE_SSL_KEY", "-----BEGIN PRIVATE KEY-----\nprivate-material-sentinel\n-----END PRIVATE KEY-----", "private-material-sentinel", "---***---"},
-		{"GITLAB_SECRET", "example-gitlab-secret", "example-gitlab-secret", "exa***ret"},
-		{"HTTPS_PROXY", "http://proxy-user:example-password@proxy.example:8080", "example-password", "htt***080"},
+		{"DATABASE_URL", "postgres://app:example-password@db.example/prod", "example-password", "********"},
+		{"DATABASE_SSL_KEY", "-----BEGIN PRIVATE KEY-----\nprivate-material-sentinel\n-----END PRIVATE KEY-----", "private-material-sentinel", "********"},
+		{"GITLAB_SECRET", "example-gitlab-secret", "example-gitlab-secret", "********"},
+		{"SESSION_SECRET", "example-session-secret-of-forty-characters", "session-secret-of-forty", "********"},
+		{"HTTPS_PROXY", "http://proxy-user:example-password@proxy.example:8080", "example-password", "********"},
+		// A short value: the first and the last three characters were shown before.
+		{"DATABASE_PASSWORD", "abcdefg", "abc", "********"},
+		{"DATABASE_PASSWORD", "abcdefg", "efg", "********"},
 	} {
 		for _, operation := range []string{"get", "list", "set"} {
 			t.Run(tc.key+"/"+operation, func(t *testing.T) {
@@ -253,9 +261,10 @@ func TestConfigGet_SecretIsMasked(t *testing.T) {
 	err := r.Get("DATABASE_PASSWORD")
 	assert.NoError(t, err)
 	out := r.Out.(*bytes.Buffer).String()
-	// MaskSecret("supersecretvalue") → "sup***lue" (first 3 + *** + last 3)
-	assert.Contains(t, out, "sup***lue")
-	assert.NotContains(t, out, "supersecretvalue")
+	// One fixed mask, with no part of the value.
+	assert.Contains(t, out, "********")
+	assert.NotContains(t, out, "sup")
+	assert.NotContains(t, out, "lue")
 }
 
 func TestConfigSet_RootCheckFails(t *testing.T) {
@@ -338,4 +347,19 @@ func TestConfigSetUploadSizeAcceptsBackendRange(t *testing.T) {
 			require.Equal(t, value, values["MAX_FILE_UPLOAD_SIZE"])
 		})
 	}
+}
+
+// A SESSION_SECRET that the backend refuses is not written.
+func TestConfigSet_RefusesAShortSessionSecret(t *testing.T) {
+	out := new(bytes.Buffer)
+	env := &FakeEnvManager{Env: map[string]string{"SESSION_SECRET": "the-session-secret-that-is-there-before-the-change"}}
+	r := &ConfigRunner{Env: env, Out: out, ErrOut: out}
+
+	err := r.Set("SESSION_SECRET", "a-short-secret")
+
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "SESSION_SECRET must be at least 32 bytes long")
+	require.NotContains(t, err.Error(), "a-short-secret")
+	require.NotContains(t, out.String(), "a-short-secret")
+	require.Equal(t, "the-session-secret-that-is-there-before-the-change", env.Env["SESSION_SECRET"])
 }

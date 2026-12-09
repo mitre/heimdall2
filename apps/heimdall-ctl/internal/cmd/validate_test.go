@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func newTestValidateRunner() *ValidateRunner {
@@ -78,6 +79,37 @@ func TestValidate_SkipDB(t *testing.T) {
 	r := newTestValidateRunner()
 	r.DB.(*FakeDBConnector).ConnErr = assert.AnError
 	out, err := runValidate(r, "--skip-db")
+	assert.NoError(t, err)
+	assert.Contains(t, out, "Configuration valid")
+}
+
+// The check before a start of the service: a SESSION_SECRET that the backend
+// refuses is found here, with a message that has no part of the value.
+func TestValidate_ShortSessionSecret(t *testing.T) {
+	r := newTestValidateRunner()
+	r.Env.(*FakeEnvManager).Env["SESSION_SECRET"] = "a-short-secret"
+
+	_, err := runValidate(r)
+
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "SESSION_SECRET must be at least 32 bytes long")
+	assert.NotContains(t, err.Error(), "a-short-secret")
+	// Setup keeps a value that is there, so the way out is another command.
+	var cliErr *CLIError
+	require.ErrorAs(t, err, &cliErr)
+	assert.Equal(t, sessionSecretFix, cliErr.Suggestion)
+	// A command with the new secret as its argument would put the secret in
+	// the process list and in the history of the shell.
+	assert.NotContains(t, sessionSecretFix, "config set")
+	assert.Contains(t, sessionSecretFix, "openssl rand -hex 64")
+}
+
+func TestValidate_NoSessionSecretIsValid(t *testing.T) {
+	r := newTestValidateRunner()
+	delete(r.Env.(*FakeEnvManager).Env, "SESSION_SECRET")
+
+	out, err := runValidate(r)
+
 	assert.NoError(t, err)
 	assert.Contains(t, out, "Configuration valid")
 }

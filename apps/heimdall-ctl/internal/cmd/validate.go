@@ -101,6 +101,12 @@ func (r *ValidateRunner) Run() error {
 			"Run setup to generate missing values: sudo heimdall-ctl setup")
 	}
 
+	// The backend does not start with a SESSION_SECRET that is too short, and
+	// setup keeps a value that is there.
+	if err := validateSessionSecret(env["SESSION_SECRET"]); err != nil {
+		return WrapError(err, "validation failed", sessionSecretFix)
+	}
+
 	dbCfg, err := resolveDBConfig(env)
 	if err != nil {
 		return err

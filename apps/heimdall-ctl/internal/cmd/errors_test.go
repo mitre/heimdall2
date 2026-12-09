@@ -104,3 +104,57 @@ func TestIsUserAbort(t *testing.T) {
 	assert.False(t, IsUserAbort(fmt.Errorf("connection refused")))
 	assert.False(t, IsUserAbort(nil))
 }
+
+// Setup joins the error of a failed step with the result of its roll-back.
+// The fix of the first error must still be shown.
+func TestFormatCLIError_KeepsTheFixOfAJoinedError(t *testing.T) {
+	err := errors.Join(WrapError(errors.New("the detail"), "the summary", "the fix"), nil, errors.New("the roll-back failed"))
+
+	out := FormatCLIError(err, false)
+
+	assert.Contains(t, out, "Error: the summary")
+	assert.Contains(t, out, "the detail")
+	assert.Contains(t, out, "Fix: the fix")
+	assert.Contains(t, out, "the roll-back failed")
+}
+
+// An error beside the structured one can be a wrapped join: its text has more
+// than one line. Every line is indented, and the text of the wrapper stays.
+func TestFormatCLIError_IndentsEveryLineOfAWrappedJoinBesideTheError(t *testing.T) {
+	structured := WrapError(errors.New("the detail"), "the summary", "the fix")
+	beside := fmt.Errorf("roll-back: %w", errors.Join(errors.New("the stop failed"), errors.New("the restore failed")))
+
+	for _, color := range []bool{false, true} {
+		out := FormatCLIError(errors.Join(structured, beside), color)
+
+		if color {
+			assert.Contains(t, out, "  "+ansiDirect("2", "roll-back: the stop failed")+"\n  "+ansiDirect("2", "the restore failed")+"\n")
+			continue
+		}
+		assert.Equal(t, "Error: the summary\n  the detail\n  roll-back: the stop failed\n  the restore failed\nFix: the fix\n", out)
+	}
+}
+
+// The joined error can be inside another error, and the result of a roll-back
+// can be a joined error itself. Every error beside the structured one is
+// shown, each on its own line.
+func TestFormatCLIError_ShowsEveryErrorOfANestedJoin(t *testing.T) {
+	structured := WrapError(errors.New("the detail"), "the summary", "the fix")
+	for name, err := range map[string]error{
+		"a joined error inside a wrapped error": fmt.Errorf("setup: %w", errors.Join(structured, errors.New("the roll-back failed"))),
+		"a wrapped join inside a join":          errors.Join(fmt.Errorf("step: %w", errors.Join(structured, errors.New("the roll-back failed"))), errors.New("the stop failed")),
+		"a join beside the structured error":    errors.Join(structured, errors.Join(errors.New("the stop failed"), errors.New("the roll-back failed"))),
+	} {
+		t.Run(name, func(t *testing.T) {
+			out := FormatCLIError(err, false)
+
+			assert.Contains(t, out, "Error: the summary\n  the detail\n")
+			assert.Contains(t, out, "  the roll-back failed\n")
+			assert.Contains(t, out, "Fix: the fix\n")
+			assert.NotContains(t, out, "the stop failed\nthe roll-back failed", "each error has its own indented line")
+			if name != "a joined error inside a wrapped error" {
+				assert.Contains(t, out, "  the stop failed\n")
+			}
+		})
+	}
+}

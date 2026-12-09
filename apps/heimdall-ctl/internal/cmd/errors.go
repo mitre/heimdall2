@@ -2,7 +2,10 @@ package cmd
 
 // Package cmd provides the heimdall-ctl commands.
 
-import "strings"
+import (
+	"errors"
+	"strings"
+)
 
 // IsUserAbort returns true if the error represents user cancellation (Esc/Ctrl+C).
 func IsUserAbort(err error) bool {
@@ -52,8 +55,10 @@ func WrapError(err error, summary, suggestion string) error {
 // Regular errors get a simple "Error: message" line.
 // When color is true, ANSI codes are applied directly (bypassing UseColor check).
 func FormatCLIError(err error, color bool) string {
-	cliErr, ok := err.(*CLIError)
-	if !ok {
+	// Setup joins the error of a failed step with the result of its
+	// roll-back: the structured error is then inside the joined one.
+	var cliErr *CLIError
+	if !errors.As(err, &cliErr) {
 		if color {
 			return ansiDirect("31", "Error:") + " " + err.Error() + "\n"
 		}
@@ -75,6 +80,19 @@ func FormatCLIError(err error, color bool) string {
 		}
 	}
 
+	// The other errors of a joined error, each on its own line.
+	// The text of one of them can have more than one line (a wrapped join):
+	// every line is indented.
+	for _, other := range errorsJoinedWith(err, cliErr) {
+		for _, line := range strings.Split(other.Error(), "\n") {
+			if color {
+				s += "  " + ansiDirect("2", line) + "\n"
+			} else {
+				s += "  " + line + "\n"
+			}
+		}
+	}
+
 	if cliErr.Suggestion != "" {
 		if color {
 			s += ansiDirect("33", "Fix:") + " " + cliErr.Suggestion + "\n"
@@ -84,6 +102,30 @@ func FormatCLIError(err error, color bool) string {
 	}
 
 	return s
+}
+
+// errorsJoinedWith gives every error that is beside the structured error in
+// err: the other parts of each errors.Join on the way to it, at any depth,
+// also when a join is inside a wrapped error, and each part of a part that
+// is a join itself. For an error that is not joined it gives nothing.
+func errorsJoinedWith(err error, shown *CLIError) []error {
+	if err == nil || err == error(shown) {
+		return nil
+	}
+	if joined, ok := err.(interface{ Unwrap() []error }); ok {
+		var others []error
+		for _, part := range joined.Unwrap() {
+			others = append(others, errorsJoinedWith(part, shown)...)
+		}
+		return others
+	}
+	// A wrapped error with the structured error inside it is on the way to
+	// it: its own text is the text of what it wraps.
+	var inside *CLIError
+	if wrapped, ok := err.(interface{ Unwrap() error }); ok && errors.As(err, &inside) && inside == shown {
+		return errorsJoinedWith(wrapped.Unwrap(), shown)
+	}
+	return []error{err}
 }
 
 // ansiDirect applies ANSI codes without checking UseColor().

@@ -205,6 +205,12 @@ func (r *SetupRunner) Run() (err error) {
 		return err
 	}
 	if r.DryRun {
+		// The plan of a dry run is not a plan that works with a
+		// SESSION_SECRET that the backend does not start with. A real run
+		// stops on it in its configuration step.
+		if err := checkExistingSessionSecret(existing); err != nil {
+			return err
+		}
 		return r.printDryRun(r.DatabaseMode == "bundled")
 	}
 
@@ -477,6 +483,9 @@ func (r *SetupRunner) configure(existing map[string]string) error {
 	if r.Interactive {
 		return r.stepConfigureInteractive(existing)
 	}
+	if err := checkExistingSessionSecret(existing); err != nil {
+		return err
+	}
 	return r.stepConfigureNonInteractive(existing)
 }
 
@@ -668,6 +677,10 @@ func (r *SetupRunner) stepConfigureInteractive(existing map[string]string) error
 	}
 	existing, rerun, err := r.interactiveExistingConfiguration(existing)
 	if err != nil {
+		return err
+	}
+	// After the choice: "Start fresh" takes the configuration away.
+	if err := checkExistingSessionSecret(existing); err != nil {
 		return err
 	}
 	if rerun {
@@ -2049,9 +2062,14 @@ func isLocalHost(host string) bool {
 
 // sessionSecretOf keeps an existing SESSION_SECRET, or generates one as 64
 // random bytes in hex. The backend signs its session cookie with it, so every
-// replica of an installation needs the same value.
+// replica of an installation needs the same value. A value of spaces is no
+// value. A value that the backend does not start with is not kept without a
+// word and is not replaced (other replicas can have it): setup stops.
 func sessionSecretOf(out io.Writer, existing map[string]string) (string, error) {
-	if secret := existing["SESSION_SECRET"]; secret != "" {
+	if secret := existing["SESSION_SECRET"]; trimmedLikeTheBackend(secret) != "" {
+		if err := checkExistingSessionSecret(existing); err != nil {
+			return "", err
+		}
 		return secret, nil
 	}
 	secret, err := randomHex(64)

@@ -155,10 +155,12 @@ func TestMaskSecret(t *testing.T) {
 		expected string
 	}{
 		{"empty", "", "(empty)"},
-		{"short", "abc", "***"},
-		{"exactly 6", "abcdef", "***"},
-		{"normal", "mysecretvalue", "mys***lue"},
-		{"7 chars", "abcdefg", "abc***efg"},
+		// One mask for every value: no character and no length of it is shown.
+		{"short", "abc", "********"},
+		{"exactly 6", "abcdef", "********"},
+		{"normal", "mysecretvalue", "********"},
+		{"7 chars", "abcdefg", "********"},
+		{"64 random bytes in hex", "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", "********"},
 	}
 
 	for _, tt := range tests {
