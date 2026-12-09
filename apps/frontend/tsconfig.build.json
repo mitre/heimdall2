@@ -1,4 +1,4 @@
 {
   "extends": "./tsconfig.json",
-  "exclude": ["node_modules", "tests", "vitest.config.ts"]
+  "exclude": [".stryker-tmp", "node_modules", "tests", "vitest.config.ts"]
 }
