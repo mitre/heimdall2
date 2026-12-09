@@ -6,7 +6,7 @@
 .DESCRIPTION
   This script:
     - Creates a `.env` file if it doesn't exist
-    - Adds necessary environment variables like `DATABASE_PASSWORD`, `JWT_SECRET`, and `NGINX_HOST`
+    - Adds necessary environment variables like `DATABASE_PASSWORD`, `JWT_SECRET`, `SESSION_SECRET`, and `NGINX_HOST`
     - Prompts the user for optional or missing values with sensible defaults
     - Optionally enables API key support
     - Generates a self-signed SSL certificate if one does not already exist
@@ -42,7 +42,10 @@ function Read-Default {
     [string]$Default
   )
   $val = Read-Host "$Prompt (leave blank to use default [$Default])"
-  return if ([string]::IsNullOrWhiteSpace($val)) { $Default } else { $val }
+  if ([string]::IsNullOrWhiteSpace($val)) {
+    return $Default
+  }
+  return $val
 }
 
 # Check if the .env file already exists
@@ -91,6 +94,13 @@ if (-not (Select-String -Path $envFile -Pattern "^JWT_SECRET=" -Quiet)) {
   Write-Host '"JWT_SECRET" was not found within the .env file, generating secret...'
   $jwtSecret = New-RandomHex -Length 128
   Write-IfMissing -Key "JWT_SECRET" -Value $jwtSecret
+}
+
+# Generate SESSION_SECRET if not set
+if (-not (Select-String -Path $envFile -Pattern "^SESSION_SECRET=" -Quiet)) {
+  Write-Host '"SESSION_SECRET" was not found within the .env file, generating secret...'
+  $sessionSecret = New-RandomHex -Length 128
+  Write-IfMissing -Key "SESSION_SECRET" -Value $sessionSecret
 }
 
 # Optional: Enable API keys

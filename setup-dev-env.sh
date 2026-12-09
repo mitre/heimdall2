@@ -31,7 +31,7 @@ fi
 ENV_FILE_PATH="apps/backend/.env"
 
 # Define the environment variables that the script uses
-ENV_VARS=("NODE_ENV" "DATABASE_USERNAME" "DATABASE_PASSWORD" "JWT_EXPIRE_TIME" "JWT_SECRET" "API_KEY_SECRET" "NGINX_HOST")
+ENV_VARS=("NODE_ENV" "DATABASE_USERNAME" "DATABASE_PASSWORD" "JWT_EXPIRE_TIME" "JWT_SECRET" "SESSION_SECRET" "API_KEY_SECRET" "NGINX_HOST")
 
 # Check if the --regenerate option was provided
 if [ "$1" = "--regenerate" ]; then
@@ -130,6 +130,7 @@ check_env_var "DATABASE_USERNAME" || ask_user_input "Enter DATABASE_USERNAME (le
 check_env_var "DATABASE_PASSWORD" || ask_user_input 'Enter DATABASE_PASSWORD (leave blank to not set a password): ' "DATABASE_PASSWORD" ""
 check_env_var "JWT_EXPIRE_TIME" || ask_user_input 'Enter JWT_EXPIRE_TIME ex. 1d or 25m (leave blank to use default '1d'): ' "JWT_EXPIRE_TIME" "1d"
 check_env_var "JWT_SECRET" || generate_secret "JWT_SECRET" 64
+check_env_var "SESSION_SECRET" || generate_secret "SESSION_SECRET" 64
 check_env_var "API_KEY_SECRET" || generate_secret "API_KEY_SECRET" 33
 check_env_var "NGINX_HOST" || ask_user_input 'Enter your FQDN/Hostname/IP Address (leave blank to use default 'localhost'): ' "NGINX_HOST" "localhost"
 

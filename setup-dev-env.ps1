@@ -20,8 +20,11 @@
   the apps/backend root directory.
 #>
 
-# Disable output buffering for better prompt behavior
-$Host.UI.RawUI.BufferSize = $Host.UI.RawUI.BufferSize
+# Disable output buffering for better prompt behavior. Only the Windows
+# console can set its buffer size; elsewhere the setting is an error.
+if ($IsWindows -or $PSVersionTable.PSEdition -eq 'Desktop') {
+    $Host.UI.RawUI.BufferSize = $Host.UI.RawUI.BufferSize
+}
 
 # Define file and path variables
 $envFilePath = "apps/backend/.env"
@@ -117,10 +120,18 @@ if (-not (Select-String -Path $envFilePath -Pattern "^JWT_SECRET=" -Quiet)) {
     Add-Content -Path $envFilePath -Value "JWT_SECRET=$jwtsecret"
 }
 
+# Generate SESSION_SECRET if not set: 64 random bytes in hex
+if (-not (Select-String -Path $envFilePath -Pattern "^SESSION_SECRET=" -Quiet)) {
+    Write-Host '"SESSION_SECRET" was not found within the .env file!'
+    $sessionsecret = New-RandomHex -Length 128
+    Add-Content -Path $envFilePath -Value "SESSION_SECRET=$sessionsecret"
+}
+
 # Optional: Enable API keys
 if (-not (Select-String -Path $envFilePath -Pattern "^API_KEY_SECRET=" -Quiet)) {
     $enableApiKeys = Read-Host "Enable API keys (API_KEY_SECRET) [Y/n]"
-    if ($enableApiKeys.ToUpper() -eq "Y" -or [string]::IsNullOrWhiteSpace($enableApiKeys)) {
+    # An empty answer, or no answer at all, takes the default: yes.
+    if ([string]::IsNullOrWhiteSpace($enableApiKeys) -or $enableApiKeys.ToUpper() -eq "Y") {
         $apikey = New-RandomHex -Length 33
         Add-Content -Path $envFilePath -Value "API_KEY_SECRET=$apikey"
     }
