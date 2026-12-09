@@ -55,6 +55,7 @@ var SecretsSet = map[string]bool{
 	"DATABASE_URL":        true,
 	"DATABASE_SSL_KEY":    true,
 	"JWT_SECRET":          true,
+	"SESSION_SECRET":      true,
 	"API_KEY_SECRET":      true,
 	"ADMIN_PASSWORD":      true,
 	"OKTA_CLIENTSECRET":   true,

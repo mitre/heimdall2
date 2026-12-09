@@ -144,6 +144,7 @@ DATABASE_USERNAME=heimdall
 DATABASE_NAME=heimdall-server-production
 DATABASE_PASSWORD=
 JWT_SECRET=
+SESSION_SECRET=
 API_KEY_SECRET=
 ADMIN_EMAIL=admin@heimdall.local
 ```

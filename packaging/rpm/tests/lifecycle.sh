@@ -121,7 +121,8 @@ ENV
     # The host runner disconnects networking before this full setup.
     bash /tmp/rpm-tests/topology.sh bundled bundled 3003
     source /etc/heimdall-server/backend.env
-    printf '%s\0' "$DATABASE_PASSWORD" "$JWT_SECRET" "$API_KEY_SECRET" | sha256sum > /tmp/rpm-secrets.sha256
+    [[ $SESSION_SECRET =~ ^[0-9a-f]{128}$ ]]
+    printf '%s\0' "$DATABASE_PASSWORD" "$JWT_SECRET" "$SESSION_SECRET" "$API_KEY_SECRET" | sha256sum > /tmp/rpm-secrets.sha256
     bash /tmp/rpm-tests/database.sh
     # Without systemd, setup cannot verify the running backend listener's owner.
     sha256sum /etc/heimdall-server/backend.env > /tmp/rpm-shell-env.sha256
@@ -146,7 +147,7 @@ SHELL
     systemctl reset-failed heimdall-server
     heimdall-ctl setup --non-interactive
     source /etc/heimdall-server/backend.env
-    [[ $(printf '%s\0' "$DATABASE_PASSWORD" "$JWT_SECRET" "$API_KEY_SECRET" | sha256sum) == "$(cat /tmp/rpm-secrets.sha256)" ]]
+    [[ $(printf '%s\0' "$DATABASE_PASSWORD" "$JWT_SECRET" "$SESSION_SECRET" "$API_KEY_SECRET" | sha256sum) == "$(cat /tmp/rpm-secrets.sha256)" ]]
     [[ $OIDC_NAME == 'RPM fixture login' && $LOCAL_LOGIN_DISABLED == false ]]
     sha256sum /etc/heimdall-server/backend.env > /tmp/rpm-lifecycle-env.sha256
     find /var/lib/heimdall-caddy -name root.crt -type f -exec sha256sum {} \; > /tmp/rpm-lifecycle-ca.sha256

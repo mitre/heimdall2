@@ -30,6 +30,7 @@ func TestSecretsSet_ContainsAllExpectedKeys(t *testing.T) {
 		"DATABASE_PASSWORD",
 		"DATABASE_URL",
 		"JWT_SECRET",
+		"SESSION_SECRET",
 		"API_KEY_SECRET",
 		"ADMIN_PASSWORD",
 		"OKTA_CLIENTSECRET",

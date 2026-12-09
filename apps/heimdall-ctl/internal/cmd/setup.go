@@ -1070,6 +1070,10 @@ func (r *SetupRunner) interactiveWriteConfig(existing, prompted map[string]strin
 		}
 		_, _ = fmt.Fprintln(r.Out, "  JWT_SECRET auto-generated")
 	}
+	sessionSecret, err := sessionSecretOf(r.Out, existing)
+	if err != nil {
+		return err
+	}
 	apiKeySecret, apiKeySet := existing["API_KEY_SECRET"]
 	if apiKeySecret == "" && (!apiKeySet || !isConfigured(existing)) {
 		apiKeySecret, err = randomHex(33)
@@ -1085,7 +1089,7 @@ func (r *SetupRunner) interactiveWriteConfig(existing, prompted map[string]strin
 	settings["HEIMDALL_TLS_CERT_DAYS"] = envDefault(prompted, "HEIMDALL_TLS_CERT_DAYS", envDefault(existing, "HEIMDALL_TLS_CERT_DAYS", defaultTLSCertDays))
 	return r.writeConfig(settings, map[string]string{
 		"DATABASE_HOST": dbHost, "DATABASE_PORT": dbPort, "DATABASE_USERNAME": dbUser,
-		"DATABASE_PASSWORD": dbPassword, "DATABASE_NAME": dbName, "JWT_SECRET": jwtSecret,
+		"DATABASE_PASSWORD": dbPassword, "DATABASE_NAME": dbName, "JWT_SECRET": jwtSecret, "SESSION_SECRET": sessionSecret,
 		"API_KEY_SECRET": apiKeySecret, "NGINX_HOST": nginxHost, "EXTERNAL_URL": externalURL, "ADMIN_EMAIL": adminEmail,
 	})
 }
@@ -1113,6 +1117,10 @@ func (r *SetupRunner) stepConfigureNonInteractive(existing map[string]string) er
 		}
 		_, _ = fmt.Fprintln(r.Out, "  JWT_SECRET auto-generated")
 	}
+	sessionSecret, err := sessionSecretOf(r.Out, existing)
+	if err != nil {
+		return err
+	}
 
 	apiKeySecret, apiKeySet := existing["API_KEY_SECRET"]
 	if apiKeySecret == "" && (!apiKeySet || !isConfigured(existing)) {
@@ -1133,7 +1141,7 @@ func (r *SetupRunner) stepConfigureNonInteractive(existing map[string]string) er
 
 	return r.writeConfig(existing, map[string]string{
 		"DATABASE_HOST": dbHost, "DATABASE_PORT": dbPort, "DATABASE_USERNAME": dbUser,
-		"DATABASE_PASSWORD": dbPassword, "DATABASE_NAME": dbName, "JWT_SECRET": jwtSecret,
+		"DATABASE_PASSWORD": dbPassword, "DATABASE_NAME": dbName, "JWT_SECRET": jwtSecret, "SESSION_SECRET": sessionSecret,
 		"API_KEY_SECRET": apiKeySecret, "NGINX_HOST": nginxHost, "EXTERNAL_URL": externalURL, "ADMIN_EMAIL": adminEmail,
 	})
 }
@@ -1142,7 +1150,7 @@ func (r *SetupRunner) stepConfigureNonInteractive(existing map[string]string) er
 func (r *SetupRunner) writeConfig(existing, values map[string]string) error {
 	dbHost, dbPort, dbUser := values["DATABASE_HOST"], values["DATABASE_PORT"], values["DATABASE_USERNAME"]
 	dbPassword, dbName := values["DATABASE_PASSWORD"], values["DATABASE_NAME"]
-	jwtSecret, apiKeySecret := values["JWT_SECRET"], values["API_KEY_SECRET"]
+	jwtSecret, sessionSecret, apiKeySecret := values["JWT_SECRET"], values["SESSION_SECRET"], values["API_KEY_SECRET"]
 	nginxHost, externalURL, adminEmail := values["NGINX_HOST"], values["EXTERNAL_URL"], values["ADMIN_EMAIL"]
 
 	if (r.Reconfigure || r.SkipTLS) && existing["HEIMDALL_PROXY_MODE"] != "" && existing["HEIMDALL_PROXY_MODE"] != r.ProxyMode {
@@ -1177,6 +1185,7 @@ func (r *SetupRunner) writeConfig(existing, values map[string]string) error {
 		"DATABASE_NAME":          dbName,
 		"JWT_SECRET":             jwtSecret,
 		"JWT_EXPIRE_TIME":        jwtExpire,
+		"SESSION_SECRET":         sessionSecret,
 		"API_KEY_SECRET":         apiKeySecret,
 		"NGINX_HOST":             nginxHost,
 		"EXTERNAL_URL":           externalURL,
@@ -2036,6 +2045,21 @@ func isLocalHost(host string) bool {
 	}
 	ip := net.ParseIP(h)
 	return ip != nil && ip.IsLoopback()
+}
+
+// sessionSecretOf keeps an existing SESSION_SECRET, or generates one as 64
+// random bytes in hex. The backend signs its session cookie with it, so every
+// replica of an installation needs the same value.
+func sessionSecretOf(out io.Writer, existing map[string]string) (string, error) {
+	if secret := existing["SESSION_SECRET"]; secret != "" {
+		return secret, nil
+	}
+	secret, err := randomHex(64)
+	if err != nil {
+		return "", fmt.Errorf("generating session secret: %w", err)
+	}
+	_, _ = fmt.Fprintln(out, "  SESSION_SECRET auto-generated")
+	return secret, nil
 }
 
 // randomHex generates n random bytes and returns them hex-encoded.
