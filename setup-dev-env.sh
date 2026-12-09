@@ -42,13 +42,109 @@ if [ "$1" = "--regenerate" ]; then
 	done
 fi
 
+# The file that the functions below read and write.
+ENV_FILE=$ENV_FILE_PATH
+
+# --- The keys of the env file: start ---
+# The assignment lines of exactly this key, each with its line number. A
+# comment that names the key, a longer key name that contains it, and the
+# same name in small letters are not the key. A line can start with spaces or
+# with "export".
+key_lines() {
+	grep -nE "^[[:space:]]*(export[[:space:]]+)?$1=" "$ENV_FILE"
+}
+
+# True when the file has an assignment line of the key.
+has_key() {
+	key_lines "$1" > /dev/null
+}
+
+# True when the key has no value. The last line of a key is the one that
+# counts, as for the application and for a shell that reads the file. No
+# value is: nothing, spaces, or quotes with nothing or spaces in them. A
+# comment after it (from a number sign to the end of the line) is not a value.
+has_no_value() {
+	local line empty
+	line=$(key_lines "$1" | tail -n 1)
+	empty="^[0-9]+:[[:space:]]*(export[[:space:]]+)?$1=[[:space:]]*(\"[[:space:]]*\"|'[[:space:]]*')?[[:space:]]*(#.*)?\$"
+	[[ $line =~ $empty ]]
+}
+
+# True when a secret must be generated for the key: the key is not in the
+# file, or it is there with no value.
+needs_a_secret() {
+	! has_key "$1" || has_no_value "$1"
+}
+
+# Puts a line in the file: in place of the line with the given number, or at
+# the end of the file for number 0 (after a line break when the last line of
+# the file has none). The file is not changed in place: a new file is made
+# beside it, with its permissions, and put in its place when it is complete.
+# When that fails, the file is as it was and the status is 1. The line is
+# written by the shell itself (it can be a secret): it is not given to
+# another program as an argument, because the arguments of a program are in
+# the process list for every user of the machine. ">|" writes the new file
+# also when the shell of the person has noclobber on.
+put_line() { # line number or 0, line
+	local line count=0 content="" new_file
+	while IFS= read -r line || [ -n "$line" ]; do
+		count=$((count + 1))
+		if [ "$count" -eq "$1" ]; then
+			line=$2
+		fi
+		content+="$line"$'\n'
+	done < "$ENV_FILE"
+	if [ "$1" -eq 0 ]; then
+		content+="$2"$'\n'
+	fi
+	if new_file=$(mktemp "$ENV_FILE.XXXXXX" 2>/dev/null); then
+		if cp -p "$ENV_FILE" "$new_file" && printf '%s' "$content" >| "$new_file" && mv -f "$new_file" "$ENV_FILE"; then
+			return 0
+		fi
+		rm -f "$new_file"
+	fi
+	echo "The file $ENV_FILE could not be written." >&2
+	return 1
+}
+
+# Adds a line at the end of the file.
+add_line() {
+	put_line 0 "$1"
+}
+
+# A number of random bytes in hex, from openssl. Gives an error and no value
+# when openssl fails or gives another number of characters.
+random_hex() {
+	local value
+	value=$(openssl rand -hex "$1") || value=""
+	if [[ ! $value =~ ^[0-9a-f]+$ ]] || [ "${#value}" -ne $(($1 * 2)) ]; then
+		echo "openssl gave no random value of $1 bytes, so no secret was written. Check that this works: openssl rand -hex $1" >&2
+		return 1
+	fi
+	printf '%s' "$value"
+}
+
+# Writes a generated secret for a key: as a new line, or in place of the last
+# line of the key when the key is in the file with no value. It gives status
+# 1, and changes nothing, when no value can be generated or the file cannot
+# be written: the caller ends the script. The function itself does not end
+# the shell, because the dev script runs inside the shell of the person.
+write_secret() { # key, number of bytes
+	local value number
+	value=$(random_hex "$2") || return 1
+	number=$(key_lines "$1" | tail -n 1 | cut -d: -f1)
+	if put_line "${number:-0}" "$1=$value"; then
+		return 0
+	fi
+	echo "No secret was written for $1." >&2
+	return 1
+}
+# --- The keys of the env file: end ---
+
 # Function to check if a variable exists in the .env file
 # Returns 1 if the variable does not exist, 0 otherwise
 function check_env_var() {
-	if ! grep -qF "$1" $ENV_FILE_PATH; then
-		return 1
-	fi
-	return 0
+	has_key "$1"
 }
 
 # Function to ask for user input with a default value
@@ -59,7 +155,7 @@ function ask_user_input() {
     if [ -z "$usr" ]; then
         usr=$3
     fi
-    echo "$2=$usr" >> $ENV_FILE_PATH
+    add_line "$2=$usr"
 }
 
 
@@ -107,9 +203,11 @@ function check_and_install_openssl() {
 check_and_install_openssl
 
 # Function to generate a random secret
-# The secret is added to the .env file
+# The secret is added to the .env file, or written as the value of the key
+# when the key is there with no value. It gives status 1 when no secret was
+# written.
 function generate_secret() {
-	echo "$1=$(openssl rand -hex $2)" >> $ENV_FILE_PATH
+	write_secret "$1" "$2"
 }
 
 # Check if .env file exists
@@ -125,13 +223,25 @@ fi
 # Check for each environment variable and ask for user input if not found
 # If the variable does not exist in the .env file, the user is asked to provide a value
 # If the user does not provide a value, a default value is used
-check_env_var "NODE_ENV" || echo "NODE_ENV=development" >> $ENV_FILE_PATH
+check_env_var "NODE_ENV" || add_line "NODE_ENV=development"
 check_env_var "DATABASE_USERNAME" || ask_user_input "Enter DATABASE_USERNAME (leave blank to use default 'postgres'): " "DATABASE_USERNAME" "postgres"
 check_env_var "DATABASE_PASSWORD" || ask_user_input 'Enter DATABASE_PASSWORD (leave blank to not set a password): ' "DATABASE_PASSWORD" ""
 check_env_var "JWT_EXPIRE_TIME" || ask_user_input 'Enter JWT_EXPIRE_TIME ex. 1d or 25m (leave blank to use default '1d'): ' "JWT_EXPIRE_TIME" "1d"
-check_env_var "JWT_SECRET" || generate_secret "JWT_SECRET" 64
-check_env_var "SESSION_SECRET" || generate_secret "SESSION_SECRET" 64
-check_env_var "API_KEY_SECRET" || generate_secret "API_KEY_SECRET" 33
+# The two secrets below are also generated when their line has no value.
+# A line with no value of another key is a choice and is kept: no database
+# password, API keys off.
+# A secret that cannot be generated or written ends the setup. The script
+# runs inside the shell of the person ("source"), so it goes back to that
+# shell with "return"; "exit" is for a script that is executed.
+if needs_a_secret "JWT_SECRET"; then
+	generate_secret "JWT_SECRET" 64 || return 1 2>/dev/null || exit 1
+fi
+if needs_a_secret "SESSION_SECRET"; then
+	generate_secret "SESSION_SECRET" 64 || return 1 2>/dev/null || exit 1
+fi
+if ! check_env_var "API_KEY_SECRET"; then
+	generate_secret "API_KEY_SECRET" 33 || return 1 2>/dev/null || exit 1
+fi
 check_env_var "NGINX_HOST" || ask_user_input 'Enter your FQDN/Hostname/IP Address (leave blank to use default 'localhost'): ' "NGINX_HOST" "localhost"
 
 # Check for SSL certificate
