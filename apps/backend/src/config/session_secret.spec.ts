@@ -10,7 +10,7 @@ const RANDOM_KEY = /^[0-9a-f]{128}$/v;
 const MISSING = 'SESSION_SECRET is not set. Heimdall signs the session cookie with a random key that only this process knows,'
   + ' so a login in progress fails when the backend restarts or when the login continues on another replica.'
   + ' Run heimdall-ctl setup, or set SESSION_SECRET to 64 random bytes in hex.';
-const TOO_SHORT = 'SESSION_SECRET is shorter than 32 bytes. Run heimdall-ctl setup, or set SESSION_SECRET to 64 random bytes in hex.';
+const TOO_SHORT = 'SESSION_SECRET is shorter than 32 bytes. Replace its value in the settings of the backend with 64 random bytes in hex (openssl rand -hex 64).';
 
 // The settings of the backend, as ConfigService gives them. The keys that the
 // function asks for are kept.
@@ -118,9 +118,40 @@ describe('The secret that signs the session cookie', () => {
     expect(String(refusal)).not.toContain('éé');
   });
 
+  // Spaces are not a key. A value of spaces around a short text is a short
+  // value.
+  it.each([
+    ['one character and 31 spaces after it', `c${' '.repeat(31)}`],
+    ['31 spaces and one character after them', `${' '.repeat(31)}c`],
+    ['31 characters between two spaces', ` ${'c'.repeat(31)} `],
+    // A byte order mark is a space at the end of a value (heimdall-ctl counts
+    // in the same way).
+    ['29 characters and a byte order mark after them', `${'c'.repeat(29)}\u{FEFF}`],
+    ['30 characters between two no-break spaces', `\u{A0}${'c'.repeat(30)}\u{A0}`],
+  ])('refuses a SESSION_SECRET that is shorter than 32 bytes without the spaces at its ends: %s', (_label, secret) => {
+    expect(() => sessionSecretOf(settingsWith({ SESSION_SECRET: secret }).settings)).toThrow(new Error(TOO_SHORT));
+  });
+
+  it('gives a SESSION_SECRET of 32 bytes with a space at its end as it is', () => {
+    const secret = `${'c'.repeat(32)} `;
+
+    expect(sessionSecretOf(settingsWith({ SESSION_SECRET: secret }).settings)).toEqual({ secret });
+  });
+
+  // The next-line character is not a space at the end of a value: it is two
+  // bytes of the value.
+  it('counts a next-line character at the end of a SESSION_SECRET as a part of it', () => {
+    const secret = `${'c'.repeat(31)}\u{85}`;
+
+    expect(Buffer.byteLength(secret)).toBe(33);
+    expect(sessionSecretOf(settingsWith({ SESSION_SECRET: secret }).settings)).toEqual({ secret });
+  });
+
   it.each([
     ['not set', {}],
     ['empty', { SESSION_SECRET: '' }],
+    ['32 spaces', { SESSION_SECRET: ' '.repeat(32) }],
+    ['a tab and a line break', { SESSION_SECRET: '\t\n' }],
   ])('is a random key of 64 bytes for each process, with a warning, when SESSION_SECRET is %s', (_label, values) => {
     const first = sessionSecretOf(settingsWith(values).settings);
     const second = sessionSecretOf(settingsWith(values).settings);

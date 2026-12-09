@@ -24,8 +24,10 @@ export type SessionSecret = {
 type Settings = { get: (key: string) => string | undefined };
 
 export function sessionSecretOf(settings: Settings): SessionSecret {
-  const configured = settings.get('SESSION_SECRET');
-  if (configured === undefined || configured === '') {
+  const configured = settings.get('SESSION_SECRET') ?? '';
+  // A value of spaces is no value.
+  const text = configured.trim();
+  if (text === '') {
     return {
       secret: randomBytes(RANDOM_KEY_BYTES).toString('hex'),
       warning: 'SESSION_SECRET is not set. Heimdall signs the session cookie with a random key that only this process knows,'
@@ -33,9 +35,12 @@ export function sessionSecretOf(settings: Settings): SessionSecret {
         + HOW_TO_SET,
     };
   }
-  if (Buffer.byteLength(configured) < SESSION_SECRET_MINIMUM_BYTES) {
-    // The message has no part of the value: it goes to the log.
-    throw new Error(`SESSION_SECRET is shorter than ${SESSION_SECRET_MINIMUM_BYTES} bytes. ${HOW_TO_SET}`);
+  // The spaces at the ends of a value are not counted: they are no secret.
+  if (Buffer.byteLength(text) < SESSION_SECRET_MINIMUM_BYTES) {
+    // The message has no part of the value: it goes to the log. It does not
+    // name setup, which keeps a value that is there, and no command that
+    // takes the new secret as an argument.
+    throw new Error(`SESSION_SECRET is shorter than ${SESSION_SECRET_MINIMUM_BYTES} bytes. Replace its value in the settings of the backend with 64 random bytes in hex (openssl rand -hex 64).`);
   }
   return { secret: configured };
 }
