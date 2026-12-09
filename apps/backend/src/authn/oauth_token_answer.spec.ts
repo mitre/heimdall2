@@ -72,6 +72,26 @@ const TOKEN_AS_FORM = text(
 const PROFILE = json({ login: 'ada' });
 const FORM = 'application/x-www-form-urlencoded';
 
+// A client like the one of the oauth library, with the guard on it. Its
+// request function ends at once with the given values; request() makes the
+// token request and callback is what the login library would get.
+function guardedClientThatEndsWith(error: unknown, data?: unknown, response?: unknown, reportFailedAnswer?: (statusCode: number) => void) {
+  type Callback = (error?: unknown, data?: unknown, response?: unknown) => void;
+  const client = {
+    _request: (_method: string, _url: string, _headers: unknown, _body: unknown, _accessToken: unknown, end: Callback) => {
+      end(error, data, response);
+    },
+  };
+  guardTokenRequestsOf({ _oauth2: client }, reportFailedAnswer);
+  const callback = vi.fn();
+  return {
+    callback,
+    request: () => {
+      client._request('POST', 'https://login.example.test/token', {}, '', undefined, callback);
+    },
+  };
+}
+
 // An ID token as a login server gives it: three parts, the middle one is a
 // JSON value in base64url.
 function idTokenWith(claims: unknown): string {
@@ -164,6 +184,8 @@ describe('The guard of the token request', () => {
     ['an ID token with no second part', json({ access_token: ACCESS_TOKEN, id_token: 'one-part-only' })],
     ['an ID token whose middle part is the JSON value null', json({ access_token: ACCESS_TOKEN, id_token: idTokenWith(null) })],
     ['an ID token whose middle part is a JSON list', json({ access_token: ACCESS_TOKEN, id_token: idTokenWith([]) })],
+    ['an ID token whose middle part is a JSON number', json({ access_token: ACCESS_TOKEN, id_token: idTokenWith(42) })],
+    ['an ID token whose middle part is a JSON string', json({ access_token: ACCESS_TOKEN, id_token: idTokenWith('text') })],
     ['an ID token whose middle part is not JSON', json({ access_token: ACCESS_TOKEN, id_token: 'header.bm90IGpzb24.signature' })],
     ['an ID token given two times in a form-encoded body', text(`access_token=${ACCESS_TOKEN}&id_token=a.b.c&id_token=d.e.f`, 200, FORM)],
   ])('gives the library a failed request, not a token, when the token answer has %s', async (_label, answer) => {
@@ -191,6 +213,16 @@ describe('The guard of the token request', () => {
     expect(received.map(login => login.results)).toEqual([
       { access_token: ACCESS_TOKEN, id_token: idToken, token_type: 'bearer' },
     ]);
+  });
+
+  // RFC 6749, appendix A.12: the characters from the space to the tilde.
+  it('changes nothing of a login whose access token has the first and the last visible ASCII character', async () => {
+    tokenAnswer = json({ access_token: 'a token~', token_type: 'bearer' });
+
+    const { errors, received } = await loginWith('the guard');
+
+    expect(errors).toEqual([]);
+    expect(received.map(login => login.accessToken)).toEqual(['a token~']);
   });
 
   it.each<[string, Answer]>([
@@ -301,18 +333,91 @@ describe('The guard of the token request', () => {
     expect(reported).toEqual([]);
   });
 
+  // The oauth library gives null for no error. A client that gives nothing
+  // in its place has no error either: its answer is checked in the same way.
+  it('checks the answer of a token request that the client ends with no error value', () => {
+    const { callback, request } = guardedClientThatEndsWith(undefined, 'null');
+
+    request();
+
+    expect(callback.mock.calls).toEqual([[new Error('The token answer of the login server is not a JSON object.')]]);
+  });
+
+  // The check itself ends with no exception of its own: the oauth library
+  // calls it inside a network callback.
+  it.each<[string, unknown]>([
+    ['a number', 42],
+    ['the JSON value null', null],
+    ['a JSON list', ['a.b.c']],
+    ['a JSON object', { token: 'a.b.c' }],
+  ])('gives a failed request, and no exception, for an ID token that is %s', (_label, idToken) => {
+    const { callback, request } = guardedClientThatEndsWith(null, JSON.stringify({ access_token: ACCESS_TOKEN, id_token: idToken }));
+
+    request();
+
+    expect(callback.mock.calls).toEqual([[new Error('The token answer of the login server has a value of the wrong kind in it.')]]);
+  });
+
+  // The oauth library gives the body of an answer as text. A body that is
+  // not text is not read, and is passed on as it is.
+  // Without the check of the body, the number, null and true would be read
+  // as JSON that is not an object, and refused.
+  it.each<[string, unknown]>([
+    ['nothing', undefined],
+    ['a number', 42],
+    ['the value null', null],
+    ['the value true', true],
+  ])('passes on an answer whose body is %s, not text, with its response', (_label, body) => {
+    const { callback, request } = guardedClientThatEndsWith(null, body, 'the response');
+
+    request();
+
+    expect(callback.mock.calls).toEqual([[null, body, 'the response']]);
+  });
+
+  // A failure of the oauth library is an object with a status that is a
+  // number, or an Error. The guard that removes the body gets every other
+  // value too, and passes it on as it is.
+  it.each<[string, unknown]>([
+    ['text', 'a failure that is text'],
+    ['an Error', new Error('socket hang up')],
+    ['an object with no status', { data: SERVER_TEXT }],
+    ['an object whose status is text', { data: SERVER_TEXT, statusCode: '500' }],
+  ])('passes on a failure that is %s as it is, and reports no status, when it removes the body', (_label, failure) => {
+    const reported: number[] = [];
+    const { callback, request } = guardedClientThatEndsWith(failure, undefined, undefined, (statusCode) => {
+      reported.push(statusCode);
+    });
+
+    request();
+
+    expect(callback.mock.calls).toEqual([[failure, undefined, undefined]]);
+    // The same value, not a copy of it: an Error keeps its stack.
+    expect(callback.mock.calls.at(0)?.at(0)).toBe(failure);
+    expect(reported).toEqual([]);
+  });
+
   // The guard depends on the request function of the oauth library. A
   // library with no such function must stop the start of the service, not
   // run with no guard.
+  const NO_GUARD = 'This login strategy has no OAuth client with a request function, so its token request cannot be guarded.';
+
   it.each<[string, object]>([
     ['has no OAuth client', {}],
     ['has an OAuth client that is null', { _oauth2: null }],
     ['has an OAuth client with no request function', { _oauth2: {} }],
     ['has an OAuth client whose request function is not a function', { _oauth2: { _request: 'text' } }],
-    ['has an OAuth client that cannot be changed', { _oauth2: Object.freeze({ _request: () => 'the request function of the library' }) }],
   ])('refuses a strategy that %s', (_label, strategy) => {
     expect(() => {
       guardTokenRequestsOf(strategy);
-    }).toThrow(new Error('This login strategy has no OAuth client with a request function, so its token request cannot be guarded.'));
+    }).toThrow(new TypeError(NO_GUARD));
+  });
+
+  it('refuses a strategy that has an OAuth client that cannot be changed', () => {
+    const strategy = { _oauth2: Object.freeze({ _request: () => 'the request function of the library' }) };
+
+    expect(() => {
+      guardTokenRequestsOf(strategy);
+    }).toThrow(new Error(NO_GUARD));
   });
 });

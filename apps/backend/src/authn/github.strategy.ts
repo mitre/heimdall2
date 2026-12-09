@@ -5,6 +5,7 @@ import { paginateRest } from '@octokit/plugin-paginate-rest';
 import { Strategy } from 'passport-oauth2';
 import { ConfigService } from '../config/config.service';
 import type { User } from '../users/user.model';
+import { withNoSlashAtTheEnd } from './address_text';
 import { AuthnService } from './authn.service';
 import { guardTokenRequestsOf } from './oauth_token_answer';
 
@@ -31,7 +32,9 @@ const CLIENT_LOG = {
 };
 
 // The prefix that GitHub's client removes from a token before it sends it.
-const TOKEN_PREFIX = /^(?:bearer|token) +/iv;
+// The client removes every space after the word; here the spaces that are
+// left are removed with the other spaces at the ends of the token.
+const TOKEN_PREFIX = /^(?:bearer|token) /iv;
 
 const NO_PRIMARY_EMAIL = 'GitHub did not return one primary email address for this account.';
 const NO_USABLE_ANSWER = 'Heimdall got no usable answer from GitHub.';
@@ -98,36 +101,14 @@ export class GithubStrategy extends PassportStrategy(Strategy, 'github') {
   }
 }
 
-// The addresses of the GitHub that this deployment uses: github.com, or a
-// GitHub Enterprise instance. A configured address can end in a slash or not.
-export function githubAddresses(configService: ConfigService) {
-  const site = withoutSlashesAtTheEnd(
-    configService.get('GITHUB_ENTERPRISE_INSTANCE_BASE_URL')
-    || configService.defaultGithubBaseURL,
-  );
-  const api = withoutSlashesAtTheEnd(
-    configService.get('GITHUB_ENTERPRISE_INSTANCE_API_URL')
-    || configService.defaultGithubAPIURL,
-  );
-  return {
-    api,
-    authorizationURL: `${site}/login/oauth/authorize`,
-    tokenURL: `${site}/login/oauth/access_token`,
-  };
-}
-
-// The error for an answer of GitHub whose status is not a success.
-function failedWith(status: number): HttpException {
-  return new BadGatewayException(`GitHub answered the request of Heimdall with an error (HTTP ${status}).`);
-}
-
 // Why a request to GitHub failed, as the error that ends the login, in words
 // that are safe to show: the access token is never part of the message.
 // GitHub's client gives an answer of GitHub as error.response. Only a
 // refused token is a refused login; every other fault is a fault of the far
 // side, which a proxy reports as a bad gateway. An error that already ends
-// the login is kept as it is.
-function failureOf(error: unknown): HttpException {
+// the login is kept as it is. The value can be anything that a request ends
+// with, so every part of it is checked before it is read.
+export function failureOf(error: unknown): HttpException {
   if (error instanceof HttpException) {
     return error;
   }
@@ -147,6 +128,29 @@ function failureOf(error: unknown): HttpException {
     : failedWith(status);
 }
 
+// The addresses of the GitHub that this deployment uses: github.com, or a
+// GitHub Enterprise instance. A configured address can end in a slash or not.
+export function githubAddresses(configService: ConfigService) {
+  const site = withNoSlashAtTheEnd(
+    configService.get('GITHUB_ENTERPRISE_INSTANCE_BASE_URL')
+    || configService.defaultGithubBaseURL,
+  );
+  const api = withNoSlashAtTheEnd(
+    configService.get('GITHUB_ENTERPRISE_INSTANCE_API_URL')
+    || configService.defaultGithubAPIURL,
+  );
+  return {
+    api,
+    authorizationURL: `${site}/login/oauth/authorize`,
+    tokenURL: `${site}/login/oauth/access_token`,
+  };
+}
+
+// The error for an answer of GitHub whose status is not a success.
+function failedWith(status: number): HttpException {
+  return new BadGatewayException(`GitHub answered the request of Heimdall with an error (HTTP ${status}).`);
+}
+
 // The fetch that the client uses for this login. The client adds the access
 // token to every request, also to the next page of a list, whose address
 // comes from GitHub's answer. The token must go only to the origin of the
@@ -156,6 +160,7 @@ function fetchOnlyFrom(api: string): typeof fetch {
   return async (input, init) => {
     const address = new URL(input instanceof Request ? input.url : input);
     if (address.origin !== new URL(api).origin) {
+      // Stryker disable next-line StringLiteral: equivalent mutant. GitHub's client puts its own error in place of this one, and failureOf ends the login with a fixed text.
       throw new Error('A request to an address outside the configured GitHub API was stopped.');
     }
     return fetch(input, init);
@@ -234,10 +239,11 @@ async function readAccount(api: string, accessToken: string): Promise<{ emails: 
           }
         }
         const response = await request(options);
-        // The client reports a status of 400 or more as a failed request.
-        // A status of 300 to 399 that fetch did not treat as a redirect is
-        // not an answer of GitHub to this request.
-        if (response.status < 200 || response.status >= 300) {
+        // The client reports a status of 400 or more as a failed request,
+        // and fetch gives no final answer with a status below 200. A status
+        // of 300 to 399 that fetch did not treat as a redirect is not an
+        // answer of GitHub to this request.
+        if (response.status >= 300) {
           throw failedWith(response.status);
         }
         if (!isJson(response.data)) {
@@ -265,12 +271,4 @@ async function readAccount(api: string, accessToken: string): Promise<{ emails: 
   } catch (error) {
     throw failureOf(error);
   }
-}
-
-function withoutSlashesAtTheEnd(address: string): string {
-  let end = address.length;
-  while (end > 0 && address.charAt(end - 1) === '/') {
-    end -= 1;
-  }
-  return address.slice(0, end);
 }
