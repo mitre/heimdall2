@@ -16,6 +16,7 @@ import {
 const CWE_NIST_MAPPING = new CweNistMapping();
 
 let parseHtml: (input: unknown) => string;
+let htmlparser: typeof import('htmlparser2');
 
 function filterSite<T>(input: Array<T>, name?: string) {
   // Choose passed site if provided
@@ -61,13 +62,6 @@ function nistTag(cweid: string): string[] {
     DEFAULT_STATIC_CODE_ANALYSIS_NIST_TAGS
   );
 }
-function checkText(input: Record<string, unknown>): string {
-  const text = [];
-  text.push(_.get(input, 'solution'));
-  text.push(_.get(input, 'otherinfo'));
-  text.push(_.get(input, 'otherinfo'));
-  return text.join('\n');
-}
 function formatCodeDesc(input: unknown): string {
   const text: string[] = [];
   if (input instanceof Object) {
@@ -79,14 +73,21 @@ function formatCodeDesc(input: unknown): string {
   }
   return text.join('\n') + '\n';
 }
-function formatReferences(input: Record<string, unknown>): ExecJSON.Reference[] {
-  const reference: unknown = _.get(input, 'reference');
-
-  if (!_.isString(reference)) {
+function formatReferences(reference: unknown): ExecJSON.Reference[] {
+  if (typeof reference !== 'string') {
     return [];
   }
 
-  return ((reference as string).match(/https?:\/\/[^<>"'\s]+/gi) ?? []).map((url) => ({url}));
+  const document = htmlparser.parseDocument(reference);
+
+  return htmlparser.DomUtils.getElementsByTagName(
+    'p',
+    document.children,
+    true
+  )
+    .map((paragraph) => htmlparser.DomUtils.textContent(paragraph).trim())
+    .filter(Boolean)
+    .map((url) => ({url}));
 }
 function deduplicateId(input: unknown[]): ExecJSON.Control[] {
   const controlId = input.map((element) => {
@@ -116,6 +117,7 @@ export class ZapResults {
 
   async toHdf(): Promise<ExecJSON.Execution> {
     parseHtml = await buildParseHtmlFunc();
+    htmlparser = await import('htmlparser2');
 
     return (new ZapMapper(this.zapJson, this.name, this.withRaw)).toHdf();
   }
@@ -171,15 +173,19 @@ export class ZapMapper extends BaseConverter {
               riskdesc: {path: 'riskdesc'},
               riskcode: {path: 'riskcode'}
             },
-            refs: {transformer: formatReferences} as unknown as ExecJSON.Reference[],
+            refs: {path: 'reference', transformer: formatReferences} as unknown as ExecJSON.Reference[],
             source_location: {},
             title: {path: 'name'},
             id: {path: 'pluginid'},
             desc: {path: 'desc', transformer: parseHtml},
             descriptions: [
               {
-                data: {transformer: checkText},
-                label: 'check'
+                data: {path: 'solution', transformer: parseHtml},
+                label: 'fix'
+              },
+              {
+                data: {path: 'otherinfo', transformer: parseHtml},
+                label: 'additional_information'
               }
             ],
             impact: {path: 'riskcode', transformer: impactMapping},
