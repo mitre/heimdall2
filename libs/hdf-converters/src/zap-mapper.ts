@@ -16,6 +16,7 @@ import {
 const CWE_NIST_MAPPING = new CweNistMapping();
 
 let parseHtml: (input: unknown) => string;
+let htmlparser: typeof import('htmlparser2');
 
 function filterSite<T>(input: Array<T>, name?: string) {
   // Choose passed site if provided
@@ -34,34 +35,32 @@ function filterSite<T>(input: Array<T>, name?: string) {
     );
   }
 }
+
 function impactMapping(input: unknown): number {
   if (typeof input === 'string') {
-    const impact = parseInt(input);
-    if (0 <= impact && impact <= 1) {
-      return 0.3;
-    } else if (impact === 2) {
-      return 0.5;
-    } else if (impact >= 3) {
-      return 0.7;
-    } else {
-      return 0;
+
+    switch (input) {
+      case '0':
+        return 0;
+      case '1':
+        return 0.3;
+      case '2':
+        return 0.5;
+      case '3':
+        return 0.7;
+      default:
+        return 0;
     }
   } else {
-    return 0;
+    return 0.5;
   }
 }
+
 function nistTag(cweid: string): string[] {
   return CWE_NIST_MAPPING.nistFilter(
     [cweid],
     DEFAULT_STATIC_CODE_ANALYSIS_NIST_TAGS
   );
-}
-function checkText(input: Record<string, unknown>): string {
-  const text = [];
-  text.push(_.get(input, 'solution'));
-  text.push(_.get(input, 'otherinfo'));
-  text.push(_.get(input, 'otherinfo'));
-  return text.join('\n');
 }
 function formatCodeDesc(input: unknown): string {
   const text: string[] = [];
@@ -73,6 +72,22 @@ function formatCodeDesc(input: unknown): string {
     });
   }
   return text.join('\n') + '\n';
+}
+function formatReferences(reference: unknown): ExecJSON.Reference[] {
+  if (typeof reference !== 'string') {
+    return [];
+  }
+
+  const document = htmlparser.parseDocument(reference);
+
+  return htmlparser.DomUtils.getElementsByTagName(
+    'p',
+    document.children,
+    true
+  )
+    .map((paragraph) => htmlparser.DomUtils.textContent(paragraph).trim())
+    .filter(Boolean)
+    .map((url) => ({url}));
 }
 function deduplicateId(input: unknown[]): ExecJSON.Control[] {
   const controlId = input.map((element) => {
@@ -102,6 +117,7 @@ export class ZapResults {
 
   async toHdf(): Promise<ExecJSON.Execution> {
     parseHtml = await buildParseHtmlFunc();
+    htmlparser = await import('htmlparser2');
 
     return (new ZapMapper(this.zapJson, this.name, this.withRaw)).toHdf();
   }
@@ -154,17 +170,22 @@ export class ZapMapper extends BaseConverter {
               wascid: {path: 'wascid'},
               sourceid: {path: 'sourceid'},
               confidence: {path: 'confidence'},
-              riskdesc: {path: 'riskdesc'}
+              riskdesc: {path: 'riskdesc'},
+              riskcode: {path: 'riskcode'}
             },
-            refs: [],
+            refs: {path: 'reference', transformer: formatReferences} as unknown as ExecJSON.Reference[],
             source_location: {},
             title: {path: 'name'},
             id: {path: 'pluginid'},
             desc: {path: 'desc', transformer: parseHtml},
             descriptions: [
               {
-                data: {transformer: checkText},
-                label: 'check'
+                data: {path: 'solution', transformer: parseHtml},
+                label: 'fix'
+              },
+              {
+                data: {path: 'otherinfo', transformer: parseHtml},
+                label: 'additional_information'
               }
             ],
             impact: {path: 'riskcode', transformer: impactMapping},
@@ -191,7 +212,7 @@ export class ZapMapper extends BaseConverter {
           auxiliary_data: [
             {
               name: 'OWASP ZAP',
-              data: _.pick(data, ['site.@port', 'site.@ssl'])
+              data: _.pick(data, ['site.@port', 'site.@ssl', 'insights'])
             }
           ],
           ...(this.withRaw && {raw: data})
