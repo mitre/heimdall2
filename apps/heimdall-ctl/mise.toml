@@ -1,0 +1,4 @@
+# Go for heimdall-ctl has one source: the "go" line of go.mod in this folder.
+# This file has no tools of its own. It is here so that mise keeps a lock
+# file for this folder (mise.lock, with the checksums of that Go version);
+# the settings are in the mise.toml at the top of the repository.

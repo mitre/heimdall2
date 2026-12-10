@@ -457,11 +457,15 @@ If you would like to change Heimdall to your needs, you can use Heimdall's 'Deve
        \q
        ```
 
-4. Install project dependencies:
+4. Install the toolchain and the project dependencies:
 
+   - Install [mise](https://mise.jdx.dev/installing-mise.html) and activate it in your shell. mise installs the versions of Node.js, Go and the lint tools that this repository pins. Node.js comes from `.nvmrc`, Go from `apps/heimdall-ctl/go.mod`, and the lint tools from `mise.toml`. mise selects Go only inside `apps/heimdall-ctl`; `--monorepo` installs it together with the other tools. The command names the tools of this repository, because `--locked` refuses every tool that is not in a lock file, also a tool of your own global mise configuration.
    - ```bash
      cd heimdall2
-     yarn install  # you may need to run yarn install --registry https://registry.npmjs.org
+     mise trust                        # let mise read the mise.toml of this repository
+     # install the pinned versions that the lock files record
+     mise install --monorepo --locked node go actionlint golangci-lint shellcheck zizmor
+     mise exec -- npm ci               # install the project dependencies with the pinned Node.js
      ```
 
 5. Edit or generate the `apps/backend/.env` file using the provided `setup-dev-env.sh or setup-dev-env.bat` script.

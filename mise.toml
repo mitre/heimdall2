@@ -1,0 +1,36 @@
+# The development and CI toolchain (ADR-011, D4). Install all of it with:
+#   mise install --monorepo --locked node go actionlint golangci-lint shellcheck zizmor
+# The tools are named because "--locked" refuses every tool that is not in a
+# lock file, also a tool of the developer's own global mise configuration.
+# The RPM build does not use mise: it uses the distribution's packages.
+#
+# Node.js and Go are not listed here. Each has one source that other tools
+# read too: .nvmrc for Node.js, and the "go" line of apps/heimdall-ctl/go.mod
+# for Go (mise selects Go when it runs inside apps/heimdall-ctl).
+# .github/scripts/check-toolchain-pins.sh keeps it so.
+
+# The lock files have the format of this release, and the settings below
+# need it.
+min_version = "2026.11.14"
+
+# apps/heimdall-ctl has its own (empty) mise.toml and its own lock, which
+# holds Go. "--monorepo" installs its tools together with the ones below.
+monorepo_root = true
+
+[monorepo]
+config_roots = ["apps/heimdall-ctl"]
+# One lock beside each configuration, as the files are today. mise is moving
+# to one lock at the root; that needs a newer mise for every developer.
+lockfile = false
+
+[settings]
+lockfile = true
+idiomatic_version_file_enable_tools = ["node", "go"]
+# .nvmrc is the one source for Node.js: package.json is not read for it.
+idiomatic_version_file_disable_files = ["node:package.json"]
+
+[tools]
+actionlint = "1.7.12"
+golangci-lint = "2.15.0"
+shellcheck = "0.11.0"
+zizmor = "1.33.1"
