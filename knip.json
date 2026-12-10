@@ -39,6 +39,7 @@
       ]
     },
     "libs/common": {
+      "entry": ["interfaces/index.ts!"],
       "project": ["**/*.ts!"]
     },
     "libs/hdf-converters": {
