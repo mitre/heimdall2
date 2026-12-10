@@ -25,7 +25,6 @@
                 label="First Name"
                 prepend-icon="mdi-account"
                 type="text"
-                tabindex="1"
                 @blur="$v.firstName.$touch()"
               />
             </v-col>
@@ -37,7 +36,6 @@
                 name="lastName"
                 label="Last Name"
                 type="text"
-                tabindex="2"
                 @blur="$v.lastName.$touch()"
               />
             </v-col>
@@ -50,7 +48,6 @@
             label="Email"
             prepend-icon="mdi-at"
             type="text"
-            tabindex="3"
             @blur="$v.email.$touch()"
           />
           <br />
@@ -61,7 +58,6 @@
             name="password"
             label="Password"
             :type="showPassword ? 'text' : 'password'"
-            tabindex="4"
             @blur="$v.password.$touch()"
           >
             <template #append>
@@ -102,9 +98,15 @@
             "
             label="Confirm Password"
             prepend-icon="mdi-lock-alert"
-            type="password"
+            :type="showConfirmation ? 'text' : 'password'"
             @blur="$v.passwordConfirmation.$touch()"
-          />
+          >
+            <template #append>
+              <v-icon @click="showConfirmation = !showConfirmation">{{
+                showConfirmation ? 'mdi-eye' : 'mdi-eye-off'
+              }}</v-icon>
+            </template>
+          </v-text-field>
           <br />
           <v-btn
             id="register"
@@ -186,6 +188,7 @@ export default class RegistrationModal extends Vue {
   password = '';
   passwordConfirmation = '';
   showPassword = false;
+  showConfirmation = false;
   validatorList = validators;
   buttonLoading = false;
 
