@@ -22,10 +22,6 @@
     "test:ui": "cypress run",
     "test:ui:open": "cypress open"
   },
-  "dependencies": {
-    "lerna": "^10.0.0",
-    "typescript": "^6.0.2"
-  },
   "devDependencies": {
     "@e18e/eslint-plugin": "^0.8.0",
     "@eslint-community/eslint-plugin-eslint-comments": "^4.7.1",
@@ -49,6 +45,9 @@
     "eslint-plugin-unicorn": "^80.0.0",
     "eslint-plugin-vue": "^10.13.0",
     "eslint-plugin-yml": "^3.3.1",
+    "knip": "6.55.0",
+    "lerna": "^10.0.0",
+    "typescript": "^6.0.2",
     "typescript-eslint": "^8.56.1",
     "vue-eslint-parser": "^10.4.0"
   },
