@@ -1,0 +1,10 @@
+{
+  "Controls": [
+    {
+      "StandardsControlArn": "arn:aws:securityhub:us-east-1:000000000001:control/nist-800-53/v/5.0.0/Config.1",
+      "ControlId": "Config.1",
+      "Title": "AWS Config should be enabled",
+      "SeverityRating": "MEDIUM"
+    }
+  ]
+}
