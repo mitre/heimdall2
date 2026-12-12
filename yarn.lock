@@ -1331,9 +1331,9 @@
     keyv "^5.6.0"
 
 "@casl/ability@^7.0.0":
-  version "7.1.3"
-  resolved "https://registry.yarnpkg.com/@casl/ability/-/ability-7.1.3.tgz#7707dbc69a579c8f68a4c4989fe6c08406d0e607"
-  integrity sha512-4V7ER1Q7r0be9dwpJQuSA99Cazk6gnFEpYpiCV1MCSkBoLAycMgrpXjsrFR06OHBtWlTeGKAhARXQKg+pw3fbg==
+  version "7.1.4"
+  resolved "https://registry.yarnpkg.com/@casl/ability/-/ability-7.1.4.tgz#fe70bff96d10be595749dc8d4a448abe4476b57d"
+  integrity sha512-dvhWAqYkwsFoTS9bvIUvuDGi6DymI6Q40c48POXHP+PELGY6YM7zcHn+iG5jxLb3Cp5DJRTneqC168PZkOIr/Q==
   dependencies:
     "@ucast/mongo2js" "^2.0.0"
 
@@ -4006,9 +4006,9 @@
     "@types/node" "*"
 
 "@types/node@*", "@types/node@^26.0.0":
-  version "26.6.6"
-  resolved "https://registry.yarnpkg.com/@types/node/-/node-26.6.6.tgz#9ed7b5817e728ed9216ef7c5b7d373fe3b777104"
-  integrity sha512-MzQj+8Kx3XI40OmUAE6Qoh58ZMNstNNMwn2nfd3qWsfe7nDNSqJNzes4njhz6AHwrSHOffSLwXU6yb474Q4aog==
+  version "26.6.11"
+  resolved "https://registry.yarnpkg.com/@types/node/-/node-26.6.11.tgz#17799a1ddc1edfc99222a906a0952b3c9be8794a"
+  integrity sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==
   dependencies:
     undici-types "~8.9.0"
 
@@ -4058,9 +4058,9 @@
     "@types/passport-oauth2" "*"
 
 "@types/passport-jwt@^4.0.0":
-  version "4.0.1"
-  resolved "https://registry.npmjs.org/@types/passport-jwt/-/passport-jwt-4.0.1.tgz#080fbe934fb9f6954fb88ec4cdf4bb2cc7c4d435"
-  integrity sha512-Y0Ykz6nWP4jpxgEUYq8NoVZeCQPo1ZndJLfapI249g1jHChvRfZRO/LS3tqu26YgAS/laI1qx98sYGz0IalRXQ==
+  version "4.0.2"
+  resolved "https://registry.yarnpkg.com/@types/passport-jwt/-/passport-jwt-4.0.2.tgz#8aafbe1780f2c71ea5295d2d35fb6787ce77cabb"
+  integrity sha512-TD4HbUm1Z3+VN7Atlnd8kLMrXAk6qO1MKLfQ8YSV5bMWwrZ1Sk45TD02wyL3BMcpjTw2Kriuu3KmPZ2e6W/AGQ==
   dependencies:
     "@types/jsonwebtoken" "*"
     "@types/passport-strategy" "*"
@@ -4236,9 +4236,9 @@
   integrity sha512-ko/gIFJRv177XgZsZcBwnqJN5x/Gien8qNOn0D5bQU/zAzVf9Zt3BlcUiLqhV9y4ARk0GbT3tnUiPNgnTXzc/Q==
 
 "@types/validator@^13.0.0", "@types/validator@^13.12.0", "@types/validator@^13.15.3", "@types/validator@^13.7.17":
-  version "13.15.10"
-  resolved "https://registry.npmjs.org/@types/validator/-/validator-13.15.10.tgz#742b77ec34d58554b94a76a14cef30d59e3c16b9"
-  integrity sha512-T8L6i7wCuyoK8A/ZeLYt1+q0ty3Zb9+qbSSvrIVitzT3YjZqkTZ40IbRsPanlB4h1QB3JVL1SYCdR6ngtFYcuA==
+  version "13.15.11"
+  resolved "https://registry.yarnpkg.com/@types/validator/-/validator-13.15.11.tgz#94bb107f97002587ace128b48fdae71bbc6108ff"
+  integrity sha512-Hpk1k5wmmbVyQSJMDrr6p0BAoXEXQGwrruN6XIINxbN2EAK5RKhajZSWs3xqSSfU4+i/NhtF3EzlHE+KQt6n0Q==
 
 "@types/vuelidate@^0.7.13":
   version "0.7.22"
@@ -15925,9 +15925,9 @@ retry-as-promised@^7.0.4:
   integrity sha512-hMD7odLOt3LkTjcif8aRZqi/hybjpLNgSk5oF5FCowfCjok6LukpN2bDX7R5wDmbgBQFn7YoBxSagmtXHaJYJw==
 
 retry-axios@^4.0.2:
-  version "4.0.3"
-  resolved "https://registry.npmjs.org/retry-axios/-/retry-axios-4.0.3.tgz#bd2f9007eaa8892eefb57ad20802163e22d8184a"
-  integrity sha512-rs4HXqxwWKP7bHIgo02ijrSwS9GPzXA0i2vhN7x2Qp2Gn/SZPuQkcA5qqouR+8VJrjT7DrzZpU8FTFkOA7AFXQ==
+  version "4.0.4"
+  resolved "https://registry.yarnpkg.com/retry-axios/-/retry-axios-4.0.4.tgz#cf7db69a6871a6bbe206ce313267e7b7cc0af6a0"
+  integrity sha512-Uuo1tiQLcicwF+GfN7BpZRlzXjBWrc+PJHW5miWtbO4lUiq45Z67xZeCzh/H9TY7yoByLXxZPwOYjIK3g5k6Pw==
 
 retry@0.13.1, retry@^0.13.1:
   version "0.13.1"
