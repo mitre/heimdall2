@@ -15925,9 +15925,9 @@ retry-as-promised@^7.0.4:
   integrity sha512-hMD7odLOt3LkTjcif8aRZqi/hybjpLNgSk5oF5FCowfCjok6LukpN2bDX7R5wDmbgBQFn7YoBxSagmtXHaJYJw==
 
 retry-axios@^4.0.2:
-  version "4.0.3"
-  resolved "https://registry.npmjs.org/retry-axios/-/retry-axios-4.0.3.tgz#bd2f9007eaa8892eefb57ad20802163e22d8184a"
-  integrity sha512-rs4HXqxwWKP7bHIgo02ijrSwS9GPzXA0i2vhN7x2Qp2Gn/SZPuQkcA5qqouR+8VJrjT7DrzZpU8FTFkOA7AFXQ==
+  version "4.0.4"
+  resolved "https://registry.yarnpkg.com/retry-axios/-/retry-axios-4.0.4.tgz#cf7db69a6871a6bbe206ce313267e7b7cc0af6a0"
+  integrity sha512-Uuo1tiQLcicwF+GfN7BpZRlzXjBWrc+PJHW5miWtbO4lUiq45Z67xZeCzh/H9TY7yoByLXxZPwOYjIK3g5k6Pw==
 
 retry@0.13.1, retry@^0.13.1:
   version "0.13.1"
