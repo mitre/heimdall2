@@ -1700,9 +1700,9 @@
   integrity sha512-zeR9k5pd4gxjZ0abRoIaxdc7I3nDktoXZk2qOv9gCNWx3mVwEn32VRhyLaRsDiJjTs0xq/T8mfPtyuXu7GWBcA==
 
 "@eslint/json@^2.0.0":
-  version "2.1.1"
-  resolved "https://registry.yarnpkg.com/@eslint/json/-/json-2.1.1.tgz#f9e5d3a9838df820a52ce4f5ddcf49b167e59f15"
-  integrity sha512-ffVzPZALaJzxuo46ggBtJ9c8YBWKLMh/R35aFBHk/dRobmFNortJlHJfBWbHGuydoFeVZbvPy0PLX2wvCI9T9w==
+  version "2.1.2"
+  resolved "https://registry.yarnpkg.com/@eslint/json/-/json-2.1.2.tgz#2a0952d69e9d3f4170faaa189ed3900227f63bd8"
+  integrity sha512-PwlV4KEEAD+Yni9wBIFb7/Pv/Hl0QoncfgkrDV5QixenlOFSzuNA9OCq4TXwbQxaII6ouMWSdAxvpvA/frW7OA==
   dependencies:
     "@eslint/core" "^1.2.1"
     "@eslint/plugin-kit" "^0.7.3"
