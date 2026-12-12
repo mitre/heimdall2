@@ -4058,9 +4058,9 @@
     "@types/passport-oauth2" "*"
 
 "@types/passport-jwt@^4.0.0":
-  version "4.0.1"
-  resolved "https://registry.npmjs.org/@types/passport-jwt/-/passport-jwt-4.0.1.tgz#080fbe934fb9f6954fb88ec4cdf4bb2cc7c4d435"
-  integrity sha512-Y0Ykz6nWP4jpxgEUYq8NoVZeCQPo1ZndJLfapI249g1jHChvRfZRO/LS3tqu26YgAS/laI1qx98sYGz0IalRXQ==
+  version "4.0.2"
+  resolved "https://registry.yarnpkg.com/@types/passport-jwt/-/passport-jwt-4.0.2.tgz#8aafbe1780f2c71ea5295d2d35fb6787ce77cabb"
+  integrity sha512-TD4HbUm1Z3+VN7Atlnd8kLMrXAk6qO1MKLfQ8YSV5bMWwrZ1Sk45TD02wyL3BMcpjTw2Kriuu3KmPZ2e6W/AGQ==
   dependencies:
     "@types/jsonwebtoken" "*"
     "@types/passport-strategy" "*"
