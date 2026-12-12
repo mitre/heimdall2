@@ -6,6 +6,7 @@
 #   - Node.js: .nvmrc
 #   - Go: apps/heimdall-ctl/go.mod (mise selects Go inside that folder)
 #   - actionlint, golangci-lint, shellcheck, zizmor: mise.toml, exact versions
+#   - the workflows: the same files, through .github/actions/toolchain
 # The check asks mise which version it uses and which file gave it, then asks
 # mise to install everything from the lock files (a dry run). mise reads the
 # files; this script does not. It runs offline, with an empty global and
@@ -24,6 +25,24 @@ fail() {
   printf 'FAIL: %s\n' "$1" >&2
   failures=$((failures + 1))
 }
+
+# The workflows and local actions take their tools from mise, through the
+# one local action that names jdx/mise-action. A word ban, in any letter
+# case: the words fail in a comment too.
+toolchain_action=.github/actions/toolchain/action.yml
+ci_files=$(git ls-files --cached --others --exclude-standard -- .github/workflows .github/actions |
+  grep -E '^\.github/(workflows/[^/]+|actions/.+/action)\.ya?ml$' || true)
+while IFS= read -r file; do
+  [[ -n $file && -e $file ]] || continue
+  while IFS= read -r hit; do
+    [[ -n $hit ]] && fail "$file: line ${hit%%:*} sets a Node.js or Go version or installs Go or golangci-lint itself; mise does that ($toolchain_action)"
+  done < <(grep -niE 'node-version|go-version|actions/setup-go@|golangci/golangci-lint-action@' "$file" || true)
+  if [[ $file != "$toolchain_action" ]]; then
+    while IFS= read -r hit; do
+      [[ -n $hit ]] && fail "$file: line ${hit%%:*} calls jdx/mise-action; use $toolchain_action"
+    done < <(grep -n 'jdx/mise-action@' "$file" || true)
+  fi
+done <<<"$ci_files"
 
 # mise runs offline with an empty global and system configuration: these
 # paths do not exist, so no file of the user or of the machine is read.

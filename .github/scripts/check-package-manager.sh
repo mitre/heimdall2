@@ -30,8 +30,11 @@ while IFS= read -r file; do
 done <<<"$files"
 
 manifests=$(grep -E '(^|/)package\.json$' <<<"$files" || true)
+# The files that run commands, read line by line: the entry points, the
+# workflows and the local actions.
+commands=$(grep -E '^(Procfile|cmd\.sh|\.github/workflows/[^/]+\.ya?ml|\.github/actions/.+/action\.ya?ml)$' <<<"$files" || true)
 findings=$(
-  MANIFESTS=$manifests node - <<'NODE'
+  MANIFESTS=$manifests COMMANDS=$commands node - <<'NODE'
 const fs = require("node:fs");
 const yarn = /(^|[^a-z0-9_])yarn(pkg)?([^a-z0-9_]|$)/i;
 for (const file of process.env.MANIFESTS.split("\n").filter((name) => fs.existsSync(name))) {
@@ -45,7 +48,7 @@ for (const file of process.env.MANIFESTS.split("\n").filter((name) => fs.existsS
     console.log(`${file}: packageManager is ${manifest.packageManager}, not npm`);
   }
 }
-for (const file of ["Procfile", "cmd.sh"].filter((name) => fs.existsSync(name))) {
+for (const file of process.env.COMMANDS.split("\n").filter((name) => fs.existsSync(name))) {
   fs.readFileSync(file, "utf8").split("\n").forEach((line, index) => {
     if (yarn.test(line)) console.log(`${file}: line ${index + 1} names yarn (${line.trim()})`);
   });

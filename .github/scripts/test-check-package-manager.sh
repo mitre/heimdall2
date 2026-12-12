@@ -103,5 +103,16 @@ repo=$(new_repo lerna-yarn)
 printf '{"npmClient": "yarn"}\n' >"$repo/lerna.json"
 expect_fail 'lerna driving yarn fails' "$repo" 'npmClient is "yarn"'
 
+repo=$(new_repo workflow-yarn)
+mkdir -p "$repo/.github/workflows"
+printf 'jobs:\n  build:\n    steps:\n      - run: yarn install\n' >"$repo/.github/workflows/ci.yml"
+expect_fail 'a workflow that runs yarn fails' "$repo" '.github/workflows/ci.yml: line 4 names yarn'
+
+repo=$(new_repo workflow-npm)
+mkdir -p "$repo/.github/workflows" "$repo/.github/actions/setup"
+printf 'jobs:\n  build:\n    steps:\n      - run: npm ci\n' >"$repo/.github/workflows/ci.yml"
+printf 'runs:\n  using: composite\n  steps:\n    - run: npm ci\n      shell: bash\n' >"$repo/.github/actions/setup/action.yml"
+expect_pass 'a workflow and a local action that run npm pass' "$repo"
+
 printf '%d passed, %d failed (fixtures in %s)\n' "$passed" "$failed" "$work"
 ((failed == 0))

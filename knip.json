@@ -4,8 +4,7 @@
   "workspaces": {
     ".": {
       "project": ["*.{js,mjs,cjs,ts}"],
-      "ignoreBinaries": ["cypress"],
-      "github-actions": false
+      "ignoreBinaries": ["cypress", "sequelize"]
     },
     "apps/backend": {
       "entry": [

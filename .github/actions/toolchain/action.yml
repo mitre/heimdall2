@@ -1,0 +1,57 @@
+name: Toolchain
+description: >-
+  Installs the tools a job needs with mise, at the versions and checksums of
+  the lock files (mise.lock, apps/heimdall-ctl/mise.lock). This file is the
+  one place that names jdx/mise-action and the version of mise. The job must
+  check the repository out first.
+
+inputs:
+  tools:
+    description: >-
+      The tools to install, as mise names them, separated by spaces: node, go,
+      actionlint, golangci-lint, shellcheck, zizmor.
+    required: true
+  directory:
+    description: >-
+      The folder mise runs in. Go jobs give apps/heimdall-ctl: mise selects Go
+      only inside that folder; the tools are put on the PATH of later steps.
+    required: false
+    default: .
+  cache:
+    description: >-
+      Downloads kept between runs: "npm" (keyed on package-lock.json), "go"
+      (keyed on apps/heimdall-ctl/go.sum) or "none".
+    required: false
+    default: none
+
+runs:
+  using: composite
+  steps:
+    # With a lock file present, the action installs in locked mode, and it
+    # adds --monorepo because mise.toml names apps/heimdall-ctl as a second
+    # root. Its own tool cache is off: the tools are installed from the
+    # checked downloads each run (the mise documentation's advice for locked
+    # installs in CI).
+    - name: Install the tools with mise
+      uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      with:
+        version: 2026.11.14
+        install_args: ${{ inputs.tools }}
+        working_directory: ${{ inputs.directory }}
+        cache: false
+
+    - name: Keep npm's downloads between runs
+      if: inputs.cache == 'npm'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.npm
+        key: npm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+
+    - name: Keep Go's modules and build results between runs
+      if: inputs.cache == 'go'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/go/pkg/mod
+          ~/.cache/go-build
+        key: go-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/heimdall-ctl/go.sum') }}

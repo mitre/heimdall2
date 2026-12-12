@@ -30,14 +30,15 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - name: Install Go and golangci-lint from the pinned toolchain
+        uses: ./.github/actions/toolchain
         with:
-          go-version-file: apps/heimdall-ctl/go.mod
-          cache-dependency-path: apps/heimdall-ctl/go.sum
-          cache: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/master') }}
+          tools: go golangci-lint
+          directory: apps/heimdall-ctl
+          cache: ${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/master')) && 'go' || 'none' }}
       - name: Verify toolchain, formatting and module metadata
         run: |
-          test "$(go env GOVERSION)" = go1.26.11
+          test "$(go env GOVERSION)" = "$(go mod edit -json | jq -r 'if .Toolchain then .Toolchain else "go" + .Go end')"
           test -z "$(gofmt -l .)"
           go mod download
           go mod verify
@@ -47,11 +48,12 @@ jobs:
           go vet ./...
       - name: Run golangci-lint
         if: matrix.arch == 'amd64'
-        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
-        with:
-          version: v2.15.0
-          skip-cache: true
-          working-directory: apps/heimdall-ctl
+        run: |
+          golangci-lint version
+          if golangci-lint config path >/dev/null 2>&1; then
+            golangci-lint config verify
+          fi
+          golangci-lint run
       - name: Run native unit and functional tests
         run: |
           go test -race -count=1 -coverprofile=coverage.out ./...

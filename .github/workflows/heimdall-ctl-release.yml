@@ -34,10 +34,12 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - name: Install Go from the pinned toolchain
+        uses: ./.github/actions/toolchain
         with:
-          go-version-file: apps/heimdall-ctl/go.mod
-          cache: false
+          tools: go
+          directory: apps/heimdall-ctl
+          cache: none
       - name: Verify the published tag against the source
         if: github.event_name == 'release'
         working-directory: apps/heimdall-ctl

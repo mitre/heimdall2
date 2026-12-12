@@ -23,15 +23,25 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+      - name: Install Node.js from the pinned toolchain
+        uses: ./.github/actions/toolchain
         with:
-          node-version: "24.22.1"
-          check-latest: true
-          cache: 'yarn'
+          tools: node
+          cache: npm
 
       - name: Install project dependencies
-        run: yarn install --frozen-lockfile
+        run: npm ci
 
       - name: Run lint
-        run: yarn run lint:ci
+        run: npm run lint:ci
+
+      - name: Check that npm is the only package manager
+        run: |
+          bash .github/scripts/test-check-package-manager.sh
+          bash .github/scripts/check-package-manager.sh
+
+      - name: Check that every dependency is used and listed in the right place
+        run: bash .github/scripts/check-dependencies.sh
+
+      - name: Check that every tool version comes from its one source
+        run: bash .github/scripts/check-toolchain-pins.sh

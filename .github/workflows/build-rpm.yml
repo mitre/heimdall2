@@ -5,7 +5,7 @@ on:
     paths: &rpm-inputs
       - "packaging/rpm/**"
       - "**/package.json"
-      - yarn.lock
+      - package-lock.json
       - lerna.json
       - "**/tsconfig*.json"
       - postcss.config.js
