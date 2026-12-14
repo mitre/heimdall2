@@ -1,0 +1,30 @@
+{
+  "Findings": [
+    {
+      "SchemaVersion": "2018-10-08",
+      "Id": "arn:aws:securityhub:us-east-1:000000000001:security-control/Lambda.1/finding/00000000-0000-4000-8000-000000000001",
+      "ProductArn": "arn:aws:securityhub:us-east-1::product/aws/securityhub",
+      "GeneratorId": "security-control/Lambda.1",
+      "AwsAccountId": "000000000001",
+      "Types": ["Software and Configuration Checks/Industry and Regulatory Standards"],
+      "Title": "Lambda functions should prohibit public access",
+      "Description": "Check the Lambda function policy for public access.",
+      "Severity": {"Label": "HIGH"},
+      "Compliance": {
+        "Status": "FAILED",
+        "SecurityControlId": "Lambda.1",
+        "AssociatedStandards": [
+          {"StandardsId": "standards/aws-foundational-security-best-practices/v/1.0.0"},
+          {"StandardsId": "standards/nist-800-53/v/5.0.0"}
+        ]
+      },
+      "UpdatedAt": "2025-05-30T03:30:32.781Z",
+      "Resources": [
+        {
+          "Type": "AwsLambdaFunction",
+          "Id": "arn:aws:lambda:us-east-1:000000000001:function:example-function"
+        }
+      ]
+    }
+  ]
+}
