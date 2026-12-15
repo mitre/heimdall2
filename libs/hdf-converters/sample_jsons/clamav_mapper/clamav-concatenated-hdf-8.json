@@ -1,0 +1,74 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "",
+            "",
+            "----------- SCAN SUMMARY -----------"
+          ],
+          "summary": {
+            "Known viruses": "3628258",
+            "Engine version": "1.5.4",
+            "Scanned directories": "0",
+            "Scanned files": "0",
+            "Infected files": "0",
+            "Data scanned": "0 B",
+            "Data read": "0 B (ratio 0.00:1)",
+            "Time": "5.321 sec (0 m 5 s)",
+            "Start Date": "2026:11:11 06:23:42",
+            "End Date": "2026:11:11 06:23:47"
+          }
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "empty.txt: Empty file",
+          "id": "empty.txt",
+          "impact": 0,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:42",
+              "status": "skipped",
+              "skip_message": "Empty file"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "SKIPPED - file was not scanned"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 8 (2026:11:11 06:23:42)",
+      "sha256": "511dd6bd9a2e84d294eedae64229bc22fb41edfe1c606dbde67d21a2607b147a",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:11:11 06:23:42)",
+      "version": "1.5.4"
+    }
+  ],
+  "statistics": {
+    "duration": 5.321
+  },
+  "version": "2.15.0"
+}

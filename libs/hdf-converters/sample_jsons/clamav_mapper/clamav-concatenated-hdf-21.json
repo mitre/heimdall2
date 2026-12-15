@@ -1,0 +1,109 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "-------------------------------------------------------------------------------",
+            "",
+            "",
+            ""
+          ],
+          "summary": {}
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "stdin: Empty file",
+          "id": "stdin",
+          "impact": 0,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "Empty file"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "SKIPPED - file was not scanned"
+        },
+        {
+          "code": "metadata-only.txt FileHash: 1ea7d38cb0f33912a28fa650e5e76116fb7acf6dcfd63f23f8e56f0904e246eb (sha2-256)\nmetadata-only.txt FileType: CL_TYPE_TEXT_ASCII",
+          "id": "metadata-only.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "FileHash: 1ea7d38cb0f33912a28fa650e5e76116fb7acf6dcfd63f23f8e56f0904e246eb (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "WARNING: interval_str would go past end of buffer\nWARNING: attempt_str would go past end of buffer\naction_setup: Failed to get realpath of /tmp/nonexistent-quarantine\naction_setup: Failed to create quarantine lock file in /tmp/quarantine-readonly: Permission denied",
+          "id": "ClamAV scanner (diagnostics)",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "error",
+              "message": "WARNING: interval_str would go past end of buffer\nWARNING: attempt_str would go past end of buffer\naction_setup: Failed to get realpath of /tmp/nonexistent-quarantine\naction_setup: Failed to create quarantine lock file in /tmp/quarantine-readonly: Permission denied"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 21",
+      "sha256": "465d9073f1ef8c264ea3c2906b2959eec26a1a3d678d2543e4deefe53cd7f9ff",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan"
+    }
+  ],
+  "statistics": {},
+  "version": "2.15.0"
+}

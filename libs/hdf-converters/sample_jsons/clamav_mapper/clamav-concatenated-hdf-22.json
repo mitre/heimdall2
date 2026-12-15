@@ -1,0 +1,91 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "--------------------------------------",
+            "isremote: socket() returning: Too many open files.",
+            "ERROR: Could not lookup scanner.local: Name or service not known",
+            "ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory",
+            "Could not connect, will try again in 1 second",
+            "ERROR: Can't send to clamd: Broken pipe",
+            "PING failed...",
+            "Could not connect, will try again in 2 seconds",
+            "Failed to determine real filename of /tmp/input.",
+            "ERROR: Could not connect to clamd on LocalSocket /private/tmp/clamav-regression-oxl3skwf/missing.sock: No such file or directory"
+          ],
+          "summary": {}
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "Failed to determine real filename of /tmp/input/clean.txt.\n/tmp/input/clean.txt: OK",
+          "id": "/tmp/input/clean.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "passed",
+              "message": "Failed to determine real filename of /tmp/input/clean.txt.\nOK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
+        },
+        {
+          "code": "/private/tmp/clamav-regression-oxl3skwf/README: OK",
+          "id": "/private/tmp/clamav-regression-oxl3skwf/README",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "passed",
+              "message": "OK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 22",
+      "sha256": "3b4d840f3915d8b44369a7a2d4ca54f3e0d0d87191ad7b284e82da7a47f2a576",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan"
+    }
+  ],
+  "statistics": {},
+  "version": "2.15.0"
+}

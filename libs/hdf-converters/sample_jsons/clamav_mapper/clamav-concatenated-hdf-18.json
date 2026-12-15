@@ -1,0 +1,211 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "",
+            "Loading:     0s, ETA:   0s [=======>                 ]        1/3 sigs    ",
+            "Loading:     0s, ETA:   0s [========================>]        1/1 sigs    ",
+            "Compiling:   0s, ETA:   0s [>                        ]        1/40 tasks ",
+            "Compiling:   0s, ETA:   0s [========================>]       40/40 tasks ",
+            " *** Memory Scan: using ToolHelp ***",
+            "",
+            " *** Scanning Programs in Computer Memory ***",
+            "",
+            "win32_openat: Failed to open file 'policy.txt'.",
+            "Error: 0xc0000035",
+            "ioStatusBlock: 0x0",
+            "win32_openat: Opened file \"policy.txt.001\"",
+            "",
+            "Unloading program C:\\scan folder\\pua.txt from memory",
+            " *** Computer Memory Scan Completed ***",
+            "",
+            "----------- SCAN SUMMARY -----------",
+            ""
+          ],
+          "summary": {
+            "Known viruses": "1",
+            "Engine version": "1.5.5",
+            "Scanned directories": "0",
+            "Scanned files": "2",
+            "Infected files": "1",
+            "Not copied": "1",
+            "Data scanned": "190 B",
+            "Data read": "95 B (ratio 2.00:1)",
+            "Time": "0.089 sec (0 m 0 s)",
+            "Start Date": "2026:12:01 21:49:24",
+            "End Date": "2026:12:01 21:49:24"
+          }
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "WARNING: Warning scanning files on non-ansi network paths is not supported\nWARNING: File: \\\\server\\share\\a.dll",
+          "id": "\\\\server\\share\\a.dll",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-01T21:49:24",
+              "status": "skipped",
+              "skip_message": "WARNING: Warning scanning files on non-ansi network paths is not supported\nWARNING: File: \\\\server\\share\\a.dll"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "WARNING: Can't open file C:\\scan folder\\sample.dll, Permission denied",
+          "id": "C:\\scan folder\\sample.dll",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-01T21:49:24",
+              "status": "skipped",
+              "skip_message": "WARNING: Can't open file C:\\scan folder\\sample.dll, Permission denied"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "WARNING: Can't open file C:\\scan folder\\clean.txt for safe quarantine action: Can't open file or directory\nC:\\scan folder\\clean.txt: OK    ",
+          "id": "C:\\scan folder\\clean.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-01T21:49:24",
+              "status": "passed",
+              "message": "WARNING: Can't open file C:\\scan folder\\clean.txt for safe quarantine action: Can't open file or directory\nOK    "
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
+        },
+        {
+          "code": "C:\\scan folder\\policy.txt: Heuristics.Structured.CreditCardNumber FOUND\nC:\\scan folder\\policy.txt: copied to 'C:\\quarantine\\policy.txt.001'",
+          "id": "C:\\scan folder\\policy.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-01T21:49:24",
+              "status": "skipped",
+              "skip_message": "Heuristics.Structured.CreditCardNumber FOUND\ncopied to 'C:\\quarantine\\policy.txt.001'"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "WARNING: Can't resolve module path C:\\scan folder\\pua.txt for safe quarantine action: Can't open file or directory\nC:\\scan folder\\pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nERROR: Can't apply quarantine action for scan target 'C:\\scan folder\\pua.txt': safe source 'C:\\scan folder\\sample.dll' is unavailable: Can't open file or directory",
+          "id": "C:\\scan folder\\pua.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-01T21:49:24",
+              "status": "failed",
+              "message": "WARNING: Can't resolve module path C:\\scan folder\\pua.txt for safe quarantine action: Can't open file or directory\nPUA.Test.HarmlessText.UNOFFICIAL FOUND\nERROR: Can't apply quarantine action for scan target 'C:\\scan folder\\pua.txt': safe source 'C:\\scan folder\\sample.dll' is unavailable: Can't open file or directory"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
+          "code": "WARNING: Unable to unload process from memory\nThe module may trying to trick us, killing the process, please rescan\n---Please login as an Administrator to scan System processes loaded in computer memory---\nwin32_openat: Failed to open file 'pua.txt'.\nError: 0xc0000022\nioStatusBlock: 0x0\nERROR: Can't apply quarantine action for scan target 'C:\\scan folder\\pua.txt': safe source 'C:\\scan folder\\sample.dll' is unavailable: Can't open file or directory\nWARNING: File: \\\\server\\share\\a.dll",
+          "id": "ClamAV scanner (diagnostics)",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-01T21:49:24",
+              "status": "error",
+              "message": "WARNING: Unable to unload process from memory\nThe module may trying to trick us, killing the process, please rescan\n---Please login as an Administrator to scan System processes loaded in computer memory---\nwin32_openat: Failed to open file 'pua.txt'.\nError: 0xc0000022\nioStatusBlock: 0x0\nERROR: Can't apply quarantine action for scan target 'C:\\scan folder\\pua.txt': safe source 'C:\\scan folder\\sample.dll' is unavailable: Can't open file or directory\nWARNING: File: \\\\server\\share\\a.dll"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 18 (2026:12:01 21:49:24)",
+      "sha256": "216d07d6e44e83434fc4b90cf04866d2590473b98c07e6384934369057a41865",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:12:01 21:49:24)",
+      "version": "1.5.5"
+    }
+  ],
+  "statistics": {
+    "duration": 0.089
+  },
+  "version": "2.15.0"
+}

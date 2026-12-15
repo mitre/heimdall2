@@ -1,8 +1,11 @@
 import * as _ from 'lodash';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, clamAvMetadataLabel } from './clamav';
+import { ASCII_BELL } from './global';
 
 export enum INPUT_TYPES {
   ASFF = 'asff',
   BURP = 'burp',
+  CLAMAV = 'clamav',
   CHECKLIST = 'checklist',
   CHECKOV = 'checkov',
   CONVEYOR = 'conveyor',
@@ -96,6 +99,7 @@ const fileTypeFingerprints: Record<INPUT_TYPES, string[]> = {
   [INPUT_TYPES.ZAP]: ['@generated', '@version', 'site'],
 
   [INPUT_TYPES.BURP]: [],
+  [INPUT_TYPES.CLAMAV]: [],
   [INPUT_TYPES.CHECKLIST]: [],
   [INPUT_TYPES.DB_PROTECT]: [],
   [INPUT_TYPES.NESSUS]: [],
@@ -106,6 +110,72 @@ const fileTypeFingerprints: Record<INPUT_TYPES, string[]> = {
   [INPUT_TYPES.XCCDF]: [],
   [INPUT_TYPES.NOT_FOUND]: []
 };
+
+const clamdLogPrefix = /^(?:\w{3} \w{3} [\d ]\d \d{2}:\d{2}:\d{2} \d{4} -> |\w{3} [\d ]\d \d{2}:\d{2}:\d{2} \S+ clamd(?:\[\d+\]:|:) )/v;
+const clamdDescriptor = /^fd\[\d+\]$/v;
+
+function isClamAvReport(lines: string[]): boolean {
+  const header = '----------- SCAN SUMMARY -----------';
+  if (lines.some(line => line.includes(header) && line.replaceAll(ASCII_BELL, '').trim() === header)) {
+    return true;
+  }
+  const administrative = new Set([
+    'ERROR: Clamd did not reload the database',
+    'ERROR: Error occurred while receiving version information.',
+    'PING timeout exceeded; No response from clamd',
+    'PONG',
+    'WARNING: VERSION command disabled in clamd, printing the local version.',
+  ]);
+  const hashes = new Set<string>();
+  const types = new Set<string>();
+  let hasScan = false;
+  let hasLogSeparator = false;
+  for (const [index, line] of lines.entries()) {
+    let start = 0;
+    while (line.startsWith(ASCII_BELL, start)) {
+      start++;
+    }
+    const text = line.slice(start).trimEnd();
+    const servicePrefix = clamdLogPrefix.exec(text)?.[0];
+    const entry = servicePrefix ? text.slice(servicePrefix.length) : text;
+    if (administrative.has(text) || (text.startsWith('Could not connect, will PING again in ') && (text.endsWith(' second') || text.endsWith(' seconds')))
+      || (entry.startsWith('clamd daemon ') && entry.includes(' (OS: ') && entry.endsWith(')'))) {
+      return false;
+    }
+    if (hasScan || servicePrefix) {
+      continue;
+    }
+    if (CLAMAV_LOG_SEPARATORS.includes(text.trimStart())) {
+      hasLogSeparator = true;
+      continue;
+    }
+    const separator = text.lastIndexOf(': ');
+    const file = text.slice(0, separator);
+    const verdict = text.slice(separator + 2);
+    const isTransport = file === 'stream' || file.toLowerCase() === 'stdin' || clamdDescriptor.test(file);
+    const isFile = isTransport || file.includes('/') || file.includes('\\') || file.includes('.')
+      || lines[index - 1] === `Scanning ${file}` || lines[index - 1] === `Scanning ${file}\r`;
+    const isVerdict = verdict === 'OK' || (verdict.endsWith(' FOUND') && verdict.length > 6);
+    const isError = verdict.endsWith(' ERROR') && verdict.length > 6;
+    hasScan = text.startsWith('LibClamAV ') || text.startsWith('ERROR: Could not connect to clamd ') || text.startsWith('action_setup: Failed ')
+      || text === 'INSTREAM size limit exceeded. ERROR' || text === 'STDIN: noreply from clamd'
+      || (text.startsWith('ERROR: Failed to open log file ') && lines[index + 1]?.trimEnd() === 'ERROR: Problem with internal logger.')
+      || (text.startsWith('ERROR: ') && text.endsWith(CLAMAV_STREAM_REFUSAL))
+      || (hasLogSeparator && (text === "ERROR: Can't open file or directory" || text.startsWith("ERROR: Can't access file ")
+        || (separator > 0 && (CLAMAV_FILE_FAILURES.has(isError ? verdict.slice(0, -6) : verdict) || (isFile && isError)))))
+      || (separator > 0 && (verdict === 'Empty file' || (isFile && isVerdict)
+        || (isTransport && isError)));
+    const label = clamAvMetadataLabel(file, verdict);
+    if (!label || file.length <= label.length + 1) {
+      continue;
+    }
+    const target = file.slice(0, -label.length - 1);
+    const [seen, other] = label === 'FileHash' ? [hashes, types] : [types, hashes];
+    seen.add(target);
+    hasScan ||= other.has(target);
+  }
+  return hasScan;
+}
 
 export function fingerprint(guessOptions: {
   data: string;
@@ -131,10 +201,12 @@ export function fingerprint(guessOptions: {
       return result;
     }
   } catch {
-    const splitLines = guessOptions.data.trim().split('\n');
+    const splitLines = guessOptions.data.trimStart().split('\n', 1);
     // If we don't have valid json, look for known strings inside the file text
     if (guessOptions.filename.toLowerCase().endsWith('.nessus')) {
       return INPUT_TYPES.NESSUS;
+    } else if (isClamAvReport(guessOptions.data.split('\n'))) {
+      return INPUT_TYPES.CLAMAV;
     } else if (
       guessOptions.data.match(/xmlns.*http.*\/xccdf/) || // Keys matching (hopefully) all xccdf formats
       guessOptions.filename.toLowerCase().indexOf('xccdf') !== -1

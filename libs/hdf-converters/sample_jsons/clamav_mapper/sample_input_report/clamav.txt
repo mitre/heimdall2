@@ -1,0 +1,346 @@
+WARNING: Failed to set locale
+ *** Memory Scanning is not supported on this OS ***
+Scanning folder-a/LICENSE.txt
+folder-a/LICENSE.txt: OK
+folder-a/LICENSE.txt FileHash: a411104a0e54474fa783689fe6123c6841f6d46df2cf2b070eb3138b3d679f3e (sha2-256)
+folder-a/LICENSE.txt FileType: CL_TYPE_TEXT_ASCII
+Scanning name with spaces: and colon.txt
+name with spaces: and colon.txt: OK
+name with spaces: and colon.txt FileHash: d072c71bfeca1ea60c5b93486df03438091386f4c6b1b1acb3e0082d9dadf784 (sha2-256)
+name with spaces: and colon.txt FileType: CL_TYPE_TEXT_ASCII
+folder-b/LICENSE.txt: Empty file
+excluded.txt: Excluded
+unreadable.txt: Access denied
+link.txt: Symbolic link
+Scanning large.bin
+large.bin: Heuristics.Limits.Exceeded.MaxFileSize FOUND
+large.bin: Virus(es) detected ERROR
+WARNING: pipe: Not supported file type
+missing.txt: No such file or directory
+WARNING: missing.txt: Can't access file
+/proc/version: Excluded (/proc)
+
+detections.txt: Test.LDB.UNOFFICIAL FOUND
+detections.txt: Test.NDB.UNOFFICIAL FOUND
+detections.txt: copied to '/quarantine/detections.txt'
+mixed.bin: Virus(es) detected ERROR
+mixed.bin: Heuristics.Limits.Exceeded.MaxFileSize FOUND
+mixed.bin: Test.NDB.UNOFFICIAL FOUND
+
+pua-test.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+file name: part.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+file name: part.txt FileHash: 64dddb19a868290ad34b69ce369cfb1e3ab44c7bbe5148591c601b35846ae212 (sha2-256)
+file name: part.txt FileType: CL_TYPE_TEXT_ASCII
+
+archive.tar: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+archive.tar!(1)POSIX_TAR:pua-test.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+stdin: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+empty-only.zip: OK
+
+Scanning clean.zip
+Scanning clean.zip!ZIP:empty.txt
+Scanning clean.zip!ZIP:empty.txt
+Scanning clean.zip!ZIP:clean.txt
+Scanning clean.zip!ZIP:clean.txt
+clean.zip: OK
+
+Scanning mixed.zip
+Scanning mixed.zip!ZIP:empty.txt
+Scanning mixed.zip!ZIP:empty.txt
+Scanning mixed.zip!ZIP:clean.txt
+Scanning mixed.zip!ZIP:clean.txt
+Scanning mixed.zip!ZIP:pua-one.txt
+Scanning mixed.zip!ZIP:pua-one.txt
+mixed.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+mixed.zip!(1)ZIP:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+Scanning mixed.tar
+Scanning mixed.tar!POSIX_TAR:empty.txt
+Scanning mixed.tar!POSIX_TAR:clean.txt
+Scanning mixed.tar!POSIX_TAR:pua-one.txt
+mixed.tar: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+mixed.tar!(1)POSIX_TAR:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+Scanning multiple.zip
+Scanning multiple.zip!ZIP:empty.txt
+Scanning multiple.zip!ZIP:empty.txt
+Scanning multiple.zip!ZIP:clean.txt
+Scanning multiple.zip!ZIP:clean.txt
+Scanning multiple.zip!ZIP:pua-one.txt
+Scanning multiple.zip!ZIP:pua-one.txt
+Scanning multiple.zip!ZIP:pua-two.txt
+Scanning multiple.zip!ZIP:pua-two.txt
+multiple.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+multiple.zip: PUA.Test.HarmlessText2.UNOFFICIAL FOUND
+multiple.zip!(1)ZIP:pua-two.txt: PUA.Test.HarmlessText2.UNOFFICIAL FOUND
+
+Scanning multiple.tar
+Scanning multiple.tar!POSIX_TAR:empty.txt
+Scanning multiple.tar!POSIX_TAR:clean.txt
+Scanning multiple.tar!POSIX_TAR:pua-one.txt
+Scanning multiple.tar!POSIX_TAR:pua-two.txt
+multiple.tar: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+multiple.tar: PUA.Test.HarmlessText2.UNOFFICIAL FOUND
+multiple.tar!(1)POSIX_TAR:pua-two.txt: PUA.Test.HarmlessText2.UNOFFICIAL FOUND
+
+move name: part.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+move name: part.txt (real path: '/input/move name: part.txt'): moved to '/input/quarantine/move name: part.txt'
+
+remove.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+remove.txt (real path: '/input/remove.txt'): Removed.
+
+symlink.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+symlink.txt (real path: '/input/symlink-target.txt'): copied to '/input/quarantine/symlink-target.txt'
+
+encrypted.zip: Heuristics.Encrypted.Zip FOUND
+
+encrypted-then-pua.zip: Heuristics.Encrypted.Zip FOUND
+encrypted-then-pua.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+encrypted-with-detection.zip: Test.HarmlessText.UNOFFICIAL FOUND
+encrypted-with-detection.zip: Heuristics.Encrypted.Zip FOUND
+
+broken.exe: Heuristics.Broken.Executable FOUND
+broken.png: Heuristics.Broken.Media.PNG.EOFReadingChunk FOUND
+macros.xls: Heuristics.OLE2.ContainsMacros.XLM FOUND
+structured.txt: Heuristics.Structured.CreditCardNumber FOUND
+structured.txt: Heuristics.Structured.SSN FOUND
+
+heuristics-with-detection.tar: Test.HarmlessText.UNOFFICIAL FOUND
+heuristics-with-detection.tar: Test.HarmlessText.UNOFFICIAL FOUND
+heuristics-with-detection.tar: Heuristics.Broken.Media.PNG.EOFReadingChunk FOUND
+
+pwdb-clean.zip: OK
+pwdb-pua.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+pwdb-clean-alert.zip: Heuristics.Encrypted.Zip FOUND
+pwdb-pua-alert.zip: Heuristics.Encrypted.Zip FOUND
+pwdb-pua-alert.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+pwdb-wrong-password.zip: Heuristics.Encrypted.Zip FOUND
+LibClamAV debug: cli_unzip: decrypt failed - will attempt to unzip as if it were not encrypted
+
+LibClamAV debug: Loaded 1 (0 skipped) password entries
+LibClamAV debug: database/passwords.pwdb loaded
+LibClamAV debug: cli_unzip: decrypt - password [HarmlessZIP] matches
+LibClamAV debug: cli_unzip: decrypt - decrypted 59 bytes to /tmp/zip-decrypt.1919d5112f
+allmatch-no-precedence-no/detection.zip: Test.HarmlessText.UNOFFICIAL FOUND
+LibClamAV debug: cli_unzip: decrypt - password [HarmlessZIP] matches
+LibClamAV debug: cli_unzip: decrypt - decrypted 60 bytes to /tmp/zip-decrypt.5f18236abe
+allmatch-no-precedence-no/pua.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+LibClamAV debug: Loaded 1 (0 skipped) password entries
+LibClamAV debug: database/passwords.pwdb loaded
+allmatch-no-precedence-yes/detection.zip: Heuristics.Encrypted.Zip FOUND
+allmatch-no-precedence-yes/detection.zip: Heuristics.Encrypted.Zip FOUND
+allmatch-no-precedence-yes/pua.zip: Heuristics.Encrypted.Zip FOUND
+allmatch-no-precedence-yes/pua.zip: Heuristics.Encrypted.Zip FOUND
+
+LibClamAV debug: Loaded 1 (0 skipped) password entries
+LibClamAV debug: database/passwords.pwdb loaded
+LibClamAV debug: cli_unzip: decrypt - password [HarmlessZIP] matches
+LibClamAV debug: cli_unzip: decrypt - decrypted 59 bytes to /tmp/zip-decrypt.2f0c88302e
+allmatch-yes-precedence-no/detection.zip: Test.HarmlessText.UNOFFICIAL FOUND
+allmatch-yes-precedence-no/detection.zip: Heuristics.Encrypted.Zip FOUND
+LibClamAV debug: cli_unzip: decrypt - password [HarmlessZIP] matches
+LibClamAV debug: cli_unzip: decrypt - decrypted 60 bytes to /tmp/zip-decrypt.b4943f388b
+allmatch-yes-precedence-no/pua.zip: Heuristics.Encrypted.Zip FOUND
+allmatch-yes-precedence-no/pua.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+LibClamAV debug: Loaded 1 (0 skipped) password entries
+LibClamAV debug: database/passwords.pwdb loaded
+allmatch-yes-precedence-yes/detection.zip: Heuristics.Encrypted.Zip FOUND
+LibClamAV debug: cli_unzip: decrypt - password [HarmlessZIP] matches
+LibClamAV debug: cli_unzip: decrypt - decrypted 59 bytes to /tmp/zip-decrypt.1eefa8ea7e
+allmatch-yes-precedence-yes/detection.zip: Test.HarmlessText.UNOFFICIAL FOUND
+allmatch-yes-precedence-yes/pua.zip: Heuristics.Encrypted.Zip FOUND
+LibClamAV debug: cli_unzip: decrypt - password [HarmlessZIP] matches
+LibClamAV debug: cli_unzip: decrypt - decrypted 60 bytes to /tmp/zip-decrypt.82845e4eb7
+allmatch-yes-precedence-yes/pua.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+Scanning archive name: part.zip
+Scanning archive name: part.zip!ZIP:empty.txt
+Scanning archive name: part.zip!ZIP:empty.txt
+Scanning archive name: part.zip!ZIP:clean.txt
+Scanning archive name: part.zip!ZIP:clean.txt
+Scanning archive name: part.zip!ZIP:pua-one.txt
+Scanning archive name: part.zip!ZIP:pua-one.txt
+archive name: part.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+archive name: part.zip!(1)ZIP:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+Scanning long-archive-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip
+Scanning ...!ZIP:pua.txt
+Scanning ...!ZIP:pua.txt
+long-archive-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+...!(1)ZIP:pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+pua.txt FileHash: 208452797f0c4dfc6486c5d6e3d1a0382dafed84e96f3cab33d741f775bff1c7 (sha2-256)
+clean.txt: OK
+clean.txt FileHash: d69e3e80146c95ca5db708e94e0e51991f77301135ef4437ea36c7bfba04888d (sha2-256)
+
+Scanning notes.txt: OK
+
+LibClamAV info: performance: full scan: 17.168ms, prescan cb: 0.000ms, postscan cb: 0.000ms, cache: 11.690ms, filetype: 2.235ms, container: 0.054ms, script: 0.604ms, pe: 0.000ms, raw: 0.624ms, raw container: 0.000ms, map: 0.000ms, bytecode: 0.000ms, kernel: 0.000ms, user: 10.000ms, 
+clean.txt: OK
+
+LibClamAV debug: {
+LibClamAV debug:   "Magic":"CLAMJSONv0",
+LibClamAV debug:   "FileName":"clean.txt",
+LibClamAV debug:   "FilePath":"clean.txt",
+LibClamAV debug:   "FileSize":65,
+LibClamAV debug:   "ObjectID":0,
+LibClamAV debug:   "FileType":"CL_TYPE_TEXT_ASCII",
+LibClamAV debug:   "sha2-256":"d69e3e80146c95ca5db708e94e0e51991f77301135ef4437ea36c7bfba04888d",
+LibClamAV debug:   "RootFileType":"CL_TYPE_TEXT_ASCII"
+LibClamAV debug: }
+clean.txt: OK
+
+/tmp/unreadable.txt: Failed to open file. ERROR
+
+Scanning outer-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip
+Scanning outer-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip!ZIP:inner-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip
+Scanning outer-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip!ZIP:inner-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip
+Scanning outer-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip!...!ZIP:pua.txt
+Scanning outer-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip!...!ZIP:pua.txt
+outer-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+outer-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip!...!(2)ZIP:pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+invoice: OK
+invoice FileHash: empty.txt: Empty file
+invoice FileHash: clean.txt: OK
+invoice FileHash: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+invoice FileType: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+LibClamAV info: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+LibClamAV debug: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+LibClamAV notes.txt: OK
+WARNING: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+ERROR: notes.txt: OK
+ERROR: notes.txt FileHash: 6b85e66e6f43a40d602dad96e8a1d7961be50ef931a4d286cc9d3a0a53fd1fb8 (sha2-256)
+ERROR: notes.txt FileType: CL_TYPE_TEXT_ASCII
+WARNING: notes.txt: OK
+WARNING: notes.txt FileHash: 6b85e66e6f43a40d602dad96e8a1d7961be50ef931a4d286cc9d3a0a53fd1fb8 (sha2-256)
+WARNING: notes.txt FileType: CL_TYPE_TEXT_ASCII
+LibClamAV info: notes.txt: OK
+LibClamAV info: notes.txt FileHash: 6b85e66e6f43a40d602dad96e8a1d7961be50ef931a4d286cc9d3a0a53fd1fb8 (sha2-256)
+LibClamAV info: notes.txt FileType: CL_TYPE_TEXT_ASCII
+LibClamAV debug: notes.txt: OK
+LibClamAV debug: notes.txt FileHash: 6b85e66e6f43a40d602dad96e8a1d7961be50ef931a4d286cc9d3a0a53fd1fb8 (sha2-256)
+LibClamAV debug: notes.txt FileType: CL_TYPE_TEXT_ASCII
+invoice: copied to 'notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+invoice (real path: 'notes'): notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+notes.txt: OK
+ notes.txt: Empty file
+
+beep.txt: OK
+beep.txt: Empty file
+
+LibClamAV info: empty.txt: Empty file
+
+archive.zip: OK
+archive.zip!(1)empty.txt: Empty file
+
+Scanning archive.zip
+archive.zip: OK
+Scanning archive.zip!(1)notes.txt
+archive.zip!(1)notes.txt: OK
+
+Scanning same-signature.zip
+Scanning same-signature.zip!ZIP:notes.txt
+Scanning same-signature.zip!ZIP:notes.txt
+same-signature.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+same-signature.zip!(1)ZIP:notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+Scanning same-signature.zip!(1)ZIP:notes.txt
+same-signature.zip!(1)ZIP:notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+same-signature.zip!(1)ZIP:notes.txt!(0): PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+verdict-only.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+verdict-only.zip!(1)ZIP:notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+invoice FileHash: missing.txt: No such file or directory
+WARNING: invoice FileHash: missing.txt: Can't access file
+
+ERROR: cli_notes.txt: OK
+LibClamAV Error: notes.txt: OK
+
+WARNING: Only scanning files from --file-list (files passed at cmdline are ignored)
+ClamAV scanner: OK
+ClamAV scanner (diagnostics): OK
+
+[?7lLoading:     0s, ETA:   0s [=======>                 ]        1/3 sigs    [?7h[?7lLoading:     0s, ETA:   0s [========================>]        1/1 sigs    
+[?7h[?7lCompiling:   0s, ETA:   0s [>                        ]        1/40 tasks [?7h[?7lCompiling:   0s, ETA:   0s [========================>]       40/40 tasks 
+[?7h
+clean.txt: OK
+
+LibClamAV debug: screnc_decode: OK
+page.html: OK
+LibClamAV Warning: cli_sigperf_print: statistics requested but no bytecodes were loaded!
+LibClamAV Warning: cli_pcre_perf_print: statistics requested but no PCREs were loaded!
+LibClamAV info: PCRE Expression    #runs #matches  usecs total usecs avg
+LibClamAV info: HarmlessText           1        0            5      5.00
+unrar_retcode: Success!
+
+WARNING: Can't open file /scan/skipped: notes.txt for safe quarantine action.
+WARNING: Directory recursion limit reached
+WARNING: System limit for file size is lower than engine->maxfilesize
+/scan/a: b: No files scanned
+/scan/unreadable: Can't open directory.
+/scan/a: b.txt: Failed to open file
+WARNING: Can't open file /scan/unreadable: notes.txt: Permission denied
+ERROR: Failed to read from /scan/a: b.txt.
+/scan/no reply: notes.txt: stat() failed with No such file or directory, clamd may not be responding
+stdin: Can't read file ERROR
+
+stream: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+fd[10]: OK
+
+Scanning report: Example FOUND
+report: Example FOUND: OK
+report: Example FOUND FileHash: 1ea7d38cb0f33912a28fa650e5e76116fb7acf6dcfd63f23f8e56f0904e246eb (sha2-256)
+report: Example FOUND FileType: CL_TYPE_TEXT_ASCII
+Scanning note FileHash: sample
+note FileHash: sample: OK
+note FileHash: sample FileHash: 1ea7d38cb0f33912a28fa650e5e76116fb7acf6dcfd63f23f8e56f0904e246eb (sha2-256)
+note FileHash: sample FileType: CL_TYPE_TEXT_ASCII
+
+Scanning review: options.txt
+review: options.txt: OK
+Scanning review: options.txt
+review: options.txt: Invalid argument passed to function ERROR
+
+Scanning oversize: file.txt
+oversize: file.txt: Heuristics.Limits.Exceeded.MaxFileSize FOUND
+oversize: file.txt: Virus(es) detected ERROR
+
+Scanning /tmp/clamav-407dd3c280af40f4ddfa6d5ad94beb27.tmp
+stdin: OK
+/tmp/clamav-407dd3c280af40f4ddfa6d5ad94beb27.tmp FileHash: 5d4aecee7bf8d57d96a77827a9c0172ed55d87b57776f7c2faefb35393d2163f (sha2-256)
+/tmp/clamav-407dd3c280af40f4ddfa6d5ad94beb27.tmp FileType: CL_TYPE_TEXT_ASCII
+Scanning normal.txt
+normal.txt: OK
+normal.txt FileHash: 1ea7d38cb0f33912a28fa650e5e76116fb7acf6dcfd63f23f8e56f0904e246eb (sha2-256)
+normal.txt FileType: CL_TYPE_TEXT_ASCII
+
+Scanning README
+README: OK
+
+ERROR: policy.txt: Heuristics.Structured.CreditCardNumber FOUND
+ERROR: policy.txt (real path: '/private/tmp/clamav-regression-oxl3skwf/ERROR: policy.txt'): copied to '/private/tmp/clamav-regression-oxl3skwf/quarantine/ERROR: policy.txt'
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628258
+Engine version: 1.5.4
+Scanned directories: 0
+Scanned files: 4
+Infected files: 2
+Total errors: 2
+Not moved: 1
+Data scanned: 4.24 KiB
+Data read: 132.30 KiB (ratio 0.03:1)
+Time: 5.683 sec (0 m 5 s)
+ERROR: Failed to get local time for Start Date.
+Start Date: 2026:11:11 06:23:36
+ERROR: Failed to get local time for End Date.
+End Date:   2026:11:11 06:23:42

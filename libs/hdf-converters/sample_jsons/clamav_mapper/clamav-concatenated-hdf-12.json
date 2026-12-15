@@ -1,0 +1,122 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "",
+            "",
+            "----------- SCAN SUMMARY -----------"
+          ],
+          "summary": {
+            "Known viruses": "1",
+            "Engine version": "1.5.5",
+            "Scanned directories": "0",
+            "Scanned files": "1",
+            "Infected files": "0",
+            "Data scanned": "184 B",
+            "Data read": "92 B (ratio 2.00:1)",
+            "Time": "0.091 sec (0 m 0 s)",
+            "Start Date": "2026:12:01 21:57:29",
+            "End Date": "2026:12:01 21:57:29"
+          }
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "LibClamAV Warning: load_oneyara: yara rule contains no supported strings, skipping YARA.HarmlessNoStrings",
+          "id": "ClamAV scanner (diagnostics)",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-01T21:57:29",
+              "status": "skipped",
+              "skip_message": "LibClamAV Warning: load_oneyara: yara rule contains no supported strings, skipping YARA.HarmlessNoStrings"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "stream: OK",
+          "id": "stream",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-01T21:57:29",
+              "status": "passed",
+              "message": "OK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
+        },
+        {
+          "code": "/tmp/ordinary.txt: OK",
+          "id": "/tmp/ordinary.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-01T21:57:29",
+              "status": "passed",
+              "message": "OK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 12 (2026:12:01 21:57:29)",
+      "sha256": "f876e5cd0bc88ba6664db7ead024c4d4865c373efb951c3fdb4c46eb119017dd",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:12:01 21:57:29)",
+      "version": "1.5.5"
+    }
+  ],
+  "statistics": {
+    "duration": 0.091
+  },
+  "version": "2.15.0"
+}

@@ -7,17 +7,21 @@ import {version as hdfConvertersVersion} from '../package.json';
 export function omitVersions(
   input: Omit<Partial<ExecJSON.Execution>, 'profiles'> & {
     profiles?: Partial<ExecJSONProfile>[];
-  }
+  },
+  {keepProfileVersion = false} = {}
 ): Omit<Partial<ExecJSON.Execution>, 'profiles'> & {
   profiles?: Partial<ExecJSONProfile>[];
 } {
   const output = _.omit(input, ['version', 'platform.release']);
 
-  output.profiles = _.map(output.profiles, (profile) => {
-    return _.omit(profile, ['sha256', 'version']);
-  });
+  const profileFields = keepProfileVersion ? ['sha256'] : ['sha256', 'version'];
+  output.profiles = _.map(output.profiles, (profile) => _.omit(profile, profileFields));
 
   return output;
+}
+
+export function omitConverterVersions(execution: ExecJSON.Execution) {
+  return omitVersions(execution, {keepProfileVersion: true});
 }
 
 export function omitHDFTitle(

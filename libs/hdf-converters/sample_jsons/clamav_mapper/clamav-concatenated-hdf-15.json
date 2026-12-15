@@ -1,0 +1,92 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "",
+            "",
+            "----------- SCAN SUMMARY -----------"
+          ],
+          "summary": {
+            "Infected files": "0",
+            "Total errors": "1",
+            "Time": "0.001 sec (0 m 0 s)",
+            "Start Date": "2026:12:01 21:58:28",
+            "End Date": "2026:12:01 21:58:28"
+          }
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "ERROR: Failed to read from STDIN.",
+          "id": "STDIN",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-01T21:58:28",
+              "status": "skipped",
+              "skip_message": "ERROR: Failed to read from STDIN."
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "ERROR: Can't access file /tmp/path-does-not-exist",
+          "id": "/tmp/path-does-not-exist",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-01T21:58:28",
+              "status": "skipped",
+              "skip_message": "ERROR: Can't access file /tmp/path-does-not-exist"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 15 (2026:12:01 21:58:28)",
+      "sha256": "ad49f643eb4a206b5647312b90e3d2c6e70286fa801b4267358637fe28c3a2b8",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:12:01 21:58:28)"
+    }
+  ],
+  "statistics": {
+    "duration": 0.001
+  },
+  "version": "2.15.0"
+}

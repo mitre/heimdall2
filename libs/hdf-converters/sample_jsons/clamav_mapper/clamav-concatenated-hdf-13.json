@@ -1,0 +1,68 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "",
+            "",
+            "----------- SCAN SUMMARY -----------"
+          ],
+          "summary": {
+            "Infected files": "0",
+            "Total errors": "1",
+            "Time": "0.017 sec (0 m 0 s)",
+            "Start Date": "2026:12:01 21:57:29",
+            "End Date": "2026:12:01 21:57:29"
+          }
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "ERROR: /tmp/template-scan/plain.txt: File size exceeds StreamMaxLength; refusing to send a truncated quarantine stream. ERROR\nFailed to parse reply: \"INSTREAM size limit exceeded. ERROR\"",
+          "id": "/tmp/template-scan/plain.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-01T21:57:29",
+              "status": "error",
+              "message": "ERROR: /tmp/template-scan/plain.txt: File size exceeds StreamMaxLength; refusing to send a truncated quarantine stream. ERROR\nFailed to parse reply: \"INSTREAM size limit exceeded. ERROR\""
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 13 (2026:12:01 21:57:29)",
+      "sha256": "e013afd9bf4065d935271c401c21236bc841f293718c9e0e162a85e052f81fa3",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:12:01 21:57:29)"
+    }
+  ],
+  "statistics": {
+    "duration": 0.017
+  },
+  "version": "2.15.0"
+}

@@ -1,0 +1,99 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "-------------------------------------------------------------------------------",
+            "",
+            "",
+            "----------- SCAN SUMMARY -----------"
+          ],
+          "summary": {
+            "Known viruses": "1",
+            "Engine version": "1.5.5",
+            "Scanned directories": "0",
+            "Scanned files": "2",
+            "Infected files": "0",
+            "Data scanned": "142 B",
+            "Data read": "71 B (ratio 2.00:1)",
+            "Time": "0.014 sec (0 m 0 s)",
+            "Start Date": "2026:12:15 03:25:03",
+            "End Date": "2026:12:15 03:25:03"
+          }
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "Scanning report: Example FOUND",
+          "id": "report: Example FOUND",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-15T03:25:03",
+              "status": "skipped",
+              "skip_message": "Scanning report: Example FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "Scanning another Example FOUND",
+          "id": "another Example FOUND",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-15T03:25:03",
+              "status": "skipped",
+              "skip_message": "Scanning another Example FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 26 (2026:12:15 03:25:03)",
+      "sha256": "1414eed3e150639504d2a4c6fee63d9dabaca76ebc086f9d6a7b292c138f2339",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:12:15 03:25:03)",
+      "version": "1.5.5"
+    }
+  ],
+  "statistics": {
+    "duration": 0.014
+  },
+  "version": "2.15.0"
+}

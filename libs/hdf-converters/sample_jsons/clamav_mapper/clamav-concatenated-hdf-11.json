@@ -1,0 +1,70 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "",
+            "ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory",
+            "Could not connect, will try again in 1 second",
+            "",
+            "----------- SCAN SUMMARY -----------"
+          ],
+          "summary": {
+            "Infected files": "0",
+            "Total errors": "1",
+            "Time": "0.001 sec (0 m 0 s)",
+            "Start Date": "2026:12:01 21:13:36",
+            "End Date": "2026:12:01 21:13:36"
+          }
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory\nWait timeout exceeded; Could not connect to clamd\nERROR: Could not connect to clamd on LocalSocket /tmp/heimdall-no-daemon.sock: No such file or directory",
+          "id": "ClamAV scanner (diagnostics)",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-01T21:13:36",
+              "status": "error",
+              "message": "ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory\nWait timeout exceeded; Could not connect to clamd\nERROR: Could not connect to clamd on LocalSocket /tmp/heimdall-no-daemon.sock: No such file or directory"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 11 (2026:12:01 21:13:36)",
+      "sha256": "6e0ec455d0f8a798dd285de54a95eb3eac97c88a38dd619e2a682b3ded031283",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:12:01 21:13:36)"
+    }
+  ],
+  "statistics": {
+    "duration": 0.001
+  },
+  "version": "2.15.0"
+}
