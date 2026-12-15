@@ -163,6 +163,8 @@ export class ClamAvResults {
 
   private static readonly summaryHeader = '----------- SCAN SUMMARY -----------';
 
+  private static readonly waitRetry = /^Could not connect, will try again in \d+ seconds?$/v;
+
   data: ClamAvReport[];
   withRaw: boolean;
 
@@ -369,6 +371,7 @@ export class ClamAvResults {
       '*** Computer Memory Scan Completed',
       'Unloading program ',
       'Unloading module ',
+      'isremote: socket() returning: ',
       'unrar_retcode: ',
       'unrar_open: ',
       'unrar_peek_file_header: ',
@@ -376,13 +379,13 @@ export class ClamAvResults {
       'unrar_skip_file: ',
       'CallbackProc: ',
     ];
-    if (!text || ClamAvResults.scanSeparators.includes(text) || text === ClamAvResults.summaryHeader
-      || this.isProgress(text)
+    if (!text || line === 'PING failed...' || text === ClamAvResults.summaryHeader || ClamAvResults.scanSeparators.includes(text)
+      || this.isProgress(text) || ClamAvResults.waitRetry.test(line)
       || (line.startsWith(ClamAvResults.realpathFallback) && line.endsWith('.'))
       || (text.startsWith("traverse_to: Handle opened for '") && text.endsWith("' directory."))
       || informationalPrefixes.some(prefix => text.startsWith(prefix))
       || (text.startsWith('*** Scanned ') && text.endsWith(' modules ***'))) {
-      return { evidence: { line, message: text, outcome: 'info' } };
+      return record('info');
     }
 
     if ([
@@ -404,6 +407,9 @@ export class ClamAvResults {
         const target = this.openWarningTarget(message);
         if (target) {
           return record(target.outcome, target.file);
+        }
+        if (message === 'interval_str would go past end of buffer' || message === 'attempt_str would go past end of buffer') {
+          return record('error');
         }
       }
       if (diagnostic === 'ERROR:' && message.startsWith('Failed to read from ') && message.endsWith('.')) {
@@ -451,11 +457,12 @@ export class ClamAvResults {
       'Unable to allocate memory ',
       'Error creating ',
       'WideCharToMultiByte() failed ',
+      'clamd replied "UNKNOWN COMMAND". Command was ',
       'Error verifying signature signed by ',
     ];
-    if (internalFailures.some(prefix => line.startsWith(prefix))
+    if (line === 'Wait timeout exceeded; Could not connect to clamd' || internalFailures.some(prefix => line.startsWith(prefix))
       || (line.startsWith('"') && /":\d+: Error parsing signature: /v.test(line))) {
-      return { evidence: { line, message: line, outcome: 'error' } };
+      return record('error');
     }
     if (line.startsWith('LibClamAV ')) {
       return { evidence: { line, message: line, outcome: 'unknown' } };
@@ -512,7 +519,25 @@ export class ClamAvResults {
     });
     const files = new Set<string>();
     const verdictFiles = new Set<string>();
+    const connectionErrors = [
+      "ERROR: Can't create the socket: ",
+      "ERROR: Can't send to clamd: ",
+      'ERROR: Could not connect to clamd ',
+      'ERROR: Could not lookup ',
+    ];
+    const attempts: Evidence[] = [];
     for (const { evidence, file } of parsed) {
+      if (file === undefined && evidence.outcome === 'error' && connectionErrors.some(prefix => evidence.message.startsWith(prefix))) {
+        attempts.push(evidence);
+        continue;
+      }
+      // A retry makes the preceding address failures provisional. A final failure keeps its severity.
+      if (file === undefined && (evidence.message === 'PING failed...' || ClamAvResults.waitRetry.test(evidence.message))) {
+        for (const attempt of attempts) {
+          attempt.outcome = 'info';
+        }
+      }
+      attempts.length = 0;
       if (file === undefined) {
         continue;
       }

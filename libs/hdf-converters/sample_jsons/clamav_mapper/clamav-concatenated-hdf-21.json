@@ -23,7 +23,7 @@
       "attributes": [],
       "controls": [
         {
-          "code": "action_setup: Failed to get realpath of /tmp/nonexistent-quarantine\naction_setup: Failed to create quarantine lock file in /tmp/quarantine-readonly: Permission denied",
+          "code": "WARNING: interval_str would go past end of buffer\nWARNING: attempt_str would go past end of buffer\naction_setup: Failed to get realpath of /tmp/nonexistent-quarantine\naction_setup: Failed to create quarantine lock file in /tmp/quarantine-readonly: Permission denied",
           "id": "ClamAV scanner (diagnostics)",
           "impact": 0.5,
           "refs": [],
@@ -32,7 +32,7 @@
               "code_desc": "",
               "start_time": "",
               "status": "error",
-              "message": "action_setup: Failed to get realpath of /tmp/nonexistent-quarantine\naction_setup: Failed to create quarantine lock file in /tmp/quarantine-readonly: Permission denied"
+              "message": "WARNING: interval_str would go past end of buffer\nWARNING: attempt_str would go past end of buffer\naction_setup: Failed to get realpath of /tmp/nonexistent-quarantine\naction_setup: Failed to create quarantine lock file in /tmp/quarantine-readonly: Permission denied"
             }
           ],
           "source_location": {},
@@ -49,7 +49,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 21",
-      "sha256": "47ccba121bf1e398a54d67d2ca576ad7fe75fd82d300f580edc30b0eaacad153",
+      "sha256": "93294754bbc040f14451c351fa6c0f199df3699319c6faca28f45fb794e0b0a3",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan"

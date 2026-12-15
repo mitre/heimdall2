@@ -163,6 +163,7 @@ ERROR: Problem with internal logger.
 ERROR: --file-list: Can't open file nonexistent.txt
 WideCharToMultiByte() failed with 1
 Error creating C:\scan folder\sample.dll
+clamd replied "UNKNOWN COMMAND". Command was INSTREAM
 malloc_problem: Cannot allocate memory
 LibClamAV Error: cli_max_malloc(): Can't allocate memory (4096 bytes).
 LibClamAV Error: Failed to load fuzzy hash logical subsignature 'fuzzy_img#00#1': Invalid hamming distance: 1
@@ -198,6 +199,10 @@ Time: 0.060 sec (0 m 0 s)
 Start Date: 2026:11:17 06:32:32
 End Date:   2026:11:17 06:32:32
 
+ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory
+Could not connect, will try again in 1 second
+ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory
+Wait timeout exceeded; Could not connect to clamd
 ERROR: Could not connect to clamd on LocalSocket /tmp/heimdall-no-daemon.sock: No such file or directory
 
 ----------- SCAN SUMMARY -----------
@@ -325,10 +330,19 @@ End Date:   2026:12:02 04:22:05
 
 -------------------------------------------------------------------------------
 
+WARNING: interval_str would go past end of buffer
+WARNING: attempt_str would go past end of buffer
 action_setup: Failed to get realpath of /tmp/nonexistent-quarantine
 action_setup: Failed to create quarantine lock file in /tmp/quarantine-readonly: Permission denied
 
 --------------------------------------
+isremote: socket() returning: Too many open files.
+ERROR: Could not lookup scanner.local: Name or service not known
+ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory
+Could not connect, will try again in 1 second
+ERROR: Can't send to clamd: Broken pipe
+PING failed...
+Could not connect, will try again in 2 seconds
 Failed to determine real filename of /tmp/input.
 Failed to determine real filename of /tmp/input/clean.txt.
 /tmp/input/clean.txt: OK

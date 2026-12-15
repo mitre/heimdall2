@@ -5,6 +5,13 @@
         "data": {
           "output": [
             "--------------------------------------",
+            "isremote: socket() returning: Too many open files.",
+            "ERROR: Could not lookup scanner.local: Name or service not known",
+            "ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory",
+            "Could not connect, will try again in 1 second",
+            "ERROR: Can't send to clamd: Broken pipe",
+            "PING failed...",
+            "Could not connect, will try again in 2 seconds",
             "Failed to determine real filename of /tmp/input."
           ],
           "summary": {}

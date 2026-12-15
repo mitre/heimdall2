@@ -5,6 +5,8 @@
         "data": {
           "output": [
             "",
+            "ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory",
+            "Could not connect, will try again in 1 second",
             "",
             "----------- SCAN SUMMARY -----------"
           ],
@@ -29,7 +31,7 @@
       "attributes": [],
       "controls": [
         {
-          "code": "ERROR: Could not connect to clamd on LocalSocket /tmp/heimdall-no-daemon.sock: No such file or directory",
+          "code": "ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory\nWait timeout exceeded; Could not connect to clamd\nERROR: Could not connect to clamd on LocalSocket /tmp/heimdall-no-daemon.sock: No such file or directory",
           "id": "ClamAV scanner (diagnostics)",
           "impact": 0.5,
           "refs": [],
@@ -38,7 +40,7 @@
               "code_desc": "",
               "start_time": "2026:12:01 21:13:36",
               "status": "error",
-              "message": "ERROR: Could not connect to clamd on LocalSocket /tmp/heimdall-no-daemon.sock: No such file or directory"
+              "message": "ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory\nWait timeout exceeded; Could not connect to clamd\nERROR: Could not connect to clamd on LocalSocket /tmp/heimdall-no-daemon.sock: No such file or directory"
             }
           ],
           "source_location": {},
@@ -55,7 +57,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 11 (2026:12:01 21:13:36)",
-      "sha256": "14465f40f2e86b5992fae1a81b03a8e6e1bed12453bc205fb38f0e4f58c6f66a",
+      "sha256": "de8b22dc14a3a4fb0e14113ff659aa10ad6e1245f45e93d8043b9d6d9ac48b6c",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:01 21:13:36)"
