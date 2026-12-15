@@ -230,6 +230,19 @@ export class ClamAvResults {
       && (/^(?:Compiling|Loading):\s+\d.*(?:sigs|tasks)$/v.test(body) || (body.startsWith('Unloading') && body.endsWith(' tasks')));
   }
 
+  private* linesWithProgress(text: string): Generator<string> {
+    for (let line of text.split('\n')) {
+      // Windows updates a progress bar with CR, without the terminal wrap sequences.
+      let cr = line.indexOf('\r');
+      while (cr >= 0 && cr < line.length - 1 && this.isProgress(line.slice(0, cr).trimEnd())) {
+        yield line.slice(0, cr);
+        line = line.slice(cr + 1);
+        cr = line.indexOf('\r');
+      }
+      yield line;
+    }
+  }
+
   private openWarningTarget(message: string): undefined | { file: string; outcome: Outcome } {
     const prefix = ["Can't open file ", "Can't resolve module path "].find(start => message.startsWith(start));
     if (!prefix) {
@@ -258,13 +271,13 @@ export class ClamAvResults {
         continue;
       }
       if (text) {
-        yield* (text.endsWith('\n') ? text.slice(0, -1) : text).split('\n');
+        yield* this.linesWithProgress(text.endsWith('\n') ? text.slice(0, -1) : text);
       }
       yield disableWrap + chunk.slice(0, end + restoreWrap.length);
       text = chunk.slice(end + restoreWrap.length);
     }
     if (text || chunks.length === 0) {
-      yield* text.split('\n');
+      yield* this.linesWithProgress(text);
     }
   }
 
