@@ -299,6 +299,12 @@ WARNING: File: \\server\share\a.dll
 WARNING: Can't open file C:\scan folder\sample.dll, Permission denied
 WARNING: Can't open file C:\scan folder\clean.txt for safe quarantine action: Can't open file or directory
 C:\scan folder\clean.txt: OK    
+C:\scan folder\policy.txt: Heuristics.Structured.CreditCardNumber FOUND
+win32_openat: Failed to open file 'policy.txt'.
+Error: 0xc0000035
+ioStatusBlock: 0x0
+win32_openat: Opened file "policy.txt.001"
+C:\scan folder\policy.txt: copied to 'C:\quarantine\policy.txt.001'
 WARNING: Can't resolve module path C:\scan folder\pua.txt for safe quarantine action: Can't open file or directory
 C:\scan folder\pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 
@@ -306,6 +312,9 @@ Unloading program C:\scan folder\pua.txt from memory
 WARNING: Unable to unload process from memory
 The module may trying to trick us, killing the process, please rescan
 ---Please login as an Administrator to scan System processes loaded in computer memory---
+win32_openat: Failed to open file 'pua.txt'.
+Error: 0xc0000022
+ioStatusBlock: 0x0
 ERROR: Can't apply quarantine action for scan target 'C:\scan folder\pua.txt': safe source 'C:\scan folder\sample.dll' is unavailable: Can't open file or directory
 WARNING: File: \\server\share\a.dll
  *** Computer Memory Scan Completed ***

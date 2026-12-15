@@ -398,6 +398,9 @@ export class ClamAvResults {
       'unrar_extract_file: ',
       'unrar_skip_file: ',
       'CallbackProc: ',
+      'win32_openat: Opened file "',
+      'win32_openat: tagInfo.',
+      'win32_openat: File or directory is not a soft link.',
     ];
     if (!text || line === 'PING failed...' || text === ClamAvResults.summaryHeader || CLAMAV_LOG_SEPARATORS.includes(text)
       || this.isProgress(text) || ClamAvResults.waitRetry.test(line)
@@ -483,6 +486,7 @@ export class ClamAvResults {
       'win32_copy_handle_data: ',
       'win32_openat: Failed ',
       'win32_openat: failed ',
+      'win32_openat: File is a soft link: ',
       'scanfile: Invalid args.',
       'Unable to allocate memory ',
       'Error creating ',
@@ -562,7 +566,18 @@ export class ClamAvResults {
       '   - hammingdistance: (optional) Must be an unsigned integer',
     ];
     let helpIndex = fuzzyHelp.length;
+    let windowsStatusEnd = -1;
+    let windowsStatusOutcome: 'error' | 'info' = 'error';
     const parsed = lines.map((line, index) => {
+      if (line.startsWith("win32_openat: Failed to open file '") && lines[index + 1]?.startsWith('Error: 0x') && lines[index + 2]?.startsWith('ioStatusBlock: 0x')) {
+        // An existing quarantine destination makes ClamAV try the next numbered name.
+        const status = lines[index + 1].trimEnd().toLowerCase();
+        windowsStatusOutcome = status === 'error: 0xc0000035' || status === 'error: 0x40000000' ? 'info' : 'error';
+        windowsStatusEnd = index + 2;
+      }
+      if (index <= windowsStatusEnd) {
+        return { evidence: { line, message: line, outcome: windowsStatusOutcome }, file: undefined };
+      }
       // This single library error prints its explanation across unprefixed lines.
       if (line === fuzzyHelp.at(helpIndex)) {
         helpIndex++;

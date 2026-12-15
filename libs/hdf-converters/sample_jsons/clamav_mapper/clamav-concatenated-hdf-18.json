@@ -13,6 +13,10 @@
             "",
             " *** Scanning Programs in Computer Memory ***",
             "",
+            "win32_openat: Failed to open file 'policy.txt'.",
+            "Error: 0xc0000035",
+            "ioStatusBlock: 0x0",
+            "win32_openat: Opened file \"policy.txt.001\"",
             "",
             "Unloading program C:\\scan folder\\pua.txt from memory",
             " *** Computer Memory Scan Completed ***",
@@ -119,6 +123,30 @@
           "title": "OK - no viruses found"
         },
         {
+          "code": "C:\\scan folder\\policy.txt: Heuristics.Structured.CreditCardNumber FOUND\nC:\\scan folder\\policy.txt: copied to 'C:\\quarantine\\policy.txt.001'",
+          "id": "C:\\scan folder\\policy.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-01T21:49:24",
+              "status": "skipped",
+              "skip_message": "Heuristics.Structured.CreditCardNumber FOUND\ncopied to 'C:\\quarantine\\policy.txt.001'"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
           "code": "WARNING: Can't resolve module path C:\\scan folder\\pua.txt for safe quarantine action: Can't open file or directory\nC:\\scan folder\\pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nERROR: Can't apply quarantine action for scan target 'C:\\scan folder\\pua.txt': safe source 'C:\\scan folder\\sample.dll' is unavailable: Can't open file or directory",
           "id": "C:\\scan folder\\pua.txt",
           "impact": 0.5,
@@ -143,7 +171,7 @@
           "title": "FOUND - detection reported"
         },
         {
-          "code": "WARNING: Unable to unload process from memory\nThe module may trying to trick us, killing the process, please rescan\n---Please login as an Administrator to scan System processes loaded in computer memory---\nERROR: Can't apply quarantine action for scan target 'C:\\scan folder\\pua.txt': safe source 'C:\\scan folder\\sample.dll' is unavailable: Can't open file or directory\nWARNING: File: \\\\server\\share\\a.dll",
+          "code": "WARNING: Unable to unload process from memory\nThe module may trying to trick us, killing the process, please rescan\n---Please login as an Administrator to scan System processes loaded in computer memory---\nwin32_openat: Failed to open file 'pua.txt'.\nError: 0xc0000022\nioStatusBlock: 0x0\nERROR: Can't apply quarantine action for scan target 'C:\\scan folder\\pua.txt': safe source 'C:\\scan folder\\sample.dll' is unavailable: Can't open file or directory\nWARNING: File: \\\\server\\share\\a.dll",
           "id": "ClamAV scanner (diagnostics)",
           "impact": 0.5,
           "refs": [],
@@ -152,7 +180,7 @@
               "code_desc": "",
               "start_time": "2026-12-01T21:49:24",
               "status": "error",
-              "message": "WARNING: Unable to unload process from memory\nThe module may trying to trick us, killing the process, please rescan\n---Please login as an Administrator to scan System processes loaded in computer memory---\nERROR: Can't apply quarantine action for scan target 'C:\\scan folder\\pua.txt': safe source 'C:\\scan folder\\sample.dll' is unavailable: Can't open file or directory\nWARNING: File: \\\\server\\share\\a.dll"
+              "message": "WARNING: Unable to unload process from memory\nThe module may trying to trick us, killing the process, please rescan\n---Please login as an Administrator to scan System processes loaded in computer memory---\nwin32_openat: Failed to open file 'pua.txt'.\nError: 0xc0000022\nioStatusBlock: 0x0\nERROR: Can't apply quarantine action for scan target 'C:\\scan folder\\pua.txt': safe source 'C:\\scan folder\\sample.dll' is unavailable: Can't open file or directory\nWARNING: File: \\\\server\\share\\a.dll"
             }
           ],
           "source_location": {},
@@ -169,7 +197,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 18 (2026:12:01 21:49:24)",
-      "sha256": "ea6940c48be173e6ee6932d67fb92973ba0017bcda11bed5a26f488da32e83da",
+      "sha256": "216d07d6e44e83434fc4b90cf04866d2590473b98c07e6384934369057a41865",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:01 21:49:24)",
