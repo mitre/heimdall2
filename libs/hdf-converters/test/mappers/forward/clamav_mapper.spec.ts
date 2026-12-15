@@ -3,7 +3,7 @@ import type { ExecJSON } from 'inspecjs';
 import { describe, expect, it } from 'vitest';
 import { ClamAvResults } from '../../../src/clamav_mapper';
 import { fingerprint, INPUT_TYPES } from '../../../src/utils/fingerprinting';
-import { omitVersions } from '../../utils';
+import { omitConverterVersions } from '../../utils';
 
 describe('clamav_mapper', () => {
   it('Successfully converts file, PUA, archive, and remediation captures', () => {
@@ -17,7 +17,7 @@ describe('clamav_mapper', () => {
     // );
 
     const expected: ExecJSON.Execution = JSON.parse(fs.readFileSync('sample_jsons/clamav_mapper/clamav-hdf.json', { encoding: 'utf8' }));
-    expect(omitVersions(mapper.toHdf() as ExecJSON.Execution)).toEqual(omitVersions(expected));
+    expect(omitConverterVersions(mapper.toHdf() as ExecJSON.Execution)).toEqual(omitConverterVersions(expected));
   });
 });
 
@@ -34,7 +34,7 @@ describe('clamav_mapper_withraw', () => {
     // );
 
     const expected: ExecJSON.Execution = JSON.parse(fs.readFileSync('sample_jsons/clamav_mapper/clamav-hdf-withraw.json', { encoding: 'utf8' }));
-    expect(omitVersions(mapper.toHdf() as ExecJSON.Execution)).toEqual(omitVersions(expected));
+    expect(omitConverterVersions(mapper.toHdf() as ExecJSON.Execution)).toEqual(omitConverterVersions(expected));
   });
 });
 
@@ -60,7 +60,7 @@ describe('clamav_mapper_concatenated', () => {
     const expected = filenames.map((filename): ExecJSON.Execution => JSON.parse(
       fs.readFileSync(`sample_jsons/clamav_mapper/${filename}`, { encoding: 'utf8' }),
     ));
-    expect(converted.map(execution => omitVersions(execution))).toEqual(expected.map(execution => omitVersions(execution)));
+    expect(converted.map(omitConverterVersions)).toEqual(expected.map(omitConverterVersions));
   });
 });
 
@@ -87,6 +87,6 @@ describe('clamav_mapper_concatenated_withraw', () => {
     const expected = filenames.map((filename): ExecJSON.Execution => JSON.parse(
       fs.readFileSync(`sample_jsons/clamav_mapper/${filename}`, { encoding: 'utf8' }),
     ));
-    expect(converted.map(execution => omitVersions(execution))).toEqual(expected.map(execution => omitVersions(execution)));
+    expect(converted.map(omitConverterVersions)).toEqual(expected.map(omitConverterVersions));
   });
 });
