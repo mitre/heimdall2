@@ -323,6 +323,9 @@ normal.txt: OK
 normal.txt FileHash: 1ea7d38cb0f33912a28fa650e5e76116fb7acf6dcfd63f23f8e56f0904e246eb (sha2-256)
 normal.txt FileType: CL_TYPE_TEXT_ASCII
 
+Scanning README
+README: OK
+
 ERROR: policy.txt: Heuristics.Structured.CreditCardNumber FOUND
 ERROR: policy.txt (real path: '/private/tmp/clamav-regression-oxl3skwf/ERROR: policy.txt'): copied to '/private/tmp/clamav-regression-oxl3skwf/quarantine/ERROR: policy.txt'
 

@@ -2,13 +2,14 @@ import fs from 'fs';
 import type { ExecJSON } from 'inspecjs';
 import { describe, expect, it } from 'vitest';
 import { ClamAvResults } from '../../../src/clamav_mapper';
+import { fingerprint, INPUT_TYPES } from '../../../src/utils/fingerprinting';
 import { omitVersions } from '../../utils';
 
 describe('clamav_mapper', () => {
   it('Successfully converts file, PUA, archive, and remediation captures', () => {
-    const mapper = new ClamAvResults(
-      fs.readFileSync('sample_jsons/clamav_mapper/sample_input_report/clamav.txt', { encoding: 'utf8' }),
-    );
+    const data = fs.readFileSync('sample_jsons/clamav_mapper/sample_input_report/clamav.txt', 'utf8');
+    expect(fingerprint({ data, filename: 'clamav.txt' })).toBe(INPUT_TYPES.CLAMAV);
+    const mapper = new ClamAvResults(data);
 
     // fs.writeFileSync(
     //   'sample_jsons/clamav_mapper/clamav-hdf.json',
@@ -39,9 +40,9 @@ describe('clamav_mapper_withraw', () => {
 
 describe('clamav_mapper_concatenated', () => {
   it('Successfully converts concatenated console and log captures with boundary, daemon, and Windows cases', () => {
-    const mapper = new ClamAvResults(
-      fs.readFileSync('sample_jsons/clamav_mapper/sample_input_report/concatenated.txt', { encoding: 'utf8' }),
-    );
+    const data = fs.readFileSync('sample_jsons/clamav_mapper/sample_input_report/concatenated.txt', 'utf8');
+    expect(fingerprint({ data, filename: 'concatenated.txt' })).toBe(INPUT_TYPES.CLAMAV);
+    const mapper = new ClamAvResults(data);
 
     const converted = mapper.toHdf() as ExecJSON.Execution[];
     expect(Array.isArray(converted)).toBe(true);

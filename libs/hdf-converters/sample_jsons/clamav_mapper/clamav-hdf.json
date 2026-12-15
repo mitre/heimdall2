@@ -101,6 +101,7 @@
             "",
             "",
             "",
+            "",
             "----------- SCAN SUMMARY -----------",
             "ERROR: Failed to get local time for Start Date.",
             "ERROR: Failed to get local time for End Date.",
@@ -2438,6 +2439,30 @@
           "title": "OK - no viruses found"
         },
         {
+          "code": "Scanning README\nREADME: OK",
+          "id": "README",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "passed",
+              "message": "Scanning README\nOK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
+        },
+        {
           "code": "ERROR: policy.txt: Heuristics.Structured.CreditCardNumber FOUND\nERROR: policy.txt (real path: '/private/tmp/clamav-regression-oxl3skwf/ERROR: policy.txt'): copied to '/private/tmp/clamav-regression-oxl3skwf/quarantine/ERROR: policy.txt'",
           "id": "ERROR: policy.txt",
           "impact": 0.5,
@@ -2464,7 +2489,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "d32297f9b7005103cdb8ac7a81db8e8f7db6e540ce1f1ba34cc3942abfb895a3",
+      "sha256": "f892d3a5a2a7594e14abb754d101aba8ace3d253f7d2266743f1213a3ca5a76e",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

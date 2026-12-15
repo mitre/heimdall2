@@ -111,7 +111,7 @@ const fileTypeFingerprints: Record<INPUT_TYPES, string[]> = {
   [INPUT_TYPES.NOT_FOUND]: []
 };
 
-const clamdTimestamp = /^\w{3} \w{3} [\d ]\d \d{2}:\d{2}:\d{2} \d{4} -> /v;
+const clamdLogPrefix = /^(?:\w{3} \w{3} [\d ]\d \d{2}:\d{2}:\d{2} \d{4} -> |\w{3} [\d ]\d \d{2}:\d{2}:\d{2} \S+ clamd(?:\[\d+\]:|:) )/v;
 const clamdDescriptor = /^fd\[\d+\]$/v;
 
 function isClamAvReport(lines: string[]): boolean {
@@ -136,13 +136,13 @@ function isClamAvReport(lines: string[]): boolean {
       start++;
     }
     const text = line.slice(start).trimEnd();
-    const isServiceLog = clamdTimestamp.test(text);
-    const entry = isServiceLog ? text.slice(text.indexOf(' -> ') + 4) : text;
+    const servicePrefix = clamdLogPrefix.exec(text)?.[0];
+    const entry = servicePrefix ? text.slice(servicePrefix.length) : text;
     if (administrative.has(text) || (text.startsWith('Could not connect, will PING again in ') && (text.endsWith(' second') || text.endsWith(' seconds')))
       || (entry.startsWith('clamd daemon ') && entry.includes(' (OS: ') && entry.endsWith(')'))) {
       return false;
     }
-    if (hasScan || isServiceLog) {
+    if (hasScan || servicePrefix) {
       continue;
     }
     if (CLAMAV_LOG_SEPARATORS.includes(text.trimStart())) {
@@ -153,10 +153,12 @@ function isClamAvReport(lines: string[]): boolean {
     const file = text.slice(0, separator);
     const verdict = text.slice(separator + 2);
     const isTransport = file === 'stream' || file.toLowerCase() === 'stdin' || clamdDescriptor.test(file);
-    const isFile = isTransport || file.includes('/') || file.includes('\\') || file.includes('.');
+    const isFile = isTransport || file.includes('/') || file.includes('\\') || file.includes('.')
+      || lines[index - 1] === `Scanning ${file}` || lines[index - 1] === `Scanning ${file}\r`;
     const isVerdict = verdict === 'OK' || (verdict.endsWith(' FOUND') && verdict.length > 6);
     const isError = verdict.endsWith(' ERROR') && verdict.length > 6;
     hasScan = text.startsWith('LibClamAV ') || text.startsWith('ERROR: Could not connect to clamd ') || text.startsWith('action_setup: Failed ')
+      || text === 'INSTREAM size limit exceeded. ERROR' || text === 'STDIN: noreply from clamd'
       || (text.startsWith('ERROR: Failed to open log file ') && lines[index + 1]?.trimEnd() === 'ERROR: Problem with internal logger.')
       || (text.startsWith('ERROR: ') && text.endsWith(CLAMAV_STREAM_REFUSAL))
       || (hasLogSeparator && (text === "ERROR: Can't open file or directory" || text.startsWith("ERROR: Can't access file ")

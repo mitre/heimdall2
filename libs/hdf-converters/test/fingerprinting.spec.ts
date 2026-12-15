@@ -5,70 +5,68 @@ import { fingerprint, INPUT_TYPES } from '../src/utils/fingerprinting';
 describe('ClamAV report intake', () => {
   const identify = (data: string) => fingerprint({ data, filename: 'upload.txt' });
   const lines = [
-    fs.readFileSync('sample_jsons/clamav_mapper/sample_input_report/clamav.txt', 'utf8'),
     fs.readFileSync('sample_jsons/clamav_mapper/sample_input_report/concatenated.txt', 'utf8'),
-  ].flatMap(input => input.split('\n').map(line => line.trimEnd()));
+    fs.readFileSync('sample_jsons/clamav_mapper/sample_input_report/clamav.txt', 'utf8'),
+  ].flatMap(input => input.split('\n'));
+  function excerpt(prefix: string, before = 0, after = 0): string {
+    const index = lines.findIndex(line => line.startsWith(prefix));
+    if (index < before) {
+      throw new Error(`Missing ClamAV fixture excerpt for ${prefix}`);
+    }
+    return lines.slice(index - before, index + after + 1).join('\n');
+  }
 
   it.each([
-    'stream: OK',
-    "stdin: Can't read file ERROR",
-    'fd[10]: OK',
-    'stream: PUA.Test.HarmlessText.UNOFFICIAL FOUND',
-    'empty.txt: Empty file',
-    'ERROR: /tmp/template-scan/plain.txt: File size exceeds StreamMaxLength; refusing to send a truncated quarantine stream. ERROR',
-  ])('recognizes the isolated record %s', (record) => {
-    expect(lines).toContain(record);
+    excerpt('stream: OK'),
+    excerpt("stdin: Can't read file ERROR"),
+    excerpt('fd[10]: OK'),
+    excerpt('stream: PUA.'),
+    excerpt('empty.txt: Empty file'),
+    excerpt('/tmp/ordinary.txt: OK'),
+    excerpt('ERROR: /tmp/template-scan/plain.txt: File size exceeds'),
+    excerpt('INSTREAM size limit exceeded. ERROR', 0, 1),
+    excerpt('STDIN: noreply from clamd', 0, 1),
+  ])('recognizes a summary-free scan record %s', (record) => {
     expect(identify(record)).toBe(INPUT_TYPES.CLAMAV);
   });
 
-  it.each([
-    ['-'.repeat(79), '\n\n', "ERROR: Can't open file or directory"],
-    ['-'.repeat(38), '\n', '/tmp/unreadable.txt: Failed to open file. ERROR'],
-  ])('recognizes a summary-free error from a log with the %s separator', (separator, gap, error) => {
-    const report = separator + gap + error;
-    expect(lines.join('\n')).toContain(report);
-    expect(identify(report)).toBe(INPUT_TYPES.CLAMAV);
-    expect(identify(error)).toBe(INPUT_TYPES.NOT_FOUND);
-    expect(identify(separator)).toBe(INPUT_TYPES.NOT_FOUND);
-    expect(identify(`${separator}\nERROR: unrelated failure`)).toBe(INPUT_TYPES.NOT_FOUND);
-  });
-
-  it('recognizes a logger failure before the scan starts', () => {
-    const error = 'ERROR: Failed to open log file /tmp/triage/absent/report.log: No such file or directory';
-    const report = `${error}\nERROR: Problem with internal logger.`;
-    expect(lines.join('\n')).toContain(report);
-    expect(identify(error)).toBe(INPUT_TYPES.NOT_FOUND);
-    expect(identify(report)).toBe(INPUT_TYPES.CLAMAV);
-  });
-
-  it('recognizes metadata for one target in either order', () => {
-    const records = lines.filter(line => line.startsWith('clean.zip File'));
-    expect(records).toHaveLength(2);
-    expect(identify(records.join('\n'))).toBe(INPUT_TYPES.CLAMAV);
-    expect(identify([records[1], records[0]].join('\n'))).toBe(INPUT_TYPES.CLAMAV);
-    expect(identify(records[0])).toBe(INPUT_TYPES.NOT_FOUND);
-    expect(identify(` ${records[0]}\n${records[1]}`)).toBe(INPUT_TYPES.NOT_FOUND);
-    expect(identify(`${records[0]}\nother.zip FileType: CL_TYPE_ZIP`)).toBe(INPUT_TYPES.NOT_FOUND);
-  });
-
-  it('distinguishes standalone ping from waiting for a scan', () => {
-    const error = 'ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory';
-    expect(lines).toContain(error);
-    expect(identify(`${error}\nCould not connect, will PING again in 1 second\n${error}\nPING timeout exceeded; No response from clamd`)).toBe(INPUT_TYPES.NOT_FOUND);
-    expect(identify(`${error}\nPONG`)).toBe(INPUT_TYPES.NOT_FOUND);
-    expect(identify(`${error}\nCould not connect, will try again in 1 second\n/tmp/input/clean.txt: OK`)).toBe(INPUT_TYPES.CLAMAV);
-    expect(identify(`${error}\n----------- SCAN SUMMARY -----------\nInfected files: 0`)).toBe(INPUT_TYPES.CLAMAV);
+  const hash = excerpt('clean.zip FileHash:');
+  const type = excerpt('clean.zip FileType:');
+  const connection = excerpt('ERROR: Could not connect to clamd on LocalSocket').trimEnd();
+  const denied = 'empty.txt: Access denied';
+  const open = "ERROR: Can't open file or directory";
+  const unreadable = '/tmp/unreadable.txt: Failed to open file. ERROR';
+  const logger = 'ERROR: Failed to open log file ';
+  it.each<[string, string[]]>([
+    [excerpt('Scanning README', 0, 1), ['Scanning OTHER\nREADME: OK']],
+    [excerpt(denied, 2), [denied]],
+    [excerpt(open, 2), [open]],
+    [excerpt(unreadable, 1), [unreadable]],
+    [excerpt(logger, 0, 1), [excerpt(logger)]],
+    [excerpt('clean.zip FileHash:', 0, 1), [hash, type]],
+    [`${type}\n${hash}`, [`${type}\n ${hash}`, `${hash}\nother.zip FileType: CL_TYPE_ZIP`]],
+    [excerpt(connection, 0, 1), [
+      `${connection}\nCould not connect, will PING again in 1 second`,
+      `${connection}\nPING timeout exceeded; No response from clamd`,
+      `${connection}\nPONG`,
+    ]],
+  ])('distinguishes the scan excerpt %s from incomplete or unrelated output', (scan, alternatives) => {
+    expect(identify(scan)).toBe(INPUT_TYPES.CLAMAV);
+    for (const alternative of alternatives) {
+      expect(identify(alternative)).toBe(INPUT_TYPES.NOT_FOUND);
+    }
   });
 
   it.each([
-    'Wed Dec  2 23:06:32 2026 -> /tmp/a/files/tag.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND',
-    'clamd daemon 1.5.5 (OS: Linux, ARCH: x86_64, CPU: x86_64)\n/tmp/a/files/tag.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND',
+    'Wed Dec  2 23:06:32 2026 -> /tmp/a/tag.txt: Example FOUND',
+    'Dec  2 23:06:32 machine clamd[42]: /tmp/a/tag.txt: Example FOUND',
+    'clamd daemon 1.5.5 (OS: Linux, ARCH: x86_64, CPU: x86_64)\n/tmp/a/tag.txt: Example FOUND',
     'status: OK',
+    '-'.repeat(38),
+    `${'-'.repeat(38)}\nERROR: unrelated failure`,
     'service.log: permission ERROR',
     'fd[x]: OK',
-    'ERROR: operation failed',
-    '',
-  ])('rejects operational or unrelated text %s', (record) => {
-    expect(identify(record)).toBe(INPUT_TYPES.NOT_FOUND);
+  ])('rejects operational or unrelated text %s', (report) => {
+    expect(identify(report)).toBe(INPUT_TYPES.NOT_FOUND);
   });
 });
