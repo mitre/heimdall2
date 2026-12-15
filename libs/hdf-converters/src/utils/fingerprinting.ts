@@ -110,6 +110,49 @@ const fileTypeFingerprints: Record<INPUT_TYPES, string[]> = {
   [INPUT_TYPES.NOT_FOUND]: []
 };
 
+const clamdDescriptor = /^fd\[\d+\]$/v;
+const clamAvHash = /^[\da-f]+ \([\w\-]+\)$/iv;
+
+function isClamAvReport(lines: string[]): boolean {
+  const header = '----------- SCAN SUMMARY -----------';
+  if (lines.some(line => line.includes(header) && line.replaceAll(ASCII_BELL, '').trim() === header)) {
+    return true;
+  }
+  const hashes = new Set<string>();
+  const types = new Set<string>();
+  let hasScan = false;
+  for (const line of lines) {
+    let start = 0;
+    while (line.startsWith(ASCII_BELL, start)) {
+      start++;
+    }
+    const text = line.slice(start).trimEnd();
+    const separator = text.lastIndexOf(': ');
+    const file = text.slice(0, separator);
+    const verdict = text.slice(separator + 2);
+    const isTransport = file === 'stream' || file.toLowerCase() === 'stdin' || clamdDescriptor.test(file);
+    const isFile = isTransport || file.includes('/') || file.includes('\\') || file.includes('.');
+    const isVerdict = verdict === 'OK' || (verdict.endsWith(' FOUND') && verdict.length > 6);
+    hasScan = text.startsWith('LibClamAV ') || text.startsWith('ERROR: Could not connect to clamd ') || text.startsWith('action_setup: Failed ')
+      || (text.startsWith('ERROR: ') && text.endsWith(': File size exceeds StreamMaxLength; refusing to send a truncated quarantine stream. ERROR'))
+      || (separator > 0 && (verdict === 'Empty file' || (isFile && isVerdict)
+        || (isTransport && verdict.endsWith(' ERROR') && verdict.length > 6)));
+    if (file.length > ' FileHash'.length && file.endsWith(' FileHash') && clamAvHash.test(verdict)) {
+      const target = file.slice(0, -' FileHash'.length);
+      hashes.add(target);
+      hasScan ||= types.has(target);
+    } else if (file.length > ' FileType'.length && file.endsWith(' FileType') && verdict.startsWith('CL_TYPE_') && verdict.length > 'CL_TYPE_'.length) {
+      const target = file.slice(0, -' FileType'.length);
+      types.add(target);
+      hasScan ||= hashes.has(target);
+    }
+    if (hasScan) {
+      break;
+    }
+  }
+  return hasScan;
+}
+
 export function fingerprint(guessOptions: {
   data: string;
   filename: string;
@@ -134,25 +177,11 @@ export function fingerprint(guessOptions: {
       return result;
     }
   } catch {
-    const splitLines = guessOptions.data.trim().split('\n');
+    const splitLines = guessOptions.data.trimStart().split('\n', 1);
     // If we don't have valid json, look for known strings inside the file text
     if (guessOptions.filename.toLowerCase().endsWith('.nessus')) {
       return INPUT_TYPES.NESSUS;
-    } else if (
-      guessOptions.data.includes('----------- SCAN SUMMARY -----------')
-      || splitLines.some((line) => {
-        const text = line.replaceAll(ASCII_BELL, '').trim();
-        const separator = text.lastIndexOf(': ');
-        const file = text.slice(0, separator);
-        const verdict = text.slice(separator + 2);
-        return text.startsWith('LibClamAV ')
-          || text.startsWith('ERROR: Could not connect to clamd ')
-          || text.startsWith('action_setup: Failed ')
-          || (separator > 0
-            && (file.includes('/') || file.includes('\\') || file.includes('.') || file.toLowerCase() === 'stdin')
-            && (verdict === 'OK' || (verdict.endsWith(' FOUND') && verdict.length > 6)));
-      })
-    ) {
+    } else if (isClamAvReport(guessOptions.data.split('\n'))) {
       return INPUT_TYPES.CLAMAV;
     } else if (
       guessOptions.data.match(/xmlns.*http.*\/xccdf/) || // Keys matching (hopefully) all xccdf formats

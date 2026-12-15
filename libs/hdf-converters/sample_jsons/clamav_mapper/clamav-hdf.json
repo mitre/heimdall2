@@ -95,6 +95,7 @@
             "unrar_retcode: Success!",
             "",
             "",
+            "",
             "----------- SCAN SUMMARY -----------",
             "ERROR: Failed to get local time for Start Date.",
             "ERROR: Failed to get local time for End Date.",
@@ -2262,11 +2263,59 @@
             ]
           },
           "title": "WARNING - review scan details"
+        },
+        {
+          "code": "stream: PUA.Test.HarmlessText.UNOFFICIAL FOUND",
+          "id": "stream",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "failed",
+              "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
+          "code": "fd[10]: OK",
+          "id": "fd[10]",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "passed",
+              "message": "OK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "1781b5608d6c1a1c9bcf41519b84d031befd745476a6517101b7d31c8606cd28",
+      "sha256": "4d4b97bf3b312122643a6c3e4df32be9add6b1ac8c6e323e55f3118e25ffddc3",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

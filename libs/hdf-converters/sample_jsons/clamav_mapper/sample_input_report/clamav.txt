@@ -282,6 +282,9 @@ ERROR: Failed to read from /scan/a: b.txt.
 /scan/no reply: notes.txt: stat() failed with No such file or directory, clamd may not be responding
 stdin: Can't read file ERROR
 
+stream: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+fd[10]: OK
+
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258
 Engine version: 1.5.4

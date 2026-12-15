@@ -215,6 +215,7 @@ Start Date: 2026:12:01 21:13:36
 End Date:   2026:12:01 21:13:36
 
 LibClamAV Warning: load_oneyara: yara rule contains no supported strings, skipping YARA.HarmlessNoStrings
+stream: OK
 /tmp/ordinary.txt: OK
 
 ----------- SCAN SUMMARY -----------
