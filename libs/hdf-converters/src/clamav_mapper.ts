@@ -343,10 +343,10 @@ export class ClamAvResults {
     }
     if ((line === 'Disabling phishing checks' && previous?.startsWith('LibClamAV Error: Phishcheck: Error in compiling regex:'))
       || (next?.startsWith('LibClamAV Error: cli_') && ['calloc', 'malloc', 'realloc', 'strdup'].some(name => line.startsWith(`${name}_problem: `)))) {
-      return { evidence: { line, message: line, outcome: 'error' } };
+      return record('error');
     }
     if (line === 'LibClamAV debug: screnc_decode: OK') {
-      return { evidence: { line, message: line, outcome: 'info' } };
+      return record('info');
     }
     const diagnosticPrefixes = ['ERROR:', 'WARNING:', 'LibClamAV Error:', 'LibClamAV Warning:', 'LibClamAV debug:', 'LibClamAV info:'];
     const diagnostic = diagnosticPrefixes.find(prefix => line.startsWith(prefix));
@@ -420,7 +420,7 @@ export class ClamAvResults {
       if (diagnostic === 'LibClamAV debug:' || diagnostic === 'LibClamAV info:' || isMetadataWarning
         || line === 'LibClamAV Warning: cli_sigperf_print: statistics requested but no bytecodes were loaded!'
         || line === 'LibClamAV Warning: cli_pcre_perf_print: statistics requested but no PCREs were loaded!') {
-        return { evidence: { line, message: line, outcome: 'info' } };
+        return record('info');
       }
       // Library functions and daemon connections can include colon-separated
       // details without naming a scanned file.
@@ -431,7 +431,7 @@ export class ClamAvResults {
       }
       const isUnassessedFile = message.startsWith("Can't access file");
       const outcome = !isUnassessedFile && (diagnostic === 'ERROR:' || diagnostic.endsWith('Error:')) ? 'error' : 'not_reviewed';
-      return { evidence: { line, message: line, outcome } };
+      return record(outcome);
     }
 
     const replyFailure = 'Failed to parse reply: "';
