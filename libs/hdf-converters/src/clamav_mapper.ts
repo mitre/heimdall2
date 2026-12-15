@@ -2,6 +2,7 @@ import { ExecJSON } from 'inspecjs';
 import { version as HeimdallToolsVersion } from '../package.json';
 import type { ILookupPath, MappedTransform } from './base-converter';
 import { BaseConverter } from './base-converter';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS } from './utils/clamav';
 import { ASCII_BELL, conditionallyProvideAttribute, DEFAULT_ANTIVIRUS_CCI_TAGS, DEFAULT_ANTIVIRUS_NIST_TAGS } from './utils/global';
 
 type Outcome = 'error' | 'found' | 'info' | 'limit' | 'not_applicable' | 'not_reviewed' | 'ok' | 'unknown';
@@ -142,24 +143,9 @@ export class ClamAvResults {
   private static readonly disableWrap = '\u{1B}[?7l';
 
   // Output strings were derived from analysis of the ClamAV source: https://github.com/Cisco-Talos/clamav
-  private static readonly fileFailures = new Set([
-    'Access denied',
-    'Access denied.',
-    "Can't open directory.",
-    'Failed to open file',
-    'Failed to open file.',
-    'No files scanned',
-    'No such file or directory',
-    'Not a regular file',
-    'Not supported file type',
-    'Permission denied',
-  ]);
-
   private static readonly realpathFallback = 'Failed to determine real filename of ';
 
   private static readonly restoreWrap = '\u{1B}[?7h';
-
-  private static readonly scanSeparators = ['-'.repeat(38), '-'.repeat(79)];
 
   private static readonly summaryHeader = '----------- SCAN SUMMARY -----------';
 
@@ -175,7 +161,7 @@ export class ClamAvResults {
   private isFileFailure(message: string): boolean {
     const detail = message.endsWith(' ERROR') ? message.slice(0, -6) : message;
     const fileActions = ['access', 'copy', 'move', 'open file', 'read', 'remove', 'stat', 'unlink', 'write'];
-    return ClamAvResults.fileFailures.has(detail) || detail.startsWith('File path check failure:')
+    return CLAMAV_FILE_FAILURES.has(detail) || detail.startsWith('File path check failure:')
       || fileActions.some(action => detail === `Can't ${action}` || detail.startsWith(`Can't ${action} `));
   }
 
@@ -307,7 +293,7 @@ export class ClamAvResults {
       'Removed.',
       'Symbolic link',
     ];
-    const hasFinalVerdict = ClamAvResults.fileFailures.has(verdict) || simpleOutcomes.includes(verdict) || lastMessage.endsWith(' FOUND') || this.isExcluded(lastMessage);
+    const hasFinalVerdict = CLAMAV_FILE_FAILURES.has(verdict) || simpleOutcomes.includes(verdict) || lastMessage.endsWith(' FOUND') || this.isExcluded(lastMessage);
     if (pathFailure === -1 && !hasFinalVerdict) {
       for (const label of [' FileHash: ', ' FileType: ', ": copied to '", ": moved to '"]) {
         const index = line.lastIndexOf(label);
@@ -379,7 +365,7 @@ export class ClamAvResults {
       'unrar_skip_file: ',
       'CallbackProc: ',
     ];
-    if (!text || line === 'PING failed...' || text === ClamAvResults.summaryHeader || ClamAvResults.scanSeparators.includes(text)
+    if (!text || line === 'PING failed...' || text === ClamAvResults.summaryHeader || CLAMAV_LOG_SEPARATORS.includes(text)
       || this.isProgress(text) || ClamAvResults.waitRetry.test(line)
       || (line.startsWith(ClamAvResults.realpathFallback) && line.endsWith('.'))
       || (text.startsWith("traverse_to: Handle opened for '") && text.endsWith("' directory."))
@@ -674,7 +660,7 @@ export class ClamAvResults {
     const reports: string[][] = [[]];
     for (const rawLine of this.outputLines(raw)) {
       const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine;
-      if (ClamAvResults.scanSeparators.includes(this.normalizeLine(line).trim())) {
+      if (CLAMAV_LOG_SEPARATORS.includes(this.normalizeLine(line).trim())) {
         reports.push([line]);
       } else {
         reports.at(-1)?.push(line);

@@ -1,4 +1,5 @@
 import * as _ from 'lodash';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS } from './clamav';
 import { ASCII_BELL } from './global';
 
 export enum INPUT_TYPES {
@@ -129,7 +130,8 @@ function isClamAvReport(lines: string[]): boolean {
   const hashes = new Set<string>();
   const types = new Set<string>();
   let hasScan = false;
-  for (const line of lines) {
+  let hasLogSeparator = false;
+  for (const [index, line] of lines.entries()) {
     let start = 0;
     while (line.startsWith(ASCII_BELL, start)) {
       start++;
@@ -144,16 +146,24 @@ function isClamAvReport(lines: string[]): boolean {
     if (hasScan || isServiceLog) {
       continue;
     }
+    if (CLAMAV_LOG_SEPARATORS.includes(text.trimStart())) {
+      hasLogSeparator = true;
+      continue;
+    }
     const separator = text.lastIndexOf(': ');
     const file = text.slice(0, separator);
     const verdict = text.slice(separator + 2);
     const isTransport = file === 'stream' || file.toLowerCase() === 'stdin' || clamdDescriptor.test(file);
     const isFile = isTransport || file.includes('/') || file.includes('\\') || file.includes('.');
     const isVerdict = verdict === 'OK' || (verdict.endsWith(' FOUND') && verdict.length > 6);
+    const isError = verdict.endsWith(' ERROR') && verdict.length > 6;
     hasScan = text.startsWith('LibClamAV ') || text.startsWith('ERROR: Could not connect to clamd ') || text.startsWith('action_setup: Failed ')
+      || (text.startsWith('ERROR: Failed to open log file ') && lines[index + 1]?.trimEnd() === 'ERROR: Problem with internal logger.')
       || (text.startsWith('ERROR: ') && text.endsWith(': File size exceeds StreamMaxLength; refusing to send a truncated quarantine stream. ERROR'))
+      || (hasLogSeparator && (text === "ERROR: Can't open file or directory" || text.startsWith("ERROR: Can't access file ")
+        || (separator > 0 && (CLAMAV_FILE_FAILURES.has(isError ? verdict.slice(0, -6) : verdict) || (isFile && isError)))))
       || (separator > 0 && (verdict === 'Empty file' || (isFile && isVerdict)
-        || (isTransport && verdict.endsWith(' ERROR') && verdict.length > 6)));
+        || (isTransport && isError)));
     if (file.length > ' FileHash'.length && file.endsWith(' FileHash') && clamAvHash.test(verdict)) {
       const target = file.slice(0, -' FileHash'.length);
       hashes.add(target);

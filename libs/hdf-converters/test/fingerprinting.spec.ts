@@ -21,6 +21,26 @@ describe('ClamAV report intake', () => {
     expect(identify(record)).toBe(INPUT_TYPES.CLAMAV);
   });
 
+  it.each([
+    ['-'.repeat(79), '\n\n', "ERROR: Can't open file or directory"],
+    ['-'.repeat(38), '\n', '/tmp/unreadable.txt: Failed to open file. ERROR'],
+  ])('recognizes a summary-free error from a log with the %s separator', (separator, gap, error) => {
+    const report = separator + gap + error;
+    expect(lines.join('\n')).toContain(report);
+    expect(identify(report)).toBe(INPUT_TYPES.CLAMAV);
+    expect(identify(error)).toBe(INPUT_TYPES.NOT_FOUND);
+    expect(identify(separator)).toBe(INPUT_TYPES.NOT_FOUND);
+    expect(identify(`${separator}\nERROR: unrelated failure`)).toBe(INPUT_TYPES.NOT_FOUND);
+  });
+
+  it('recognizes a logger failure before the scan starts', () => {
+    const error = 'ERROR: Failed to open log file /tmp/triage/absent/report.log: No such file or directory';
+    const report = `${error}\nERROR: Problem with internal logger.`;
+    expect(lines.join('\n')).toContain(report);
+    expect(identify(error)).toBe(INPUT_TYPES.NOT_FOUND);
+    expect(identify(report)).toBe(INPUT_TYPES.CLAMAV);
+  });
+
   it('recognizes metadata for one target in either order', () => {
     const records = lines.filter(line => line.startsWith('clean.zip File'));
     expect(records).toHaveLength(2);
