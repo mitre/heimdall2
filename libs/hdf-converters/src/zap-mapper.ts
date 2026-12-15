@@ -49,9 +49,15 @@ function impactMapping(input: unknown): number {
       case '3':
         return 0.7;
       default:
-        return 0;
+        console.error(
+          `Warning: Unrecognized ZAP risk code "${String(input)}"; defaulting to impact 0.5.`
+        );
+        return 0.5;
     }
   } else {
+    console.error(
+      `Warning: Unrecognized ZAP risk code "${String(input)}"; defaulting to impact 0.5.`
+    );
     return 0.5;
   }
 }
