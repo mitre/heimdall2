@@ -179,6 +179,16 @@ Disabling phishing checks
 "/tmp/scan: cert.crt":0: Error parsing signature: invalid signature
 Error verifying signature signed by ["Test signer"]: invalid signature
 
+readonly/document.txt: Heuristics.Structured.CreditCardNumber FOUND
+traverse_unlink: Failed to create private unlink directory for '/private/tmp/clamav-regression-oxl3skwf/readonly/document.txt': Permission denied
+ERROR: Can't remove file 'readonly/document.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/readonly/document.txt')
+
+copy's policy.txt: Heuristics.Structured.CreditCardNumber FOUND
+ERROR: Can't copy file 'copy's policy.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/copy's policy.txt'): quarantine destination '/private/tmp/clamav-regression-oxl3skwf/quarantine' is unavailable
+
+move policy.txt: Heuristics.Structured.CreditCardNumber FOUND
+ERROR: Can't move file 'move policy.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/move policy.txt'): quarantine destination '/private/tmp/clamav-regression-oxl3skwf/quarantine' is unavailable
+
 action_setup: Failed to get realpath of /tmp/heimdall-no-quarantine-dir
 
 LibClamAV Error: cli_loaddbdir: No supported database files found in /tmp/empty-db

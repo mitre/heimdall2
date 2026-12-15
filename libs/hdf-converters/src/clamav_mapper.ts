@@ -525,6 +525,27 @@ export class ClamAvResults {
     return line.slice(start);
   }
 
+  private parseQuarantineTarget(line: string, files: Set<string>): string | undefined {
+    const safeSource = "ERROR: Can't apply quarantine action for scan target '";
+    const targetEnd = line.indexOf("': safe source '");
+    if (line.startsWith(safeSource) && targetEnd > safeSource.length) {
+      return line.slice(safeSource.length, targetEnd);
+    }
+    const prefix = ["ERROR: Can't copy file '", "ERROR: Can't move file '", "ERROR: Can't remove file '", "ERROR: Can't unlink '"]
+      .find(action => line.startsWith(action));
+    if (prefix) {
+      // Match the scanned name, including literal quotes, before the action's optional details.
+      for (const suffix of ["' (real path: '", "' to '", "': quarantine destination '", "' after ", "'"]) {
+        const end = suffix === "'" ? line.lastIndexOf(suffix) : line.indexOf(suffix, prefix.length);
+        const file = line.slice(prefix.length, end);
+        if (end > prefix.length && files.has(file)) {
+          return file;
+        }
+      }
+    }
+    return undefined;
+  }
+
   private prepareReport(lines: string[], summary: Record<string, string>, raw: string): ClamAvReport {
     const auxiliaryData: string[] = [];
     const groups = new Map<string | undefined, Evidence[]>();
@@ -646,10 +667,11 @@ export class ClamAvResults {
         );
       }
       // Keep the scanner's remediation error visible alongside the affected file's own verdict.
-      const quarantinePrefix = "ERROR: Can't apply quarantine action for scan target '";
-      const targetEnd = line.indexOf("': safe source '");
-      if (finding.file === undefined && finding.evidence.outcome === 'error' && line.startsWith(quarantinePrefix) && targetEnd > quarantinePrefix.length) {
-        addEvidence(line.slice(quarantinePrefix.length, targetEnd), { ...finding.evidence, outcome: 'info' });
+      if (finding.file === undefined && finding.evidence.outcome === 'error') {
+        const target = this.parseQuarantineTarget(line, files);
+        if (target) {
+          addEvidence(target, { ...finding.evidence, outcome: 'info' });
+        }
       }
       addEvidence(finding.file, finding.evidence);
     }
