@@ -55,7 +55,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 13 (2026:12:01 21:57:29)",
-      "sha256": "5fd94d6b06657a82db8a708b94863bfa6070a5e17343ecbd154e74432206dd45",
+      "sha256": "e013afd9bf4065d935271c401c21236bc841f293718c9e0e162a85e052f81fa3",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:01 21:57:29)"
