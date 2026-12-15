@@ -161,6 +161,8 @@ End Date:   2026:11:11 06:23:53
 ERROR: Failed to open log file /tmp/triage/absent/report.log: No such file or directory
 ERROR: Problem with internal logger.
 ERROR: --file-list: Can't open file nonexistent.txt
+WideCharToMultiByte() failed with 1
+Error creating C:\scan folder\sample.dll
 malloc_problem: Cannot allocate memory
 LibClamAV Error: cli_max_malloc(): Can't allocate memory (4096 bytes).
 LibClamAV Error: Failed to load fuzzy hash logical subsignature 'fuzzy_img#00#1': Invalid hamming distance: 1
@@ -271,12 +273,20 @@ End Date:   2026:12:01 21:57:30
 
  *** Scanning Programs in Computer Memory ***
 
+WARNING: Warning scanning files on non-ansi network paths is not supported
+WARNING: File: \\server\share\a.dll
 WARNING: Can't open file C:\scan folder\sample.dll, Permission denied
 WARNING: Can't open file C:\scan folder\clean.txt for safe quarantine action: Can't open file or directory
-C:\scan folder\clean.txt: OK
+C:\scan folder\clean.txt: OK    
 WARNING: Can't resolve module path C:\scan folder\pua.txt for safe quarantine action: Can't open file or directory
 C:\scan folder\pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 
+Unloading program C:\scan folder\pua.txt from memory
+WARNING: Unable to unload process from memory
+The module may trying to trick us, killing the process, please rescan
+---Please login as an Administrator to scan System processes loaded in computer memory---
+ERROR: Can't apply quarantine action for scan target 'C:\scan folder\pua.txt': safe source 'C:\scan folder\sample.dll' is unavailable: Can't open file or directory
+WARNING: File: \\server\share\a.dll
  *** Computer Memory Scan Completed ***
 
 ----------- SCAN SUMMARY -----------

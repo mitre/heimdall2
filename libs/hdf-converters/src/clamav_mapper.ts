@@ -329,6 +329,12 @@ export class ClamAvResults {
 
   private parseEvidence(line: string, previous: string | undefined, next: string | undefined): { evidence: Evidence; file?: string } {
     const record = (outcome: Outcome, file?: string, message = line) => ({ evidence: { line, message, outcome }, file });
+    const networkWarning = 'WARNING: Warning scanning files on non-ansi network paths is not supported';
+    const filePrefix = 'WARNING: File: ';
+    const target = line === networkWarning ? next : line;
+    if ((line === networkWarning || previous === networkWarning) && target?.startsWith(filePrefix) && target.length > filePrefix.length) {
+      return record('not_reviewed', target.slice(filePrefix.length));
+    }
     // clamdscan's STDIN no-reply diagnostic ends with a dot on its own line.
     if (line === '.' && previous === 'STDIN: noreply from clamd') {
       return record('info', 'STDIN');
@@ -350,10 +356,11 @@ export class ClamAvResults {
     // Filenames can contain diagnostic prefixes and metadata labels.
     const separator = line.lastIndexOf(': ');
     const message = line.slice(separator + 2);
-    const hasFileVerdict = message === 'OK' || message.endsWith(' FOUND') || message === 'Empty file'
+    const isOk = message.trimEnd() === 'OK';
+    const hasFileVerdict = isOk || message.endsWith(' FOUND') || message === 'Empty file'
       || message === 'Symbolic link' || this.isExcluded(message);
     if (hasFileVerdict && !isScannerMessage && separator > 0) {
-      return record(this.classifyMessage(message), line.slice(0, separator), message);
+      return record(isOk ? 'ok' : this.classifyMessage(message), line.slice(0, separator), message);
     }
     const text = line.trim();
     const informationalPrefixes = [
@@ -378,10 +385,13 @@ export class ClamAvResults {
       return { evidence: { line, message: text, outcome: 'info' } };
     }
 
-    if (text === '*** Memory Scanning is not supported on this OS ***') {
-      return { evidence: { line, message: text, outcome: 'not_reviewed' } };
+    if ([
+      '*** Memory Scanning is not supported on this OS ***',
+      '---Please login as an Administrator to scan System processes loaded in computer memory---',
+      'The module may trying to trick us, killing the process, please rescan',
+    ].includes(text)) {
+      return record('not_reviewed', undefined, text);
     }
-
     if (line.startsWith('client.c: fstat failed for file name "-", with ')) {
       return record('error', 'stdin');
     }
