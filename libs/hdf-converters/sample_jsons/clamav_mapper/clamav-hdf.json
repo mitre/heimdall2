@@ -100,6 +100,7 @@
             "",
             "",
             "",
+            "",
             "----------- SCAN SUMMARY -----------",
             "ERROR: Failed to get local time for Start Date.",
             "ERROR: Failed to get local time for End Date.",
@@ -1549,7 +1550,7 @@
           "title": "FOUND - detection reported"
         },
         {
-          "code": "LibClamAV info: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND",
+          "code": "LibClamAV info: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nLibClamAV info: notes.txt: OK\nLibClamAV info: notes.txt FileHash: 6b85e66e6f43a40d602dad96e8a1d7961be50ef931a4d286cc9d3a0a53fd1fb8 (sha2-256)\nLibClamAV info: notes.txt FileType: CL_TYPE_TEXT_ASCII",
           "id": "LibClamAV info: notes.txt",
           "impact": 0.5,
           "refs": [],
@@ -1558,7 +1559,7 @@
               "code_desc": "",
               "start_time": "2026-11-11T06:23:36",
               "status": "failed",
-              "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND"
+              "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND\nOK\nFileHash: 6b85e66e6f43a40d602dad96e8a1d7961be50ef931a4d286cc9d3a0a53fd1fb8 (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
             }
           ],
           "source_location": {},
@@ -1573,7 +1574,7 @@
           "title": "FOUND - detection reported"
         },
         {
-          "code": "LibClamAV debug: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND",
+          "code": "LibClamAV debug: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nLibClamAV debug: notes.txt: OK\nLibClamAV debug: notes.txt FileHash: 6b85e66e6f43a40d602dad96e8a1d7961be50ef931a4d286cc9d3a0a53fd1fb8 (sha2-256)\nLibClamAV debug: notes.txt FileType: CL_TYPE_TEXT_ASCII",
           "id": "LibClamAV debug: notes.txt",
           "impact": 0.5,
           "refs": [],
@@ -1582,7 +1583,7 @@
               "code_desc": "",
               "start_time": "2026-11-11T06:23:36",
               "status": "failed",
-              "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND"
+              "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND\nOK\nFileHash: 6b85e66e6f43a40d602dad96e8a1d7961be50ef931a4d286cc9d3a0a53fd1fb8 (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
             }
           ],
           "source_location": {},
@@ -1621,7 +1622,7 @@
           "title": "OK - no viruses found"
         },
         {
-          "code": "WARNING: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND",
+          "code": "WARNING: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nWARNING: notes.txt: OK\nWARNING: notes.txt FileHash: 6b85e66e6f43a40d602dad96e8a1d7961be50ef931a4d286cc9d3a0a53fd1fb8 (sha2-256)\nWARNING: notes.txt FileType: CL_TYPE_TEXT_ASCII",
           "id": "WARNING: notes.txt",
           "impact": 0.5,
           "refs": [],
@@ -1630,7 +1631,7 @@
               "code_desc": "",
               "start_time": "2026-11-11T06:23:36",
               "status": "failed",
-              "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND"
+              "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND\nOK\nFileHash: 6b85e66e6f43a40d602dad96e8a1d7961be50ef931a4d286cc9d3a0a53fd1fb8 (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
             }
           ],
           "source_location": {},
@@ -1645,7 +1646,7 @@
           "title": "FOUND - detection reported"
         },
         {
-          "code": "ERROR: notes.txt: OK",
+          "code": "ERROR: notes.txt: OK\nERROR: notes.txt FileHash: 6b85e66e6f43a40d602dad96e8a1d7961be50ef931a4d286cc9d3a0a53fd1fb8 (sha2-256)\nERROR: notes.txt FileType: CL_TYPE_TEXT_ASCII",
           "id": "ERROR: notes.txt",
           "impact": 0.5,
           "refs": [],
@@ -1654,7 +1655,7 @@
               "code_desc": "",
               "start_time": "2026-11-11T06:23:36",
               "status": "passed",
-              "message": "OK"
+              "message": "OK\nFileHash: 6b85e66e6f43a40d602dad96e8a1d7961be50ef931a4d286cc9d3a0a53fd1fb8 (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
             }
           ],
           "source_location": {},
@@ -2435,11 +2436,35 @@
             ]
           },
           "title": "OK - no viruses found"
+        },
+        {
+          "code": "ERROR: policy.txt: Heuristics.Structured.CreditCardNumber FOUND\nERROR: policy.txt (real path: '/private/tmp/clamav-regression-oxl3skwf/ERROR: policy.txt'): copied to '/private/tmp/clamav-regression-oxl3skwf/quarantine/ERROR: policy.txt'",
+          "id": "ERROR: policy.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "skipped",
+              "skip_message": "Heuristics.Structured.CreditCardNumber FOUND\n(real path: '/private/tmp/clamav-regression-oxl3skwf/ERROR: policy.txt'): copied to '/private/tmp/clamav-regression-oxl3skwf/quarantine/ERROR: policy.txt'"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "a1129ef1a11b0e4e82cf35404afa473190457636e186b201da6ea06674966fc0",
+      "sha256": "d32297f9b7005103cdb8ac7a81db8e8f7db6e540ce1f1ba34cc3942abfb895a3",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

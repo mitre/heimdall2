@@ -217,6 +217,17 @@ LibClamAV debug: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 LibClamAV notes.txt: OK
 WARNING: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 ERROR: notes.txt: OK
+ERROR: notes.txt FileHash: 6b85e66e6f43a40d602dad96e8a1d7961be50ef931a4d286cc9d3a0a53fd1fb8 (sha2-256)
+ERROR: notes.txt FileType: CL_TYPE_TEXT_ASCII
+WARNING: notes.txt: OK
+WARNING: notes.txt FileHash: 6b85e66e6f43a40d602dad96e8a1d7961be50ef931a4d286cc9d3a0a53fd1fb8 (sha2-256)
+WARNING: notes.txt FileType: CL_TYPE_TEXT_ASCII
+LibClamAV info: notes.txt: OK
+LibClamAV info: notes.txt FileHash: 6b85e66e6f43a40d602dad96e8a1d7961be50ef931a4d286cc9d3a0a53fd1fb8 (sha2-256)
+LibClamAV info: notes.txt FileType: CL_TYPE_TEXT_ASCII
+LibClamAV debug: notes.txt: OK
+LibClamAV debug: notes.txt FileHash: 6b85e66e6f43a40d602dad96e8a1d7961be50ef931a4d286cc9d3a0a53fd1fb8 (sha2-256)
+LibClamAV debug: notes.txt FileType: CL_TYPE_TEXT_ASCII
 invoice: copied to 'notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 invoice (real path: 'notes'): notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 
@@ -311,6 +322,9 @@ Scanning normal.txt
 normal.txt: OK
 normal.txt FileHash: 1ea7d38cb0f33912a28fa650e5e76116fb7acf6dcfd63f23f8e56f0904e246eb (sha2-256)
 normal.txt FileType: CL_TYPE_TEXT_ASCII
+
+ERROR: policy.txt: Heuristics.Structured.CreditCardNumber FOUND
+ERROR: policy.txt (real path: '/private/tmp/clamav-regression-oxl3skwf/ERROR: policy.txt'): copied to '/private/tmp/clamav-regression-oxl3skwf/quarantine/ERROR: policy.txt'
 
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258

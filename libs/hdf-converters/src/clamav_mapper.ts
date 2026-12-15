@@ -324,7 +324,7 @@ export class ClamAvResults {
       }
       for (const label of [": copied to '", ": moved to '"]) {
         const index = line.lastIndexOf(label);
-        if (index > 0) {
+        if (index > 0 && line.endsWith("'")) {
           return {
             evidence: { line, message: line.slice(index + 1).trimStart(), outcome: 'info' },
             file: line.slice(0, index),
@@ -423,6 +423,12 @@ export class ClamAvResults {
     // themselves contain colons, filenames, or an ERROR suffix.
     if (diagnostic) {
       const message = diagnosticMessage;
+      if (!isScannerMessage) {
+        const fileResult = this.parseFileEvidence(line);
+        if (fileResult?.evidence.outcome === 'info') {
+          return fileResult;
+        }
+      }
       if (diagnostic === 'WARNING:') {
         const target = this.openWarningTarget(message);
         if (target) {
