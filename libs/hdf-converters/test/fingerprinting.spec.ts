@@ -31,7 +31,18 @@ describe('ClamAV report intake', () => {
     expect(identify(`${records[0]}\nother.zip FileType: CL_TYPE_ZIP`)).toBe(INPUT_TYPES.NOT_FOUND);
   });
 
+  it('distinguishes standalone ping from waiting for a scan', () => {
+    const error = 'ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory';
+    expect(lines).toContain(error);
+    expect(identify(`${error}\nCould not connect, will PING again in 1 second\n${error}\nPING timeout exceeded; No response from clamd`)).toBe(INPUT_TYPES.NOT_FOUND);
+    expect(identify(`${error}\nPONG`)).toBe(INPUT_TYPES.NOT_FOUND);
+    expect(identify(`${error}\nCould not connect, will try again in 1 second\n/tmp/input/clean.txt: OK`)).toBe(INPUT_TYPES.CLAMAV);
+    expect(identify(`${error}\n----------- SCAN SUMMARY -----------\nInfected files: 0`)).toBe(INPUT_TYPES.CLAMAV);
+  });
+
   it.each([
+    'Wed Dec  2 23:06:32 2026 -> /tmp/a/files/tag.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND',
+    'clamd daemon 1.5.5 (OS: Linux, ARCH: x86_64, CPU: x86_64)\n/tmp/a/files/tag.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND',
     'status: OK',
     'service.log: permission ERROR',
     'fd[x]: OK',

@@ -110,6 +110,7 @@ const fileTypeFingerprints: Record<INPUT_TYPES, string[]> = {
   [INPUT_TYPES.NOT_FOUND]: []
 };
 
+const clamdTimestamp = /^\w{3} \w{3} [\d ]\d \d{2}:\d{2}:\d{2} \d{4} -> /v;
 const clamdDescriptor = /^fd\[\d+\]$/v;
 const clamAvHash = /^[\da-f]+ \([\w\-]+\)$/iv;
 
@@ -118,6 +119,13 @@ function isClamAvReport(lines: string[]): boolean {
   if (lines.some(line => line.includes(header) && line.replaceAll(ASCII_BELL, '').trim() === header)) {
     return true;
   }
+  const administrative = new Set([
+    'ERROR: Clamd did not reload the database',
+    'ERROR: Error occurred while receiving version information.',
+    'PING timeout exceeded; No response from clamd',
+    'PONG',
+    'WARNING: VERSION command disabled in clamd, printing the local version.',
+  ]);
   const hashes = new Set<string>();
   const types = new Set<string>();
   let hasScan = false;
@@ -127,6 +135,15 @@ function isClamAvReport(lines: string[]): boolean {
       start++;
     }
     const text = line.slice(start).trimEnd();
+    const isServiceLog = clamdTimestamp.test(text);
+    const entry = isServiceLog ? text.slice(text.indexOf(' -> ') + 4) : text;
+    if (administrative.has(text) || (text.startsWith('Could not connect, will PING again in ') && (text.endsWith(' second') || text.endsWith(' seconds')))
+      || (entry.startsWith('clamd daemon ') && entry.includes(' (OS: ') && entry.endsWith(')'))) {
+      return false;
+    }
+    if (hasScan || isServiceLog) {
+      continue;
+    }
     const separator = text.lastIndexOf(': ');
     const file = text.slice(0, separator);
     const verdict = text.slice(separator + 2);
@@ -145,9 +162,6 @@ function isClamAvReport(lines: string[]): boolean {
       const target = file.slice(0, -' FileType'.length);
       types.add(target);
       hasScan ||= hashes.has(target);
-    }
-    if (hasScan) {
-      break;
     }
   }
   return hasScan;
