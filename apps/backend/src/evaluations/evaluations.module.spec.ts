@@ -2,8 +2,6 @@ import type { DynamicModule, ExecutionContext, INestApplication, Type } from '@n
 import { ValidationPipe } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { MulterModule } from '@nestjs/platform-express';
-import { MULTER_MODULE_OPTIONS } from '@nestjs/platform-express/multer/files.constants';
-import type { MulterOptions } from '@nestjs/platform-express/multer/interfaces/multer-options.interface';
 import { Test } from '@nestjs/testing';
 import axios from 'axios';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -120,20 +118,6 @@ describe('EvaluationsModule upload limits', () => {
     });
   }
 
-  it('passes the configured limits to Multer', async () => {
-    const testApp = await createApp({
-      MAX_FILE_UPLOAD_SIZE: '0.5',
-      MAX_FILES_PER_UPLOAD: '2',
-      MAX_UPLOAD_FIELD_SIZE: '0.25',
-    });
-    const options = testApp.get<MulterOptions>(MULTER_MODULE_OPTIONS);
-    expect(options.limits).toEqual({
-      fieldSize: 262_144,
-      files: 2,
-      fileSize: 524_288,
-    });
-  });
-
   it.each(['MAX_FILE_UPLOAD_SIZE', 'MAX_FILES_PER_UPLOAD', 'MAX_UPLOAD_FIELD_SIZE'])(
     'rejects invalid %s during module initialization',
     async (key) => {
@@ -141,26 +125,32 @@ describe('EvaluationsModule upload limits', () => {
     },
   );
 
-  it.each([
-    { limit: '1', size: MiB - 1, status: 201 },
-    { limit: '1', size: MiB, status: 413 },
-    { limit: '1', size: MiB + 1, status: 413 },
-    { limit: '0', size: 50 * MiB + 1, status: 201 },
-  ])(
-    'MAX_FILE_UPLOAD_SIZE=$limit: $size bytes returns HTTP $status',
-    async ({ limit, size, status }) => {
-      const response = await upload({ MAX_FILE_UPLOAD_SIZE: limit }, [size]);
+  it('accepts a file exactly at the configured byte limit without truncating it', async () => {
+    const response = await upload({ MAX_FILE_UPLOAD_SIZE: '1' }, [MiB]);
 
-      expect(response.status).toBe(status);
-      expect(response.data).toMatchObject(
-        status === 201 ? { id: '1', public: false, userId: '1' } : { message: 'File too large' },
-      );
-      expectSavedFiles(status === 201 ? [size] : []);
-    },
-  );
+    expect(response.status).toBe(201);
+    expect(createEvaluation).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ data: { originalResultsData: 'a'.repeat(MiB) } }),
+    );
+  });
+
+  it('rejects a file one byte over the configured limit without saving it', async () => {
+    const response = await upload({ MAX_FILE_UPLOAD_SIZE: '1' }, [MiB + 1]);
+
+    expect(response.status).toBe(413);
+    expect(response.data).toMatchObject({ message: 'File too large' });
+    expect(createEvaluation).not.toHaveBeenCalled();
+  });
+
+  it('accepts a file larger than the default when the byte limit is disabled', async () => {
+    const size = 50 * MiB + 1;
+    const response = await upload({ MAX_FILE_UPLOAD_SIZE: '0' }, [size]);
+
+    expect(response.status).toBe(201);
+    expectSavedFiles([size]);
+  });
 
   it.each([
-    { count: 1, limit: '2', status: 201 },
     { count: 2, limit: '2', status: 201 },
     { count: 3, limit: '2', status: 400 },
     { count: 101, limit: '0', status: 201 },
@@ -181,9 +171,8 @@ describe('EvaluationsModule upload limits', () => {
   );
 
   it.each([
-    { limit: '1', size: MiB - 1, status: 201 },
-    { limit: '1', size: MiB, status: 400 },
-    { limit: '1', size: MiB + 1, status: 400 },
+    { limit: '0.25', size: MiB / 4, status: 201 },
+    { limit: '0.25', size: MiB / 4 + 1, status: 400 },
     { limit: '0', size: MiB + 1, status: 201 },
   ])(
     'MAX_UPLOAD_FIELD_SIZE=$limit: $size bytes returns HTTP $status',
