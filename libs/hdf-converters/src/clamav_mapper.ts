@@ -282,7 +282,6 @@ export class ClamAvResults {
         return { evidence: { line, message: line.slice(stat + 2), outcome: 'not_reviewed' }, file: line.slice(0, stat) };
       }
     }
-    const verdict = lastMessage.endsWith(' ERROR') ? lastMessage.slice(0, -6) : lastMessage;
     const pathFailure = line.indexOf(': File path check failure:');
     const simpleOutcomes = [
       "Can't access file",
@@ -293,7 +292,8 @@ export class ClamAvResults {
       'Removed.',
       'Symbolic link',
     ];
-    const hasFinalVerdict = CLAMAV_FILE_FAILURES.has(verdict) || simpleOutcomes.includes(verdict) || lastMessage.endsWith(' FOUND') || this.isExcluded(lastMessage);
+    const hasFinalVerdict = CLAMAV_FILE_FAILURES.has(lastMessage) || simpleOutcomes.includes(lastMessage)
+      || lastMessage.endsWith(' FOUND') || lastMessage.endsWith(' ERROR') || this.isExcluded(lastMessage);
     if (pathFailure === -1 && !hasFinalVerdict) {
       for (const label of [' FileHash: ', ' FileType: ', ": copied to '", ": moved to '"]) {
         const index = line.lastIndexOf(label);
@@ -305,7 +305,9 @@ export class ClamAvResults {
         }
       }
     }
-    const verdictSeparator = hasFinalVerdict ? lastSeparator : line.indexOf(': ');
+    const firstSeparator = line.indexOf(': ');
+    const hasActionError = firstSeparator !== lastSeparator && lastMessage.endsWith(' ERROR') && this.isFileFailure(line.slice(firstSeparator + 2));
+    const verdictSeparator = hasFinalVerdict && !hasActionError ? lastSeparator : firstSeparator;
     const separator = pathFailure > 0 ? pathFailure : verdictSeparator;
     if (separator <= 0) {
       return undefined;

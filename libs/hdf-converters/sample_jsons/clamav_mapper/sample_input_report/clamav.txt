@@ -285,6 +285,15 @@ stdin: Can't read file ERROR
 stream: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 fd[10]: OK
 
+Scanning review: options.txt
+review: options.txt: OK
+Scanning review: options.txt
+review: options.txt: Invalid argument passed to function ERROR
+
+Scanning oversize: file.txt
+oversize: file.txt: Heuristics.Limits.Exceeded.MaxFileSize FOUND
+oversize: file.txt: Virus(es) detected ERROR
+
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258
 Engine version: 1.5.4

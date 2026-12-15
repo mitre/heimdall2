@@ -96,6 +96,8 @@
             "",
             "",
             "",
+            "",
+            "",
             "----------- SCAN SUMMARY -----------",
             "ERROR: Failed to get local time for Start Date.",
             "ERROR: Failed to get local time for End Date.",
@@ -2311,6 +2313,54 @@
             ]
           },
           "title": "OK - no viruses found"
+        },
+        {
+          "code": "Scanning review: options.txt\nreview: options.txt: OK\nScanning review: options.txt\nreview: options.txt: Invalid argument passed to function ERROR",
+          "id": "review: options.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "error",
+              "message": "Scanning review: options.txt\nOK\nScanning review: options.txt\nInvalid argument passed to function ERROR"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
+        },
+        {
+          "code": "Scanning oversize: file.txt\noversize: file.txt: Heuristics.Limits.Exceeded.MaxFileSize FOUND\noversize: file.txt: Virus(es) detected ERROR",
+          "id": "oversize: file.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "Scanning oversize: file.txt\nHeuristics.Limits.Exceeded.MaxFileSize FOUND\nVirus(es) detected ERROR"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
         }
       ],
       "groups": [],
