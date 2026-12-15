@@ -317,6 +317,7 @@ export class ClamAvResults {
     const diagnosticMessage = diagnostic ? line.slice(diagnostic.length).trimStart() : '';
     const libraryFunction = /^cli?_\w+: /v;
     const isScannerMessage = diagnosticMessage.startsWith("Can't ") || diagnosticMessage.startsWith('Could not connect to clamd ')
+      || diagnosticMessage.startsWith("--file-list: Can't open file ") || diagnosticMessage.startsWith('Failed to open log file ')
       || libraryFunction.test(diagnosticMessage);
     // Filenames can contain diagnostic prefixes and metadata labels.
     const separator = line.lastIndexOf(': ');

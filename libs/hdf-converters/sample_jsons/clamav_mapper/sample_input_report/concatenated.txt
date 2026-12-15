@@ -158,6 +158,9 @@ Time: 5.418 sec (0 m 5 s)
 Start Date: 2026:11:11 06:23:48
 End Date:   2026:11:11 06:23:53
 
+ERROR: Failed to open log file /tmp/triage/absent/report.log: No such file or directory
+ERROR: Problem with internal logger.
+ERROR: --file-list: Can't open file nonexistent.txt
 malloc_problem: Cannot allocate memory
 LibClamAV Error: cli_max_malloc(): Can't allocate memory (4096 bytes).
 LibClamAV Error: Failed to load fuzzy hash logical subsignature 'fuzzy_img#00#1': Invalid hamming distance: 1
