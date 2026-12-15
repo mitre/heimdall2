@@ -118,17 +118,6 @@ function deduplicateId(input: unknown[]): ExecJSON.Control[] {
   return input as ExecJSON.Control[];
 }
 
-export class ZapResults {
-  constructor(readonly zapJson: string, readonly name?: string, readonly withRaw = false) {}
-
-  async toHdf(): Promise<ExecJSON.Execution> {
-    parseHtml = await buildParseHtmlFunc();
-    htmlparser = await import('htmlparser2');
-
-    return (new ZapMapper(this.zapJson, this.name, this.withRaw)).toHdf();
-  }
-}
-
 export class ZapMapper extends BaseConverter {
   withRaw: boolean;
 
@@ -256,5 +245,16 @@ export class ZapMapper extends BaseConverter {
       });
     });
     return original;
+  }
+}
+
+export class ZapResults {
+  constructor(readonly zapJson: string, readonly name?: string, readonly withRaw = false) {}
+
+  async toHdf(): Promise<ExecJSON.Execution> {
+    parseHtml = await buildParseHtmlFunc();
+    htmlparser = await import('htmlparser2');
+
+    return (new ZapMapper(this.zapJson, this.name, this.withRaw)).toHdf();
   }
 }
