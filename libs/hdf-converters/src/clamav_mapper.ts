@@ -600,12 +600,17 @@ export class ClamAvResults {
     let currentFile = '';
     let explicitScan: string | undefined;
     const archiveMember = /!\(\d+\)/v;
+    const isVerboseLog = CLAMAV_LOG_SEPARATORS.includes(lines[0]?.trim())
+      && parsed.some(({ evidence }) => evidence.line.startsWith('Scanning ') && files.has(evidence.line.slice(9)));
     for (const finding of parsed) {
       const line = this.normalizeLine(finding.evidence.line);
       if (line.startsWith('Scanning ')) {
         const scannedFile = line.slice(9);
         const archive = files.has(scannedFile) ? '' : this.findArchive(scannedFile, files, currentFile);
-        if (archive || finding.evidence.outcome === 'unknown' || files.has(scannedFile)) {
+        // Native verbose logs omit OK. Keep genuine detections for explicitly scanned files named "Scanning ...".
+        const isTraversalEndingInFound = line.endsWith(' FOUND') && finding.file !== explicitScan
+          && (summary['Infected files'] === '0' || (isVerboseLog && !archiveMember.test(finding.file ?? '')));
+        if (archive || isTraversalEndingInFound || finding.file === undefined || finding.evidence.outcome === 'unknown' || files.has(scannedFile)) {
           finding.file = archive || scannedFile;
           explicitScan = finding.file;
           finding.evidence.message = line;

@@ -335,6 +335,10 @@ End Date:   2026:12:02 04:22:05
 /tmp/metadata.txt FileHash: 3af7c380e0635f1bacc3d846683266f6dbc21d5d8273404066f9e0006575b908 (sha2-256)
 /tmp/metadata.txt FileType: CL_TYPE_TEXT_ASCII
 
+Scanning report: Example FOUND
+Scanning Scanning policy.txt
+Scanning policy.txt: Heuristics.Structured.CreditCardNumber FOUND
+
 -------------------------------------------------------------------------------
 
 stdin: Empty file
@@ -367,3 +371,20 @@ Scanning /tmp/clamav-28af82f8d44d71918bfb2d9b5402189e.tmp
 stdin: OK
 /tmp/clamav-28af82f8d44d71918bfb2d9b5402189e.tmp FileHash: d69e3e80146c95ca5db708e94e0e51991f77301135ef4437ea36c7bfba04888d (sha2-256)
 /tmp/clamav-28af82f8d44d71918bfb2d9b5402189e.tmp FileType: CL_TYPE_TEXT_ASCII
+
+-------------------------------------------------------------------------------
+
+Scanning report: Example FOUND
+Scanning another Example FOUND
+
+----------- SCAN SUMMARY -----------
+Known viruses: 1
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 2
+Infected files: 0
+Data scanned: 142 B
+Data read: 71 B (ratio 2.00:1)
+Time: 0.014 sec (0 m 0 s)
+Start Date: 2026:12:15 03:25:03
+End Date:   2026:12:15 03:25:03

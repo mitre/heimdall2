@@ -6,6 +6,7 @@
           "output": [
             "-------------------------------------------------------------------------------",
             "",
+            "",
             ""
           ],
           "summary": {}
@@ -45,11 +46,59 @@
             ]
           },
           "title": "WARNING - review scan details"
+        },
+        {
+          "code": "Scanning report: Example FOUND",
+          "id": "report: Example FOUND",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "Scanning report: Example FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "Scanning Scanning policy.txt\nScanning policy.txt: Heuristics.Structured.CreditCardNumber FOUND",
+          "id": "Scanning policy.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "Scanning Scanning policy.txt\nHeuristics.Structured.CreditCardNumber FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan 20",
-      "sha256": "c6d030bd8af7d27af0fae32f1df2bdbfafafbd20497bcd1786086930ca885d35",
+      "sha256": "3d31304703a5093f26b834806e6e50ff6682f42fd5e7652657607210b73a7bee",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan"
