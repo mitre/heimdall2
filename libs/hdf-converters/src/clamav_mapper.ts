@@ -609,13 +609,21 @@ export class ClamAvResults {
         attempts.push(evidence);
         continue;
       }
-      // A retry makes the preceding address failures provisional. A final failure keeps its severity.
-      if (file === undefined && (evidence.message === 'PING failed...' || ClamAvResults.waitRetry.test(evidence.message))) {
+      // clamdscan can fall back to a different address without printing a retry.
+      const isRetry = file === undefined && (evidence.message === 'PING failed...' || ClamAvResults.waitRetry.test(evidence.message));
+      const hasScanResult = file === undefined
+        ? line === ClamAvResults.summaryHeader && summary['Infected files'] !== undefined && (summary['Total errors'] ?? '0') === '0'
+        : evidence.outcome === 'ok' || evidence.message.endsWith(' FOUND');
+      if (isRetry || hasScanResult) {
         for (const attempt of attempts) {
-          attempt.outcome = 'info';
+          if (isRetry || !attempt.message.startsWith("ERROR: Can't send to clamd: ")) {
+            attempt.outcome = 'info';
+          }
         }
       }
-      attempts.length = 0;
+      if (isRetry || hasScanResult || evidence.outcome !== 'info') {
+        attempts.length = 0;
+      }
       if (file === undefined || evidence.outcome === 'unknown') {
         continue;
       }

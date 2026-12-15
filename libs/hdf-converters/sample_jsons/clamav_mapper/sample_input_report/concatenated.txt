@@ -380,6 +380,8 @@ Could not connect, will try again in 2 seconds
 Failed to determine real filename of /tmp/input.
 Failed to determine real filename of /tmp/input/clean.txt.
 /tmp/input/clean.txt: OK
+ERROR: Could not connect to clamd on LocalSocket /private/tmp/clamav-regression-oxl3skwf/missing.sock: No such file or directory
+/private/tmp/clamav-regression-oxl3skwf/README: OK
 --------------------------------------
 --------------------------------------
 /tmp/unreadable.txt: Failed to open file. ERROR
@@ -407,3 +409,11 @@ Data read: 71 B (ratio 2.00:1)
 Time: 0.014 sec (0 m 0 s)
 Start Date: 2026:12:15 03:25:03
 End Date:   2026:12:15 03:25:03
+--------------------------------------
+ERROR: Could not connect to clamd on LocalSocket /private/tmp/clamav-regression-oxl3skwf/missing.sock: No such file or directory
+
+----------- SCAN SUMMARY -----------
+Infected files: 0
+Time: 0.002 sec (0 m 0 s)
+Start Date: 2026:12:15 03:22:31
+End Date:   2026:12:15 03:22:31

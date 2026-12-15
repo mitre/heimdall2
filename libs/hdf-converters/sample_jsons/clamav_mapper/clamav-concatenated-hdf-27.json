@@ -1,0 +1,44 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "--------------------------------------",
+            "ERROR: Could not connect to clamd on LocalSocket /private/tmp/clamav-regression-oxl3skwf/missing.sock: No such file or directory",
+            "",
+            "----------- SCAN SUMMARY -----------",
+            ""
+          ],
+          "summary": {
+            "Infected files": "0",
+            "Time": "0.002 sec (0 m 0 s)",
+            "Start Date": "2026:12:15 03:22:31",
+            "End Date": "2026:12:15 03:22:31"
+          }
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [],
+      "groups": [],
+      "name": "ClamAV Scan 27 (2026:12:15 03:22:31)",
+      "sha256": "636b8cb2c724b7416efab485b4dd2f802aafc29d399a5dad2574636b03ae1dad",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:12:15 03:22:31)"
+    }
+  ],
+  "statistics": {
+    "duration": 0.002
+  },
+  "version": "2.15.0"
+}
