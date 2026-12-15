@@ -107,6 +107,7 @@ Engine version: 1.5.5
 Scanned directories: 0
 Scanned files: 3
 Infected files: 2
+Not removed: 1
 Data scanned: 665 B
 Data read: 490 B (ratio 1.36:1)
 Time: 0.101 sec (0 m 0 s)
@@ -161,6 +162,7 @@ End Date:   2026:11:11 06:23:53
 ERROR: Failed to open log file /tmp/triage/absent/report.log: No such file or directory
 ERROR: Problem with internal logger.
 ERROR: --file-list: Can't open file nonexistent.txt
+Unable to allocate memory in scanfile()
 WideCharToMultiByte() failed with 1
 Error creating C:\scan folder\sample.dll
 clamd replied "UNKNOWN COMMAND". Command was INSTREAM
@@ -227,6 +229,7 @@ Time: 0.091 sec (0 m 0 s)
 Start Date: 2026:12:01 21:57:29
 End Date:   2026:12:01 21:57:29
 
+ERROR: /tmp/template-scan/plain.txt: File size exceeds StreamMaxLength; refusing to send a truncated quarantine stream. ERROR
 Failed to parse reply: "INSTREAM size limit exceeded. ERROR"
 
 ----------- SCAN SUMMARY -----------
@@ -300,6 +303,7 @@ Engine version: 1.5.5
 Scanned directories: 0
 Scanned files: 2
 Infected files: 1
+Not copied: 1
 Data scanned: 190 B
 Data read: 95 B (ratio 2.00:1)
 Time: 0.089 sec (0 m 0 s)

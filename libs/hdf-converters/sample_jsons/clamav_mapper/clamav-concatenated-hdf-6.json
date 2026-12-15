@@ -25,6 +25,7 @@
             "Scanned directories": "0",
             "Scanned files": "3",
             "Infected files": "2",
+            "Not removed": "1",
             "Data scanned": "665 B",
             "Data read": "490 B (ratio 1.36:1)",
             "Time": "0.101 sec (0 m 0 s)",

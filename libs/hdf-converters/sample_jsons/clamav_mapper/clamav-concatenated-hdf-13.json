@@ -29,7 +29,7 @@
       "attributes": [],
       "controls": [
         {
-          "code": "Failed to parse reply: \"INSTREAM size limit exceeded. ERROR\"",
+          "code": "ERROR: /tmp/template-scan/plain.txt: File size exceeds StreamMaxLength; refusing to send a truncated quarantine stream. ERROR\nFailed to parse reply: \"INSTREAM size limit exceeded. ERROR\"",
           "id": "ClamAV scanner (diagnostics)",
           "impact": 0.5,
           "refs": [],
@@ -37,8 +37,8 @@
             {
               "code_desc": "",
               "start_time": "2026:12:01 21:57:29",
-              "status": "skipped",
-              "skip_message": "Failed to parse reply: \"INSTREAM size limit exceeded. ERROR\""
+              "status": "error",
+              "message": "ERROR: /tmp/template-scan/plain.txt: File size exceeds StreamMaxLength; refusing to send a truncated quarantine stream. ERROR\nFailed to parse reply: \"INSTREAM size limit exceeded. ERROR\""
             }
           ],
           "source_location": {},
@@ -50,12 +50,12 @@
               "SI-3"
             ]
           },
-          "title": "WARNING - review scan details"
+          "title": "ERROR - scan encountered a problem"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan 13 (2026:12:01 21:57:29)",
-      "sha256": "97c3bc893c33a131ac2daeece4cad3dbd69bd5f84d5f66ec0db289270821a5fc",
+      "sha256": "b9a13806477b0bd3bf2cb8ff1115b82a8650d2622c44c97b2a9a316233a9544f",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:01 21:57:29)"

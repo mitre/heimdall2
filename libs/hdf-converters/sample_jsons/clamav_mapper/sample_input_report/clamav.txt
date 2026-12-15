@@ -272,6 +272,8 @@ LibClamAV info: HarmlessText           1        0            5      5.00
 unrar_retcode: Success!
 
 WARNING: Can't open file /scan/skipped: notes.txt for safe quarantine action.
+WARNING: Directory recursion limit reached
+WARNING: System limit for file size is lower than engine->maxfilesize
 /scan/a: b: No files scanned
 /scan/unreadable: Can't open directory.
 /scan/a: b.txt: Failed to open file
@@ -287,6 +289,7 @@ Scanned directories: 0
 Scanned files: 4
 Infected files: 2
 Total errors: 2
+Not moved: 1
 Data scanned: 4.24 KiB
 Data read: 132.30 KiB (ratio 0.03:1)
 Time: 5.683 sec (0 m 5 s)

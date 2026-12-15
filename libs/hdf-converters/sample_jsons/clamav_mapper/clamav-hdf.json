@@ -107,6 +107,7 @@
             "Scanned files": "4",
             "Infected files": "2",
             "Total errors": "2",
+            "Not moved": "1",
             "Data scanned": "4.24 KiB",
             "Data read": "132.30 KiB (ratio 0.03:1)",
             "Time": "5.683 sec (0 m 5 s)",
@@ -127,7 +128,7 @@
       "attributes": [],
       "controls": [
         {
-          "code": " *** Memory Scanning is not supported on this OS ***\nWARNING: Only scanning files from --file-list (files passed at cmdline are ignored)",
+          "code": " *** Memory Scanning is not supported on this OS ***\nWARNING: Only scanning files from --file-list (files passed at cmdline are ignored)\nWARNING: Directory recursion limit reached\nWARNING: System limit for file size is lower than engine->maxfilesize",
           "id": "ClamAV scanner (diagnostics 2)",
           "impact": 0.5,
           "refs": [],
@@ -136,7 +137,7 @@
               "code_desc": "",
               "start_time": "2026:11:11 06:23:36",
               "status": "skipped",
-              "skip_message": "*** Memory Scanning is not supported on this OS ***\nWARNING: Only scanning files from --file-list (files passed at cmdline are ignored)"
+              "skip_message": "*** Memory Scanning is not supported on this OS ***\nWARNING: Only scanning files from --file-list (files passed at cmdline are ignored)\nWARNING: Directory recursion limit reached\nWARNING: System limit for file size is lower than engine->maxfilesize"
             }
           ],
           "source_location": {},
@@ -2265,7 +2266,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "7b3e62eba307d2932f97f55260310a70c91e0770b1db63ca24b08c029ac50a82",
+      "sha256": "1781b5608d6c1a1c9bcf41519b84d031befd745476a6517101b7d31c8606cd28",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",
