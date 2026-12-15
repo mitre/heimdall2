@@ -82,7 +82,14 @@ class ClamAvMapper extends BaseConverter<ClamAvReport> {
         refs: [],
         results: [{
           code_desc: '',
-          start_time: { transformer: (): string => this.data.summary['Start Date'] ?? '' },
+          start_time: {
+            transformer: (): string => {
+              const start = this.data.summary['Start Date'] ?? '';
+              return start[4] === ':' && start[7] === ':' && start[10] === ' '
+                ? `${start.slice(0, 10).replaceAll(':', '-')}T${start.slice(11)}`
+                : start;
+            },
+          },
           status: { transformer: (finding: ClamAvFinding): ExecJSON.ControlResultStatus => ClamAvMapper.resultStatus[finding.overallOutcome] },
           transformer: (finding: ClamAvFinding): Partial<ExecJSON.ControlResult> => {
             const isSkipped = ClamAvMapper.resultStatus[finding.overallOutcome] === ExecJSON.ControlResultStatus.Skipped;

@@ -51,7 +51,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:12:01 21:49:24",
+              "start_time": "2026-12-01T21:49:24",
               "status": "skipped",
               "skip_message": "WARNING: Warning scanning files on non-ansi network paths is not supported\nWARNING: File: \\\\server\\share\\a.dll"
             }
@@ -75,7 +75,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:12:01 21:49:24",
+              "start_time": "2026-12-01T21:49:24",
               "status": "skipped",
               "skip_message": "WARNING: Can't open file C:\\scan folder\\sample.dll, Permission denied"
             }
@@ -99,7 +99,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:12:01 21:49:24",
+              "start_time": "2026-12-01T21:49:24",
               "status": "passed",
               "message": "WARNING: Can't open file C:\\scan folder\\clean.txt for safe quarantine action: Can't open file or directory\nOK    "
             }
@@ -123,7 +123,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:12:01 21:49:24",
+              "start_time": "2026-12-01T21:49:24",
               "status": "failed",
               "message": "WARNING: Can't resolve module path C:\\scan folder\\pua.txt for safe quarantine action: Can't open file or directory\nPUA.Test.HarmlessText.UNOFFICIAL FOUND\nERROR: Can't apply quarantine action for scan target 'C:\\scan folder\\pua.txt': safe source 'C:\\scan folder\\sample.dll' is unavailable: Can't open file or directory"
             }
@@ -147,7 +147,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:12:01 21:49:24",
+              "start_time": "2026-12-01T21:49:24",
               "status": "error",
               "message": "WARNING: Unable to unload process from memory\nThe module may trying to trick us, killing the process, please rescan\n---Please login as an Administrator to scan System processes loaded in computer memory---\nERROR: Can't apply quarantine action for scan target 'C:\\scan folder\\pua.txt': safe source 'C:\\scan folder\\sample.dll' is unavailable: Can't open file or directory\nWARNING: File: \\\\server\\share\\a.dll"
             }

@@ -140,7 +140,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "*** Memory Scanning is not supported on this OS ***\nWARNING: Only scanning files from --file-list (files passed at cmdline are ignored)\nWARNING: Directory recursion limit reached\nWARNING: System limit for file size is lower than engine->maxfilesize"
             }
@@ -164,7 +164,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "passed",
               "message": "Scanning folder-a/LICENSE.txt\nOK\nFileHash: a411104a0e54474fa783689fe6123c6841f6d46df2cf2b070eb3138b3d679f3e (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
             }
@@ -188,7 +188,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "passed",
               "message": "Scanning name with spaces: and colon.txt\nOK\nFileHash: d072c71bfeca1ea60c5b93486df03438091386f4c6b1b1acb3e0082d9dadf784 (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
             }
@@ -212,7 +212,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Empty file"
             }
@@ -236,7 +236,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Excluded"
             }
@@ -260,7 +260,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Access denied"
             }
@@ -284,7 +284,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Symbolic link"
             }
@@ -308,7 +308,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Scanning large.bin\nHeuristics.Limits.Exceeded.MaxFileSize FOUND\nVirus(es) detected ERROR"
             }
@@ -332,7 +332,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Not supported file type"
             }
@@ -356,7 +356,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "No such file or directory\nCan't access file"
             }
@@ -380,7 +380,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Excluded (/proc)"
             }
@@ -404,7 +404,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "Test.LDB.UNOFFICIAL FOUND\nTest.NDB.UNOFFICIAL FOUND\ncopied to '/quarantine/detections.txt'"
             }
@@ -428,7 +428,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "Virus(es) detected ERROR\nHeuristics.Limits.Exceeded.MaxFileSize FOUND\nTest.NDB.UNOFFICIAL FOUND"
             }
@@ -452,7 +452,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -476,7 +476,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND\nFileHash: 64dddb19a868290ad34b69ce369cfb1e3ab44c7bbe5148591c601b35846ae212 (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
             }
@@ -500,7 +500,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND\n!(1)POSIX_TAR:pua-test.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -524,7 +524,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND\nCan't read file ERROR\nScanning /tmp/clamav-407dd3c280af40f4ddfa6d5ad94beb27.tmp\nOK\nFileHash: 5d4aecee7bf8d57d96a77827a9c0172ed55d87b57776f7c2faefb35393d2163f (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
             }
@@ -548,7 +548,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "passed",
               "message": "OK"
             }
@@ -572,7 +572,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "passed",
               "message": "Scanning clean.zip\nScanning clean.zip!ZIP:empty.txt\nScanning clean.zip!ZIP:empty.txt\nScanning clean.zip!ZIP:clean.txt\nScanning clean.zip!ZIP:clean.txt\nOK"
             }
@@ -596,7 +596,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "Scanning mixed.zip\nScanning mixed.zip!ZIP:empty.txt\nScanning mixed.zip!ZIP:empty.txt\nScanning mixed.zip!ZIP:clean.txt\nScanning mixed.zip!ZIP:clean.txt\nScanning mixed.zip!ZIP:pua-one.txt\nScanning mixed.zip!ZIP:pua-one.txt\nPUA.Test.HarmlessText.UNOFFICIAL FOUND\n!(1)ZIP:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -620,7 +620,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "Scanning mixed.tar\nScanning mixed.tar!POSIX_TAR:empty.txt\nScanning mixed.tar!POSIX_TAR:clean.txt\nScanning mixed.tar!POSIX_TAR:pua-one.txt\nPUA.Test.HarmlessText.UNOFFICIAL FOUND\n!(1)POSIX_TAR:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -644,7 +644,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "Scanning multiple.zip\nScanning multiple.zip!ZIP:empty.txt\nScanning multiple.zip!ZIP:empty.txt\nScanning multiple.zip!ZIP:clean.txt\nScanning multiple.zip!ZIP:clean.txt\nScanning multiple.zip!ZIP:pua-one.txt\nScanning multiple.zip!ZIP:pua-one.txt\nScanning multiple.zip!ZIP:pua-two.txt\nScanning multiple.zip!ZIP:pua-two.txt\nPUA.Test.HarmlessText.UNOFFICIAL FOUND\nPUA.Test.HarmlessText2.UNOFFICIAL FOUND\n!(1)ZIP:pua-two.txt: PUA.Test.HarmlessText2.UNOFFICIAL FOUND"
             }
@@ -668,7 +668,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "Scanning multiple.tar\nScanning multiple.tar!POSIX_TAR:empty.txt\nScanning multiple.tar!POSIX_TAR:clean.txt\nScanning multiple.tar!POSIX_TAR:pua-one.txt\nScanning multiple.tar!POSIX_TAR:pua-two.txt\nPUA.Test.HarmlessText.UNOFFICIAL FOUND\nPUA.Test.HarmlessText2.UNOFFICIAL FOUND\n!(1)POSIX_TAR:pua-two.txt: PUA.Test.HarmlessText2.UNOFFICIAL FOUND"
             }
@@ -692,7 +692,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND\n(real path: '/input/move name: part.txt'): moved to '/input/quarantine/move name: part.txt'"
             }
@@ -716,7 +716,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND\n(real path: '/input/remove.txt'): Removed."
             }
@@ -740,7 +740,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND\n(real path: '/input/symlink-target.txt'): copied to '/input/quarantine/symlink-target.txt'"
             }
@@ -764,7 +764,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Heuristics.Encrypted.Zip FOUND"
             }
@@ -788,7 +788,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "Heuristics.Encrypted.Zip FOUND\nPUA.Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -812,7 +812,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "Test.HarmlessText.UNOFFICIAL FOUND\nHeuristics.Encrypted.Zip FOUND"
             }
@@ -836,7 +836,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Heuristics.Broken.Executable FOUND"
             }
@@ -860,7 +860,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Heuristics.Broken.Media.PNG.EOFReadingChunk FOUND"
             }
@@ -884,7 +884,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Heuristics.OLE2.ContainsMacros.XLM FOUND"
             }
@@ -908,7 +908,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Heuristics.Structured.CreditCardNumber FOUND\nHeuristics.Structured.SSN FOUND"
             }
@@ -932,7 +932,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "Test.HarmlessText.UNOFFICIAL FOUND\nTest.HarmlessText.UNOFFICIAL FOUND\nHeuristics.Broken.Media.PNG.EOFReadingChunk FOUND"
             }
@@ -956,7 +956,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "passed",
               "message": "OK"
             }
@@ -980,7 +980,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -1004,7 +1004,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Heuristics.Encrypted.Zip FOUND"
             }
@@ -1028,7 +1028,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "Heuristics.Encrypted.Zip FOUND\nPUA.Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -1052,7 +1052,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Heuristics.Encrypted.Zip FOUND"
             }
@@ -1076,7 +1076,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -1100,7 +1100,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -1124,7 +1124,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Heuristics.Encrypted.Zip FOUND\nHeuristics.Encrypted.Zip FOUND"
             }
@@ -1148,7 +1148,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Heuristics.Encrypted.Zip FOUND\nHeuristics.Encrypted.Zip FOUND"
             }
@@ -1172,7 +1172,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "Test.HarmlessText.UNOFFICIAL FOUND\nHeuristics.Encrypted.Zip FOUND"
             }
@@ -1196,7 +1196,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "Heuristics.Encrypted.Zip FOUND\nPUA.Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -1220,7 +1220,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "Heuristics.Encrypted.Zip FOUND\nTest.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -1244,7 +1244,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "Heuristics.Encrypted.Zip FOUND\nPUA.Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -1268,7 +1268,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "Scanning archive name: part.zip\nScanning archive name: part.zip!ZIP:empty.txt\nScanning archive name: part.zip!ZIP:empty.txt\nScanning archive name: part.zip!ZIP:clean.txt\nScanning archive name: part.zip!ZIP:clean.txt\nScanning archive name: part.zip!ZIP:pua-one.txt\nScanning archive name: part.zip!ZIP:pua-one.txt\nPUA.Test.HarmlessText.UNOFFICIAL FOUND\n!(1)ZIP:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -1292,7 +1292,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "Scanning long-archive-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip\nScanning ...!ZIP:pua.txt\nScanning ...!ZIP:pua.txt\nPUA.Test.HarmlessText.UNOFFICIAL FOUND\n...!(1)ZIP:pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -1316,7 +1316,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND\nFileHash: 208452797f0c4dfc6486c5d6e3d1a0382dafed84e96f3cab33d741f775bff1c7 (sha2-256)"
             }
@@ -1340,7 +1340,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "passed",
               "message": "OK\nFileHash: d69e3e80146c95ca5db708e94e0e51991f77301135ef4437ea36c7bfba04888d (sha2-256)\nOK\nOK\nOK"
             }
@@ -1364,7 +1364,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "passed",
               "message": "OK"
             }
@@ -1388,7 +1388,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Failed to open file. ERROR"
             }
@@ -1412,7 +1412,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "Scanning outer-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip\nScanning outer-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip!ZIP:inner-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip\nScanning outer-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip!ZIP:inner-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip\nScanning outer-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip!...!ZIP:pua.txt\nScanning outer-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.zip!...!ZIP:pua.txt\nPUA.Test.HarmlessText.UNOFFICIAL FOUND\n!...!(2)ZIP:pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -1436,7 +1436,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "passed",
               "message": "OK"
             }
@@ -1460,7 +1460,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Empty file"
             }
@@ -1484,7 +1484,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "passed",
               "message": "OK"
             }
@@ -1508,7 +1508,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -1532,7 +1532,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -1556,7 +1556,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -1580,7 +1580,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -1604,7 +1604,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "passed",
               "message": "OK"
             }
@@ -1628,7 +1628,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -1652,7 +1652,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "passed",
               "message": "OK"
             }
@@ -1676,7 +1676,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -1700,7 +1700,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -1724,7 +1724,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "passed",
               "message": "OK"
             }
@@ -1748,7 +1748,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Empty file"
             }
@@ -1772,7 +1772,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "passed",
               "message": "OK"
             }
@@ -1796,7 +1796,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Empty file"
             }
@@ -1820,7 +1820,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Empty file"
             }
@@ -1844,7 +1844,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "passed",
               "message": "OK\nScanning archive.zip\nOK"
             }
@@ -1868,7 +1868,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Empty file"
             }
@@ -1892,7 +1892,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "passed",
               "message": "Scanning archive.zip!(1)notes.txt\nOK"
             }
@@ -1916,7 +1916,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "Scanning same-signature.zip\nScanning same-signature.zip!ZIP:notes.txt\nScanning same-signature.zip!ZIP:notes.txt\nPUA.Test.HarmlessText.UNOFFICIAL FOUND\n!(1)ZIP:notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -1940,7 +1940,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "Scanning same-signature.zip!(1)ZIP:notes.txt\nPUA.Test.HarmlessText.UNOFFICIAL FOUND\n!(0): PUA.Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -1964,7 +1964,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND\n!(1)ZIP:notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -1988,7 +1988,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "No such file or directory\nCan't access file"
             }
@@ -2012,7 +2012,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "passed",
               "message": "OK"
             }
@@ -2036,7 +2036,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "passed",
               "message": "OK"
             }
@@ -2060,7 +2060,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "passed",
               "message": "OK"
             }
@@ -2084,7 +2084,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "passed",
               "message": "OK"
             }
@@ -2108,7 +2108,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "passed",
               "message": "OK"
             }
@@ -2132,7 +2132,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "WARNING: Can't open file /scan/skipped: notes.txt for safe quarantine action."
             }
@@ -2156,7 +2156,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "No files scanned"
             }
@@ -2180,7 +2180,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Can't open directory."
             }
@@ -2204,7 +2204,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Failed to open file\nERROR: Failed to read from /scan/a: b.txt."
             }
@@ -2228,7 +2228,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "WARNING: Can't open file /scan/unreadable: notes.txt: Permission denied"
             }
@@ -2252,7 +2252,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "stat() failed with No such file or directory, clamd may not be responding"
             }
@@ -2276,7 +2276,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "failed",
               "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND"
             }
@@ -2300,7 +2300,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "passed",
               "message": "OK"
             }
@@ -2324,7 +2324,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "passed",
               "message": "Scanning report: Example FOUND\nOK\nFileHash: 1ea7d38cb0f33912a28fa650e5e76116fb7acf6dcfd63f23f8e56f0904e246eb (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
             }
@@ -2348,7 +2348,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "passed",
               "message": "Scanning note FileHash: sample\nOK\nFileHash: 1ea7d38cb0f33912a28fa650e5e76116fb7acf6dcfd63f23f8e56f0904e246eb (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
             }
@@ -2372,7 +2372,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "error",
               "message": "Scanning review: options.txt\nOK\nScanning review: options.txt\nInvalid argument passed to function ERROR"
             }
@@ -2396,7 +2396,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
               "skip_message": "Scanning oversize: file.txt\nHeuristics.Limits.Exceeded.MaxFileSize FOUND\nVirus(es) detected ERROR"
             }
@@ -2420,7 +2420,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:11 06:23:36",
+              "start_time": "2026-11-11T06:23:36",
               "status": "passed",
               "message": "Scanning normal.txt\nOK\nFileHash: 1ea7d38cb0f33912a28fa650e5e76116fb7acf6dcfd63f23f8e56f0904e246eb (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
             }

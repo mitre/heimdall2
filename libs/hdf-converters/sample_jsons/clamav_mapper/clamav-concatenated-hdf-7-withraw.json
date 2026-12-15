@@ -44,7 +44,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:12:01 23:04:29",
+              "start_time": "2026-12-01T23:04:29",
               "status": "skipped",
               "skip_message": "FileHash: 506ee8d9a4af41453bf6ebb6dcd2a7eaa1931658df399e8262e660312c682969 (sha2-256)\nFileType: CL_TYPE_ZIP"
             }

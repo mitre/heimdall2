@@ -44,7 +44,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:12:01 21:52:06",
+              "start_time": "2026-12-01T21:52:06",
               "status": "error",
               "message": "ERROR: Can't open file or directory"
             }

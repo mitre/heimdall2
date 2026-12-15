@@ -37,7 +37,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:12:01 21:57:29",
+              "start_time": "2026-12-01T21:57:29",
               "status": "error",
               "message": "ERROR: /tmp/template-scan/plain.txt: File size exceeds StreamMaxLength; refusing to send a truncated quarantine stream. ERROR\nFailed to parse reply: \"INSTREAM size limit exceeded. ERROR\""
             }

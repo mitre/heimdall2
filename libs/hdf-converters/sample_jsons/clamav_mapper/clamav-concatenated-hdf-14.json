@@ -35,7 +35,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:12:01 21:58:28",
+              "start_time": "2026-12-01T21:58:28",
               "status": "skipped",
               "skip_message": "INSTREAM size limit exceeded. ERROR\nFailed to parse reply: \"INSTREAM size limit exceeded. ERROR\""
             }

@@ -34,7 +34,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:12:01 21:57:30",
+              "start_time": "2026-12-01T21:57:30",
               "status": "error",
               "message": "noreply from clamd\n."
             }

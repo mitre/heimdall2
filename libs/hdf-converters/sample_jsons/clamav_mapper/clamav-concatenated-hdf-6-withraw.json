@@ -54,7 +54,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:12:01 22:54:43",
+              "start_time": "2026-12-01T22:54:43",
               "status": "failed",
               "message": "Scanning archive name: part.zip\nScanning archive name: part.zip!ZIP:empty.txt\nScanning archive name: part.zip!ZIP:empty.txt\nScanning archive name: part.zip!ZIP:clean.txt\nScanning archive name: part.zip!ZIP:clean.txt\nScanning archive name: part.zip!ZIP:pua-one.txt\nScanning archive name: part.zip!ZIP:pua-one.txt\nPUA.Test.HarmlessText.UNOFFICIAL FOUND\n!(1)ZIP:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nFileHash: e452349f5649e3b5914f8b0c9ae5486a1213abb763557099709dce258b94f34c (sha2-256)\nFileType: CL_TYPE_ZIP\n(real path: '/input/archive name: part.zip'): copied to '/input/quarantine/archive name: part.zip'"
             }
@@ -78,7 +78,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:12:01 22:54:43",
+              "start_time": "2026-12-01T22:54:43",
               "status": "failed",
               "message": "Scanning pua-one.txt\nPUA.Test.HarmlessText.UNOFFICIAL FOUND\n!(0): PUA.Test.HarmlessText.UNOFFICIAL FOUND\nFileHash: 97bae84b8512eafaff69545073546e33aa94f4abc9ae749b1105130cb49ea599 (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII\n(real path: '/input/pua-one.txt'): copied to '/input/quarantine/pua-one.txt'"
             }
@@ -102,7 +102,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:12:01 22:54:43",
+              "start_time": "2026-12-01T22:54:43",
               "status": "skipped",
               "skip_message": "Empty file"
             }
@@ -126,7 +126,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:12:01 22:54:43",
+              "start_time": "2026-12-01T22:54:43",
               "status": "skipped",
               "skip_message": "Scanning clean.txt\nFileHash: 79554a6c066ab5b5500a4a788022d5f6d0a2d048dbcee7ef1cf490716c34271d (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
             }

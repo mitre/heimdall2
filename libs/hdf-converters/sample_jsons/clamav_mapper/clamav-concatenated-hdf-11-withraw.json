@@ -39,7 +39,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:12:01 21:13:36",
+              "start_time": "2026-12-01T21:13:36",
               "status": "error",
               "message": "ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory\nWait timeout exceeded; Could not connect to clamd\nERROR: Could not connect to clamd on LocalSocket /tmp/heimdall-no-daemon.sock: No such file or directory"
             }

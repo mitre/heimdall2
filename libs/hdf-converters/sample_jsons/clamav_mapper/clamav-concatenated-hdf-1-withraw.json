@@ -44,7 +44,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:12 21:39:33",
+              "start_time": "2026-11-12T21:39:33",
               "status": "skipped",
               "skip_message": "Empty file"
             }

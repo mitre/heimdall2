@@ -45,7 +45,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026:11:17 06:32:32",
+              "start_time": "2026-11-17T06:32:32",
               "status": "error",
               "message": "ERROR: Failed to open log file /tmp/triage/absent/report.log: No such file or directory\nERROR: Problem with internal logger.\nERROR: --file-list: Can't open file nonexistent.txt\nUnable to allocate memory in scanfile()\nWideCharToMultiByte() failed with 1\nError creating C:\\scan folder\\sample.dll\nclamd replied \"UNKNOWN COMMAND\". Command was INSTREAM\nmalloc_problem: Cannot allocate memory\nLibClamAV Error: cli_max_malloc(): Can't allocate memory (4096 bytes).\nLibClamAV Error: Failed to load fuzzy hash logical subsignature 'fuzzy_img#00#1': Invalid hamming distance: 1\nExpected format: algorithm#hash[#hammingdistance]\n  where\n   - algorithm:       Must be 'fuzzy_img'\n   - hash:            Must be an 8-byte hex string\n   - hammingdistance: (optional) Must be an unsigned integer\nLibClamAV Error: Phishcheck: Error in compiling regex:example\nDisabling phishing checks\n\"/tmp/scan: cert.crt\":0: Error parsing signature: invalid signature\nError verifying signature signed by [\"Test signer\"]: invalid signature\naction_setup: Failed to get realpath of /tmp/heimdall-no-quarantine-dir\nLibClamAV Error: cli_loaddbdir: No supported database files found in /tmp/empty-db\nERROR: Can't open file or directory\nLibClamAV Error: cl_load: No such file or directory: OK\nERROR: Can't get file status\nERROR: Can't parse clamd configuration file missing: OK"
             }
