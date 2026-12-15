@@ -542,13 +542,15 @@ export class ClamAvResults {
     const archiveMember = /!\(\d+\)/v;
     for (const finding of parsed) {
       const line = this.normalizeLine(finding.evidence.line);
-      if (line.startsWith('Scanning ') && finding.evidence.outcome === 'unknown') {
+      if (line.startsWith('Scanning ')) {
         const scannedFile = line.slice(9);
         const archive = files.has(scannedFile) ? '' : this.findArchive(scannedFile, files, currentFile);
-        finding.file = isStdin ? 'stdin' : archive || scannedFile;
-        explicitScan = finding.file;
-        finding.evidence.message = line;
-        finding.evidence.outcome = 'info';
+        if (archive || finding.evidence.outcome === 'unknown' || files.has(scannedFile)) {
+          finding.file = isStdin ? 'stdin' : archive || scannedFile;
+          explicitScan = finding.file;
+          finding.evidence.message = line;
+          finding.evidence.outcome = 'info';
+        }
       }
       if (finding.evidence.outcome === 'info' && line.startsWith(ClamAvResults.realpathFallback) && line.endsWith('.')) {
         const path = line.slice(ClamAvResults.realpathFallback.length, -1);

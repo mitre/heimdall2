@@ -285,6 +285,11 @@ stdin: Can't read file ERROR
 stream: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 fd[10]: OK
 
+Scanning report: Example FOUND
+report: Example FOUND: OK
+report: Example FOUND FileHash: 1ea7d38cb0f33912a28fa650e5e76116fb7acf6dcfd63f23f8e56f0904e246eb (sha2-256)
+report: Example FOUND FileType: CL_TYPE_TEXT_ASCII
+
 Scanning review: options.txt
 review: options.txt: OK
 Scanning review: options.txt
