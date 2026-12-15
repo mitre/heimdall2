@@ -158,6 +158,19 @@ Time: 5.418 sec (0 m 5 s)
 Start Date: 2026:11:11 06:23:48
 End Date:   2026:11:11 06:23:53
 
+malloc_problem: Cannot allocate memory
+LibClamAV Error: cli_max_malloc(): Can't allocate memory (4096 bytes).
+LibClamAV Error: Failed to load fuzzy hash logical subsignature 'fuzzy_img#00#1': Invalid hamming distance: 1
+Expected format: algorithm#hash[#hammingdistance]
+  where
+   - algorithm:       Must be 'fuzzy_img'
+   - hash:            Must be an 8-byte hex string
+   - hammingdistance: (optional) Must be an unsigned integer
+LibClamAV Error: Phishcheck: Error in compiling regex:example
+Disabling phishing checks
+"/tmp/scan: cert.crt":0: Error parsing signature: invalid signature
+Error verifying signature signed by ["Test signer"]: invalid signature
+
 action_setup: Failed to get realpath of /tmp/heimdall-no-quarantine-dir
 
 LibClamAV Error: cli_loaddbdir: No supported database files found in /tmp/empty-db

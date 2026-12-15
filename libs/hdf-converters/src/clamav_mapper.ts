@@ -304,7 +304,11 @@ export class ClamAvResults {
     return { evidence: { line, message, outcome: this.classifyMessage(message) }, file };
   }
 
-  private parseEvidence(line: string): { evidence: Evidence; file?: string } {
+  private parseEvidence(line: string, previous: string | undefined, next: string | undefined): { evidence: Evidence; file?: string } {
+    if ((line === 'Disabling phishing checks' && previous?.startsWith('LibClamAV Error: Phishcheck: Error in compiling regex:'))
+      || (next?.startsWith('LibClamAV Error: cli_') && ['calloc', 'malloc', 'realloc', 'strdup'].some(name => line.startsWith(`${name}_problem: `)))) {
+      return { evidence: { line, message: line, outcome: 'error' } };
+    }
     if (line === 'LibClamAV debug: screnc_decode: OK') {
       return { evidence: { line, message: line, outcome: 'info' } };
     }
@@ -394,8 +398,10 @@ export class ClamAvResults {
       'Unable to allocate memory ',
       'Error creating ',
       'WideCharToMultiByte() failed ',
+      'Error verifying signature signed by ',
     ];
-    if (internalFailures.some(prefix => line.startsWith(prefix))) {
+    if (internalFailures.some(prefix => line.startsWith(prefix))
+      || (line.startsWith('"') && /":\d+: Error parsing signature: /v.test(line))) {
       return { evidence: { line, message: line, outcome: 'error' } };
     }
     if (line.startsWith('LibClamAV ')) {
@@ -432,12 +438,26 @@ export class ClamAvResults {
   private prepareReport(lines: string[], summary: Record<string, string>, raw: string): ClamAvReport {
     const auxiliaryData: string[] = [];
     const groups = new Map<string | undefined, Evidence[]>();
+    const fuzzyHelp = [
+      'Expected format: algorithm#hash[#hammingdistance]',
+      '  where',
+      "   - algorithm:       Must be 'fuzzy_img'",
+      '   - hash:            Must be an 8-byte hex string',
+      '   - hammingdistance: (optional) Must be an unsigned integer',
+    ];
+    let helpIndex = fuzzyHelp.length;
     const parsed = lines.map((line, index) => {
       // clamdscan's STDIN no-reply diagnostic ends with a dot on its own line.
       if (line.trim() === '.' && lines[index - 1]?.trim() === 'STDIN: noreply from clamd') {
         return { evidence: { line, message: line, outcome: 'info' as const }, file: 'STDIN' };
       }
-      const finding = this.parseEvidence(this.normalizeLine(line));
+      // This single library error prints its explanation across unprefixed lines.
+      if (line === fuzzyHelp.at(helpIndex)) {
+        helpIndex++;
+        return { evidence: { line, message: line, outcome: 'error' as const }, file: undefined };
+      }
+      helpIndex = line.startsWith('LibClamAV Error: Failed to load fuzzy hash logical subsignature ') ? 0 : fuzzyHelp.length;
+      const finding = this.parseEvidence(this.normalizeLine(line), lines[index - 1], lines[index + 1]);
       finding.evidence.line = line;
       return finding;
     });

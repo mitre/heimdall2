@@ -9,6 +9,7 @@
             "",
             "",
             "",
+            "",
             "----------- SCAN SUMMARY -----------"
           ],
           "summary": {
@@ -37,7 +38,7 @@
       "attributes": [],
       "controls": [
         {
-          "code": "action_setup: Failed to get realpath of /tmp/heimdall-no-quarantine-dir\nLibClamAV Error: cli_loaddbdir: No supported database files found in /tmp/empty-db\nERROR: Can't open file or directory\nLibClamAV Error: cl_load: No such file or directory: OK\nERROR: Can't get file status\nERROR: Can't parse clamd configuration file missing: OK",
+          "code": "malloc_problem: Cannot allocate memory\nLibClamAV Error: cli_max_malloc(): Can't allocate memory (4096 bytes).\nLibClamAV Error: Failed to load fuzzy hash logical subsignature 'fuzzy_img#00#1': Invalid hamming distance: 1\nExpected format: algorithm#hash[#hammingdistance]\n  where\n   - algorithm:       Must be 'fuzzy_img'\n   - hash:            Must be an 8-byte hex string\n   - hammingdistance: (optional) Must be an unsigned integer\nLibClamAV Error: Phishcheck: Error in compiling regex:example\nDisabling phishing checks\n\"/tmp/scan: cert.crt\":0: Error parsing signature: invalid signature\nError verifying signature signed by [\"Test signer\"]: invalid signature\naction_setup: Failed to get realpath of /tmp/heimdall-no-quarantine-dir\nLibClamAV Error: cli_loaddbdir: No supported database files found in /tmp/empty-db\nERROR: Can't open file or directory\nLibClamAV Error: cl_load: No such file or directory: OK\nERROR: Can't get file status\nERROR: Can't parse clamd configuration file missing: OK",
           "id": "ClamAV scanner (diagnostics)",
           "impact": 0.5,
           "refs": [],
@@ -46,7 +47,7 @@
               "code_desc": "",
               "start_time": "2026:11:17 06:32:32",
               "status": "error",
-              "message": "action_setup: Failed to get realpath of /tmp/heimdall-no-quarantine-dir\nLibClamAV Error: cli_loaddbdir: No supported database files found in /tmp/empty-db\nERROR: Can't open file or directory\nLibClamAV Error: cl_load: No such file or directory: OK\nERROR: Can't get file status\nERROR: Can't parse clamd configuration file missing: OK"
+              "message": "malloc_problem: Cannot allocate memory\nLibClamAV Error: cli_max_malloc(): Can't allocate memory (4096 bytes).\nLibClamAV Error: Failed to load fuzzy hash logical subsignature 'fuzzy_img#00#1': Invalid hamming distance: 1\nExpected format: algorithm#hash[#hammingdistance]\n  where\n   - algorithm:       Must be 'fuzzy_img'\n   - hash:            Must be an 8-byte hex string\n   - hammingdistance: (optional) Must be an unsigned integer\nLibClamAV Error: Phishcheck: Error in compiling regex:example\nDisabling phishing checks\n\"/tmp/scan: cert.crt\":0: Error parsing signature: invalid signature\nError verifying signature signed by [\"Test signer\"]: invalid signature\naction_setup: Failed to get realpath of /tmp/heimdall-no-quarantine-dir\nLibClamAV Error: cli_loaddbdir: No supported database files found in /tmp/empty-db\nERROR: Can't open file or directory\nLibClamAV Error: cl_load: No such file or directory: OK\nERROR: Can't get file status\nERROR: Can't parse clamd configuration file missing: OK"
             }
           ],
           "source_location": {},
@@ -63,7 +64,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 10 (2026:11:17 06:32:32)",
-      "sha256": "fa0b65e1f3c98d0ecd94399f4088f6fd7ebaf8babf03ac4b4da02821ce3aa686",
+      "sha256": "5c231a1ee50e9331f958b4037271051ee826f6403ec4650ec0a8d88a117b9ced",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:17 06:32:32)",
