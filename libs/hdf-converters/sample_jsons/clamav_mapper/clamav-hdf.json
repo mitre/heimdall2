@@ -81,6 +81,12 @@
             "",
             "",
             "",
+            "\u001b[?7lLoading:     0s, ETA:   0s [=======>                 ]        1/3 sigs    \r\u001b[?7h",
+            "\u001b[?7lLoading:     0s, ETA:   0s [========================>]        1/1 sigs    \r\n\u001b[?7h",
+            "\u001b[?7lCompiling:   0s, ETA:   0s [>                        ]        1/40 tasks \r\u001b[?7h",
+            "\u001b[?7lCompiling:   0s, ETA:   0s [========================>]       40/40 tasks \r\n\u001b[?7h",
+            "",
+            "",
             "----------- SCAN SUMMARY -----------",
             "ERROR: Failed to get local time for Start Date.",
             "ERROR: Failed to get local time for End Date.",
@@ -1313,7 +1319,7 @@
           "title": "FOUND - detection reported"
         },
         {
-          "code": "clean.txt: OK\nclean.txt FileHash: d69e3e80146c95ca5db708e94e0e51991f77301135ef4437ea36c7bfba04888d (sha2-256)\nclean.txt: OK\nclean.txt: OK",
+          "code": "clean.txt: OK\nclean.txt FileHash: d69e3e80146c95ca5db708e94e0e51991f77301135ef4437ea36c7bfba04888d (sha2-256)\nclean.txt: OK\nclean.txt: OK\nclean.txt: OK",
           "id": "clean.txt",
           "impact": 0.5,
           "refs": [],
@@ -1322,7 +1328,7 @@
               "code_desc": "",
               "start_time": "2026:11:11 06:23:36",
               "status": "passed",
-              "message": "OK\nFileHash: d69e3e80146c95ca5db708e94e0e51991f77301135ef4437ea36c7bfba04888d (sha2-256)\nOK\nOK"
+              "message": "OK\nFileHash: d69e3e80146c95ca5db708e94e0e51991f77301135ef4437ea36c7bfba04888d (sha2-256)\nOK\nOK\nOK"
             }
           ],
           "source_location": {},
@@ -2083,7 +2089,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "1ef21db1df6320fa91e4a09957e6e4f6a4124daa9b4139abe8cdf5050d14a11e",
+      "sha256": "1ffb88140563622cde87cf270a2dfe00788bb1e6f718fa4dc38e00809553674b",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

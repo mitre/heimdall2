@@ -258,6 +258,11 @@ WARNING: Only scanning files from --file-list (files passed at cmdline are ignor
 ClamAV scanner: OK
 ClamAV scanner (diagnostics): OK
 
+[?7lLoading:     0s, ETA:   0s [=======>                 ]        1/3 sigs    [?7h[?7lLoading:     0s, ETA:   0s [========================>]        1/1 sigs    
+[?7h[?7lCompiling:   0s, ETA:   0s [>                        ]        1/40 tasks [?7h[?7lCompiling:   0s, ETA:   0s [========================>]       40/40 tasks 
+[?7h
+clean.txt: OK
+
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258
 Engine version: 1.5.4

@@ -139,6 +139,8 @@ class ClamAvMapper extends BaseConverter<ClamAvReport> {
 }
 
 export class ClamAvResults {
+  private static readonly disableWrap = '\u{1B}[?7l';
+
   // Output strings were derived from analysis of the ClamAV source: https://github.com/Cisco-Talos/clamav
   private static readonly fileFailures = new Set([
     'Access denied',
@@ -152,6 +154,8 @@ export class ClamAvResults {
     'Not supported file type',
     'Permission denied',
   ]);
+
+  private static readonly restoreWrap = '\u{1B}[?7h';
 
   private static readonly scanSeparators = ['-'.repeat(38), '-'.repeat(79)];
 
@@ -218,6 +222,36 @@ export class ClamAvResults {
       }
     }
     return archive;
+  }
+
+  private isProgress(text: string): boolean {
+    const { disableWrap, restoreWrap } = ClamAvResults;
+    const body = text.startsWith(disableWrap) && text.endsWith(restoreWrap) ? text.slice(disableWrap.length, -restoreWrap.length).trimEnd() : text;
+    return !body.includes('\r') && !body.includes('\n')
+      && (/^(?:Compiling|Loading):\s+\d.*(?:sigs|tasks)$/v.test(body) || (body.startsWith('Unloading') && body.endsWith(' tasks')));
+  }
+
+  private* outputLines(raw: string): Generator<string> {
+    const { disableWrap, restoreWrap } = ClamAvResults;
+    const [first, ...chunks] = raw.split(disableWrap);
+    let text = first;
+    // A progress frame ends in CR or LF before the terminal restores line wrapping.
+    for (const chunk of chunks) {
+      const end = chunk.indexOf(restoreWrap);
+      const body = chunk.slice(0, end);
+      if (end === -1 || !(body.endsWith('\r') || body.endsWith('\n')) || !this.isProgress(body.trimEnd())) {
+        text += disableWrap + chunk;
+        continue;
+      }
+      if (text) {
+        yield* (text.endsWith('\n') ? text.slice(0, -1) : text).split('\n');
+      }
+      yield disableWrap + chunk.slice(0, end + restoreWrap.length);
+      text = chunk.slice(end + restoreWrap.length);
+    }
+    if (text || chunks.length === 0) {
+      yield* text.split('\n');
+    }
   }
 
   private parseFileEvidence(line: string): undefined | { evidence: Evidence; file: string } {
@@ -293,9 +327,8 @@ export class ClamAvResults {
       'Unloading program ',
       'Unloading module ',
     ];
-    const progress = /^(?:Compiling|Loading):\s+\d.*(?:sigs|tasks)$/v;
     if (!text || ClamAvResults.scanSeparators.includes(text) || text === ClamAvResults.summaryHeader
-      || progress.test(text) || (text.startsWith('Unloading') && text.endsWith(' tasks'))
+      || this.isProgress(text)
       || (text.startsWith("traverse_to: Handle opened for '") && text.endsWith("' directory."))
       || informationalPrefixes.some(prefix => text.startsWith(prefix))
       || (text.startsWith('*** Scanned ') && text.endsWith(' modules ***'))) {
@@ -530,7 +563,7 @@ export class ClamAvResults {
     // Native logs frame each invocation with a separator, including scans that
     // fail before producing a summary. Console captures use summary boundaries.
     const reports: string[][] = [[]];
-    for (const rawLine of raw.split('\n')) {
+    for (const rawLine of this.outputLines(raw)) {
       const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine;
       if (ClamAvResults.scanSeparators.includes(this.normalizeLine(line).trim())) {
         reports.push([line]);
