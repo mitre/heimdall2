@@ -99,6 +99,7 @@
             "",
             "",
             "",
+            "",
             "----------- SCAN SUMMARY -----------",
             "ERROR: Failed to get local time for Start Date.",
             "ERROR: Failed to get local time for End Date.",
@@ -516,7 +517,7 @@
           "title": "FOUND - detection reported"
         },
         {
-          "code": "stdin: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nstdin: Can't read file ERROR",
+          "code": "stdin: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nstdin: Can't read file ERROR\nScanning /tmp/clamav-407dd3c280af40f4ddfa6d5ad94beb27.tmp\nstdin: OK\n/tmp/clamav-407dd3c280af40f4ddfa6d5ad94beb27.tmp FileHash: 5d4aecee7bf8d57d96a77827a9c0172ed55d87b57776f7c2faefb35393d2163f (sha2-256)\n/tmp/clamav-407dd3c280af40f4ddfa6d5ad94beb27.tmp FileType: CL_TYPE_TEXT_ASCII",
           "id": "stdin",
           "impact": 0.5,
           "refs": [],
@@ -525,7 +526,7 @@
               "code_desc": "",
               "start_time": "2026:11:11 06:23:36",
               "status": "failed",
-              "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND\nCan't read file ERROR"
+              "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND\nCan't read file ERROR\nScanning /tmp/clamav-407dd3c280af40f4ddfa6d5ad94beb27.tmp\nOK\nFileHash: 5d4aecee7bf8d57d96a77827a9c0172ed55d87b57776f7c2faefb35393d2163f (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
             }
           ],
           "source_location": {},
@@ -2410,11 +2411,35 @@
             ]
           },
           "title": "WARNING - review scan details"
+        },
+        {
+          "code": "Scanning normal.txt\nnormal.txt: OK\nnormal.txt FileHash: 1ea7d38cb0f33912a28fa650e5e76116fb7acf6dcfd63f23f8e56f0904e246eb (sha2-256)\nnormal.txt FileType: CL_TYPE_TEXT_ASCII",
+          "id": "normal.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "passed",
+              "message": "Scanning normal.txt\nOK\nFileHash: 1ea7d38cb0f33912a28fa650e5e76116fb7acf6dcfd63f23f8e56f0904e246eb (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "4d4b97bf3b312122643a6c3e4df32be9add6b1ac8c6e323e55f3118e25ffddc3",
+      "sha256": "a1129ef1a11b0e4e82cf35404afa473190457636e186b201da6ea06674966fc0",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

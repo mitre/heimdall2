@@ -303,6 +303,15 @@ Scanning oversize: file.txt
 oversize: file.txt: Heuristics.Limits.Exceeded.MaxFileSize FOUND
 oversize: file.txt: Virus(es) detected ERROR
 
+Scanning /tmp/clamav-407dd3c280af40f4ddfa6d5ad94beb27.tmp
+stdin: OK
+/tmp/clamav-407dd3c280af40f4ddfa6d5ad94beb27.tmp FileHash: 5d4aecee7bf8d57d96a77827a9c0172ed55d87b57776f7c2faefb35393d2163f (sha2-256)
+/tmp/clamav-407dd3c280af40f4ddfa6d5ad94beb27.tmp FileType: CL_TYPE_TEXT_ASCII
+Scanning normal.txt
+normal.txt: OK
+normal.txt FileHash: 1ea7d38cb0f33912a28fa650e5e76116fb7acf6dcfd63f23f8e56f0904e246eb (sha2-256)
+normal.txt FileType: CL_TYPE_TEXT_ASCII
+
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258
 Engine version: 1.5.4

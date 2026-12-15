@@ -147,6 +147,8 @@ export class ClamAvResults {
 
   private static readonly restoreWrap = '\u{1B}[?7h';
 
+  private static readonly stdinTemporaryFile = /(?:^|\/|\\)clamav-[\da-f]{32}\.tmp$/iv;
+
   private static readonly summaryHeader = '----------- SCAN SUMMARY -----------';
 
   private static readonly waitRetry = /^Could not connect, will try again in \d+ seconds?$/v;
@@ -511,7 +513,9 @@ export class ClamAvResults {
       return finding;
     });
     const files = new Set<string>();
-    const verdictFiles = new Set<string>();
+    const stdinFiles = new Set<string>();
+    let scannedPath = '';
+    let isAfterStdin = false;
     const connectionErrors = [
       "ERROR: Can't create the socket: ",
       "ERROR: Can't send to clamd: ",
@@ -520,6 +524,11 @@ export class ClamAvResults {
     ];
     const attempts: Evidence[] = [];
     for (const { evidence, file } of parsed) {
+      const line = this.normalizeLine(evidence.line);
+      if (line.startsWith('Scanning ')) {
+        scannedPath = line.slice(9);
+        isAfterStdin = false;
+      }
       if (file === undefined && evidence.outcome === 'error' && connectionErrors.some(prefix => evidence.message.startsWith(prefix))) {
         attempts.push(evidence);
         continue;
@@ -531,17 +540,23 @@ export class ClamAvResults {
         }
       }
       attempts.length = 0;
-      if (file === undefined) {
+      if (file === undefined || evidence.outcome === 'unknown') {
         continue;
       }
-      if (evidence.outcome !== 'unknown') {
-        files.add(file);
-      }
-      if (evidence.outcome !== 'info') {
-        verdictFiles.add(file);
+      files.add(file);
+      // clamscan reports the verdict as "stdin", but traverses and hashes its temporary file.
+      if (evidence.outcome === 'info') {
+        if (isAfterStdin && ClamAvResults.stdinTemporaryFile.test(file) && (evidence.message.startsWith('FileHash: ') || evidence.message.startsWith('FileType: '))) {
+          stdinFiles.add(file);
+        }
+      } else {
+        isAfterStdin = file === 'stdin';
+        if (isAfterStdin && ClamAvResults.stdinTemporaryFile.test(scannedPath)) {
+          stdinFiles.add(scannedPath);
+        }
+        scannedPath = '';
       }
     }
-    const isStdin = verdictFiles.size === 1 && verdictFiles.has('stdin');
     let currentFile = '';
     let explicitScan: string | undefined;
     const archiveMember = /!\(\d+\)/v;
@@ -551,7 +566,7 @@ export class ClamAvResults {
         const scannedFile = line.slice(9);
         const archive = files.has(scannedFile) ? '' : this.findArchive(scannedFile, files, currentFile);
         if (archive || finding.evidence.outcome === 'unknown' || files.has(scannedFile)) {
-          finding.file = isStdin ? 'stdin' : archive || scannedFile;
+          finding.file = archive || scannedFile;
           explicitScan = finding.file;
           finding.evidence.message = line;
           finding.evidence.outcome = 'info';
@@ -574,7 +589,7 @@ export class ClamAvResults {
           finding.file = archive;
         }
       }
-      if (isStdin && (finding.evidence.message.startsWith('FileHash: ') || finding.evidence.message.startsWith('FileType: '))) {
+      if (finding.file !== undefined && finding.evidence.outcome === 'info' && stdinFiles.has(finding.file)) {
         finding.file = 'stdin';
       }
       if (finding.file !== undefined) {
