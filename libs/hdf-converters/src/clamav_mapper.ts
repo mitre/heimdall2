@@ -305,6 +305,9 @@ export class ClamAvResults {
   }
 
   private parseEvidence(line: string): { evidence: Evidence; file?: string } {
+    if (line === 'LibClamAV debug: screnc_decode: OK') {
+      return { evidence: { line, message: line, outcome: 'info' } };
+    }
     const diagnosticPrefixes = ['ERROR:', 'WARNING:', 'LibClamAV Error:', 'LibClamAV Warning:', 'LibClamAV debug:', 'LibClamAV info:'];
     const diagnostic = diagnosticPrefixes.find(prefix => line.startsWith(prefix));
     const diagnosticMessage = diagnostic ? line.slice(diagnostic.length).trimStart() : '';
@@ -326,6 +329,12 @@ export class ClamAvResults {
       '*** Computer Memory Scan Completed',
       'Unloading program ',
       'Unloading module ',
+      'unrar_retcode: ',
+      'unrar_open: ',
+      'unrar_peek_file_header: ',
+      'unrar_extract_file: ',
+      'unrar_skip_file: ',
+      'CallbackProc: ',
     ];
     if (!text || ClamAvResults.scanSeparators.includes(text) || text === ClamAvResults.summaryHeader
       || this.isProgress(text)
@@ -345,7 +354,9 @@ export class ClamAvResults {
       const message = diagnosticMessage;
       const metadataWarnings = ['Failed to get local time for End Date.', 'Failed to get local time for Start Date.', 'Failed to set locale'];
       const isMetadataWarning = metadataWarnings.includes(message);
-      if (diagnostic === 'LibClamAV debug:' || diagnostic === 'LibClamAV info:' || isMetadataWarning) {
+      if (diagnostic === 'LibClamAV debug:' || diagnostic === 'LibClamAV info:' || isMetadataWarning
+        || line === 'LibClamAV Warning: cli_sigperf_print: statistics requested but no bytecodes were loaded!'
+        || line === 'LibClamAV Warning: cli_pcre_perf_print: statistics requested but no PCREs were loaded!') {
         return { evidence: { line, message: line, outcome: 'info' } };
       }
       // Library functions and daemon connections can include colon-separated

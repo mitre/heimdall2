@@ -87,6 +87,13 @@
             "\u001b[?7lCompiling:   0s, ETA:   0s [========================>]       40/40 tasks \r\n\u001b[?7h",
             "",
             "",
+            "LibClamAV debug: screnc_decode: OK",
+            "LibClamAV Warning: cli_sigperf_print: statistics requested but no bytecodes were loaded!",
+            "LibClamAV Warning: cli_pcre_perf_print: statistics requested but no PCREs were loaded!",
+            "LibClamAV info: PCRE Expression    #runs #matches  usecs total usecs avg",
+            "LibClamAV info: HarmlessText           1        0            5      5.00",
+            "unrar_retcode: Success!",
+            "",
             "----------- SCAN SUMMARY -----------",
             "ERROR: Failed to get local time for Start Date.",
             "ERROR: Failed to get local time for End Date.",
@@ -2085,11 +2092,35 @@
             ]
           },
           "title": "OK - no viruses found"
+        },
+        {
+          "code": "page.html: OK",
+          "id": "page.html",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "passed",
+              "message": "OK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "1ffb88140563622cde87cf270a2dfe00788bb1e6f718fa4dc38e00809553674b",
+      "sha256": "3fba3695205b4afbc785ceb6d0a8b745e07abe62a82b429f8fec598378cee8ac",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

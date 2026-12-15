@@ -263,6 +263,14 @@ ClamAV scanner (diagnostics): OK
 [?7h
 clean.txt: OK
 
+LibClamAV debug: screnc_decode: OK
+page.html: OK
+LibClamAV Warning: cli_sigperf_print: statistics requested but no bytecodes were loaded!
+LibClamAV Warning: cli_pcre_perf_print: statistics requested but no PCREs were loaded!
+LibClamAV info: PCRE Expression    #runs #matches  usecs total usecs avg
+LibClamAV info: HarmlessText           1        0            5      5.00
+unrar_retcode: Success!
+
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258
 Engine version: 1.5.4
