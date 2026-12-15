@@ -29,6 +29,30 @@
       "attributes": [],
       "controls": [
         {
+          "code": "client.c: fstat failed for file name \"-\", with Bad file descriptor\nstdin: Bad format or broken data ERROR",
+          "id": "stdin",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:12:01 21:57:30",
+              "status": "error",
+              "message": "client.c: fstat failed for file name \"-\", with Bad file descriptor\nBad format or broken data ERROR"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
+        },
+        {
           "code": "/tmp/ordinary.txt: no reply from clamd",
           "id": "/tmp/ordinary.txt",
           "impact": 0.5,
@@ -55,7 +79,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 16 (2026:12:01 21:57:30)",
-      "sha256": "3cfc10fd96a8c4acd9bad87589377b0be44050c192a20c1fcd4cd420d8700172",
+      "sha256": "4744fae5dfced08b2fd526749570a36a5a1432cad2c7796986b8fde6b90f9074",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:01 21:57:30)"

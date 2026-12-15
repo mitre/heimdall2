@@ -271,6 +271,15 @@ LibClamAV info: PCRE Expression    #runs #matches  usecs total usecs avg
 LibClamAV info: HarmlessText           1        0            5      5.00
 unrar_retcode: Success!
 
+WARNING: Can't open file /scan/skipped: notes.txt for safe quarantine action.
+/scan/a: b: No files scanned
+/scan/unreadable: Can't open directory.
+/scan/a: b.txt: Failed to open file
+WARNING: Can't open file /scan/unreadable: notes.txt: Permission denied
+ERROR: Failed to read from /scan/a: b.txt.
+/scan/no reply: notes.txt: stat() failed with No such file or directory, clamd may not be responding
+stdin: Can't read file ERROR
+
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258
 Engine version: 1.5.4

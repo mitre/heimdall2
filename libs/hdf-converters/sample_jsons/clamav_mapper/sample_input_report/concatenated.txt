@@ -238,6 +238,7 @@ Time: 0.001 sec (0 m 0 s)
 Start Date: 2026:12:01 21:58:28
 End Date:   2026:12:01 21:58:28
 
+ERROR: Failed to read from STDIN.
 ERROR: Can't access file /tmp/path-does-not-exist
 
 ----------- SCAN SUMMARY -----------
@@ -247,6 +248,8 @@ Time: 0.001 sec (0 m 0 s)
 Start Date: 2026:12:01 21:58:28
 End Date:   2026:12:01 21:58:28
 
+client.c: fstat failed for file name "-", with Bad file descriptor
+stdin: Bad format or broken data ERROR
 /tmp/ordinary.txt: no reply from clamd
 
 ----------- SCAN SUMMARY -----------
@@ -268,7 +271,10 @@ End Date:   2026:12:01 21:57:30
 
  *** Scanning Programs in Computer Memory ***
 
+WARNING: Can't open file C:\scan folder\sample.dll, Permission denied
+WARNING: Can't open file C:\scan folder\clean.txt for safe quarantine action: Can't open file or directory
 C:\scan folder\clean.txt: OK
+WARNING: Can't resolve module path C:\scan folder\pua.txt for safe quarantine action: Can't open file or directory
 C:\scan folder\pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 
  *** Computer Memory Scan Completed ***
@@ -313,6 +319,8 @@ action_setup: Failed to get realpath of /tmp/nonexistent-quarantine
 action_setup: Failed to create quarantine lock file in /tmp/quarantine-readonly: Permission denied
 
 --------------------------------------
+Failed to determine real filename of /tmp/input.
+Failed to determine real filename of /tmp/input/clean.txt.
 /tmp/input/clean.txt: OK
 --------------------------------------
 --------------------------------------

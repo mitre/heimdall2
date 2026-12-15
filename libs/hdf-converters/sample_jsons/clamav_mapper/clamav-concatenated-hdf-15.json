@@ -29,6 +29,30 @@
       "attributes": [],
       "controls": [
         {
+          "code": "ERROR: Failed to read from STDIN.",
+          "id": "STDIN",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:12:01 21:58:28",
+              "status": "skipped",
+              "skip_message": "ERROR: Failed to read from STDIN."
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
           "code": "ERROR: Can't access file /tmp/path-does-not-exist",
           "id": "ClamAV scanner (diagnostics)",
           "impact": 0.5,
@@ -55,7 +79,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 15 (2026:12:01 21:58:28)",
-      "sha256": "5357dc529d48a3c7e2a4f0166bb27393e6cc2dee6ad030f45081c2fe7cdfbfbd",
+      "sha256": "780ad7233e2d1f6a98078816160d7500fcbec7a86469e5813fe8893e8d889457",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:01 21:58:28)"

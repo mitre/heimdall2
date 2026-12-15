@@ -155,6 +155,8 @@ export class ClamAvResults {
     'Permission denied',
   ]);
 
+  private static readonly realpathFallback = 'Failed to determine real filename of ';
+
   private static readonly restoreWrap = '\u{1B}[?7h';
 
   private static readonly scanSeparators = ['-'.repeat(38), '-'.repeat(79)];
@@ -231,6 +233,21 @@ export class ClamAvResults {
       && (/^(?:Compiling|Loading):\s+\d.*(?:sigs|tasks)$/v.test(body) || (body.startsWith('Unloading') && body.endsWith(' tasks')));
   }
 
+  private openWarningTarget(message: string): undefined | { file: string; outcome: Outcome } {
+    const prefix = ["Can't open file ", "Can't resolve module path "].find(start => message.startsWith(start));
+    if (!prefix) {
+      return undefined;
+    }
+    const target = message.slice(prefix.length);
+    const safeAction = target.lastIndexOf(' for safe quarantine action');
+    if (safeAction > 0 && (target.endsWith(' for safe quarantine action.') || target.startsWith(' for safe quarantine action: ', safeAction))) {
+      // A Windows scan can still produce a verdict using a fallback handle.
+      return { file: target.slice(0, safeAction), outcome: 'info' };
+    }
+    const reason = Math.max(target.lastIndexOf(': '), target.lastIndexOf(', '));
+    return prefix === "Can't open file " && reason > 0 ? { file: target.slice(0, reason), outcome: 'not_reviewed' } : undefined;
+  }
+
   private* outputLines(raw: string): Generator<string> {
     const { disableWrap, restoreWrap } = ClamAvResults;
     const [first, ...chunks] = raw.split(disableWrap);
@@ -271,6 +288,12 @@ export class ClamAvResults {
     // diagnostics may contain colons within the message itself.
     const lastSeparator = line.lastIndexOf(': ');
     const lastMessage = line.slice(lastSeparator + 2);
+    if (line.endsWith(', clamd may not be responding')) {
+      const stat = line.lastIndexOf(': stat() failed with ');
+      if (stat > 0) {
+        return { evidence: { line, message: line.slice(stat + 2), outcome: 'not_reviewed' }, file: line.slice(0, stat) };
+      }
+    }
     const verdict = lastMessage.endsWith(' ERROR') ? lastMessage.slice(0, -6) : lastMessage;
     const pathFailure = line.indexOf(': File path check failure:');
     const simpleOutcomes = [
@@ -305,6 +328,11 @@ export class ClamAvResults {
   }
 
   private parseEvidence(line: string, previous: string | undefined, next: string | undefined): { evidence: Evidence; file?: string } {
+    const record = (outcome: Outcome, file?: string, message = line) => ({ evidence: { line, message, outcome }, file });
+    // clamdscan's STDIN no-reply diagnostic ends with a dot on its own line.
+    if (line === '.' && previous === 'STDIN: noreply from clamd') {
+      return record('info', 'STDIN');
+    }
     if ((line === 'Disabling phishing checks' && previous?.startsWith('LibClamAV Error: Phishcheck: Error in compiling regex:'))
       || (next?.startsWith('LibClamAV Error: cli_') && ['calloc', 'malloc', 'realloc', 'strdup'].some(name => line.startsWith(`${name}_problem: `)))) {
       return { evidence: { line, message: line, outcome: 'error' } };
@@ -325,7 +353,7 @@ export class ClamAvResults {
     const hasFileVerdict = message === 'OK' || message.endsWith(' FOUND') || message === 'Empty file'
       || message === 'Symbolic link' || this.isExcluded(message);
     if (hasFileVerdict && !isScannerMessage && separator > 0) {
-      return { evidence: { line, message, outcome: this.classifyMessage(message) }, file: line.slice(0, separator) };
+      return record(this.classifyMessage(message), line.slice(0, separator), message);
     }
     const text = line.trim();
     const informationalPrefixes = [
@@ -343,6 +371,7 @@ export class ClamAvResults {
     ];
     if (!text || ClamAvResults.scanSeparators.includes(text) || text === ClamAvResults.summaryHeader
       || this.isProgress(text)
+      || (line.startsWith(ClamAvResults.realpathFallback) && line.endsWith('.'))
       || (text.startsWith("traverse_to: Handle opened for '") && text.endsWith("' directory."))
       || informationalPrefixes.some(prefix => text.startsWith(prefix))
       || (text.startsWith('*** Scanned ') && text.endsWith(' modules ***'))) {
@@ -353,10 +382,23 @@ export class ClamAvResults {
       return { evidence: { line, message: text, outcome: 'not_reviewed' } };
     }
 
+    if (line.startsWith('client.c: fstat failed for file name "-", with ')) {
+      return record('error', 'stdin');
+    }
+
     // Inspect diagnostic prefixes before splitting paths: their messages can
     // themselves contain colons, filenames, or an ERROR suffix.
     if (diagnostic) {
       const message = diagnosticMessage;
+      if (diagnostic === 'WARNING:') {
+        const target = this.openWarningTarget(message);
+        if (target) {
+          return record(target.outcome, target.file);
+        }
+      }
+      if (diagnostic === 'ERROR:' && message.startsWith('Failed to read from ') && message.endsWith('.')) {
+        return record('not_reviewed', message.slice('Failed to read from '.length, -1));
+      }
       const metadataWarnings = ['Failed to get local time for End Date.', 'Failed to get local time for Start Date.', 'Failed to set locale'];
       const isMetadataWarning = metadataWarnings.includes(message);
       if (diagnostic === 'LibClamAV debug:' || diagnostic === 'LibClamAV info:' || isMetadataWarning
@@ -448,10 +490,6 @@ export class ClamAvResults {
     ];
     let helpIndex = fuzzyHelp.length;
     const parsed = lines.map((line, index) => {
-      // clamdscan's STDIN no-reply diagnostic ends with a dot on its own line.
-      if (line.trim() === '.' && lines[index - 1]?.trim() === 'STDIN: noreply from clamd') {
-        return { evidence: { line, message: line, outcome: 'info' as const }, file: 'STDIN' };
-      }
       // This single library error prints its explanation across unprefixed lines.
       if (line === fuzzyHelp.at(helpIndex)) {
         helpIndex++;
@@ -488,6 +526,10 @@ export class ClamAvResults {
         explicitScan = finding.file;
         finding.evidence.message = line;
         finding.evidence.outcome = 'info';
+      }
+      if (finding.evidence.outcome === 'info' && line.startsWith(ClamAvResults.realpathFallback) && line.endsWith('.')) {
+        const path = line.slice(ClamAvResults.realpathFallback.length, -1);
+        finding.file = files.has(path) ? path : undefined;
       }
       if (finding.file === undefined && finding.evidence.outcome === 'info') {
         auxiliaryData.push(finding.evidence.line);

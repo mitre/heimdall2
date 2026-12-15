@@ -94,6 +94,7 @@
             "LibClamAV info: HarmlessText           1        0            5      5.00",
             "unrar_retcode: Success!",
             "",
+            "",
             "----------- SCAN SUMMARY -----------",
             "ERROR: Failed to get local time for Start Date.",
             "ERROR: Failed to get local time for End Date.",
@@ -510,7 +511,7 @@
           "title": "FOUND - detection reported"
         },
         {
-          "code": "stdin: PUA.Test.HarmlessText.UNOFFICIAL FOUND",
+          "code": "stdin: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nstdin: Can't read file ERROR",
           "id": "stdin",
           "impact": 0.5,
           "refs": [],
@@ -519,7 +520,7 @@
               "code_desc": "",
               "start_time": "2026:11:11 06:23:36",
               "status": "failed",
-              "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND"
+              "message": "PUA.Test.HarmlessText.UNOFFICIAL FOUND\nCan't read file ERROR"
             }
           ],
           "source_location": {},
@@ -2116,11 +2117,155 @@
             ]
           },
           "title": "OK - no viruses found"
+        },
+        {
+          "code": "WARNING: Can't open file /scan/skipped: notes.txt for safe quarantine action.",
+          "id": "/scan/skipped: notes.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "WARNING: Can't open file /scan/skipped: notes.txt for safe quarantine action."
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "/scan/a: b: No files scanned",
+          "id": "/scan/a: b",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "No files scanned"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "/scan/unreadable: Can't open directory.",
+          "id": "/scan/unreadable",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "Can't open directory."
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "/scan/a: b.txt: Failed to open file\nERROR: Failed to read from /scan/a: b.txt.",
+          "id": "/scan/a: b.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "Failed to open file\nERROR: Failed to read from /scan/a: b.txt."
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "WARNING: Can't open file /scan/unreadable: notes.txt: Permission denied",
+          "id": "/scan/unreadable: notes.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "WARNING: Can't open file /scan/unreadable: notes.txt: Permission denied"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "/scan/no reply: notes.txt: stat() failed with No such file or directory, clamd may not be responding",
+          "id": "/scan/no reply: notes.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026:11:11 06:23:36",
+              "status": "skipped",
+              "skip_message": "stat() failed with No such file or directory, clamd may not be responding"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "3fba3695205b4afbc785ceb6d0a8b745e07abe62a82b429f8fec598378cee8ac",
+      "sha256": "7b3e62eba307d2932f97f55260310a70c91e0770b1db63ca24b08c029ac50a82",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",
