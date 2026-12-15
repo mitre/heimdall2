@@ -12,3 +12,15 @@ export const CLAMAV_FILE_FAILURES = new Set([
   'Not supported file type',
   'Permission denied',
 ]);
+
+const clamAvHash = /^[\da-f]+ \([\w\-]+\)$/iv;
+
+export function clamAvMetadataLabel(prefix: string, value: string): 'FileHash' | 'FileType' | undefined {
+  if (prefix.endsWith(' FileHash') && clamAvHash.test(value)) {
+    return 'FileHash';
+  }
+  if (prefix.endsWith(' FileType') && value.startsWith('CL_TYPE_') && value.length > 'CL_TYPE_'.length) {
+    return 'FileType';
+  }
+  return undefined;
+}

@@ -2,7 +2,7 @@ import { ExecJSON } from 'inspecjs';
 import { version as HeimdallToolsVersion } from '../package.json';
 import type { ILookupPath, MappedTransform } from './base-converter';
 import { BaseConverter } from './base-converter';
-import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS } from './utils/clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, clamAvMetadataLabel } from './utils/clamav';
 import { ASCII_BELL, conditionallyProvideAttribute, DEFAULT_ANTIVIRUS_CCI_TAGS, DEFAULT_ANTIVIRUS_NIST_TAGS } from './utils/global';
 
 type Outcome = 'error' | 'found' | 'info' | 'limit' | 'not_applicable' | 'not_reviewed' | 'ok' | 'unknown';
@@ -295,7 +295,12 @@ export class ClamAvResults {
     const hasFinalVerdict = CLAMAV_FILE_FAILURES.has(lastMessage) || simpleOutcomes.includes(lastMessage)
       || lastMessage.endsWith(' FOUND') || lastMessage.endsWith(' ERROR') || this.isExcluded(lastMessage);
     if (pathFailure === -1 && !hasFinalVerdict) {
-      for (const label of [' FileHash: ', ' FileType: ', ": copied to '", ": moved to '"]) {
+      const metadataLabel = clamAvMetadataLabel(line.slice(0, lastSeparator), lastMessage);
+      if (metadataLabel && lastSeparator > metadataLabel.length + 1) {
+        const labelStart = lastSeparator - metadataLabel.length;
+        return { evidence: { line, message: line.slice(labelStart), outcome: 'info' }, file: line.slice(0, labelStart - 1) };
+      }
+      for (const label of [": copied to '", ": moved to '"]) {
         const index = line.lastIndexOf(label);
         if (index > 0) {
           return {

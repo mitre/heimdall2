@@ -1,5 +1,5 @@
 import * as _ from 'lodash';
-import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS } from './clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, clamAvMetadataLabel } from './clamav';
 import { ASCII_BELL } from './global';
 
 export enum INPUT_TYPES {
@@ -113,7 +113,6 @@ const fileTypeFingerprints: Record<INPUT_TYPES, string[]> = {
 
 const clamdTimestamp = /^\w{3} \w{3} [\d ]\d \d{2}:\d{2}:\d{2} \d{4} -> /v;
 const clamdDescriptor = /^fd\[\d+\]$/v;
-const clamAvHash = /^[\da-f]+ \([\w\-]+\)$/iv;
 
 function isClamAvReport(lines: string[]): boolean {
   const header = '----------- SCAN SUMMARY -----------';
@@ -164,15 +163,14 @@ function isClamAvReport(lines: string[]): boolean {
         || (separator > 0 && (CLAMAV_FILE_FAILURES.has(isError ? verdict.slice(0, -6) : verdict) || (isFile && isError)))))
       || (separator > 0 && (verdict === 'Empty file' || (isFile && isVerdict)
         || (isTransport && isError)));
-    if (file.length > ' FileHash'.length && file.endsWith(' FileHash') && clamAvHash.test(verdict)) {
-      const target = file.slice(0, -' FileHash'.length);
-      hashes.add(target);
-      hasScan ||= types.has(target);
-    } else if (file.length > ' FileType'.length && file.endsWith(' FileType') && verdict.startsWith('CL_TYPE_') && verdict.length > 'CL_TYPE_'.length) {
-      const target = file.slice(0, -' FileType'.length);
-      types.add(target);
-      hasScan ||= hashes.has(target);
+    const label = clamAvMetadataLabel(file, verdict);
+    if (!label || file.length <= label.length + 1) {
+      continue;
     }
+    const target = file.slice(0, -label.length - 1);
+    const [seen, other] = label === 'FileHash' ? [hashes, types] : [types, hashes];
+    seen.add(target);
+    hasScan ||= other.has(target);
   }
   return hasScan;
 }
