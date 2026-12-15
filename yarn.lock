@@ -5697,10 +5697,10 @@ baseline-browser-mapping@^2.11.26:
   resolved "https://registry.yarnpkg.com/baseline-browser-mapping/-/baseline-browser-mapping-2.11.27.tgz#9bb9242d87ab1cdc9e35607148791e20e4398b20"
   integrity sha512-ElY12DaROGuan+lMmZ8Cvo/ZUbXPe7Enc/9VU/b1T3Kp4dwytRcNdR8DoSJN5SNJT/CuvcCA0DHDVmMOCePdRQ==
 
-basic-auth@^3.0.0:
-  version "3.0.0"
-  resolved "https://registry.yarnpkg.com/basic-auth/-/basic-auth-3.0.0.tgz#18665a504dc0cdf22e9f83d51b14dc1d226d4e21"
-  integrity sha512-B63UKsSJ2atgiSuCJvzAjpfAdFY6mYT3C0vZFlLV/81Rw2/VCs6Tp29UzkpKETB3qA2cHwuU1LjBnhUQ0WkPKw==
+basic-auth@^3.1.0:
+  version "3.1.0"
+  resolved "https://registry.yarnpkg.com/basic-auth/-/basic-auth-3.1.0.tgz#719aaa7d0451a7861e13fc38880b943a0e4c33b5"
+  integrity sha512-E87x8DEyyFLN1EeP5p6j8b/g7gynoV+L6G2zLXAoL1CkkXe7HjNU7JIAf4JozCXJgl5SzxREQq/HzSF/MqhPLw==
 
 basic-auth@~2.0.1:
   version "2.0.1"
@@ -11365,10 +11365,10 @@ joi@^17.4.0:
     "@sideway/formula" "^3.0.1"
     "@sideway/pinpoint" "^2.0.0"
 
-jose@^6.2.12:
-  version "6.2.12"
-  resolved "https://registry.yarnpkg.com/jose/-/jose-6.2.12.tgz#65663e146edd010b98ece83f81737d3aa95fd0d7"
-  integrity sha512-9NiFmJEex0sy2Dk58j2UGBSHgUs2ypF9eZSu4L6vjOX3Dp96Sw1F3uL+H+D1sx02jZZdzUT0HgvCy59CuvXcWw==
+jose@^6.3.1:
+  version "6.3.1"
+  resolved "https://registry.yarnpkg.com/jose/-/jose-6.3.1.tgz#3c46d409ff86f98dd90a33e0c33976f1199df2ef"
+  integrity sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg==
 
 js-base64@^2.4.3:
   version "2.6.4"
@@ -13820,12 +13820,12 @@ number-is-nan@^1.0.0:
     "@nx/nx-win32-x64-msvc" "24.0.6"
 
 oauth2-mock-server@^9.0.0:
-  version "9.3.0"
-  resolved "https://registry.yarnpkg.com/oauth2-mock-server/-/oauth2-mock-server-9.3.0.tgz#6e5ffbd1bf0c9d2a2dace28a32c24f11393d8b9b"
-  integrity sha512-nqdjiAfDSWWWKrLhD7DSCgNUkX35z2+h1oRHEgNdZqFwHXDNZp98RVJ7Cs45u3GPplbazTeGoBsO8SPfv5GOIw==
+  version "9.4.0"
+  resolved "https://registry.yarnpkg.com/oauth2-mock-server/-/oauth2-mock-server-9.4.0.tgz#fad09437d655c4a254624e6058eed209ff8a945d"
+  integrity sha512-CjT8smES7NLQiEvEMnKqcUlh387yfR0Ngn/l02gmbPY1JvJArFzzWha5WjZTFI9PPYmALhZPx3RVb+megVYGvQ==
   dependencies:
-    basic-auth "^3.0.0"
-    jose "^6.2.12"
+    basic-auth "^3.1.0"
+    jose "^6.3.1"
 
 oauth@0.10.x, oauth@^0.10.0:
   version "0.10.2"
