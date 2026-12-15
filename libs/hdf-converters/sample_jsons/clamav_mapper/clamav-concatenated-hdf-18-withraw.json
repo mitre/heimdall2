@@ -116,7 +116,7 @@
           "title": "OK - no viruses found"
         },
         {
-          "code": "WARNING: Can't resolve module path C:\\scan folder\\pua.txt for safe quarantine action: Can't open file or directory\nC:\\scan folder\\pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND",
+          "code": "WARNING: Can't resolve module path C:\\scan folder\\pua.txt for safe quarantine action: Can't open file or directory\nC:\\scan folder\\pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nERROR: Can't apply quarantine action for scan target 'C:\\scan folder\\pua.txt': safe source 'C:\\scan folder\\sample.dll' is unavailable: Can't open file or directory",
           "id": "C:\\scan folder\\pua.txt",
           "impact": 0.5,
           "refs": [],
@@ -125,7 +125,7 @@
               "code_desc": "",
               "start_time": "2026:12:01 21:49:24",
               "status": "failed",
-              "message": "WARNING: Can't resolve module path C:\\scan folder\\pua.txt for safe quarantine action: Can't open file or directory\nPUA.Test.HarmlessText.UNOFFICIAL FOUND"
+              "message": "WARNING: Can't resolve module path C:\\scan folder\\pua.txt for safe quarantine action: Can't open file or directory\nPUA.Test.HarmlessText.UNOFFICIAL FOUND\nERROR: Can't apply quarantine action for scan target 'C:\\scan folder\\pua.txt': safe source 'C:\\scan folder\\sample.dll' is unavailable: Can't open file or directory"
             }
           ],
           "source_location": {},
@@ -166,7 +166,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 18 (2026:12:01 21:49:24)",
-      "sha256": "5114e4c52d3a218b4be1bc21903ae6bea850380a29a8f582dd92d4e85cdece4f",
+      "sha256": "ea6940c48be173e6ee6932d67fb92973ba0017bcda11bed5a26f488da32e83da",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:01 21:49:24)",

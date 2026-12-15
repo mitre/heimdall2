@@ -1,5 +1,5 @@
 import * as _ from 'lodash';
-import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, clamAvMetadataLabel } from './clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, clamAvMetadataLabel } from './clamav';
 import { ASCII_BELL } from './global';
 
 export enum INPUT_TYPES {
@@ -158,7 +158,7 @@ function isClamAvReport(lines: string[]): boolean {
     const isError = verdict.endsWith(' ERROR') && verdict.length > 6;
     hasScan = text.startsWith('LibClamAV ') || text.startsWith('ERROR: Could not connect to clamd ') || text.startsWith('action_setup: Failed ')
       || (text.startsWith('ERROR: Failed to open log file ') && lines[index + 1]?.trimEnd() === 'ERROR: Problem with internal logger.')
-      || (text.startsWith('ERROR: ') && text.endsWith(': File size exceeds StreamMaxLength; refusing to send a truncated quarantine stream. ERROR'))
+      || (text.startsWith('ERROR: ') && text.endsWith(CLAMAV_STREAM_REFUSAL))
       || (hasLogSeparator && (text === "ERROR: Can't open file or directory" || text.startsWith("ERROR: Can't access file ")
         || (separator > 0 && (CLAMAV_FILE_FAILURES.has(isError ? verdict.slice(0, -6) : verdict) || (isFile && isError)))))
       || (separator > 0 && (verdict === 'Empty file' || (isFile && isVerdict)

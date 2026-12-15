@@ -55,7 +55,7 @@
         },
         {
           "code": "ERROR: Can't access file /tmp/path-does-not-exist",
-          "id": "ClamAV scanner (diagnostics)",
+          "id": "/tmp/path-does-not-exist",
           "impact": 0.5,
           "refs": [],
           "results": [
@@ -80,7 +80,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 15 (2026:12:01 21:58:28)",
-      "sha256": "780ad7233e2d1f6a98078816160d7500fcbec7a86469e5813fe8893e8d889457",
+      "sha256": "436534c81a372ee2a30c9bcabe7f33a4caef7b317b18c143634401d5bf57d230",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:01 21:58:28)"

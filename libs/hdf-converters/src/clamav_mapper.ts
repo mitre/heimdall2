@@ -2,7 +2,7 @@ import { ExecJSON } from 'inspecjs';
 import { version as HeimdallToolsVersion } from '../package.json';
 import type { ILookupPath, MappedTransform } from './base-converter';
 import { BaseConverter } from './base-converter';
-import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, clamAvMetadataLabel } from './utils/clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, clamAvMetadataLabel } from './utils/clamav';
 import { ASCII_BELL, conditionallyProvideAttribute, DEFAULT_ANTIVIRUS_CCI_TAGS, DEFAULT_ANTIVIRUS_NIST_TAGS } from './utils/global';
 
 type Outcome = 'error' | 'found' | 'info' | 'limit' | 'not_applicable' | 'not_reviewed' | 'ok' | 'unknown';
@@ -326,6 +326,11 @@ export class ClamAvResults {
 
   private parseEvidence(line: string, previous: string | undefined, next: string | undefined): { evidence: Evidence; file?: string } {
     const record = (outcome: Outcome, file?: string, message = line) => ({ evidence: { line, message, outcome }, file });
+    // clamdscan can follow a named stream refusal with the daemon's reply for the same file.
+    const refusal = line === 'Failed to parse reply: "INSTREAM size limit exceeded. ERROR"' ? previous : line;
+    if (refusal?.startsWith('ERROR: ') && refusal.endsWith(CLAMAV_STREAM_REFUSAL)) {
+      return record(line === refusal ? 'error' : 'limit', refusal.slice('ERROR: '.length, -CLAMAV_STREAM_REFUSAL.length));
+    }
     const networkWarning = 'WARNING: Warning scanning files on non-ansi network paths is not supported';
     const filePrefix = 'WARNING: File: ';
     const target = line === networkWarning ? next : line;
@@ -406,6 +411,10 @@ export class ClamAvResults {
         if (message === 'interval_str would go past end of buffer' || message === 'attempt_str would go past end of buffer') {
           return record('error');
         }
+      }
+      const accessPrefix = "Can't access file ";
+      if (diagnostic === 'ERROR:' && message.startsWith(accessPrefix) && message.length > accessPrefix.length) {
+        return record('not_reviewed', message.slice(accessPrefix.length));
       }
       if (diagnostic === 'ERROR:' && message.startsWith('Failed to read from ') && message.endsWith('.')) {
         return record('not_reviewed', message.slice('Failed to read from '.length, -1));
@@ -493,6 +502,11 @@ export class ClamAvResults {
   private prepareReport(lines: string[], summary: Record<string, string>, raw: string): ClamAvReport {
     const auxiliaryData: string[] = [];
     const groups = new Map<string | undefined, Evidence[]>();
+    function addEvidence(file: string | undefined, item: Evidence) {
+      const evidence = groups.get(file) ?? [];
+      evidence.push(item);
+      groups.set(file, evidence);
+    }
     const fuzzyHelp = [
       'Expected format: algorithm#hash[#hammingdistance]',
       '  where',
@@ -600,9 +614,13 @@ export class ClamAvResults {
           `Unrecognized ClamAV output: ${finding.evidence.line}. Please file an issue at https://github.com/mitre/heimdall2/issues requesting support for this output.`,
         );
       }
-      const evidence = groups.get(finding.file) ?? [];
-      evidence.push(finding.evidence);
-      groups.set(finding.file, evidence);
+      // Keep the scanner's remediation error visible alongside the affected file's own verdict.
+      const quarantinePrefix = "ERROR: Can't apply quarantine action for scan target '";
+      const targetEnd = line.indexOf("': safe source '");
+      if (finding.file === undefined && finding.evidence.outcome === 'error' && line.startsWith(quarantinePrefix) && targetEnd > quarantinePrefix.length) {
+        addEvidence(line.slice(quarantinePrefix.length, targetEnd), { ...finding.evidence, outcome: 'info' });
+      }
+      addEvidence(finding.file, finding.evidence);
     }
 
     // --no-summary and interrupted scans may omit timing. Time retains the
