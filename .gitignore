@@ -3,6 +3,15 @@
 apps/backend/dist
 node_modules
 
+# Heimdall administration CLI build and test output
+/apps/heimdall-ctl/heimdall-ctl
+/apps/heimdall-ctl/heimdall-ctl-*
+/apps/heimdall-ctl/gen-manpages
+/apps/heimdall-ctl/man/man1/
+/apps/heimdall-ctl/**/completions/
+/apps/heimdall-ctl/**/coverage.out
+/apps/heimdall-ctl/**/dist/
+
 # Typescript cache
 *.tsbuildinfo
 
