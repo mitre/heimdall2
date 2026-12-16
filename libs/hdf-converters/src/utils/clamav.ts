@@ -1,5 +1,6 @@
 // Output strings were derived from analysis of the ClamAV source: https://github.com/Cisco-Talos/clamav
 export const CLAMAV_LOG_SEPARATORS = ['-'.repeat(38), '-'.repeat(79)];
+export const CLAMAV_SUMMARY_HEADER = '----------- SCAN SUMMARY -----------';
 export const CLAMAV_STREAM_REFUSAL = ': File size exceeds StreamMaxLength; refusing to send a truncated quarantine stream. ERROR';
 export const CLAMAV_FILE_FAILURES = new Set([
   'Access denied',

@@ -2,7 +2,7 @@ import { ExecJSON } from 'inspecjs';
 import { version as HeimdallToolsVersion } from '../package.json';
 import type { ILookupPath, MappedTransform } from './base-converter';
 import { BaseConverter } from './base-converter';
-import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, clamAvMetadataLabel } from './utils/clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvMetadataLabel } from './utils/clamav';
 import { ASCII_BELL, conditionallyProvideAttribute, DEFAULT_ANTIVIRUS_CCI_TAGS, DEFAULT_ANTIVIRUS_NIST_TAGS } from './utils/global';
 
 type Outcome = 'error' | 'found' | 'info' | 'limit' | 'not_applicable' | 'not_reviewed' | 'ok' | 'unknown';
@@ -155,8 +155,6 @@ export class ClamAvResults {
   private static readonly restoreWrap = '\u{1B}[?7h';
 
   private static readonly stdinTemporaryFile = /(?:^|\/|\\)clamav-[\da-f]{32}\.tmp$/iv;
-
-  private static readonly summaryHeader = '----------- SCAN SUMMARY -----------';
 
   private static readonly waitRetry = /^Could not connect, will try again in \d+ seconds?$/v;
 
@@ -402,7 +400,7 @@ export class ClamAvResults {
       'win32_openat: tagInfo.',
       'win32_openat: File or directory is not a soft link.',
     ];
-    if (!text || line === 'PING failed...' || text === ClamAvResults.summaryHeader || CLAMAV_LOG_SEPARATORS.includes(text)
+    if (!text || line === 'PING failed...' || text === CLAMAV_SUMMARY_HEADER || CLAMAV_LOG_SEPARATORS.includes(text)
       || this.isProgress(text) || ClamAvResults.waitRetry.test(line)
       || (line.startsWith(ClamAvResults.realpathFallback) && line.endsWith('.'))
       || (text.startsWith("traverse_to: Handle opened for '") && text.endsWith("' directory."))
@@ -612,7 +610,7 @@ export class ClamAvResults {
       // clamdscan can fall back to a different address without printing a retry.
       const isRetry = file === undefined && (evidence.message === 'PING failed...' || ClamAvResults.waitRetry.test(evidence.message));
       const hasScanResult = file === undefined
-        ? line === ClamAvResults.summaryHeader && summary['Infected files'] !== undefined && (summary['Total errors'] ?? '0') === '0'
+        ? line === CLAMAV_SUMMARY_HEADER && summary['Infected files'] !== undefined && (summary['Total errors'] ?? '0') === '0'
         : evidence.outcome === 'ok' || evidence.message.endsWith(' FOUND');
       if (isRetry || hasScanResult) {
         for (const attempt of attempts) {
@@ -739,7 +737,7 @@ export class ClamAvResults {
 
     for (const rawLine of lines) {
       const line = this.normalizeLine(rawLine).trim();
-      if (line === ClamAvResults.summaryHeader) {
+      if (line === CLAMAV_SUMMARY_HEADER) {
         reports.push({ lines: [...resultLines, rawLine], summary: {} });
         resultLines = [];
         isSummary = true;

@@ -1,5 +1,5 @@
 import * as _ from 'lodash';
-import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, clamAvMetadataLabel } from './clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvMetadataLabel } from './clamav';
 import { ASCII_BELL } from './global';
 
 export enum INPUT_TYPES {
@@ -115,8 +115,7 @@ const clamdLogPrefix = /^(?:\w{3} \w{3} [\d ]\d \d{2}:\d{2}:\d{2} \d{4} -> |\w{3
 const clamdDescriptor = /^fd\[\d+\]$/v;
 
 function isClamAvReport(lines: string[]): boolean {
-  const header = '----------- SCAN SUMMARY -----------';
-  if (lines.some(line => line.includes(header) && line.replaceAll(ASCII_BELL, '').trim() === header)) {
+  if (lines.some(line => line.includes(CLAMAV_SUMMARY_HEADER) && line.replaceAll(ASCII_BELL, '').trim() === CLAMAV_SUMMARY_HEADER)) {
     return true;
   }
   const administrative = new Set([
