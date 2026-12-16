@@ -205,6 +205,8 @@ export function fingerprint(guessOptions: {
     // If we don't have valid json, look for known strings inside the file text
     if (guessOptions.filename.toLowerCase().endsWith('.nessus')) {
       return INPUT_TYPES.NESSUS;
+    } else if (guessOptions.data.indexOf('issues burpVersion') !== -1) {
+      return INPUT_TYPES.BURP;
     } else if (isClamAvReport(guessOptions.data.split('\n'))) {
       return INPUT_TYPES.CLAMAV;
     } else if (
@@ -224,8 +226,6 @@ export function fingerprint(guessOptions: {
       guessOptions.data.indexOf('"SchemaVersion"') !== -1
     ) {
       return INPUT_TYPES.ASFF;
-    } else if (guessOptions.data.indexOf('issues burpVersion') !== -1) {
-      return INPUT_TYPES.BURP;
     } else if (guessOptions.data.indexOf('scoutsuite_results') !== -1) {
       return INPUT_TYPES.SCOUTSUITE;
     } else if (

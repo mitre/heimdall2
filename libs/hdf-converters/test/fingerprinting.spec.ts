@@ -69,4 +69,12 @@ describe('ClamAV report intake', () => {
   ])('rejects operational or unrelated text %s', (report) => {
     expect(identify(report)).toBe(INPUT_TYPES.NOT_FOUND);
   });
+
+  it('recognizes a Burp report quoting a ClamAV verdict', () => {
+    const burp = fs.readFileSync('sample_jsons/burpsuite_mapper/sample_input_report/zero.webappsecurity.com.min', 'utf8');
+    const quoted = '<issueDetail><![CDATA[\n/app/health: OK\n';
+    const report = burp.replace('<issueDetail><![CDATA[', () => quoted);
+    expect(report).toContain(quoted);
+    expect(identify(report)).toBe(INPUT_TYPES.BURP);
+  });
 });
