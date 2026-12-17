@@ -88,6 +88,15 @@ describe('ClamAV report intake', () => {
     expect(identify(report)).toBe(INPUT_TYPES.NOT_FOUND);
   });
 
+  it('recognizes a checklist quoting a standalone ClamAV verdict', () => {
+    const checklist = fs.readFileSync('sample_jsons/checklist_mapper/sample_input_report/small_ckl_overrides.ckl', 'utf8');
+    const verdict = 'notes.txt: OK';
+    const quoted = checklist.replace('<FINDING_DETAILS>', () => `<FINDING_DETAILS>\n${verdict}\n`);
+    expect(quoted).toContain(verdict);
+    expect(identify(quoted)).toBe(INPUT_TYPES.CHECKLIST);
+    expect(identify(verdict)).toBe(INPUT_TYPES.CLAMAV);
+  });
+
   it('recognizes a Burp report quoting a ClamAV verdict', () => {
     const burp = fs.readFileSync('sample_jsons/burpsuite_mapper/sample_input_report/zero.webappsecurity.com.min', 'utf8');
     const quoted = '<issueDetail><![CDATA[\n/app/health: OK\n';

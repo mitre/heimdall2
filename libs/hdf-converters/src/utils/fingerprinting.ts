@@ -196,6 +196,12 @@ export function fingerprint(guessOptions: {
       return INPUT_TYPES.NESSUS;
     } else if (guessOptions.data.indexOf('issues burpVersion') !== -1) {
       return INPUT_TYPES.BURP;
+    } else if (
+      guessOptions.data.indexOf('<CHECKLIST>') !== -1 &&
+      guessOptions.data.indexOf('<STIGS>') !== -1 &&
+      guessOptions.data.indexOf('<STIG_INFO>') !== -1
+    ) {
+      return INPUT_TYPES.CHECKLIST;
     } else if (isClamAvReport(guessOptions.data.split('\n'))) {
       return INPUT_TYPES.CLAMAV;
     } else if (
@@ -245,12 +251,6 @@ export function fingerprint(guessOptions: {
       guessOptions.data.indexOf('detailedreport') !== -1
     ) {
       return INPUT_TYPES.VERACODE;
-    } else if (
-      guessOptions.data.indexOf('<CHECKLIST>') !== -1 &&
-      guessOptions.data.indexOf('<STIGS>') !== -1 &&
-      guessOptions.data.indexOf('<STIG_INFO>') !== -1
-    ) {
-      return INPUT_TYPES.CHECKLIST;
     }
   }
   return INPUT_TYPES.NOT_FOUND;
