@@ -92,7 +92,7 @@
             "LibClamAV Warning: cli_pcre_perf_print: statistics requested but no PCREs were loaded!",
             "LibClamAV info: PCRE Expression    #runs #matches  usecs total usecs avg",
             "LibClamAV info: HarmlessText           1        0            5      5.00",
-            "unrar_retcode: Success!",
+            "unrar_retcode: No more files in archive.",
             "",
             "",
             "",
