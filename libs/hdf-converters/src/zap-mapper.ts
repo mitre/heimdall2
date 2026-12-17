@@ -1,6 +1,7 @@
 import {ExecJSON} from 'inspecjs';
 import * as _ from 'lodash';
 import {version as HeimdallToolsVersion} from '../package.json';
+import type {ZapAlert, ZapInstance, ZapReport, ZapSite} from '../types/zap-report';
 import {
   BaseConverter,
   ILookupPath,
@@ -13,62 +14,55 @@ import {
   getCCIsForNISTTags
 } from './utils/global';
 
+type ZapSiteReport = Omit<ZapReport, 'site'> & {site: ZapSite | undefined};
+
 const CWE_NIST_MAPPING = new CweNistMapping();
 
 let parseHtml: (input: unknown) => string;
 let htmlparser: typeof import('htmlparser2');
 
-function filterSite<T>(input: Array<T>, name?: string) {
+function filterSite(input: ZapSite[], name?: string) {
   // Choose passed site if provided
   if (name) {
     return input.find(
-      (element) => (_.get(element, '@name') as unknown as string) === name
+      (element) => element['@name'] === name
     );
   }
   // Otherwise choose the site with the most alerts
   else {
     return input.reduce((a, b) =>
-      (_.get(a, 'alerts') as unknown as Record<string, unknown>[]).length >
-      (_.get(b, 'alerts') as unknown as Record<string, unknown>[]).length
+      a.alerts.length > b.alerts.length
         ? a
         : b
     );
   }
 }
 
-function impactMapping(input: unknown): number {
-  if (typeof input === 'string') {
-
-    switch (input) {
-      case '0':
-        return 0;
-      case '1':
-        return 0.3;
-      case '2':
-        return 0.5;
-      case '3':
-        return 0.7;
-      default:
-        console.error(
-          `Warning: Unrecognized ZAP risk code "${String(input)}"; defaulting to impact 0.5.`
-        );
-        return 0.5;
-    }
-  } else {
-    console.error(
-      `Warning: Unrecognized ZAP risk code "${String(input)}"; defaulting to impact 0.5.`
-    );
-    return 0.5;
+function impactMapping(input: ZapAlert['riskcode']): number {
+  switch (input) {
+    case '0':
+      return 0;
+    case '1':
+      return 0.3;
+    case '2':
+      return 0.5;
+    case '3':
+      return 0.7;
+    default:
+      console.error(
+        `Warning: Unrecognized ZAP risk code "${String(input)}"; defaulting to impact 0.5.`
+      );
+      return 0.5;
   }
 }
 
-function nistTag(cweid: string): string[] {
+function nistTag(cweid: ZapAlert['cweid']): string[] {
   return CWE_NIST_MAPPING.nistFilter(
-    [cweid],
+    [cweid ?? ''],
     DEFAULT_STATIC_CODE_ANALYSIS_NIST_TAGS
   );
 }
-function formatCodeDesc(input: unknown): string {
+function formatCodeDesc(input: ZapInstance): string {
   const text: string[] = [];
   if (input instanceof Object) {
     Object.keys(input).forEach((key) => {
@@ -79,7 +73,7 @@ function formatCodeDesc(input: unknown): string {
   }
   return text.join('\n') + '\n';
 }
-function formatReferences(reference: unknown): ExecJSON.Reference[] {
+function formatReferences(reference: ZapAlert['reference']): ExecJSON.Reference[] {
   if (typeof reference !== 'string') {
     return [];
   }
@@ -137,13 +131,13 @@ export class ZapMapper extends BaseConverter {
         version: {path: '@version'},
         title: {
           path: 'site.@host',
-          transformer: (input: unknown): string => {
+          transformer: (input: ZapSite['@host']): string => {
             return `OWASP ZAP Scan of Host: ${input}`;
           }
         },
         summary: {
           path: 'site.@host',
-          transformer: (input: unknown): string => {
+          transformer: (input: ZapSite['@host']): string => {
             return `OWASP ZAP Scan of Host: ${input}`;
           }
         },
@@ -158,7 +152,7 @@ export class ZapMapper extends BaseConverter {
             tags: {
               cci: {
                 path: 'cweid',
-                transformer: (cwe: string) => getCCIsForNISTTags(nistTag(cwe))
+                transformer: (cwe: ZapAlert['cweid']) => getCCIsForNISTTags(nistTag(cwe))
               },
               nist: {path: 'cweid', transformer: nistTag},
               cweid: {path: 'cweid'},
@@ -185,7 +179,7 @@ export class ZapMapper extends BaseConverter {
             ],
             impact: {path: 'riskcode', transformer: impactMapping},
             code: {
-              transformer: (vulnerability: Record<string, unknown>): string =>
+              transformer: (vulnerability: ZapAlert): string =>
                 JSON.stringify(vulnerability, null, 2)
             },
             results: [
@@ -202,7 +196,7 @@ export class ZapMapper extends BaseConverter {
       }
     ],
     passthrough: {
-      transformer: (data: Record<string, unknown>): Record<string, unknown> => {
+      transformer: (data: ZapSiteReport): Record<string, unknown> => {
         return {
           auxiliary_data: [
             {
@@ -216,14 +210,8 @@ export class ZapMapper extends BaseConverter {
     }
   };
   constructor(zapJson: string, name?: string, withRaw = false) {
-    super(
-      _.set(
-        JSON.parse(zapJson),
-        'site',
-        filterSite(_.get(JSON.parse(zapJson), 'site'), name)
-      ),
-      false
-    );
+    const data: ZapReport = JSON.parse(zapJson);
+    super({...data, site: filterSite(data.site, name)}, false);
     this.withRaw = withRaw;
   }
 

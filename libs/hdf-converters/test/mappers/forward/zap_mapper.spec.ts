@@ -1,6 +1,6 @@
 import fs from 'fs';
-import {describe, expect, it} from 'vitest';
-import {ZapResults} from '../../../src/zap-mapper';
+import {describe, expect, it, vi} from 'vitest';
+import {ZapMapper, ZapResults} from '../../../src/zap-mapper';
 import {omitVersions} from '../../utils';
 
 describe('zap_mapper', () => {
@@ -144,6 +144,113 @@ describe('zap_mapper insights', () => {
         expect(hdf).toHaveProperty('passthrough.raw.insights', report.insights);
       } else {
         expect(hdf).not.toHaveProperty('passthrough.raw');
+      }
+    }
+  );
+});
+
+describe('zap_mapper traditional-json-plus', () => {
+  // Captured from the same real local ZAP 2.17.1 scan as the insights fixture.
+  it.each([false, true])(
+    'Converts JSON Plus request/response data (withRaw=%s)',
+    async (withRaw) => {
+      const input = fs.readFileSync(
+        'sample_jsons/zap_mapper/sample_input_report/zap-2.17.1-insights-plus.json',
+        'utf-8'
+      );
+      const report = JSON.parse(input);
+      const hdf = await new ZapResults(
+        input,
+        'http://127.0.0.1:19091',
+        withRaw
+      ).toHdf();
+      const suffix = withRaw ? '-withraw' : '';
+      expect(omitVersions(hdf)).toEqual(
+        omitVersions(
+          JSON.parse(
+            fs.readFileSync(
+              `sample_jsons/zap_mapper/zap-insights-plus-hdf${suffix}.json`,
+              'utf-8'
+            )
+          )
+        )
+      );
+      expect(JSON.parse(hdf.profiles[0].controls[0].code ?? '')).toEqual(
+        report.site[0].alerts[0]
+      );
+      expect(hdf.profiles[0].controls[0].results[0].code_desc).toContain(
+        'Request-header:'
+      );
+      expect(hdf.profiles[0].controls[0].results[0].code_desc).toContain(
+        'Response-body:'
+      );
+      if (withRaw) {
+        expect(hdf).toHaveProperty(
+          'passthrough.raw.statistics',
+          report.statistics
+        );
+        expect(hdf).toHaveProperty(
+          'passthrough.raw.afPlanErrors',
+          report.afPlanErrors
+        );
+        expect(hdf).toHaveProperty(
+          'passthrough.raw.afPlanWarns',
+          report.afPlanWarns
+        );
+      }
+    }
+  );
+});
+
+describe.sequential('zap_mapper API compatibility', () => {
+  it('Keeps the ZapMapper JSON-string constructor and a single HDF result', async () => {
+    const input = fs.readFileSync(
+      'sample_jsons/zap_mapper/sample_input_report/webgoat.json',
+      'utf-8'
+    );
+    const expected = await new ZapResults(
+      input,
+      'http://mymac.com:8191',
+      true
+    ).toHdf();
+    expect(new ZapMapper(input, 'http://mymac.com:8191', true).toHdf()).toEqual(
+      expected
+    );
+  });
+
+  it('Keeps selecting the site with the most alerts when no name is provided', async () => {
+    const input = fs.readFileSync(
+      'sample_jsons/zap_mapper/sample_input_report/webgoat.json',
+      'utf-8'
+    );
+    const expected = await new ZapResults(
+      input,
+      'http://mymac.com:8191'
+    ).toHdf();
+    expect(await new ZapResults(input).toHdf()).toEqual(expected);
+  });
+
+  it.each(['unexpected', 1, undefined])(
+    'Keeps the impact fallback and warning for risk code %s',
+    async (riskcode) => {
+      const report = JSON.parse(
+        fs.readFileSync(
+          'sample_jsons/zap_mapper/sample_input_report/zap-2.17.1-insights.json',
+          'utf-8'
+        )
+      );
+      report.site[0].alerts[0].riskcode = riskcode;
+      const warning = vi.spyOn(console, 'error').mockImplementation(() => {});
+      try {
+        const hdf = await new ZapResults(JSON.stringify(report)).toHdf();
+        expect(hdf.profiles[0].controls[0].impact).toBe(0.5);
+        // BaseConverter supplies an empty string for a missing path.
+        const reportedRiskCode = riskcode === undefined ? '' : String(riskcode);
+        expect(warning).toHaveBeenCalledWith(
+          `Warning: Unrecognized ZAP risk code "${reportedRiskCode}"; defaulting to impact 0.5.`
+        );
+      } finally {
+        warning.mockRestore();
       }
     }
   );
