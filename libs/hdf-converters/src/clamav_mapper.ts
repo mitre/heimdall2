@@ -27,7 +27,7 @@ type ClamAvReport = {
   summary: Record<string, string>;
 };
 
-type PathHint = { file: string; kind: 'checked' | 'fallback'; memberMarker?: string };
+type PathHint = { file: string; kind: 'checked' | 'fallback' };
 
 type QuarantineSource = { candidates: string[] } | { explicit: string };
 
@@ -35,7 +35,6 @@ type QuarantineSource = { candidates: string[] } | { explicit: string };
 type Reading = {
   evidence: Evidence;
   file?: string;
-  memberMarker?: string;
   quarantineError?: QuarantineSource;
   sourceEnds?: number[];
 };
@@ -596,7 +595,6 @@ export class ClamAvResults {
       '   - hammingdistance: (optional) Must be an unsigned integer',
     ];
     const records: ScanLine[] = [];
-    const memberPattern = /!\(\d+\)/v;
     let pendingHelp: Iterator<string> | undefined;
     function addScannerLine(raw: string, outcome: Outcome) {
       records.push({ isScannerBlock: true, raw, reading: { evidence: { line: raw, message: raw, outcome } } });
@@ -628,14 +626,6 @@ export class ClamAvResults {
       const reading = this.recognizeLine(text, previous, next, hint);
       // A leading bell can be terminal formatting or part of a literal filename.
       const literal = raw === text ? undefined : this.recognizeLine(raw, previous, next, undefined);
-      // A shorter quarantine source may drop a member marker that was inside the real-path annotation.
-      if (text.includes('!(')) {
-        for (const candidate of [reading, reading.namedVerdict, literal, hint]) {
-          if (candidate?.file) {
-            candidate.memberMarker = memberPattern.exec(candidate.file)?.[0];
-          }
-        }
-      }
       const record: ScanLine = { hint, literal, raw, reading, scan };
       if (text.startsWith('WARNING: ') && text.endsWith(": Can't access file")) {
         record.accessTarget = text.slice('WARNING: '.length, -": Can't access file".length);
@@ -666,11 +656,9 @@ export class ClamAvResults {
     if (start === 0 && end === file.length) {
       return match;
     }
-    const path = file.slice(start, end);
     return {
       evidence: { ...evidence, message: end === file.length ? evidence.message : file.slice(end + 1) + ': ' + evidence.message },
-      file: path,
-      memberMarker: match.memberMarker && path.includes(match.memberMarker) ? match.memberMarker : undefined,
+      file: file.slice(start, end),
     };
   }
 
@@ -801,26 +789,27 @@ export class ClamAvResults {
       const { evidence, file } = record.reading;
       return file === undefined || evidence.outcome === 'unknown' || files.has(record.scan) || (isLog && evidence.outcome === 'ok');
     });
+    const memberPattern = /!\(\d+\)/v;
     for (const record of records) {
       const { hint, raw, reading, scan } = record;
-      let candidate: PathHint | Reading | undefined = reading;
+      let owner = reading.file;
       let evidence = reading.evidence;
       if (evidence.line !== raw) {
         evidence = { ...evidence, line: raw };
       }
       if (hint && evidence.outcome === 'info') {
         if (files.has(hint.file) || (hint.kind === 'checked' && namedTargets.has(hint.file))) {
-          candidate = hint;
+          owner = hint.file;
         } else if (hint.kind === 'fallback') {
-          candidate = undefined;
+          owner = undefined;
         }
       }
-      let owner = candidate?.file;
+      const isMember = owner !== undefined && memberPattern.test(owner);
       let traversal: string | undefined;
       if (scan !== undefined) {
         const parent = files.has(scan) ? scan : this.archiveOwner(scan, files, currentFile);
         // Both verbose logs and infected-only console scans can omit a clean file's verdict.
-        const isTraversal = owner !== explicitScan && !candidate?.memberMarker
+        const isTraversal = owner !== explicitScan && !isMember
           && ((isLog && hasTraversal) || (raw.endsWith(' FOUND') && (hasTraversal || summary['Infected files'] === '0')));
         if (parent !== undefined || isTraversal || owner === undefined || evidence.outcome === 'unknown') {
           traversal = parent ?? scan;
@@ -830,7 +819,7 @@ export class ClamAvResults {
         owner = traversal;
         explicitScan = traversal;
         evidence = { line: raw, message: normalizeClamAvLine(raw), outcome: 'info' };
-      } else if (owner !== undefined && owner !== explicitScan && candidate?.memberMarker && evidence.message.endsWith(' FOUND')) {
+      } else if (owner !== undefined && owner !== explicitScan && isMember && evidence.message.endsWith(' FOUND')) {
         // Without an explicit scan, a member-shaped filename with the same signature belongs to the archive.
         const archive = this.archiveOwner(owner, files, currentFile);
         if (archive && groups.get(archive)?.some(item => item.message === evidence.message)) {
