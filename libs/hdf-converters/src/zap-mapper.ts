@@ -38,57 +38,13 @@ function filterSite(input: ZapSite[], name?: string) {
   }
 }
 
-function impactMapping(input: ZapAlert['riskcode']): number {
-  switch (input) {
-    case '0':
-      return 0;
-    case '1':
-      return 0.3;
-    case '2':
-      return 0.5;
-    case '3':
-      return 0.7;
-    default:
-      console.error(
-        `Warning: Unrecognized ZAP risk code "${String(input)}"; defaulting to impact 0.5.`
-      );
-      return 0.5;
-  }
-}
-
 function nistTag(cweid: ZapAlert['cweid']): string[] {
   return CWE_NIST_MAPPING.nistFilter(
     [cweid ?? ''],
     DEFAULT_STATIC_CODE_ANALYSIS_NIST_TAGS
   );
 }
-function formatCodeDesc(input: ZapInstance): string {
-  const text: string[] = [];
-  if (input instanceof Object) {
-    Object.keys(input).forEach((key) => {
-      text.push(
-        `${key.charAt(0).toUpperCase() + key.slice(1)}: ${_.get(input, key)}`
-      );
-    });
-  }
-  return text.join('\n') + '\n';
-}
-function formatReferences(reference: ZapAlert['reference']): ExecJSON.Reference[] {
-  if (typeof reference !== 'string') {
-    return [];
-  }
 
-  const document = htmlparser.parseDocument(reference);
-
-  return htmlparser.DomUtils.getElementsByTagName(
-    'p',
-    document.children,
-    true
-  )
-    .map((paragraph) => htmlparser.DomUtils.textContent(paragraph).trim())
-    .filter(Boolean)
-    .map((url) => ({url}));
-}
 function deduplicateId(input: unknown[]): ExecJSON.Control[] {
   const controlId = input.map((element) => {
     return _.get(element, 'id');
@@ -162,7 +118,29 @@ export class ZapMapper extends BaseConverter {
               riskdesc: {path: 'riskdesc'},
               riskcode: {path: 'riskcode'}
             },
-            refs: {path: 'reference', transformer: formatReferences} as unknown as ExecJSON.Reference[],
+            refs: {
+              path: 'reference',
+              transformer: (
+                reference: ZapAlert['reference']
+              ): ExecJSON.Reference[] => {
+                if (typeof reference !== 'string') {
+                  return [];
+                }
+
+                const document = htmlparser.parseDocument(reference);
+
+                return htmlparser.DomUtils.getElementsByTagName(
+                  'p',
+                  document.children,
+                  true
+                )
+                  .map((paragraph) =>
+                    htmlparser.DomUtils.textContent(paragraph).trim()
+                  )
+                  .filter(Boolean)
+                  .map((url) => ({url}));
+              }
+            } as unknown as ExecJSON.Reference[],
             source_location: {},
             title: {path: 'name'},
             id: {path: 'pluginid'},
@@ -177,7 +155,26 @@ export class ZapMapper extends BaseConverter {
                 label: 'additional_information'
               }
             ],
-            impact: {path: 'riskcode', transformer: impactMapping},
+            impact: {
+              path: 'riskcode',
+              transformer: (input: ZapAlert['riskcode']): number => {
+                switch (input) {
+                  case '0':
+                    return 0;
+                  case '1':
+                    return 0.3;
+                  case '2':
+                    return 0.5;
+                  case '3':
+                    return 0.7;
+                  default:
+                    console.error(
+                      `Warning: Unrecognized ZAP risk code "${String(input)}"; defaulting to impact 0.5.`
+                    );
+                    return 0.5;
+                }
+              }
+            },
             code: {
               transformer: (vulnerability: ZapAlert): string =>
                 JSON.stringify(vulnerability, null, 2)
@@ -186,7 +183,19 @@ export class ZapMapper extends BaseConverter {
               {
                 path: 'instances',
                 status: ExecJSON.ControlResultStatus.Failed,
-                code_desc: {transformer: formatCodeDesc},
+                code_desc: {
+                  transformer: (input: ZapInstance): string => {
+                    const text: string[] = [];
+                    if (input instanceof Object) {
+                      Object.keys(input).forEach((key) => {
+                        text.push(
+                          `${key.charAt(0).toUpperCase() + key.slice(1)}: ${_.get(input, key)}`
+                        );
+                      });
+                    }
+                    return text.join('\n') + '\n';
+                  }
+                },
                 start_time: {path: '$.@generated'}
               }
             ]
