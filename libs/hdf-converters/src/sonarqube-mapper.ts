@@ -1,15 +1,18 @@
-import axios, {AxiosError, AxiosInstance} from 'axios';
+import type {AxiosInstance} from 'axios';
+import axios, {isAxiosError} from 'axios';
 import * as rax from 'retry-axios';
 import * as _ from 'lodash';
 import {coerce, lt} from 'semver';
 import {ExecJSON} from 'inspecjs';
 import {inspect} from 'util';
 import {version as HeimdallToolsVersion} from '../package.json';
+import type {
+  ILookupPath,
+  MappedTransform
+} from './base-converter';
 import {
   BaseConverter,
-  ILookupPath,
-  impactMapping,
-  MappedTransform
+  impactMapping
 } from './base-converter';
 import {CweNistMapping} from './mappings/CweNistMapping';
 import {OwaspNistMapping} from './mappings/OwaspNistMapping';
@@ -72,13 +75,13 @@ function isSonarqubeVersionTen(
 function isSonarqubeVersionTwenty_five(
   version: string
 ): version is SonarqubeVersion.Twenty_five {
-  const nextHigherVersion = '2026.0.0'; // using 26 for now, but I am unsure what the actual next major version will be - this function can be changed once we identify the next version that contains impactful breaking changes
   const v = coerce(version);
   if (v === null) {
     throw new Error(
       `Was not able to coerce ${version} into a semver compatible version string`
     );
   }
+  const nextHigherVersion = '2026.0.0'; // using 26 for now, but I am unsure what the actual next major version will be - this function can be changed once we identify the next version that contains impactful breaking changes
   return lt(v, nextHigherVersion);
 }
 
@@ -321,23 +324,29 @@ type Data<T extends SonarqubeVersion> = {
 };
 
 // https://docs.sonarsource.com/sonarqube-server/latest/user-guide/rules/overview/#how-severities-are-assigned
-const IMPACT_MAPPING: Map<string, number> = new Map([
-  ['blocker', 1.0],
+const IMPACT_MAPPING = new Map<string, number>([
+  ['blocker', 1],
   ['critical', 0.7],
   ['major', 0.5],
   ['minor', 0.3],
-  ['info', 0.0]
+  ['info', 0]
 ]);
 
 const CWE_NIST_MAPPING = new CweNistMapping();
 const OWASP_NIST_MAPPING = new OwaspNistMapping();
+
+// concat-equivalent append for paged-result merging: adds srcValue to the
+// accumulated array, flattening when it is itself an array.
+function appendMerged(target: unknown[], addition: unknown): unknown[] {
+  return [...target, ...(_.isArray(addition) ? addition : [addition])];
+}
 
 function parseOwaspInSysTags<T extends SonarqubeVersion>(
   issue: SonarqubeVersionMapping[T]['issue'] & IssueExtensions<T>
 ): string[] {
   return issue.ruleInformation.rule.sysTags
     .filter((s) => s.toLowerCase().startsWith('owasp-'))
-    .map((t) => t.substring('owasp-'.length).toUpperCase()); // this will just look like 'A3'
+    .map((t) => t.slice('owasp-'.length).toUpperCase()); // this will just look like 'A3'
 }
 
 function parseOwaspTags<T extends SonarqubeVersion>(
@@ -351,17 +360,25 @@ function parseOwaspTags<T extends SonarqubeVersion>(
   if (rule.descriptionSections) {
     searchSpace += rule.descriptionSections.map((s) => s.content).join('');
   }
-  const searchSpaceMatches = [
-    ...searchSpace.matchAll(/> ?OWASP.*?(Top .*?A\d\d?)/gu)
-  ].map((m) => m[1]); // get the capture group which looks like 'Top 10 2021 Category A1'
+  const searchSpaceMatches = Array.from(
+    searchSpace.matchAll(/> ?OWASP.*?(?<category>Top .*?A\d\d?)/gu),
+    (m) => m.groups!.category
+  ); // looks like 'Top 10 2021 Category A1'
   const sysTagMatches = parseOwaspInSysTags<T>(issue);
-  const totalMatches = searchSpaceMatches.concat(sysTagMatches);
+  const totalMatches = [...searchSpaceMatches, ...sysTagMatches];
 
-  if (totalMatches.length) {
+  if (totalMatches.length > 0) {
     return totalMatches;
   }
   return undefined;
 }
+
+// Prefixes each line of a fetched snippet with its 1-based line number.
+const applyLineNumber = (snippet: string): string =>
+  snippet
+    .split('\n')
+    .map((l, i) => `${i + 1} ${l}`)
+    .join('\n');
 
 function parseCweTags<T extends SonarqubeVersion>(
   issue: SonarqubeVersionMapping[T]['issue'] & IssueExtensions<T>
@@ -374,9 +391,9 @@ function parseCweTags<T extends SonarqubeVersion>(
   if (rule.descriptionSections) {
     searchSpace += rule.descriptionSections.map((s) => s.content).join('');
   }
-  const uniqueCwes = _.uniq(searchSpace.match(/CWE-\d\d\d?\d?\d?\d?\d/gi)); // CWE IDs are embedded inside of the HTML
+  const uniqueCwes = _.uniq(searchSpace.match(/cwe-\d{3,7}/gi)); // CWE IDs are embedded inside of the HTML
 
-  if (uniqueCwes.length) {
+  if (uniqueCwes.length > 0) {
     return uniqueCwes;
   }
   return undefined;
@@ -385,18 +402,17 @@ function parseCweTags<T extends SonarqubeVersion>(
 function parseNistTags<T extends SonarqubeVersion>(
   issue: SonarqubeVersionMapping[T]['issue'] & IssueExtensions<T>
 ): string[] | undefined {
-  const uniqueNist = _.uniq(
-    (parseCweTags<T>(issue) ?? [])
-      .flatMap((t) => CWE_NIST_MAPPING.nistFilter(t.split('-')[1]))
-      .concat(
-        // adding in the systags' owasp tag since in older sonarqube versions sometimes no other guidance alignment is provided
-        (parseOwaspInSysTags<T>(issue) ?? []).flatMap((t) =>
-          OWASP_NIST_MAPPING.nistFilterNoDefault(t)
-        )
-      )
-  );
+  const uniqueNist = _.uniq([
+    ...(parseCweTags<T>(issue) ?? []).flatMap((t) =>
+      CWE_NIST_MAPPING.nistFilter(t.split('-', 2)[1])
+    ),
+    // adding in the systags' owasp tag since in older sonarqube versions sometimes no other guidance alignment is provided
+    ...parseOwaspInSysTags<T>(issue).flatMap((t) =>
+      OWASP_NIST_MAPPING.nistFilterNoDefault(t)
+    )
+  ]);
 
-  if (uniqueNist.length) {
+  if (uniqueNist.length > 0) {
     return uniqueNist;
   }
 
@@ -434,7 +450,7 @@ export class SonarqubeMapper<T extends SonarqubeVersion> extends BaseConverter<
             const org = data.organization
               ? ` organization ${data.organization}`
               : '';
-            return `SonarQube Scan of project ${data.projectKey} on ${data.sonarqubeHost} at ${new Date().toISOString()}${data.branchName || data.pullRequestID || data.organization ? ' using' : ''}${[branch, pullrequest, org].filter((s) => s).join(',')}`;
+            return `SonarQube Scan of project ${data.projectKey} on ${data.sonarqubeHost} at ${new Date().toISOString()}${data.branchName || data.pullRequestID || data.organization ? ' using' : ''}${[branch, pullrequest, org].filter(Boolean).join(',')}`;
           }
         },
         supports: [],
@@ -515,7 +531,7 @@ export class SonarqubeMapper<T extends SonarqubeVersion> extends BaseConverter<
                 ...conditionallyProvideAttribute(
                   'Actives',
                   issue.ruleInformation.actives,
-                  issue.ruleInformation.actives.length !== 0
+                  issue.ruleInformation.actives.length > 0
                 ),
                 ...conditionallyProvideAttribute(
                   'Clean Code Attribute',
@@ -843,6 +859,12 @@ enum AuthenticationMethod {
 }
 
 export class SonarqubeResults {
+  // Default statuses to exclude from results (deny-list approach)
+  // Pre-10.4 legacy: CLOSED issues are end-of-life (rule deleted/disabled or component removed)
+  // 10.4+: FALSE_POSITIVE (user says not real), FIXED (no longer in code, purged after 30 days)
+  static readonly DEFAULT_DENY_LIST_LEGACY = ['CLOSED'];
+  static readonly DEFAULT_DENY_LIST_MODERN = ['FALSE_POSITIVE', 'FIXED'];
+
   authMethod?: AuthenticationMethod;
   axiosClient: AxiosInstance;
   constructor(
@@ -859,7 +881,7 @@ export class SonarqubeResults {
     const MAX_RETRIES = 5;
     this.axiosClient.defaults.raxConfig = {
       retry: MAX_RETRIES,
-      onError: async (e) => {
+      onError: (e) => {
         const cfg = rax.getConfig(e);
         if (
           cfg?.currentRetryAttempt !== null &&
@@ -876,7 +898,14 @@ export class SonarqubeResults {
     rax.attach(this.axiosClient);
   }
 
-  logAxiosError(e: AxiosError): void {
+  // unknown, not AxiosError: callers hand this whatever their request path
+  // rejected with, and non-axios failures (programming errors, aborted
+  // sockets) must still get logged rather than crash the logger.
+  logAxiosError(e: unknown): void {
+    if (!isAxiosError(e)) {
+      logger.debug('Error', inspect(e, {depth: 3}));
+      return;
+    }
     if (e.response) {
       logger.debug('response');
       logger.debug(e.response.status);
@@ -891,12 +920,6 @@ export class SonarqubeResults {
       logger.debug('Error', e.message);
     }
   }
-
-  // Default statuses to exclude from results (deny-list approach)
-  // Pre-10.4 legacy: CLOSED issues are end-of-life (rule deleted/disabled or component removed)
-  // 10.4+: FALSE_POSITIVE (user says not real), FIXED (no longer in code, purged after 30 days)
-  static readonly DEFAULT_DENY_LIST_LEGACY = ['CLOSED'];
-  static readonly DEFAULT_DENY_LIST_MODERN = ['FALSE_POSITIVE', 'FIXED'];
 
   async discoverIssueStatuses(sonarqubeVersion: string): Promise<string> {
     const isLegacy = isBeforeSonarqubeVersion(sonarqubeVersion, '10.4.0');
@@ -941,7 +964,7 @@ export class SonarqubeResults {
             `Raw param data: ${JSON.stringify(statusParam)}`
         );
       }
-    } catch (e) {
+    } catch (error) {
       // Step 2: Fallback to hardcoded full status list if discovery fails
       allStatuses = isLegacy
         ? ['OPEN', 'REOPENED', 'CONFIRMED', 'RESOLVED', 'CLOSED']
@@ -956,7 +979,7 @@ export class SonarqubeResults {
       logger.warn(
         `Could not discover statuses from server, using fallback: ${allStatuses.join(',')}`
       );
-      logger.debug(inspect(e, {depth: 3}));
+      logger.debug(inspect(error, {depth: 3}));
     }
 
     // Step 3: Determine which deny-list to use
@@ -1018,7 +1041,7 @@ export class SonarqubeResults {
   async getSearchResults<T extends SonarqubeVersion>(
     sonarqubeVersion: string
   ): Promise<Search<T>> {
-    const UPPER_LIMIT = 10000; // there is an upper limit of 10000 search results provided for any given search query (i.e. everything aside from the paging information): https://community.sonarsource.com/t/cannot-get-more-than-10000-results-through-web-api/3662
+    const UPPER_LIMIT = 10_000; // there is an upper limit of 10000 search results provided for any given search query (i.e. everything aside from the paging information): https://community.sonarsource.com/t/cannot-get-more-than-10000-results-through-web-api/3662
     const discoveredStatuses =
       await this.discoverIssueStatuses(sonarqubeVersion);
     const PAGE_SIZE = 100;
@@ -1092,20 +1115,23 @@ export class SonarqubeResults {
       };
       while (sizeCheck ? page === 1 : paging) {
         console.log(results);
-        await createSearch(component, page)
-          .then(({data}) => {
-            _.mergeWith(results, data, (objValue, srcValue) =>
-              _.isArray(objValue) ? objValue.concat(srcValue) : undefined
-            );
-            // only need to check if it exceeds the upper limit, if it's less than the upper limit and we request a page that goes past the page total then it just returns fewer results without throwing an error
-            paging =
-              data.paging.pageIndex * data.paging.pageSize <= data.paging.total;
-            page += 1;
-          })
-          .catch((e) => {
-            this.logAxiosError(e);
-            throw new Error('Failed at retrieving Sonarqube issues');
+        let response: Awaited<ReturnType<typeof createSearch>>;
+        try {
+          response = await createSearch(component, page);
+        } catch (error) {
+          this.logAxiosError(error);
+          throw new Error('Failed at retrieving Sonarqube issues', {
+            cause: error
           });
+        }
+        const {data} = response;
+        _.mergeWith(results, data, (objValue, srcValue) =>
+          _.isArray(objValue) ? appendMerged(objValue, srcValue) : undefined
+        );
+        // only need to check if it exceeds the upper limit, if it's less than the upper limit and we request a page that goes past the page total then it just returns fewer results without throwing an error
+        paging =
+          data.paging.pageIndex * data.paging.pageSize <= data.paging.total;
+        page += 1;
         if (page * PAGE_SIZE > UPPER_LIMIT) {
           logger.warn(
             `Exceeded SonarQube cap of ${UPPER_LIMIT} results for findings of or under the ${component} component.  Remaining findings may be truncated.`
@@ -1132,19 +1158,22 @@ export class SonarqubeResults {
         components: []
       };
       while (paging) {
-        await createComponentSearch(component, page)
-          .then(({data}) => {
-            _.mergeWith(results, data, (objValue, srcValue) =>
-              _.isArray(objValue) ? objValue.concat(srcValue) : undefined
-            );
-            paging =
-              data.paging.pageIndex * data.paging.pageSize <= data.paging.total;
-            page += 1;
-          })
-          .catch((e) => {
-            this.logAxiosError(e);
-            throw new Error('Failed at retrieving the list of components');
+        let response: Awaited<ReturnType<typeof createComponentSearch>>;
+        try {
+          response = await createComponentSearch(component, page);
+        } catch (error) {
+          this.logAxiosError(error);
+          throw new Error('Failed at retrieving the list of components', {
+            cause: error
           });
+        }
+        const {data} = response;
+        _.mergeWith(results, data, (objValue, srcValue) =>
+          _.isArray(objValue) ? appendMerged(objValue, srcValue) : undefined
+        );
+        paging =
+          data.paging.pageIndex * data.paging.pageSize <= data.paging.total;
+        page += 1;
         if (page * PAGE_SIZE > UPPER_LIMIT) {
           logger.warn(
             `Exceeded SonarQube cap of ${UPPER_LIMIT} results for the search for children of the ${component} component.  Remaining set of components may be truncated.`
@@ -1172,7 +1201,7 @@ export class SonarqubeResults {
 
       const componentResults = await collectPagedSearch(component);
       _.mergeWith(results, componentResults, (objValue, srcValue) =>
-        _.isArray(objValue) ? objValue.concat(srcValue) : objValue
+        _.isArray(objValue) ? appendMerged(objValue, srcValue) : objValue
       );
     }
 
@@ -1196,44 +1225,51 @@ export class SonarqubeResults {
     issues: SonarqubeVersionMapping[T]['issue'][]
   ): Promise<string[]> {
     const getFullFile = async (component: string): Promise<string> => {
-      return this.axiosClient
-        .get<string>(`${this.sonarqubeHost}/api/sources/raw`, {
-          ...(this.authMethod === AuthenticationMethod.TokenAsUsername && {
-            auth: {username: this.userToken, password: ''}
-          }),
-          ...(this.authMethod === AuthenticationMethod.BearerToken && {
-            headers: {Authorization: `Bearer ${this.userToken}`}
-          }),
-          params: {
-            key: component,
-            ...(this.branchName && {branch: this.branchName}),
-            ...(this.pullRequestID && {pullRequest: this.pullRequestID})
-          },
-          responseType: 'text'
-        })
-        .then(({data}) => data)
-        .catch((e) => {
-          this.logAxiosError(e);
-          return Promise.reject(
-            new Error(
-              `Failed at getting Sonarqube code snippet for ${component}`
-            )
-          );
-        });
+      try {
+        const {data} = await this.axiosClient.get<string>(
+          `${this.sonarqubeHost}/api/sources/raw`,
+          {
+            ...(this.authMethod === AuthenticationMethod.TokenAsUsername && {
+              auth: {username: this.userToken, password: ''}
+            }),
+            ...(this.authMethod === AuthenticationMethod.BearerToken && {
+              headers: {Authorization: `Bearer ${this.userToken}`}
+            }),
+            params: {
+              key: component,
+              ...(this.branchName && {branch: this.branchName}),
+              ...(this.pullRequestID && {pullRequest: this.pullRequestID})
+            },
+            responseType: 'text'
+          }
+        );
+        return data;
+      } catch (error) {
+        this.logAxiosError(error);
+        throw new Error(
+          `Failed at getting Sonarqube code snippet for ${component}`,
+          {cause: error}
+        );
+      }
     };
-    const applyLineNumber = (snippet: string): string =>
-      snippet
-        .split('\n')
-        .map((l, i) => `${i + 1} ${l}`)
-        .join('\n');
     const getContextualizedSnippet = (
-      fullFiles: Record<string, string>,
+      // Map, not Record: component keys arrive from the SonarQube API, and
+      // bracket access on a plain object resolves prototype keys.
+      fullFiles: Map<string, string | undefined>,
       component: string,
       startLine: number,
       endLine: number,
       msg?: string
     ): string => {
-      const linenumberedFile = applyLineNumber(fullFiles[component]);
+      const fullFile = fullFiles.get(component);
+      if (fullFile === undefined) {
+        // The old typed lie crashed inside applyLineNumber on a missing
+        // component; same failure condition, now stated.
+        throw new TypeError(
+          `SonarQube returned no source for component ${component}`
+        );
+      }
+      const linenumberedFile = applyLineNumber(fullFile);
       const snippet = linenumberedFile
         .split('\n')
         .slice(Math.max(startLine - 3, 0), endLine + 3) // slice wraps around if the start is less than 0 so we want to put a bounds check there to ensure we start at the top of the file; however, if the end is past the end of the array then it just goes until the end of the array so no bounds check is required there
@@ -1246,7 +1282,7 @@ export class SonarqubeResults {
 
     const components = _.uniq(
       issues.flatMap((issue) =>
-        issue.flows.length
+        issue.flows.length > 0
           ? issue.flows.flatMap((flow) =>
               flow.locations.map((location) => location.component)
             )
@@ -1256,10 +1292,12 @@ export class SonarqubeResults {
     const fullFilePromises = await Promise.all(
       components.map((component) => getFullFile(component))
     );
-    const fullFiles = Object.fromEntries(_.zip(components, fullFilePromises));
+    const fullFiles = new Map(
+      _.zip(components, fullFilePromises) as [string, string | undefined][]
+    );
 
     const snippets = issues.map((issue) => {
-      if (issue.flows.length) {
+      if (issue.flows.length > 0) {
         return issue.flows
           .flatMap((flow) =>
             flow.locations.map((location) =>
@@ -1293,33 +1331,37 @@ export class SonarqubeResults {
     const getRule = async (
       rule: string,
       organization?: string
-    ): Promise<Rule<T>> =>
-      this.axiosClient
-        .get<Rule<T>>(`${this.sonarqubeHost}/api/rules/show`, {
-          ...(this.authMethod === AuthenticationMethod.TokenAsUsername && {
-            auth: {username: this.userToken, password: ''}
-          }),
-          ...(this.authMethod === AuthenticationMethod.BearerToken && {
-            headers: {Authorization: `Bearer ${this.userToken}`}
-          }),
-          params: {
-            key: rule,
-            ...((organization || this.organization) && {
-              organization: organization || this.organization
-            }) // seems to be required for sonarcloud at least
+    ): Promise<Rule<T>> => {
+      try {
+        const {data} = await this.axiosClient.get<Rule<T>>(
+          `${this.sonarqubeHost}/api/rules/show`,
+          {
+            ...(this.authMethod === AuthenticationMethod.TokenAsUsername && {
+              auth: {username: this.userToken, password: ''}
+            }),
+            ...(this.authMethod === AuthenticationMethod.BearerToken && {
+              headers: {Authorization: `Bearer ${this.userToken}`}
+            }),
+            params: {
+              key: rule,
+              ...((organization || this.organization) && {
+                organization: organization || this.organization
+              }) // seems to be required for sonarcloud at least
+            }
           }
-        })
-        .then(({data}) => data)
-        .catch((e) => {
-          this.logAxiosError(e);
-          return Promise.reject(
-            new Error(`Failed at getting Sonarqube rule: ${rule}`)
-          );
+        );
+        return data;
+      } catch (error) {
+        this.logAxiosError(error);
+        throw new Error(`Failed at getting Sonarqube rule: ${rule}`, {
+          cause: error
         });
+      }
+    };
 
     const rulesAndOrgs: [string, string | undefined][] = _.uniqWith(
       issues.map((issue) => [issue.rule, issue.organization]),
-      _.isEqual
+      (a, b) => _.isEqual(a, b)
     );
     const fullRulePromises = await Promise.all(
       rulesAndOrgs.map((ruleAndOrg) => getRule(...ruleAndOrg))
@@ -1355,20 +1397,28 @@ export class SonarqubeResults {
       organization: this.organization,
       search: {
         ...searchResults,
-        issues: searchResults.issues.map((issue, index) => ({
-          ...issue,
-          codeSnippet: codeSnippets[index],
-          ruleInformation: rules[index]
-        }))
+        issues: searchResults.issues.map((issue, index) => {
+          // Parallel arrays awaited from the same issues list; the guard
+          // states that invariant (the old indexing let undefined flow
+          // silently into the output on divergence).
+          const codeSnippet = codeSnippets.at(index);
+          const ruleInformation = rules.at(index);
+          if (codeSnippet === undefined || ruleInformation === undefined) {
+            throw new TypeError(
+              'SonarQube issue, snippet and rule arrays diverged'
+            );
+          }
+          return {...issue, codeSnippet, ruleInformation};
+        })
       }
     };
     return new SonarqubeMapper<T>(data, this.withRaw).toHdf();
   }
 
   async toHdf(): Promise<ExecJSON.Execution> {
-    const sonarqubeVersion = await this.axiosClient
-      .get<string>(`${this.sonarqubeHost}/api/server/version`)
-      .then(({data}) => data);
+    const {data: sonarqubeVersion} = await this.axiosClient.get<string>(
+      `${this.sonarqubeHost}/api/server/version`
+    );
     logger.debug(
       `Generating HDF for ${this.sonarqubeHost} version: ${sonarqubeVersion}`
     );

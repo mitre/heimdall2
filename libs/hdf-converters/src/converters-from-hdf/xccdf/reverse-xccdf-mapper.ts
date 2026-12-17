@@ -3,7 +3,7 @@ import * as _ from 'lodash';
 import moment from 'moment';
 import Mustache from 'mustache';
 import {version as HeimdallToolsVersion} from '../../../package.json';
-import {
+import type {
   MappedXCCDFtoHDF,
   TestResultStatus,
   XCCDFSeverity
@@ -15,7 +15,7 @@ const TESTING_DATE_OVERRIDE = '1970-01-01';
 const TESTING_DATETIME_OVERRIDE = '2022-05-06T21:46:47.939Z';
 
 function arrayifyObjectDescriptions(
-  descriptions?: {[key: string]: any} | ExecJSON.ControlDescription[] | null
+  descriptions?: Record<string, any> | ExecJSON.ControlDescription[] | null
 ): ExecJSON.ControlDescription[] {
   if (!descriptions) {
     return [];
@@ -41,15 +41,27 @@ function getXCCDFResult(control: ExecJSON.Control): TestResultStatus {
     return 'unknown';
   }
 
-  if (control.results.every((result) => result.status === 'passed')) {
+  if (
+    control.results.every(
+      (result) => result.status === ExecJSON.ControlResultStatus.Passed
+    )
+  ) {
     return 'pass';
   }
 
-  if (control.results.every((result) => result.status === 'skipped')) {
+  if (
+    control.results.every(
+      (result) => result.status === ExecJSON.ControlResultStatus.Skipped
+    )
+  ) {
     return 'notchecked';
   }
 
-  if (control.results.some((result) => result.status === 'failed')) {
+  if (
+    control.results.some(
+      (result) => result.status === ExecJSON.ControlResultStatus.Failed
+    )
+  ) {
     return 'fail';
   }
 
@@ -65,13 +77,13 @@ function getXCCDFResultMessageSeverity(segments: ExecJSON.ControlResult[]) {
 
 function toMessageLine(segment: ExecJSON.ControlResult): string {
   switch (segment.status) {
-    case 'skipped':
+    case ExecJSON.ControlResultStatus.Skipped:
       return `SKIPPED -- ${segment.skip_message}\n`;
-    case 'failed':
+    case ExecJSON.ControlResultStatus.Failed:
       return `FAILED -- Test: ${segment.code_desc}\nMessage: ${segment.message}\n`;
-    case 'passed':
+    case ExecJSON.ControlResultStatus.Passed:
       return `PASSED -- ${segment.code_desc}"`;
-    case 'error':
+    case ExecJSON.ControlResultStatus.Error:
       return `ERROR -- Test: ${segment.code_desc}\nMessage: ${segment.message}`;
     default:
       return `Exception: ${segment.exception}`;
@@ -79,7 +91,7 @@ function toMessageLine(segment: ExecJSON.ControlResult): string {
 }
 
 function getMessages(segments: ExecJSON.ControlResult[]) {
-  return segments.map(toMessageLine).join('\n\n');
+  return segments.map((segment) => toMessageLine(segment)).join('\n\n');
 }
 
 export class FromHDFToXCCDFMapper {
@@ -106,7 +118,7 @@ export class FromHDFToXCCDFMapper {
   }
 
   getControlInfo(control: ExecJSON.Control) {
-    const knownDescriptions = [
+    const knownDescriptions = new Set([
       'default',
       'check',
       'fix',
@@ -118,18 +130,18 @@ export class FromHDFToXCCDFMapper {
       'satisfies',
       'fix_id',
       'documentable'
-    ];
+    ]);
 
     return {
       groupId:
         'xccdf_hdf_group_' +
         control.id
-          .replace(/_/g, '-') // Prevents STIG Viewer from parsing IDs incorrectly when there is underscores after group_
-          .replace(/[^\w-.]/g, '_'), // Change everything that isn't a word, underscore, or dash into an underscore
+          .replaceAll('_', '-') // Prevents STIG Viewer from parsing IDs incorrectly when there is underscores after group_
+          .replaceAll(/[^\w\-.]/g, '_'), // Change everything that isn't a word, underscore, or dash into an underscore
       id:
         'xccdf_hdf_rule_' +
         (control.tags.rid ||
-          control.id.replace(/_/g, '-').replace(/[^\w-.]/g, '_') + '_rule'),
+          control.id.replaceAll('_', '-').replaceAll(/[^\w\-.]/g, '_') + '_rule'),
       version: control.tags.stig_id || '',
       gtitle: control.tags.gtitle || control.title,
       title: control.title || '',
@@ -143,7 +155,7 @@ export class FromHDFToXCCDFMapper {
         '',
       documentable: control.tags.documentable || false,
       descriptions: arrayifyObjectDescriptions(control.descriptions).filter(
-        (description) => !knownDescriptions.includes(description.label)
+        (description) => !knownDescriptions.has(description.label)
       ),
       waiver: control.waiver_data ? JSON.stringify(control.waiver_data) : '',
       checkContent:
@@ -151,7 +163,7 @@ export class FromHDFToXCCDFMapper {
         control.tags.check ||
         '',
       tags: Object.entries(control.tags)
-        .filter(([key]) => !knownDescriptions.includes(key))
+        .filter(([key]) => !knownDescriptions.has(key))
         .map(([key, value]) => `${key}: ${value}`),
       code: control.code || '',
       fixid: control.tags.fix_id,
@@ -202,8 +214,8 @@ export class FromHDFToXCCDFMapper {
         'xccdf_hdf_rule_' +
         (control.tags.rid ||
           control.id
-            .replace(/_/g, '-') // Prevent STIG Viewer from parsing IDs incorrectly when there is underscores after rule_
-            .replace(/[^\w-.]/g, '_') + '_rule'),
+            .replaceAll('_', '-') // Prevent STIG Viewer from parsing IDs incorrectly when there is underscores after rule_
+            .replaceAll(/[^\w\-.]/g, '_') + '_rule'),
       result: getXCCDFResult(control),
       message: getMessages(control.results),
       messageType: getXCCDFResultMessageSeverity(control.results),
@@ -216,7 +228,7 @@ export class FromHDFToXCCDFMapper {
     let passthroughString = '';
     if (typeof passthrough === 'object') {
       passthroughString = JSON.stringify(passthrough);
-    } else if (typeof passthrough !== 'undefined') {
+    } else if (passthrough !== undefined) {
       passthroughString = String(passthrough);
     }
 
@@ -252,7 +264,7 @@ export class FromHDFToXCCDFMapper {
         id:
           'xccdf_mitre.hdf-converters_profile_hdf2xccdf_' +
           // Replace all non-word characters and spaces with underscores
-          (profile.title?.replace(/[^\w-.]/g, '_') || 'profile_missing_title'),
+          (profile.title?.replaceAll(/[^\w\-.]/g, '_') || 'profile_missing_title'),
         title: profile.title || '',
         description: profile.description || '',
         // All control IDs
@@ -260,7 +272,7 @@ export class FromHDFToXCCDFMapper {
           (control) =>
             'xccdf_hdf_rule_' +
             (control.tags.rid ||
-              control.id.replace(/_/g, '-').replace(/[^\w-.]/g, '_') + '_rule')
+              control.id.replaceAll('_', '-').replaceAll(/[^\w\-.]/g, '_') + '_rule')
         )
       });
       mappedData.Benchmark.TestResult.attributes.push(

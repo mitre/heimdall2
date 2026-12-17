@@ -1,11 +1,13 @@
 import {ExecJSON} from 'inspecjs';
 import * as _ from 'lodash';
 import {version as HeimdallToolsVersion} from '../package.json';
+import type {
+  ILookupPath,
+  MappedTransform
+} from './base-converter';
 import {
   BaseConverter,
-  ILookupPath,
-  impactMapping,
-  MappedTransform
+  impactMapping
 } from './base-converter';
 import {CweNistMapping} from './mappings/CweNistMapping';
 import {
@@ -13,12 +15,12 @@ import {
   getCCIsForNISTTags
 } from './utils/global';
 
-interface ICweEntry {
+type ICweEntry = {
   cweId: number;
   name: string;
-}
+};
 
-const IMPACT_MAPPING: Map<string, number> = new Map([
+const IMPACT_MAPPING = new Map<string, number>([
   ['critical', 0.9],
   ['high', 0.7],
   ['medium', 0.5],
@@ -42,7 +44,8 @@ function getVersion(file: unknown): string {
 
 function getTitle(finding: unknown) {
   const title = _.get(finding, 'vulnerability.title');
-  return `${_.get(finding, 'component.purl')}${title ? ' - ' + title : ''}`;
+  const titleSuffix = title ? ` - ${String(title)}` : '';
+  return `${_.get(finding, 'component.purl')}${titleSuffix}`;
 }
 
 function getCweIds(cwes: ICweEntry[] | undefined) {
@@ -115,7 +118,7 @@ export class DependencyTrackMapper extends BaseConverter {
               vulnerabilitySubtitle: {path: 'vulnerability.subtitle'},
               vulnerabilityAliases: {
                 path: 'vulnerability.aliases',
-                transformer: (aliases: Array<Record<string, string>>): string =>
+                transformer: (aliases: Record<string, string>[]): string =>
                   JSON.stringify(aliases, null, 2)
               },
               vulnerabilityCvssV2BaseScore: {
@@ -196,6 +199,7 @@ export class DependencyTrackMapper extends BaseConverter {
       }
     }
   };
+
   constructor(dtJson: string, withRaw = false) {
     super(JSON.parse(dtJson));
     this.withRaw = withRaw;

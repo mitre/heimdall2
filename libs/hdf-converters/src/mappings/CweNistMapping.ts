@@ -1,13 +1,13 @@
 import {data} from './CweNistMappingData';
 import {CweNistMappingItem} from './CweNistMappingItem';
 
-export interface ICWEJSONID {
+export type ICWEJSONID = {
   'CWE-ID': number;
   'CWE Name': string;
   'NIST-ID': string;
   Rev: number;
   'NIST Name': string;
-}
+};
 
 export class CweNistMapping {
   data: CweNistMappingItem[];
@@ -21,16 +21,17 @@ export class CweNistMapping {
       });
     }
   }
+
   nistFilter(identifiers: string[] | string, defaultNist?: string[]): string[] {
     const DEFAULT_NIST_TAG = defaultNist;
     if (!Array.isArray(identifiers)) {
       identifiers = [identifiers];
     }
     if (identifiers.length === 0) {
-      if (DEFAULT_NIST_TAG !== undefined) {
-        return DEFAULT_NIST_TAG;
-      } else {
+      if (DEFAULT_NIST_TAG === undefined) {
         return [];
+      } else {
+        return DEFAULT_NIST_TAG;
       }
     } else {
       const matches: string[] = [];
@@ -41,7 +42,7 @@ export class CweNistMapping {
           item !== null &&
           item !== undefined &&
           item.nistId !== '' &&
-          matches.indexOf(item.nistId) === -1
+          !matches.includes(item.nistId)
         ) {
           matches.push(item.nistId);
         }

@@ -80,23 +80,32 @@ const router = new Router({
   ]
 });
 
-router.beforeEach((to, _, next) => {
-  ServerModule.CheckForServer().then(() => {
-    AppInfoModule.CheckForUpdates();
-    if (to.matched.some((record) => record.meta.requiresAuth)) {
-      if (ServerModule.serverMode && !ServerModule.token) {
-        next('/login');
-        return;
-      }
+router.beforeEach(async (to, _, next) => {
+  // Awaited: if CheckForServer rejected inside the old .then chain, next()
+  // was never called and navigation hung silently.
+  await ServerModule.CheckForServer();
+  {
+    // Deliberately unawaited: best-effort update check.
+    void AppInfoModule.CheckForUpdates();
+    if (
+      to.matched.some((record) => record.meta.requiresAuth) &&
+      ServerModule.serverMode &&
+      !ServerModule.token
+    ) {
+      next('/login');
+      return;
     }
-    if (to.matched.some((record) => record.meta.requiresAdmin)) {
-      if (ServerModule.userInfo.role !== 'admin') {
-        next('/');
-        return;
-      }
+    if (
+      to.matched.some((record) => record.meta.requiresAdmin) &&
+      ServerModule.userInfo.role !== 'admin'
+    ) {
+      next('/');
+      return;
     }
     if (to.params.id && to.params.id !== 'all') {
-      EvaluationModule.load_results(to.params.id.split(','));
+      // Deliberately unawaited prefetch: the results view watches the store's
+      // own loading state, and navigation must not block on data.
+      void EvaluationModule.load_results(to.params.id.split(','));
     }
     const loadedDatabaseIds = InspecDataModule.loadedDatabaseIds.join(',');
     // For any URL that displays IDs of the currently loaded database files at the end of it
@@ -108,13 +117,13 @@ router.beforeEach((to, _, next) => {
       to.params.id !== loadedDatabaseIds
     ) {
       next({
-        path: `/${to.path.split('/')[1]}/${loadedDatabaseIds}`,
+        path: `/${to.path.split('/', 2)[1]}/${loadedDatabaseIds}`,
         replace: true
       });
       return;
     }
     next();
-  });
+  }
 });
 
 export default router;

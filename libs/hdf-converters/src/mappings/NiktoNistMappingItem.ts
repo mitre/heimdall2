@@ -1,4 +1,4 @@
-import {INIKJSONID} from './NiktoNistMapping';
+import type {INIKJSONID} from './NiktoNistMapping';
 
 export class NiktoNistMappingItem {
   id: number;
@@ -24,6 +24,6 @@ export class NiktoNistMappingItem {
     } else {
       this.nistId = values['NIST-ID'];
     }
-    this.osvdb = values['OSVDB'];
+    this.osvdb = values.OSVDB;
   }
 }

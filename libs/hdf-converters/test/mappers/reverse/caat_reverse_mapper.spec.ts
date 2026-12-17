@@ -2,7 +2,8 @@ import * as XLSX from '@e965/xlsx';
 import fs from 'fs';
 import * as _ from 'lodash';
 import {describe, expect, it} from 'vitest';
-import {CAATRow, FromHDFToCAATMapper} from '../../../index';
+import type {CAATRow} from '../../../index';
+import { FromHDFToCAATMapper} from '../../../index';
 
 describe('CAAT Results Reverse Mapper', () => {
   it('Successfully converts two RHEL HDF and a RHEL triple overlay HDF into CAAT', () => {
@@ -10,11 +11,11 @@ describe('CAAT Results Reverse Mapper', () => {
 
     const rhelData = fs.readFileSync(
       'sample_jsons/caat_reverse_mapper/sample_input_report/red_hat_good.json',
-      {encoding: 'utf-8'}
+      {encoding: 'utf8'}
     );
     const tripleData = fs.readFileSync(
       'sample_jsons/caat_reverse_mapper/sample_input_report/triple_overlay_profile_example.json',
-      {encoding: 'utf-8'}
+      {encoding: 'utf8'}
     );
 
     const mapper = new FromHDFToCAATMapper([

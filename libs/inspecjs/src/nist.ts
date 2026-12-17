@@ -1,4 +1,4 @@
-import {ControlStatus} from './compat_wrappers';
+import type {ControlStatus} from './compat_wrappers';
 import {ALL_NIST_CONTROL_NUMBERS, ALL_NIST_FAMILIES} from './raw_nist';
 
 // Regexes.
@@ -7,9 +7,9 @@ const NIST_FAMILY_RE =
   /^(?:A[CPRTU]|C[AMP]|D[IM]|I[APR]|M[AP]|P[ELMS]|RA|S[ACEI]|TR|U[LM])$/;
 // Limit length of children to avoid potential DoS on malicious NIST Control strings
 const NIST_CONTROL_RE =
-  /^(A[CPRTU]|C[AMP]|D[IM]|I[APR]|M[AP]|P[ELMS]|RA|S[ACEI]|TR|U[LM])-(\d+)(.{0,60})$/;
-const SPEC_SPLITTER = /[\s\(\)\.]+/; // Includes all whitespace, periods, and parenthesis
-const REV_RE = /^rev[\s_.]+(\d+)$/i; // Matches Rev_5 etc
+  /^(?<family>A[CPRTU]|C[AMP]|D[IM]|I[APR]|M[AP]|P[ELMS]|RA|S[ACEI]|TR|U[LM])-(?<controlNum>\d+)(?<subspecs>.{0,60})$/;
+const SPEC_SPLITTER = /[\s().]+/; // Includes all whitespace, periods, and parenthesis
+const REV_RE = /^rev[\s._]+(?<number>\d+)$/i; // Matches Rev_5 etc
 type ParseNist = NistControl | NistRevision | null;
 
 export interface CanonizationConfig {
@@ -80,7 +80,9 @@ export class NistControl {
     // After that we just need to iterate
     for (let i = 0; i < this.subSpecifiers.length; i++) {
       // If our subspec differentiate at any point, then we do not match
-      if (this.subSpecifiers[i] !== other.subSpecifiers[i]) {
+      // Both sides proven in range: the length guard above returned -1
+      // unless other is at least as long, and i is bounded by this.length.
+      if (this.subSpecifiers.at(i)! !== other.subSpecifiers.at(i)!) {
         return -1;
       }
     }
@@ -98,8 +100,9 @@ export class NistControl {
     const bChain = other.subSpecifiers;
     for (let i = 0; i < aChain.length && i < bChain.length; i++) {
       // Compare corresponding elements of the chain
-      const idA = aChain[i];
-      const idB = bChain[i];
+      // Non-null proven by the loop bound (i below both lengths).
+      const idA = aChain.at(i)!;
+      const idB = bChain.at(i)!;
 
       // Return only if significant
       const lc = idA.localeCompare(idB, 'en', {numeric: true});
@@ -116,7 +119,7 @@ export class NistControl {
    * Quick accessor to the leading family letters for the nsit control
    */
   get family(): string | undefined {
-    if (this.subSpecifiers.length) {
+    if (this.subSpecifiers.length > 0) {
       return this.subSpecifiers[0];
     } else {
       return undefined;
@@ -139,7 +142,8 @@ export class NistControl {
     }
 
     for (let i = 1; i < ss.length && i < config.max_specifiers; i++) {
-      let spec = ss[i];
+      // Non-null proven by the loop bound.
+      let spec = ss.at(i)!;
 
       // Handle numbers
       if (!Number.isNaN(Number.parseInt(spec))) {
@@ -187,27 +191,26 @@ export class NistRevision {
 
 export function parse_nist(rawNist: string): ParseNist {
   // Is it a revision? Get the match, continuing if none
-  const revMatch = rawNist.match(REV_RE);
+  const revMatch = REV_RE.exec(rawNist);
   if (revMatch) {
-    return new NistRevision(Number.parseInt(revMatch[1]));
+    return new NistRevision(Number.parseInt(revMatch.groups!.number));
   }
   // Is it just a family?
   // Get the match, failing out if we can't
-  const famMatch = rawNist.match(NIST_FAMILY_RE);
+  const famMatch = NIST_FAMILY_RE.exec(rawNist);
   if (famMatch) {
     return new NistControl([famMatch[0]], famMatch[0]);
   }
 
   // Next try it as a full control
-  const fullMatch = rawNist.match(NIST_CONTROL_RE);
+  const fullMatch = NIST_CONTROL_RE.exec(rawNist);
   if (!fullMatch) {
     return null;
   }
 
   // Parse sub-elements
-  const family = fullMatch[1];
-  const controlNum = fullMatch[2];
-  const subspecsRaw = (fullMatch[3] || '').trim();
+  const {family, controlNum} = fullMatch.groups!;
+  const subspecsRaw = (fullMatch.groups!.subspecs || '').trim();
 
   // Init sub-specs
   const subSpecs: string[] = [family, controlNum];
@@ -215,27 +218,21 @@ export function parse_nist(rawNist: string): ParseNist {
   // Filter garbage from subspecsRaw
   let subspecsSplit = subspecsRaw.split(SPEC_SPLITTER);
   subspecsSplit = subspecsSplit.filter((s) => s !== '');
-  return new NistControl(subSpecs.concat(subspecsSplit), rawNist);
+  return new NistControl([...subSpecs, ...subspecsSplit], rawNist);
 }
 
 /** Simple discriminators */
 export function is_control(
   x: NistControl | NistRevision | null
 ): x is NistControl {
-  if (x && (x as NistControl).subSpecifiers !== undefined) {
-    return true;
-  }
-  return false;
+  return Boolean(x) && (x as NistControl).subSpecifiers !== undefined;
 }
 
 /** Simple discriminators */
 export function is_revision(
   x: NistControl | NistRevision | null
 ): x is NistRevision {
-  if (x && (x as NistRevision).revNum !== undefined) {
-    return true;
-  }
-  return false;
+  return Boolean(x) && (x as NistRevision).revNum !== undefined;
 }
 
 /** All a control in a nist hash really needs is a status */
@@ -302,10 +299,8 @@ export interface NistHierarchyNode {
 export type NistHierarchy = NistHierarchyNode[];
 
 function _control_parent(c: NistControl): NistControl | null {
-  if (c.subSpecifiers.length) {
-    return new NistControl(
-      c.subSpecifiers.slice(0, c.subSpecifiers.length - 1)
-    );
+  if (c.subSpecifiers.length > 0) {
+    return new NistControl(c.subSpecifiers.slice(0, -1));
   } else {
     return null; // Can't get any shorter
   }
@@ -325,11 +320,13 @@ function _generate_full_nist_hierarchy(): NistHierarchy {
   });
 
   // Init our map, which maps _key_for of controls to their corresponding hierarchy nodes
-  const map: {[key: string]: NistHierarchyNode} = {};
+  // Map, not Record: keys derive from canonized control ids out of scan
+  // data, and plain-object node registration resolves prototype keys.
+  const map = new Map<string, NistHierarchyNode>();
 
   // Add roots to the map
   roots.forEach((r) => {
-    map[_key_for(r.control)] = r;
+    map.set(_key_for(r.control), r);
   });
 
   // Iterate over all controls
@@ -342,43 +339,44 @@ function _generate_full_nist_hierarchy(): NistHierarchy {
     // If our node has already been created, replace the temporary control with the "real" one
     const key = _key_for(asControl);
     let asNode: NistHierarchyNode;
-    if (map[key]) {
-      asNode = map[key];
+    const existingNode = map.get(key);
+    if (existingNode) {
+      asNode = existingNode;
       asNode.control = asControl;
     } else {
-      //Make it fresh
+      // Make it fresh
       asNode = {
         control: asControl,
         children: []
       };
 
       // Register in map
-      map[key] = asNode;
+      map.set(key, asNode);
     }
 
     const parent = _control_parent(asControl);
 
     // If parent is null, add to roots.
-    if (!parent) {
-      roots.push({
-        control: asControl,
-        children: []
-      });
-    } else {
+    if (parent) {
       // Valid parent; look it up and append us to it
       const parentKey = _key_for(parent);
-      const parentNode = map[parentKey];
+      const parentNode = map.get(parentKey);
 
       // If parent has been explored already, simply append this node to that
       if (parentNode) {
         parentNode.children.push(asNode);
       } else {
         // It's not? make a stub
-        map[parentKey] = {
+        map.set(parentKey, {
           control: parent,
           children: [asNode] // "Us"
-        };
+        });
       }
+    } else {
+      roots.push({
+        control: asControl,
+        children: []
+      });
     }
   });
 

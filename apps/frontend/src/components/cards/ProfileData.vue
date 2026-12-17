@@ -96,6 +96,10 @@ export default class ProfileData extends Vue {
     | SourcedContextualizedEvaluation
     | SourcedContextualizedProfile;
 
+  /** Models selected item ids */
+  active: string[] = [];
+  stopActivePropagation = false;
+
   // auto select the root profile on file change
   @Watch('file')
   onFileChanged(_newValue: boolean, _oldValue: boolean) {
@@ -107,9 +111,6 @@ export default class ProfileData extends Vue {
     this.setDefault();
   }
 
-  /** Models selected item ids */
-  active: string[] = [];
-  stopActivePropagation = false;
   /** Models all loaded profiles */
   get children(): TreeItem[] {
     return new TreeItem(this.file_root_profile).children;
@@ -123,7 +124,7 @@ export default class ProfileData extends Vue {
 
   get file_root_profile(): SourcedContextualizedProfile {
     let result: ContextualizedProfile | undefined;
-    if (this.file.from_file.hasOwnProperty('evaluation')) {
+    if (Object.hasOwn(this.file.from_file, 'evaluation')) {
       result = (
         this.file as SourcedContextualizedEvaluation
       ).from_file.evaluation.contains.find((p) => p.extendedBy.length === 0);
@@ -131,7 +132,7 @@ export default class ProfileData extends Vue {
     return (result || this.file) as SourcedContextualizedProfile;
   }
 
-  //the single root tree item
+  // the single root tree item
   get root_tree(): TreeItem[] {
     const tree = new TreeItem(this.file_root_profile);
     tree.children = [];

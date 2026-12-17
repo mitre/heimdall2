@@ -1,17 +1,18 @@
-import axios, {AxiosInstance, AxiosResponse} from 'axios';
-import {
+import type {AxiosInstance, AxiosResponse} from 'axios';
+import axios from 'axios';
+import type {
   ContextualizedControl,
   ContextualizedEvaluation,
   ContextualizedProfile,
   ExecJSON
 } from 'inspecjs';
 import * as _ from 'lodash';
-import {Logger} from 'winston';
-import {SplunkConfig} from '../../../types/splunk-config-types';
-import {SplunkControl} from '../../../types/splunk-control-types';
-import {SplunkProfile} from '../../../types/splunk-profile-types';
-import {SplunkReport} from '../../../types/splunk-report-types';
-import {MappedTransform} from '../../base-converter';
+import type {Logger} from 'winston';
+import type {SplunkConfig} from '../../../types/splunk-config-types';
+import type {SplunkControl} from '../../../types/splunk-control-types';
+import type {SplunkProfile} from '../../../types/splunk-profile-types';
+import type {SplunkReport} from '../../../types/splunk-report-types';
+import type {MappedTransform} from '../../base-converter';
 import {
   createWinstonLogger,
   ensureContextualizedEvaluation
@@ -22,7 +23,7 @@ import {
   handleSplunkErrorResponse
 } from '../../utils/splunk-tools';
 import {FromAnyBaseConverter} from '../reverse-any-base-converter';
-import {ILookupPathFH} from '../reverse-base-converter';
+import type {ILookupPathFH} from '../reverse-base-converter';
 
 const HDF_SPLUNK_SCHEMA = '1.1';
 const MAPPER_NAME = 'HDF2Splunk';
@@ -34,7 +35,6 @@ export type SplunkData = {
   reports: SplunkReport[];
 };
 
-let logger = createWinstonLogger('HDF2Splunk', 'INFO');
 
 export function createGUID(length: number) {
   let result = '';
@@ -77,8 +77,8 @@ export function getDependencies(
     if (profile.data.depends) {
       for (const dependency of profile.data.depends) {
         if (dependency.name) {
-          dependencies.push(dependency.name);
           dependencies.push(
+            dependency.name,
             ...getDependencies(
               execution.contains.find(
                 (execProfile) => execProfile.data.name === dependency.name
@@ -115,7 +115,7 @@ export function createProfileMapping(
       is_baseline: {
         path: 'data.depends[0].name',
         transformer: (value?: string) => {
-          return !Boolean(value);
+          return !value;
         }
       },
       profile_sha256: {
@@ -187,7 +187,7 @@ export function createControlMapping(
         transformer: (data: ContextualizedControl) => {
           if (
             data.hdf.segments?.length === 0 &&
-            data.extendsFrom.length !== 0
+            data.extendsFrom.length > 0
           ) {
             return 'Overlaid Control';
           } else {
@@ -213,7 +213,7 @@ export function createControlMapping(
         const descObjects: Record<string, string> = {};
         if (Array.isArray(data)) {
           for (const item of data) {
-            descObjects[item['label']] = item['data'];
+            descObjects[item.label] = item.data;
           }
         }
         return descObjects;
@@ -277,20 +277,18 @@ export class FromHDFToSplunkMapper extends FromAnyBaseConverter {
   declare mappings?: MappedTransform<SplunkData, ILookupPathFH>;
   contextualizedEvaluation?: ContextualizedEvaluation;
   axiosInstance: AxiosInstance;
+  logger: Logger;
 
   constructor(
     data: ExecJSON.Execution | ContextualizedEvaluation,
     logService?: Logger,
     loggingLevel?: string
   ) {
-    if (logService) {
-      logger = logService;
-    } else {
-      logger = createWinstonLogger(MAPPER_NAME, loggingLevel || 'debug');
-    }
     super(ensureContextualizedEvaluation(data));
+    this.logger =
+      logService ?? createWinstonLogger(MAPPER_NAME, loggingLevel || 'debug');
     this.axiosInstance = axios.create({params: {output_mode: 'json'}});
-    logger.debug(`Initialized ${this.constructor.name} successfully`);
+    this.logger.debug(`Initialized ${this.constructor.name} successfully`);
   }
 
   createSplunkData(guid: string, filename: string) {
@@ -335,19 +333,19 @@ export class FromHDFToSplunkMapper extends FromAnyBaseConverter {
     splunkData: SplunkData
   ): Promise<void> {
     const hostname = generateHostname(config);
-    this.axiosInstance.defaults.params['sourcetype'] = MAPPER_NAME;
-    this.axiosInstance.defaults.params['index'] = targetIndex.name;
+    this.axiosInstance.defaults.params.sourcetype = MAPPER_NAME;
+    this.axiosInstance.defaults.params.index = targetIndex.name;
 
     try {
       // Upload execution event
-      const execEvents = splunkData.reports.map((report) => {
-        return this.axiosInstance
-          .post(`${hostname}/services/receivers/simple`, JSON.stringify(report))
-          .then(() => {
-            logger.verbose(
-              `Successfully uploaded execution for ${report.meta.filename}`
-            );
-          });
+      const execEvents = splunkData.reports.map(async (report) => {
+        await this.axiosInstance.post(
+          `${hostname}/services/receivers/simple`,
+          JSON.stringify(report)
+        );
+        this.logger.verbose(
+          `Successfully uploaded execution for ${report.meta.filename}`
+        );
       });
       await Promise.all(execEvents);
 
@@ -358,26 +356,25 @@ export class FromHDFToSplunkMapper extends FromAnyBaseConverter {
         `${hostname}/services/receivers/simple`,
         splunkData.profiles.map((profile) => JSON.stringify(profile)).join('\n')
       );
-      logger.verbose(
+      this.logger.verbose(
         `Successfully uploaded ${splunkData.profiles.length} profile layer(s)`
       );
 
       // Upload control event(s)
       const controlEvents = _.chunk(splunkData.controls, UPLOAD_CHUNK_SIZE).map(
-        (chunk) => {
-          return this.axiosInstance
-            .post(
-              `${hostname}/services/receivers/simple`,
-              chunk.map((control) => JSON.stringify(control)).join('\n')
-            )
-            .then(() =>
-              logger.verbose(`Successfully uploaded ${chunk.length} control(s)`)
-            );
+        async (chunk) => {
+          await this.axiosInstance.post(
+            `${hostname}/services/receivers/simple`,
+            chunk.map((control) => JSON.stringify(control)).join('\n')
+          );
+          this.logger.verbose(
+            `Successfully uploaded ${chunk.length} control(s)`
+          );
         }
       );
       await Promise.all(controlEvents);
     } catch (error) {
-      throw new Error(handleSplunkErrorResponse(error));
+      throw new Error(handleSplunkErrorResponse(error), {cause: error});
     }
   }
 
@@ -388,16 +385,16 @@ export class FromHDFToSplunkMapper extends FromAnyBaseConverter {
     const returnCount = 0;
     let indexResponse: AxiosResponse;
 
-    logger.info(
+    this.logger.info(
       `Logging into Splunk instance at ${hostname} with user ${config.username}`
     );
-    logger.verbose(`Found designated file to transfer: ${filename}`);
+    this.logger.verbose(`Found designated file to transfer: ${filename}`);
     const guid = createGUID(30);
-    logger.verbose(`Using GUID: ${guid}`);
+    this.logger.verbose(`Using GUID: ${guid}`);
 
     // Attempt to authenticate using given credentials
     const authResponse = await checkSplunkCredentials(config);
-    this.axiosInstance.defaults.headers.common['Authorization'] =
+    this.axiosInstance.defaults.headers.common.Authorization =
       `Bearer ${authResponse}`;
 
     // Request all available indexes
@@ -410,7 +407,8 @@ export class FromHDFToSplunkMapper extends FromAnyBaseConverter {
       );
     } catch (error) {
       throw new Error(
-        `Failed to request indexes - ${handleSplunkErrorResponse(error)}`
+        `Failed to request indexes - ${handleSplunkErrorResponse(error)}`,
+        {cause: error}
       );
     }
 
@@ -423,7 +421,7 @@ export class FromHDFToSplunkMapper extends FromAnyBaseConverter {
 
     // Report provided indexes
     const indexes = indexResponse.data.entry;
-    if (indexes.length <= 0) {
+    if (indexes.length === 0) {
       throw new Error(
         'Unable to retrieve available indexes, double-check your scheme configuration and try again'
       );
@@ -431,14 +429,14 @@ export class FromHDFToSplunkMapper extends FromAnyBaseConverter {
       const indexNames: string[] = indexes.map(
         (index: {name: string}) => index.name
       );
-      logger.verbose(`Available indexes: ${indexNames.join(', ')}`);
+      this.logger.verbose(`Available indexes: ${indexNames.join(', ')}`);
 
       // Parse available indexes for user desired index
       if (indexNames.includes(config.index)) {
-        const targetIndex = indexes.filter(
+        const targetIndex = indexes.find(
           (index: {name: string}) => index.name === config.index
-        )[0];
-        logger.verbose(`Found index: ${targetIndex.name}`);
+        )!;
+        this.logger.verbose(`Found index: ${targetIndex.name}`);
 
         // Post given file(s) to identified index
         const splunkData = this.createSplunkData(guid, filename);
@@ -447,10 +445,11 @@ export class FromHDFToSplunkMapper extends FromAnyBaseConverter {
           await this.uploadSplunkData(config, targetIndex, splunkData);
         } catch (error) {
           throw new Error(
-            `Failed to upload to Splunk - ${handleSplunkErrorResponse(error)}`
+            `Failed to upload to Splunk - ${handleSplunkErrorResponse(error)}`,
+            {cause: error}
           );
         }
-        logger.info(`Successfully uploaded to ${config.index}`);
+        this.logger.info(`Successfully uploaded to ${config.index}`);
         return guid;
       } else {
         throw new Error(`Invalid index - ${config.index}`);

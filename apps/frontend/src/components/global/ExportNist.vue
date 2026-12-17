@@ -47,7 +47,7 @@ export default class ExportNIST extends Vue {
   format_tag(control: NistControl): string | null {
     // For now just do raw text. Once Mo's nist work is done we can make sure these are well formed
     if (control.rawText) {
-      return control.rawText.replace(/\s/gv, '');
+      return control.rawText.replaceAll(/\s/gv, '');
     } else if (control.subSpecifiers.length < 2) {
       // Too short: abort
       return null;
@@ -55,7 +55,8 @@ export default class ExportNIST extends Vue {
       // Just construct as best we can
       let base = `${control.subSpecifiers[0]}-${control.subSpecifiers[1]}`;
       for (let i = 2; i < control.subSpecifiers.length; i++) {
-        base += control.subSpecifiers[i];
+        // Non-null proven by the loop bound.
+        base += control.subSpecifiers.at(i)!;
       }
       return base;
     }
@@ -89,8 +90,8 @@ export default class ExportNIST extends Vue {
       const tags = c.root.hdf.parsedNistTags;
       tags.forEach((t) => {
         if (
-          !nistControls.some(
-            (otherTag) => this.format_tag(otherTag) === this.format_tag(t)
+          nistControls.every(
+            (otherTag) => this.format_tag(otherTag) !== this.format_tag(t)
           )
         ) {
           nistControls.push(t);
@@ -99,7 +100,7 @@ export default class ExportNIST extends Vue {
     });
 
     // Sort them
-    nistControls = nistControls.sort((a, b) => a.localCompare(b));
+    nistControls = nistControls.toSorted((a, b) => a.localCompare(b));
 
     // Turn to strings
     const asStringsMostly = nistControls.map((c) => this.format_tag(c));
@@ -120,7 +121,7 @@ export default class ExportNIST extends Vue {
 
   export_nist() {
     // Get files we plan on exporting
-    const files: Array<FileID | undefined> = [
+    const files: (FileID | undefined)[] = [
       undefined,
       ...FilteredDataModule.selected_file_ids
     ];
@@ -149,10 +150,10 @@ export default class ExportNIST extends Vue {
         newName += appendage;
         i++;
       }
-      wb.SheetNames.push(newName);
-
       const ws = XLSX.utils.aoa_to_sheet(sheet.data);
-      wb.Sheets[newName] = ws;
+      // The library's own API registers name and sheet atomically, replacing
+      // the manual SheetNames.push plus a computed-key write into Sheets.
+      XLSX.utils.book_append_sheet(wb, ws, newName);
     });
 
     const wbout = XLSX.write(wb, {bookType: 'xlsx', type: 'binary'});
@@ -167,7 +168,7 @@ export default class ExportNIST extends Vue {
 
   /** Outputs the given number as a 2-digit string. Brittle **/
   pad_two_digits(s: number): string {
-    return s < 10 ? `0${s}` : `${s}`;
+    return s < 10 ? `0${s}` : String(s);
   }
 
   convertDate(d: Date, delimiter: string): string {

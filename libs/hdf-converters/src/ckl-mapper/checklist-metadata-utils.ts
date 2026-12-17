@@ -1,11 +1,15 @@
 import {isFQDN, isIP, isMACAddress} from 'validator';
-import {Result} from '../utils/result';
-import {ChecklistMetadata, StigMetadata} from './checklist-jsonix-converter';
-import {Asset, Assettype, Role, Techarea} from './checklistJsonix';
+import type {Result} from '../utils/result';
+import type {ChecklistMetadata, StigMetadata} from './checklist-jsonix-converter';
+import type {Asset} from './checklistJsonix';
+import { Assettype, Role, Techarea} from './checklistJsonix';
 import * as Revalidator from 'revalidator';
 import _ from 'lodash';
 
 export class InvalidChecklistMetadataException extends Error {}
+
+// Address lists are separated by newline, space, or comma.
+const ADDRESS_SEPARATOR = /[\s,]+/;
 
 const assetMetadataSchema: Revalidator.JSONSchema<Asset> = {
   properties: {
@@ -20,7 +24,7 @@ const assetMetadataSchema: Revalidator.JSONSchema<Asset> = {
       conform: (ip: string) => {
         if (!ip) return true; // Allow empty input
         // Split the input string by newline, space, or comma
-        const ipAddresses = ip.split(/[\s,]+/);
+        const ipAddresses = ip.split(ADDRESS_SEPARATOR);
         // Check each IP address using the isIP function
         return ipAddresses.every((address) => isIP(address));
       },
@@ -32,7 +36,7 @@ const assetMetadataSchema: Revalidator.JSONSchema<Asset> = {
       conform: (mac: string) => {
         if (!mac) return true; // Allow empty input
         // Split the input string by newline, space, or comma
-        const macAddresses = mac.split(/[\s,]+/);
+        const macAddresses = mac.split(ADDRESS_SEPARATOR);
         // Check each MAC address using the isMACAddress function
         return macAddresses.every((address) => isMACAddress(address));
       },
@@ -122,14 +126,14 @@ export function validateChecklistMetadata(
     targetkey: null
   });
   if (!assetResult.ok) {
-    invalid = invalid.concat(assetResult.error.invalid);
+    invalid = [...invalid, ...assetResult.error.invalid];
     messages.push(assetResult.error.message);
   }
 
   for (const profile of metadata.profiles) {
     const profileResult = validateChecklistProfileMetadata(profile);
     if (!profileResult.ok) {
-      invalid = invalid.concat(profileResult.error.invalid);
+      invalid.push(...profileResult.error.invalid);
       messages.push(
         `In profile ${profile.name}:\n${profileResult.error.message.split(':\n').at(-1)}`
       );
@@ -143,11 +147,12 @@ export function validateChecklistMetadata(
 }
 
 export function throwIfInvalidProfileMetadata(profileMetadata?: StigMetadata) {
-  if (profileMetadata) {
-    const results = validateChecklistProfileMetadata(profileMetadata);
-    if (!results.ok) {
-      throw new InvalidChecklistMetadataException(results.error.message);
-    }
+  if (!profileMetadata) {
+    return;
+  }
+  const results = validateChecklistProfileMetadata(profileMetadata);
+  if (!results.ok) {
+    throw new InvalidChecklistMetadataException(results.error.message);
   }
 }
 

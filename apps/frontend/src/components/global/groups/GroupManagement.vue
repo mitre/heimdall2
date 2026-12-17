@@ -210,15 +210,14 @@ export default class GroupManagement extends Vue {
     this.dialogDelete = true;
   }
 
-  deleteGroupConfirm(): void {
+  async deleteGroupConfirm(): Promise<void> {
     if (this.editedGroup) {
-      GroupsModule.DeleteGroup(this.editedGroup)
-        .then((data) => {
-          SnackbarModule.notify(`Successfully deleted group ${data.name}`);
-        })
-        .finally(() => {
-          this.closeActionDialog();
-        });
+      try {
+        const data = await GroupsModule.DeleteGroup(this.editedGroup);
+        SnackbarModule.notify(`Successfully deleted group ${data.name}`);
+      } finally {
+        this.closeActionDialog();
+      }
     }
   }
 
@@ -247,14 +246,15 @@ export default class GroupManagement extends Vue {
   get groupData(): (IGroup & {members: ISlimUser[]; owners: ISlimUser[]})[] {
     let groups: IGroup[];
     if (this.adminPanel) {
-      groups = GroupsModule.myGroups.concat(
-        GroupsModule.allGroups.filter(
+      groups = [
+        ...GroupsModule.myGroups,
+        ...GroupsModule.allGroups.filter(
           (group) =>
             !GroupsModule.myGroups
               .map((myGroup) => myGroup.id)
               .includes(group.id)
         )
-      );
+      ];
     } else {
       groups = GroupsModule.myGroups;
     }

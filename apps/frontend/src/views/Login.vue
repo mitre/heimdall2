@@ -82,28 +82,32 @@ export default class Login extends Vue {
 
   checkLoggedIn() {
     if (ServerModule.token) {
-      this.$router.push('/');
+      // vue-router 3 rejects benign duplicate navigation; nothing depends
+      // on it.
+      void this.$router.push('/');
     }
   }
 
   checkForAuthenticationError() {
-    if (this.$cookies.get('authenticationError')) {
-      SnackbarModule.failure(
-        `Sorry, a problem occurred while signing you in. The reason given was: ${this.$cookies.get(
-          'authenticationError'
-        )}`
-      );
-      this.$cookies.remove('authenticationError');
+    if (!this.$cookies.get('authenticationError')) {
+      return;
     }
+    SnackbarModule.failure(
+      `Sorry, a problem occurred while signing you in. The reason given was: ${this.$cookies.get(
+        'authenticationError'
+      )}`
+    );
+    this.$cookies.remove('authenticationError');
   }
 
   signup() {
-    this.$router.push('/signup');
+    // vue-router 3 rejects benign duplicate navigation; nothing depends on it.
+    void this.$router.push('/signup');
   }
 
   get anyAuthProvidersAvailable() {
     return (
-      ServerModule.localLoginEnabled || ServerModule.enabledOAuth.length !== 0
+      ServerModule.localLoginEnabled || ServerModule.enabledOAuth.length > 0
     );
   }
 
@@ -116,7 +120,7 @@ export default class Login extends Vue {
   }
 
   get logoffFailure() {
-    const queryString = window.location.search;
+    const queryString = location.search;
     const urlParams = new URLSearchParams(queryString);
     return (
       urlParams.get('logoff')?.toLowerCase() === 'true' &&
@@ -125,7 +129,7 @@ export default class Login extends Vue {
   }
 
   get logoffSnackbar() {
-    const queryString = window.location.search;
+    const queryString = location.search;
     const urlParams = new URLSearchParams(queryString);
     if (
       !this.logoffFailure &&

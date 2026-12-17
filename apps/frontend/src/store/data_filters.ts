@@ -29,6 +29,22 @@ import {
 
 const MAX_CACHE_ENTRIES = 20;
 
+// Bodies of the parameterized getters below. They close over nothing, so they
+// are built once here instead of on every getter access.
+const evaluationsFromFiles = (
+  files: FileID[]
+): readonly SourcedContextualizedEvaluation[] =>
+  InspecDataModule.contextualExecutions.filter((e) =>
+    files.includes(e.from_file.uniqueId)
+  );
+
+const profilesFromFiles = (
+  files: FileID[]
+): readonly SourcedContextualizedProfile[] =>
+  InspecDataModule.contextualProfiles.filter((e) =>
+    files.includes(e.from_file.uniqueId)
+  );
+
 export declare type ExtendedControlStatus = ControlStatus | 'Waived';
 
 /** Contains common filters on data from the store. */
@@ -103,7 +119,7 @@ function contains_term(
     asHDF.severity,
     asHDF.status,
     asHDF.finding_details
-  ].filter(_.isString);
+  ].filter((value) => _.isString(value));
 
   return searchables.some((s) => s.toLowerCase().includes(term));
 }
@@ -133,16 +149,16 @@ export class FilteredData extends VuexModule {
   }
 
   @Mutation
-  CLEAR_EVALUATION(removeId: FileID): void {
+  CLEAR_EVALUATION(fileId: FileID): void {
     this.selectedEvaluationIds = this.selectedEvaluationIds.filter(
-      (ids) => ids !== removeId
+      (ids) => ids !== fileId
     );
   }
 
   @Mutation
-  CLEAR_PROFILE(removeId: FileID): void {
+  CLEAR_PROFILE(fileId: FileID): void {
     this.selectedProfileIds = this.selectedProfileIds.filter(
-      (ids) => ids !== removeId
+      (ids) => ids !== fileId
     );
   }
 
@@ -221,11 +237,7 @@ export class FilteredData extends VuexModule {
   get evaluations(): (
     files: FileID[]
   ) => readonly SourcedContextualizedEvaluation[] {
-    return (files: FileID[]) => {
-      return InspecDataModule.contextualExecutions.filter((e) =>
-        files.includes(e.from_file.uniqueId)
-      );
-    };
+    return evaluationsFromFiles;
   }
 
   get profiles_for_evaluations(): (
@@ -244,11 +256,7 @@ export class FilteredData extends VuexModule {
    * Get all profiles from the specified file ids.
    */
   get profiles(): (files: FileID[]) => readonly SourcedContextualizedProfile[] {
-    return (files: FileID[]) => {
-      return InspecDataModule.contextualProfiles.filter((e) => {
-        return files.includes(e.from_file.uniqueId);
-      });
-    };
+    return profilesFromFiles;
   }
 
   get selected_file_ids(): FileID[] {
@@ -304,8 +312,8 @@ export class FilteredData extends VuexModule {
    */
   get controls(): (filter: Filter) => readonly ContextualizedControl[] {
     /** Cache by filter */
-    const localCache: LRUCache<string, readonly ContextualizedControl[]> =
-      new LRUCache({max: MAX_CACHE_ENTRIES});
+    const localCache =
+      new LRUCache<string, readonly ContextualizedControl[]>({max: MAX_CACHE_ENTRIES});
 
     return (filter: Filter) => {
       // Generate a hash for cache purposes.
@@ -323,7 +331,7 @@ export class FilteredData extends VuexModule {
         this.profiles_for_evaluations(filter.fromFile);
 
       // Get profiles from loaded Profiles
-      profiles = profiles.concat(this.profiles(filter.fromFile));
+      profiles = [...profiles, ...this.profiles(filter.fromFile)];
 
       // And all the controls they contain
       let controls: readonly ContextualizedControl[] = profiles.flatMap(
@@ -353,15 +361,16 @@ export class FilteredData extends VuexModule {
       // Filter by tags
       if (filter.tagFilter && filter.tagFilter.length > 0) {
         controls = controls.filter((control) => {
-          if (filter.tagFilter) {
-            // every tag in the filter must be contained in the control's tags
-            const tags = Object.keys(control.data.tags).map((t) =>
-              t.toLowerCase()
-            );
-            return filter.tagFilter.every((tag) => {
-              return tags.includes(tag);
-            });
+          if (!filter.tagFilter) {
+            return;
           }
+          // every tag in the filter must be contained in the control's tags
+          const tags = new Set(
+            Object.keys(control.data.tags).map((t) => t.toLowerCase())
+          );
+          return filter.tagFilter.every((tag) => {
+            return tags.has(tag);
+          });
         });
       }
 

@@ -85,14 +85,15 @@ export default class Sidebar extends mixins(RouteMixin) {
 
   // get all visible (uploaded) evaluation files
   get visible_evaluation_files(): EvaluationFile[] {
+    // toSorted: sorting in place here silently reordered the store's array
     const files = InspecDataModule.allEvaluationFiles;
-    return files.sort((a, b) => a.filename.localeCompare(b.filename));
+    return files.toSorted((a, b) => a.filename.localeCompare(b.filename));
   }
 
   // get all visible (uploaded) profile files
   get visible_profile_files(): ProfileFile[] {
     const files = InspecDataModule.allProfileFiles;
-    return files.sort((a, b) => a.filename.localeCompare(b.filename));
+    return files.toSorted((a, b) => a.filename.localeCompare(b.filename));
   }
 
   get all_evaluations_selected(): Trinary {
@@ -133,34 +134,37 @@ export default class Sidebar extends mixins(RouteMixin) {
   compareView(): void {
     if (this.current_route === 'results') {
       this.navigateWithNoErrors('/compare');
-    }
-    if (this.current_route === 'compare') {
+    } else if (this.current_route === 'compare') {
       this.navigateWithNoErrors('/results');
     }
   }
 
-  removeSelectedEvaluations(): void {
+  async removeSelectedEvaluations(): Promise<void> {
     const selectedFiles = FilteredDataModule.selected_evaluation_ids;
-    selectedFiles.forEach((fileId) => {
-      EvaluationModule.removeEvaluation(fileId);
+    for (const fileId of selectedFiles) {
+      // The evaluation lookup reads the file entry, so it must finish
+      // before removeFile deletes that entry.
+      await EvaluationModule.removeEvaluation(fileId);
       InspecDataModule.removeFile(fileId);
       // Remove any database files that may have been in the URL
       // by calling the router and causing it to write the appropriate
       // route to the URL bar
       this.navigateWithNoErrors(`/${this.current_route}`);
-    });
+    }
   }
 
-  removeSelectedProfiles(): void {
+  async removeSelectedProfiles(): Promise<void> {
     const selectedFiles = FilteredDataModule.selected_profile_ids;
-    selectedFiles.forEach((fileId) => {
-      EvaluationModule.removeEvaluation(fileId);
+    for (const fileId of selectedFiles) {
+      // The evaluation lookup reads the file entry, so it must finish
+      // before removeFile deletes that entry.
+      await EvaluationModule.removeEvaluation(fileId);
       InspecDataModule.removeFile(fileId);
       // Remove any database files that may have been in the URL
       // by calling the router and causing it to write the appropriate
       // route to the URL bar
       this.navigateWithNoErrors(`/${this.current_route}`);
-    });
+    }
   }
 }
 </script>

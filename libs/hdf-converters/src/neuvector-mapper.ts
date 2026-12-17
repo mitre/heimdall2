@@ -1,10 +1,11 @@
 import {ExecJSON} from 'inspecjs';
 import _ from 'lodash';
 import {version as HeimdallToolsVersion} from '../package.json';
-import {BaseConverter, ILookupPath, MappedTransform} from './base-converter';
+import type { ILookupPath, MappedTransform} from './base-converter';
+import {BaseConverter} from './base-converter';
 import {CweNistMapping} from './mappings/CweNistMapping';
 import {DEFAULT_UPDATE_REMEDIATION_NIST_TAGS} from './utils/global';
-import {
+import type {
   NeuVectorScanJson,
   RESTModuleCve,
   RESTScanModule,
@@ -35,22 +36,6 @@ export class NeuVectorMapper extends BaseConverter {
   withRaw: boolean;
   rawData: NeuVectorScanJson;
   getModules: (moduleName: string) => RESTScanModule['source'] | undefined;
-
-  memoizedGetModules(): (
-    moduleName: string
-  ) => RESTScanModule['source'] | undefined {
-    const cache: Record<string, RESTScanModule['source'] | undefined> = {};
-
-    return (moduleName: string) => {
-      if (Object.prototype.hasOwnProperty.call(cache, moduleName)) {
-        return cache[moduleName];
-      }
-      cache[moduleName] = (this.data as NeuVectorScanJson).report.modules?.find(
-        (value) => value.name === moduleName
-      )?.source;
-      return cache[moduleName];
-    };
-  }
 
   mappings: MappedTransform<
     ExecJSON.Execution & {passthrough: unknown},
@@ -187,11 +172,33 @@ export class NeuVectorMapper extends BaseConverter {
       }
     }
   };
+
   constructor(exportJson: string, withRaw = false) {
     const rawParams = JSON.parse(exportJson);
     super(rawParams);
     this.withRaw = withRaw;
     this.rawData = rawParams;
     this.getModules = this.memoizedGetModules();
+  }
+
+  memoizedGetModules(): (
+    moduleName: string
+  ) => RESTScanModule['source'] | undefined {
+    // Map, not Record: moduleName arrives from scan data, and writing a key
+    // like '__proto__' to a plain object hits the prototype setter instead of
+    // storing. has() rather than a get-undefined check because undefined is a
+    // legitimate cached result here.
+    const cache = new Map<string, RESTScanModule['source'] | undefined>();
+
+    return (moduleName: string) => {
+      if (cache.has(moduleName)) {
+        return cache.get(moduleName);
+      }
+      const source = (this.data as NeuVectorScanJson).report.modules?.find(
+        (value) => value.name === moduleName
+      )?.source;
+      cache.set(moduleName, source);
+      return source;
+    };
   }
 }

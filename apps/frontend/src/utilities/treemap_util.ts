@@ -2,14 +2,17 @@
  * Tools used for generating the treemaps consumed by, of course, the Treemap card and associated components.
  */
 
-import {ColorHack} from '@/store/color_hack';
+import type {ColorHack} from '@/store/color_hack';
 import Chroma from 'chroma-js';
-import {hierarchy, HierarchyNode} from 'd3-hierarchy';
-import {
+import type { HierarchyNode} from 'd3-hierarchy';
+import {hierarchy} from 'd3-hierarchy';
+import type {
   ContextualizedControl,
-  FULL_NIST_HIERARCHY,
-  NistControl,
   NistHierarchyNode
+} from 'inspecjs';
+import {
+  FULL_NIST_HIERARCHY,
+  NistControl
 } from 'inspecjs';
 import {control_unique_key} from './format_util';
 
@@ -52,7 +55,7 @@ export type D3TreemapNode = HierarchyNode<TreemapNode>;
  * @param controls The controls to build into a nist node map
  */
 function controls_to_nist_node_data(
-  contextualizedControls: Readonly<ContextualizedControl[]>,
+  contextualizedControls: readonly ContextualizedControl[],
   colors: ColorHack
 ): TreemapNodeLeaf[] {
   return contextualizedControls.flatMap((cc) => {
@@ -81,7 +84,7 @@ function controls_to_nist_node_data(
 function recursive_nist_map(
   parent: TreemapNodeParent | null,
   node: Readonly<NistHierarchyNode>,
-  controlLookup: {[key: string]: TreemapNodeParent},
+  controlLookup: Record<string, TreemapNodeParent>,
   maxDepth: number
 ): TreemapNodeParent {
   // Init child list
@@ -124,7 +127,7 @@ function colorize_tree_map(root: TreemapNodeParent) {
     .map((c) => c.color)
     .filter((c): c is Chroma.Color => !!c);
   // If we have any, then set our color
-  if (childColors.length) {
+  if (childColors.length > 0) {
     // Set the color
     const avgColor = Chroma.average(childColors);
     root.color = avgColor;
@@ -142,7 +145,7 @@ function lookup_key_for(x: NistControl, maxDepth: number): string {
 
 /** Populates a treemap using the given lookup table */
 function populate_tree_map(
-  lookup: {[key: string]: TreemapNodeParent},
+  lookup: Record<string, TreemapNodeParent>,
   leaves: TreemapNodeLeaf[],
   maxDepth: number
 ) {
@@ -155,7 +158,7 @@ function populate_tree_map(
       parent.children.push(leaf);
       leaf.parent = parent;
     } else {
-      // eslint-disable-next-line no-console
+       
       console.warn(
         `Warning: unable to assign control ${leaf.nist_control.rawText} to valid treemap leaf`
       );
@@ -169,7 +172,7 @@ function populate_tree_map(
  */
 function build_populated_nist_map(data: TreemapNodeLeaf[]): TreemapNodeParent {
   // Build our scaffold
-  const lookup: {[key: string]: TreemapNodeParent} = {};
+  const lookup: Record<string, TreemapNodeParent> = {};
   const rootChildren: TreemapNodeParent[] = [];
   const root: TreemapNodeParent = {
     key: 'tree_root',
@@ -218,7 +221,7 @@ function node_data_to_tree_map(
           return 1;
         }
       } else if (root.parent !== null) {
-        return 1.0 / root.parent!.children.length;
+        return 1 / root.parent.children.length;
       }
       return 0;
     });
@@ -226,7 +229,7 @@ function node_data_to_tree_map(
 
 /** Does all the steps */
 export function build_nist_tree_map(
-  data: Readonly<ContextualizedControl[]>,
+  data: readonly ContextualizedControl[],
   colors: ColorHack
 ): D3TreemapNode {
   const leaves = controls_to_nist_node_data(data, colors);

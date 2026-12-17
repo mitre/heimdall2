@@ -1,10 +1,11 @@
 import {ExecJSON} from 'inspecjs';
 import * as _ from 'lodash';
 import {version as HeimdallToolsVersion} from '../package.json';
+import type {
+  ILookupPath,
+  MappedTransform} from './base-converter';
 import {
   BaseConverter,
-  ILookupPath,
-  MappedTransform,
   parseCsv
 } from './base-converter';
 import {
@@ -26,20 +27,23 @@ export type PrismaControl = {
   Cause?: string;
 };
 
-const SEVERITY_LOOKUP: Record<string, number> = {
-  low: 0.3,
-  moderate: 0.5,
-  high: 0.7,
-  important: 0.9,
-  critical: 1
-};
+// Map, not Record: the key arrives from the scan file, and bracket access on
+// a plain object would resolve prototype keys — a severity of "constructor"
+// would return a function as the impact. Map.get answers undefined for
+// unknown and prototype keys alike, identical to the old behavior for every
+// real severity string.
+const SEVERITY_LOOKUP = new Map<string, number>([
+  ['low', 0.3],
+  ['moderate', 0.5],
+  ['high', 0.7],
+  ['important', 0.9],
+  ['critical', 1]
+]);
 
 export function nistTag(cveTag: string | undefined) {
-  if (!cveTag) {
-    return DEFAULT_STATIC_CODE_ANALYSIS_NIST_TAGS;
-  } else {
-    return DEFAULT_UPDATE_REMEDIATION_NIST_TAGS;
-  }
+  return cveTag
+    ? DEFAULT_UPDATE_REMEDIATION_NIST_TAGS
+    : DEFAULT_STATIC_CODE_ANALYSIS_NIST_TAGS;
 }
 
 export class PrismaControlMapper extends BaseConverter {
@@ -105,7 +109,7 @@ export class PrismaControlMapper extends BaseConverter {
               path: 'Severity',
               transformer: (severity: string) => {
                 if (severity) {
-                  return SEVERITY_LOOKUP[severity];
+                  return SEVERITY_LOOKUP.get(severity);
                 } else {
                   return 0.5;
                 }
@@ -121,14 +125,12 @@ export class PrismaControlMapper extends BaseConverter {
                   transformer: (obj: PrismaControl) => {
                     let result = '';
                     if (obj.Type === 'image') {
-                      if (obj['Packages'] !== '') {
-                        result += `Version check of package: ${obj['Packages']}`;
+                      if (obj.Packages !== '') {
+                        result += `Version check of package: ${obj.Packages}`;
                       }
                     } else if (obj.Type === 'linux') {
                       if (obj.Distro !== '') {
                         result += `Configuration check for ${obj.Distro}`;
-                      } else {
-                        result += ``;
                       }
                     } else {
                       result += `${obj.Type} check for ${obj.Hostname}`;
@@ -140,14 +142,14 @@ export class PrismaControlMapper extends BaseConverter {
                 message: {
                   transformer: (obj: PrismaControl) => {
                     let result = '';
-                    if (obj['Fix Status'] !== '' && obj.Cause !== '') {
-                      result += `Fix Status: ${obj['Fix Status']}\n\n${obj.Cause}`;
-                    } else if (obj['Fix Status'] !== '') {
+                    if (obj['Fix Status'] === '' && obj.Cause === '') {
+                      result += 'Unknown';
+                    } else if (obj.Cause === '') {
                       result += `Fix Status: ${obj['Fix Status']}`;
-                    } else if (obj.Cause !== '') {
+                    } else if (obj['Fix Status'] === '') {
                       result += `Cause: ${obj.Cause}`;
                     } else {
-                      result += 'Unknown';
+                      result += `Fix Status: ${obj['Fix Status']}\n\n${obj.Cause}`;
                     }
                     return result;
                   }
@@ -170,13 +172,16 @@ export class PrismaControlMapper extends BaseConverter {
 export class PrismaMapper {
   data: PrismaControl[] = [];
 
+  constructor(prismaCsv: string) {
+    this.data = parseCsv(prismaCsv) as PrismaControl[];
+  }
+
   toHdf(): ExecJSON.Execution[] {
     const executions: ExecJSON.Execution[] = [];
     const hostnameToControls: Record<string, PrismaControl[]> = {};
     this.data.forEach((record: PrismaControl) => {
-      hostnameToControls[record['Hostname']] =
-        hostnameToControls[record['Hostname']] || [];
-      hostnameToControls[record['Hostname']].push(record);
+      hostnameToControls[record.Hostname] ||= [];
+      hostnameToControls[record.Hostname].push(record);
     });
     Object.entries(hostnameToControls).forEach(([hostname, controls]) => {
       const converted = new PrismaControlMapper(controls).toHdf();
@@ -184,9 +189,5 @@ export class PrismaMapper {
       executions.push(converted);
     });
     return executions;
-  }
-
-  constructor(prismaCsv: string) {
-    this.data = parseCsv(prismaCsv) as PrismaControl[];
   }
 }

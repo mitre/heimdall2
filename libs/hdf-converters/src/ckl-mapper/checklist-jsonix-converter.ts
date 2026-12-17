@@ -3,22 +3,23 @@ import _ from 'lodash';
 import {JsonixIntermediateConverter} from '../jsonix-intermediate-converter';
 import {CciNistTwoWayMapper} from '../mappings/CciNistMapping';
 import {getDescription} from '../utils/global';
-import {
+import type {
   Asset,
-  Assettype,
   Checklist,
   Istig,
-  LocalPartEnum,
   Name,
-  Role,
-  Severityoverride,
   Sidata,
   Sidname,
   Status,
   Stigdata,
   StigdatumElement,
+  Vuln} from './checklistJsonix';
+import {
+  Assettype,
+  LocalPartEnum,
+  Role,
+  Severityoverride,
   Techarea,
-  Vuln,
   Vulnattribute
 } from './checklistJsonix';
 import {coerce} from 'semver';
@@ -87,19 +88,21 @@ export type ChecklistVuln = Omit<Vuln, 'stigdata' | 'status'> & {
 };
 
 // Status mapping for going to and from checklist
-enum StatusMapping {
+export enum StatusMapping {
   NotAFinding = 'Passed',
   Open = 'Failed',
   Not_Applicable = 'Not Applicable',
   Not_Reviewed = 'Not Reviewed'
 }
 
-const IMPACT_MAPPING: Map<string, number> = new Map([
+const MULTI_VALUE_SEPARATOR = /[,;|]/;
+
+const IMPACT_MAPPING = new Map<string, number>([
   ['critical', 0.9],
   ['high', 0.7],
   ['medium', 0.5],
   ['low', 0.3],
-  ['none', 0.0]
+  ['none', 0]
 ]);
 
 export enum Severity {
@@ -202,6 +205,23 @@ export const EmptyChecklistObject: ChecklistObject = {
   ]
 };
 
+function applyProfileMetadataToStig(
+  stig: ChecklistObject['stigs'][number],
+  profiles: ChecklistMetadata['profiles']
+): void {
+  for (const profile of profiles) {
+    if (stig.header.title !== profile.name) {
+      continue;
+    }
+    stig.header.title = profile.title || profile.name;
+    stig.header.version = profile.version.toString();
+    stig.header.releaseinfo = `Release: ${profile.releasenumber} Benchmark Date: ${profile.releasedate}`;
+    for (const vuln of stig.vulns) {
+      vuln.stigRef = `${stig.header.title} :: Version ${stig.header.version}, ${stig.header.releaseinfo}`;
+    }
+  }
+}
+
 export function updateChecklistWithMetadata(
   file: ExecJSON.Execution
 ): ChecklistObject {
@@ -229,16 +249,7 @@ export function updateChecklistWithMetadata(
   checklist.asset.webdbinstance = metadata.webdbinstance;
 
   for (const stig of checklist.stigs) {
-    for (const profile of metadata.profiles) {
-      if (stig.header.title === profile.name) {
-        stig.header.title = profile.title || profile.name;
-        stig.header.version = profile.version.toString();
-        stig.header.releaseinfo = `Release: ${profile.releasenumber} Benchmark Date: ${profile.releasedate}`;
-        for (const vuln of stig.vulns) {
-          vuln.stigRef = `${stig.header.title} :: Version ${stig.header.version}, ${stig.header.releaseinfo}`;
-        }
-      }
-    }
+    applyProfileMetadataToStig(stig, metadata.profiles);
   }
 
   return checklist;
@@ -283,11 +294,11 @@ export class ChecklistJsonixConverter extends JsonixIntermediateConverter<
       hostip: _.get(jsonixData, 'value.asset.hostip') as unknown as string,
       hostmac: _.get(jsonixData, 'value.asset.hostmac') as unknown as string,
       hostfqdn: _.get(jsonixData, 'value.asset.hostfqdn') as unknown as string,
-      marking: _.get(jsonixData, 'value.asset.marking') as unknown as string,
+      marking: _.get(jsonixData, 'value.asset.marking'),
       targetcomment: _.get(
         jsonixData,
         'value.asset.targetcomment'
-      ) as unknown as string,
+      ),
       techarea: _.get(
         jsonixData,
         'value.asset.techarea'
@@ -297,9 +308,7 @@ export class ChecklistJsonixConverter extends JsonixIntermediateConverter<
         'value.asset.targetkey'
       ) as unknown as string,
       webordatabase: [true, 'true'].includes(
-        _.get(jsonixData, 'value.asset.webordatabase', false) as
-          | string
-          | boolean
+        _.get(jsonixData, 'value.asset.webordatabase', false)
       ),
       webdbsite: _.get(
         jsonixData,
@@ -320,7 +329,7 @@ export class ChecklistJsonixConverter extends JsonixIntermediateConverter<
       const stigInfo: Sidata[] = _.get(
         stig,
         'stiginfo.sidata'
-      ) as unknown as Sidata[];
+      );
       const header: StigHeader = {
         version: this.getValueFromAttributeName<Sidata>(stigInfo, 'version'),
         classification: this.getValueFromAttributeName<Sidata>(
@@ -405,7 +414,7 @@ export class ChecklistJsonixConverter extends JsonixIntermediateConverter<
           documentable: this.getValueFromAttributeName<Stigdata>(
             stigdata,
             'Documentable'
-          ) as unknown as string,
+          ),
           mitigations: this.getValueFromAttributeName<Stigdata>(
             stigdata,
             'Mitigations'
@@ -490,15 +499,15 @@ export class ChecklistJsonixConverter extends JsonixIntermediateConverter<
   }
 
   expandVulns(checklistVuln: ChecklistVuln): StigdatumElement[] {
-    const separateElementNames: string[] = ['CciRef', 'IAControls', 'LegacyID'];
+    const separateElementNames = new Set(['CciRef', 'IAControls', 'LegacyID']);
     const stigdata: StigdatumElement[] = [];
     for (const [attributeName, data] of Object.entries(checklistVuln)) {
       const keyFoundInVulnattribute: string | undefined = Object.keys(
         Vulnattribute
       ).find((key) => key.toLowerCase() === attributeName.toLowerCase());
       if (keyFoundInVulnattribute) {
-        if (separateElementNames.includes(keyFoundInVulnattribute)) {
-          const dataStrings = data?.toString().split(/[,|;]/) ?? [];
+        if (separateElementNames.has(keyFoundInVulnattribute)) {
+          const dataStrings = data?.toString().split(MULTI_VALUE_SEPARATOR) ?? [];
           for (const dataString of dataStrings) {
             stigdata.push({
               vulnattribute:
@@ -515,7 +524,7 @@ export class ChecklistJsonixConverter extends JsonixIntermediateConverter<
             Vulnattribute[
               keyFoundInVulnattribute as keyof typeof Vulnattribute
             ],
-          attributedata: data as string
+          attributedata: data
         });
       }
     }
@@ -591,7 +600,7 @@ export class ChecklistJsonixConverter extends JsonixIntermediateConverter<
     // note: some mappers can produce non-lowercase severity tags
     switch (severityTag?.toLowerCase()) {
       case 'none':
-      // if none, it will be added to Checklist's thirdPartyTools section
+      // falls through: 'none' is carried in Checklist's thirdPartyTools section
       case 'low':
         return Severity.Low;
       case 'medium':
@@ -613,7 +622,7 @@ export class ChecklistJsonixConverter extends JsonixIntermediateConverter<
   }
 
   getFindingDetails(results: ExecJSON.ControlResult[]): string {
-    if (typeof results === 'undefined') {
+    if (results === undefined) {
       return '';
     } else {
       return results
@@ -669,10 +678,10 @@ export class ChecklistJsonixConverter extends JsonixIntermediateConverter<
     // if severity or severity override don't fit into low, medium, high
     // denote them in the control specific data
     if (severityTag === 'none' || severityTag === 'critical')
-      hdfSpecificData['severity'] = severityTag;
+      hdfSpecificData.severity = severityTag;
 
     if (severityOverrideTag === 'none' || severityOverrideTag === 'critical')
-      hdfSpecificData['severityoverride'] = severityOverrideTag;
+      hdfSpecificData.severityoverride = severityOverrideTag;
 
     // if impact does not align with what would be computed from the checklist
     // store it in the hdfSpecificData
@@ -683,24 +692,24 @@ export class ChecklistJsonixConverter extends JsonixIntermediateConverter<
       ((computedImpact !== undefined && computedImpact !== impact) ||
         impact < 0.1 ||
         impact >= 0.9) &&
-      impact !== 0.0
+      impact !== 0
     ) {
-      hdfSpecificData['impact'] = control.impact;
+      hdfSpecificData.impact = control.impact;
     }
 
     // if there is no severity tag, severity is aligned to impact
     // this must be represented in hdfSpecificData when impact needs to
     // map to severity none or critical
     if (severityTag === null) {
-      if (impact < 0.1) hdfSpecificData['severity'] = 'none';
-      else if (impact >= 0.9) hdfSpecificData['severity'] = 'critical';
+      if (impact < 0.1) hdfSpecificData.severity = 'none';
+      else if (impact >= 0.9) hdfSpecificData.severity = 'critical';
     }
 
     if (control.code?.startsWith('control')) {
-      hdfSpecificData['code'] = control.code;
+      hdfSpecificData.code = control.code;
     }
 
-    const hdfDataExist = Object.keys(hdfSpecificData).length !== 0;
+    const hdfDataExist = Object.keys(hdfSpecificData).length > 0;
 
     return hdfDataExist
       ? JSON.stringify({hdfSpecificData: hdfSpecificData}, null, 2)
@@ -720,23 +729,23 @@ export class ChecklistJsonixConverter extends JsonixIntermediateConverter<
 
   addHdfProfileSpecificData(profile: ExecJSON.Profile): string {
     const hdfSpecificData: Record<string, unknown> = {};
-    if (profile.attributes.length) {
-      hdfSpecificData['attributes'] = profile.attributes;
+    if (profile.attributes.length > 0) {
+      hdfSpecificData.attributes = profile.attributes;
     }
     if (profile.copyright) {
-      hdfSpecificData['copyright'] = profile.copyright;
+      hdfSpecificData.copyright = profile.copyright;
     }
     if (profile.copyright_email) {
-      hdfSpecificData['copyright_email'] = profile.copyright_email;
+      hdfSpecificData.copyright_email = profile.copyright_email;
     }
     if (profile.maintainer) {
-      hdfSpecificData['maintainer'] = profile.maintainer;
+      hdfSpecificData.maintainer = profile.maintainer;
     }
     if (profile.version) {
-      hdfSpecificData['version'] = profile.version;
+      hdfSpecificData.version = profile.version;
     }
 
-    const hdfDataExist = Object.keys(hdfSpecificData).length !== 0;
+    const hdfDataExist = Object.keys(hdfSpecificData).length > 0;
     return hdfDataExist ? JSON.stringify({hdfSpecificData}) : '';
   }
 
@@ -767,16 +776,16 @@ export class ChecklistJsonixConverter extends JsonixIntermediateConverter<
         checkContent:
           _.get(control.tags, 'check') ??
           (getDescription(
-            control.descriptions as ExecJSON.ControlDescription[],
+            control.descriptions!,
             'check'
-          ) as string) ??
+          )!) ??
           '',
         fixText:
           _.get(control.tags, 'fix') ??
           (getDescription(
-            control.descriptions as ExecJSON.ControlDescription[],
+            control.descriptions!,
             'fix'
-          ) as string) ??
+          )!) ??
           '',
         falsePositives: _.get(control.tags, 'False_Positives', ''),
         falseNegatives: _.get(control.tags, 'False_Negatives', ''),
@@ -802,7 +811,7 @@ export class ChecklistJsonixConverter extends JsonixIntermediateConverter<
           _.get(control.tags, 'cci') ??
           this.matchNistToCcis(_.get(control.tags, 'nist')),
         comments: this.getComments(
-          control.descriptions as ExecJSON.ControlDescription[]
+          control.descriptions!
         ),
         findingdetails: this.getFindingDetails(control.results) ?? '',
         severityjustification: _.get(
@@ -846,10 +855,13 @@ export class ChecklistJsonixConverter extends JsonixIntermediateConverter<
    */
   hdfToIntermediateObject(hdf: ExecJSON.Execution): ChecklistObject {
     const stigs: ChecklistStig[] = [];
-    const metadata: ChecklistMetadata | undefined = _.get(
-      hdf,
-      'passthrough.metadata'
-    ) as unknown as ChecklistMetadata | undefined;
+    // `passthrough` exists on no ExecJSON type — the old code reached it with
+    // _.get plus an as-unknown-as double cast. One assertion widening hdf to
+    // carry an optional passthrough is the honest minimum: required by the
+    // compiler, so the no-unnecessary-type-assertion rule accepts it too.
+    const metadata: ChecklistMetadata | undefined = (
+      hdf as { passthrough?: { metadata?: ChecklistMetadata } }
+    ).passthrough?.metadata;
     for (const profile of hdf.profiles) {
       // if profile is overlay or parent profile, skip
       if (profile.depends?.length) {
@@ -913,9 +925,7 @@ export class ChecklistJsonixConverter extends JsonixIntermediateConverter<
         webdbinstance: _.get(hdf, 'passthrough.metadata.webdbinstance', ''),
         webdbsite: _.get(hdf, 'passthrough.metadata.webdbsite', ''),
         webordatabase: [true, 'true'].includes(
-          _.get(hdf, 'passthrough.metadata.webordatabase', false) as
-            | string
-            | boolean
+          _.get(hdf, 'passthrough.metadata.webordatabase', false)
         )
       },
       stigs: stigs

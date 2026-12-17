@@ -41,6 +41,12 @@ import Vue from 'vue';
 import Component from 'vue-class-component';
 import {Watch} from 'vue-property-decorator';
 
+// Placeholder callback so typingTimer always holds a timer handle; the first
+// keystroke clears it and installs the real one.
+const noOp = () => {
+  return;
+};
+
 @Component({
   components: {
     SearchHelpModal
@@ -50,6 +56,17 @@ export default class SearchBar extends Vue {
   $refs!: {
     search: HTMLInputElement;
   };
+
+  /** If we are currently showing the search help modal */
+  showSearchHelp = false;
+
+  /** Determines if we should make the search bar collapse-able */
+  showSearchMobile = false;
+
+  /**
+   * If the user is currently typing in the search bar
+   */
+  typingTimer = setTimeout(noOp, 0);
 
   /**
    * The current search terms, as modeled by the search bar
@@ -61,19 +78,6 @@ export default class SearchBar extends Vue {
   set searchTerm(term: string) {
     SearchModule.updateSearch(term);
   }
-
-  /** If we are currently showing the search help modal */
-  showSearchHelp = false;
-
-  /** Determines if we should make the search bar collapse-able */
-  showSearchMobile = false;
-
-  /**
-   * If the user is currently typing in the search bar
-   */
-  typingTimer = setTimeout(() => {
-    return;
-  }, 0);
 
   /**
    * Handles focusing on the search bar
@@ -95,7 +99,7 @@ export default class SearchBar extends Vue {
     if (this.typingTimer) {
       clearTimeout(this.typingTimer);
     }
-    this.typingTimer = setTimeout(this.onDoneTyping, 100);
+    this.typingTimer = setTimeout(() => this.onDoneTyping(), 100);
   }
 }
 </script>

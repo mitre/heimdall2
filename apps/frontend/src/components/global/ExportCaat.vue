@@ -23,7 +23,6 @@ import Component from 'vue-class-component';
 import {Prop} from 'vue-property-decorator';
 import {Filter, FilteredDataModule} from '../../store/data_filters';
 import {InspecDataModule} from '../../store/data_store';
-import {EvaluationFile} from '../../store/report_intake';
 
 @Component({
   components: {
@@ -36,14 +35,16 @@ export default class ExportCaat extends Vue {
   exportCaat() {
     const inputData = this.filter.fromFile.map((fileId: string) => {
       const file = (
-        InspecDataModule.allEvaluationFiles as EvaluationFile[]
+        InspecDataModule.allEvaluationFiles
       ).find((f) => f.uniqueId === fileId);
       const data = file?.evaluation ?? '';
       const filename = file?.filename || fileId;
-      const controls = FilteredDataModule.controls({
-        ...this.filter,
-        fromFile: [fileId]
-      }).slice();
+      const controls = [
+        ...FilteredDataModule.controls({
+          ...this.filter,
+          fromFile: [fileId]
+        })
+      ];
       return {data, filename, controls};
     });
     const caat = new FromHDFToCAATMapper(inputData).toCAAT(false);

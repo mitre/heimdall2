@@ -1,8 +1,15 @@
 import {ExecJSON} from 'inspecjs';
 import * as _ from 'lodash';
 import {version as HeimdallToolsVersion} from '../package.json';
-import {BaseConverter, ILookupPath, MappedTransform} from './base-converter';
+import type { ILookupPath, MappedTransform} from './base-converter';
+import {BaseConverter} from './base-converter';
 import {data as MappingData} from './mappings/CheckovToCciAndNistMappingData';
+
+// Map view over the generated table: check_id arrives from the scan file, and
+// bracket access on the plain object would resolve prototype keys (a check_id
+// of "constructor" is truthy and breaks the string[] contract). Map.get
+// answers undefined for unknown and prototype keys alike.
+const CHECKOV_MAPPING = new Map(Object.entries(MappingData));
 import {
   conditionallyProvideAttribute,
   DEFAULT_STATIC_CODE_ANALYSIS_CCI_TAGS,
@@ -23,7 +30,7 @@ type CheckovCheck = {
   file_path: string;
   file_line_range: number[];
   resource: string;
-  code_block: Array<[number, string]>;
+  code_block: [number, string][];
   check_class: string;
   file_abs_path: string;
   repo_file_path: string;
@@ -84,7 +91,7 @@ type CheckovReport = {
 // Severity is only populated when passing in an API key via --bc-api-key, otherwise it is null
 // Default to medium - treat null/unknown risk as moderate until a formal risk assessment is performed.
 const MEDIUM_SEVERITY = 0.6;
-const IMPACT_MAPPING: Map<string, number> = new Map([
+const IMPACT_MAPPING = new Map<string, number>([
   ['critical', 1],
   ['high', 0.8],
   ['important', 0.8],
@@ -202,6 +209,11 @@ export class CheckovMapper extends BaseConverter<CheckovReport> {
     }
   };
 
+  constructor(checkovJson: string, withRaw = false) {
+    super(JSON.parse(checkovJson) as CheckovReport);
+    this.withRaw = withRaw;
+  }
+
 controlMapping(): MappedTransform<
   ExecJSON.Control & ILookupPath,
   ILookupPath
@@ -212,14 +224,14 @@ controlMapping(): MappedTransform<
       cci: {
         path: 'check_id',
         transformer: (checkId: CheckovCheck['check_id']): string[] => {
-          const mapping = MappingData[checkId];
+          const mapping = CHECKOV_MAPPING.get(checkId);
           return mapping ? mapping.cci : DEFAULT_STATIC_CODE_ANALYSIS_CCI_TAGS;
         }
       },
       nist: {
         path: 'check_id',
         transformer: (checkId: CheckovCheck['check_id']): string[] => {
-          const mapping = MappingData[checkId];
+          const mapping = CHECKOV_MAPPING.get(checkId);
           return mapping ? mapping.nist : DEFAULT_STATIC_CODE_ANALYSIS_NIST_TAGS;
         }
       },
@@ -281,9 +293,4 @@ controlMapping(): MappedTransform<
     ]
   };
 }
-
-  constructor(checkovJson: string, withRaw = false) {
-    super(JSON.parse(checkovJson) as CheckovReport);
-    this.withRaw = withRaw;
-  }
 }

@@ -1,11 +1,13 @@
 import {ExecJSON} from 'inspecjs';
 import * as _ from 'lodash';
 import {version as HeimdallToolsVersion} from '../package.json';
+import type {
+  ILookupPath,
+  MappedTransform
+} from './base-converter';
 import {
   BaseConverter,
-  ILookupPath,
-  impactMapping,
-  MappedTransform
+  impactMapping
 } from './base-converter';
 import {ScoutsuiteNistMapping} from './mappings/ScoutsuiteNistMapping';
 import {getCCIsForNISTTags} from './utils/global';
@@ -19,7 +21,7 @@ const INSPEC_INPUTS_MAPPING = {
   boolean: 'Boolean',
   any: 'Any'
 };
-const IMPACT_MAPPING: Map<string, number> = new Map([
+const IMPACT_MAPPING = new Map<string, number>([
   ['danger', 0.7],
   ['warning', 0.5]
 ]);
@@ -291,6 +293,7 @@ export class ScoutsuiteMapper extends BaseConverter {
       }
     }
   };
+
   constructor(scoutsuiteJson: string, withRaw = false) {
     super(collapseServices(JSON.parse(scoutsuiteJson.split('\n', 2)[1])));
     this.withRaw = withRaw;

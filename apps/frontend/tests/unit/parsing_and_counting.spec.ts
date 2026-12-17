@@ -3,10 +3,11 @@ import * as _ from 'lodash';
 import {describe, expect, it} from 'vitest';
 import {InspecDataModule} from '@/store/data_store';
 import {InspecIntakeModule} from '@/store/report_intake';
-import {ControlStatusHash, StatusCountModule} from '@/store/status_counts';
+import type {ControlStatusHash} from '@/store/status_counts';
+import { StatusCountModule} from '@/store/status_counts';
 import {AllRaw} from '../util/fs';
 
-describe('Parsing', async () => {
+describe('Parsing', () => {
   it('Report intake can read every raw file in hdf_data', async () => {
     const raw = AllRaw();
 
@@ -34,8 +35,8 @@ describe('Parsing', async () => {
     execFiles.forEach((file) => {
       // Get the corresponding count file
       const countFilename = `tests/hdf_data/counts/${file.filename}.info.counts`;
-      const countFileContent = readFileSync(countFilename, 'utf-8');
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const countFileContent = readFileSync(countFilename, 'utf8');
+       
       const counts: Record<string, any> = JSON.parse(countFileContent);
 
       // Get the expected counts

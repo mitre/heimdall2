@@ -1,5 +1,5 @@
 import fs from 'fs';
-import {ExecJSON} from 'inspecjs';
+import type {ExecJSON} from 'inspecjs';
 import {describe, expect, it} from 'vitest';
 import {SonarqubeResults} from '../../../src/sonarqube-mapper';
 import {omitHDFTitle, omitVersions} from '../../utils';
@@ -23,7 +23,7 @@ describe('sonarqube_mapper', () => {
             fs.readFileSync(
               'sample_jsons/sonarqube_mapper/sonarqube-hdf.json',
               {
-                encoding: 'utf-8'
+                encoding: 'utf8'
               }
             )
           )
@@ -52,7 +52,7 @@ describe('sonarqube_mapper', () => {
             fs.readFileSync(
               'sample_jsons/sonarqube_mapper/sonarqube-branch-hdf.json',
               {
-                encoding: 'utf-8'
+                encoding: 'utf8'
               }
             )
           )
@@ -82,7 +82,7 @@ describe('sonarqube_mapper', () => {
             fs.readFileSync(
               'sample_jsons/sonarqube_mapper/sonarqube-pull-request-hdf.json',
               {
-                encoding: 'utf-8'
+                encoding: 'utf8'
               }
             )
           )

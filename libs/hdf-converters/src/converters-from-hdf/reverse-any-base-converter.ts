@@ -1,5 +1,6 @@
-import {MappedReform, ObjectEntryValue} from '../base-converter';
-import {FromHdfBaseConverter, ILookupPathFH} from './reverse-base-converter';
+import type {MappedReform, ObjectEntryValue} from '../base-converter';
+import type { ILookupPathFH} from './reverse-base-converter';
+import {FromHdfBaseConverter} from './reverse-base-converter';
 
 // Base converter used to support conversions from HDF to Any Format
 export class FromAnyBaseConverter extends FromHdfBaseConverter {
@@ -17,7 +18,7 @@ export class FromAnyBaseConverter extends FromHdfBaseConverter {
   }
 
   // Preforms fn() on all entries inside the passed obj
-  objectMap<T extends Array<unknown>, V>(
+  objectMap<T extends unknown[], V>(
     obj: T,
     fn: (v: ObjectEntryValue<T>) => V
   ): {[K in keyof T]: V} {

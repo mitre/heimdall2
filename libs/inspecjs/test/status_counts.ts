@@ -1,8 +1,9 @@
 // Get filesystem
-import {ControlStatus, HDFControl, hdfWrapControl} from '../src';
-import {ExecJSON} from '../src/versions/v_1_0';
+import type {ControlStatus, HDFControl} from '../src';
+import { hdfWrapControl} from '../src';
+import type {ExecJSON} from '../src/versions/v_1_0';
 
-type Counts = {[key in ControlStatus]: number};
+type Counts = Record<ControlStatus, number>;
 
 export const statusCounts = {
   /** Instantiates a counts objects with all keys set to 0 */
@@ -28,7 +29,7 @@ export const statusCounts = {
 
   /** Trivial overlay filter that just takes the version of the control that has results from amongst all identical ids */
   filter_overlays: (controls: HDFControl[]): HDFControl[] => {
-    const idHash: {[key: string]: HDFControl} = {};
+    const idHash: Record<string, HDFControl> = {};
     controls.forEach((c) => {
       const id = c.wraps.id;
       const old: HDFControl | undefined = idHash[id];
@@ -46,14 +47,13 @@ export const statusCounts = {
     });
 
     // Return the set of keys
-    return Array.from(Object.values(idHash));
+    return Object.values(idHash);
   },
 
   count_exec_1_0: (x: ExecJSON.Execution): Counts => {
-    let controls: HDFControl[] = [];
     // Get all controls
-    x.profiles.forEach((p) =>
-      controls.push(...p.controls.map((c) => hdfWrapControl(c)))
+    let controls: HDFControl[] = x.profiles.flatMap((p) =>
+      p.controls.map((c) => hdfWrapControl(c))
     );
     // Filter overlays
     controls = statusCounts.filter_overlays(controls);

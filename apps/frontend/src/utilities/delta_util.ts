@@ -2,9 +2,9 @@
  * Provides utlities for comparing executions
  */
 
-import {SourcedContextualizedEvaluation} from '@/store/report_intake';
+import type {SourcedContextualizedEvaluation} from '@/store/report_intake';
 import {calculateCompliance} from '@/store/status_counts';
-import {ContextualizedControl, ContextualizedEvaluation} from 'inspecjs';
+import type {ContextualizedControl, ContextualizedEvaluation} from 'inspecjs';
 import {DateTime} from 'luxon';
 
 export const NOT_SELECTED = 'not selected';
@@ -37,19 +37,22 @@ export class ControlChange {
   get valid(): boolean {
     let firstSelected = -1;
     for (let i = 0; i < this.values.length; i++) {
-      if (this.values[i] !== NOT_SELECTED) {
-        firstSelected = i;
-        break;
+      // Non-null proven by the loop bound.
+      const value = this.values.at(i)!;
+      if (value === NOT_SELECTED) {
+        continue;
       }
+      firstSelected = i;
+      break;
     }
     if (firstSelected === -1) {
       return false;
     }
+    const first = this.values.at(firstSelected)!;
     for (let i = firstSelected + 1; i < this.values.length; i++) {
-      if (
-        this.values[i] !== this.values[firstSelected] &&
-        this.values[i] !== NOT_SELECTED
-      ) {
+      // Non-null proven by the loop bound (and firstSelected >= 0 above).
+      const value = this.values.at(i)!;
+      if (value !== first && value !== NOT_SELECTED) {
         return true;
       }
     }
@@ -92,21 +95,18 @@ export class ControlDelta {
   constructor(controls: (ContextualizedControl | null)[]) {
     this.controlsandnull = controls;
     for (const value of controls) {
-      if (value !== null) {
-        this.controls.push(value);
-      } else {
+      if (value === null) {
         this.numNull += 1;
+      } else {
+        this.controls.push(value);
       }
     }
   }
 
   /** Returns the changes in "header" elements of a control. E.g. name, status, etc. */
   get headerChanges(): ControlChangeGroup {
-    // Init the list
-    const headerChanges: ControlChange[] = [];
-
-    // Change in... ID? Theoretically possible!
-    headerChanges.push(
+    const headerChanges: ControlChange[] = [
+      // Change in... ID? Theoretically possible!
       new ControlChange(
         'ID',
         this.controlsandnull.map((c) => {
@@ -115,11 +115,8 @@ export class ControlDelta {
           }
           return c.data.id;
         })
-      )
-    );
-
-    // And severity! Why not
-    headerChanges.push(
+      ),
+      // And severity! Why not
       new ControlChange(
         'Severity',
         this.controlsandnull.map((c) => {
@@ -128,11 +125,8 @@ export class ControlDelta {
           }
           return c.hdf.severity;
         })
-      )
-    );
-
-    // Change in nist tags!
-    headerChanges.push(
+      ),
+      // Change in nist tags!
       new ControlChange(
         'NIST Tags',
         this.controlsandnull.map((c) => {
@@ -142,7 +136,7 @@ export class ControlDelta {
           return c.hdf.rawNistTags.join(', ');
         })
       )
-    );
+    ];
 
     // Make the group and clean it
     const result = new ControlChangeGroup('Control Details', headerChanges);
@@ -156,7 +150,7 @@ export function get_eval_start_time(
 ): string | null {
   for (const prof of ev.contains) {
     for (const ctrl of prof.contains) {
-      if (ctrl.hdf.segments!.length) {
+      if (ctrl.hdf.segments!.length > 0) {
         return ctrl.hdf.segments![0].start_time;
       }
     }
@@ -208,10 +202,10 @@ function extract_top_level_controls(
 }
 
 /** An object of contextualized controls with the same V-ID */
-export type ControlSeries = {[key: string]: ContextualizedControl};
+export type ControlSeries = Record<string, ContextualizedControl>;
 
 /** Matches ControlID keys to Arrays of Controls */
-export type ControlSeriesLookup = {[key: string]: ControlSeries};
+export type ControlSeriesLookup = Record<string, ControlSeries>;
 
 /** Helps manage comparing change(s) between one or more profile executions */
 export class ComparisonContext {
@@ -221,25 +215,23 @@ export class ComparisonContext {
   constructor(executions: readonly SourcedContextualizedEvaluation[]) {
     // Get all of the "top level" controls from each execution, IE those that actually ran
     // grouped by their files unique id.
-    const allControls = executions.map(extract_top_level_controls);
+    const allControls = executions.map((execution) =>
+      extract_top_level_controls(execution)
+    );
     // Organize the controls by ID
     // The structure this returns is as follows:
     // {{"V-XXX": {"unique_file_id_1": control, "unique_file_id_2": control, ...}}}
-    const matched = allControls.reduce(
-      (acc: ControlSeriesLookup, evaluation: ResultControls) => {
-        evaluation.controls.forEach((control) => {
-          // Group initialization
-          if (!acc[control.data.id]) {
-            acc[control.data.id] = {};
-          }
-          // Grouping
-          acc[control.data.id][evaluation.uniqueId] = control;
-        });
-
-        return acc;
-      },
-      {}
-    );
+    const matched: ControlSeriesLookup = {};
+    for (const evaluation of allControls) {
+      evaluation.controls.forEach((control) => {
+        // Group initialization
+        if (!Object.hasOwn(matched, control.data.id)) {
+          matched[control.data.id] = {};
+        }
+        // Grouping
+        matched[control.data.id][evaluation.uniqueId] = control;
+      });
+    }
     // Store
     this.pairings = matched;
   }

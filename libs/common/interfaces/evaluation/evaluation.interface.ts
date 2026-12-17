@@ -1,5 +1,5 @@
-import {IEvaluationTag} from '..';
-import {IGroup} from '../group/group.interface';
+import type {IEvaluationTag} from '..';
+import type {IGroup} from '../group/group.interface';
 
 export interface IEvaluation {
   id: string;
@@ -23,8 +23,8 @@ export interface IEvaluationResponse {
 export interface IEvalPaginationParams {
   offset: number;
   limit: number;
-  order: Array<string>;
+  order: string[];
   useClause?: boolean;
   operator?: string;
-  searchFields?: Array<string>;
+  searchFields?: string[];
 }

@@ -1,11 +1,12 @@
 import {ExecJSON} from 'inspecjs';
 import * as _ from 'lodash';
 import {version as HeimdallToolsVersion} from '../package.json';
+import type {
+  ILookupPath,
+  MappedTransform} from './base-converter';
 import {
   BaseConverter,
-  ILookupPath,
   impactMapping,
-  MappedTransform,
   parseXml
 } from './base-converter';
 import {
@@ -13,7 +14,7 @@ import {
   getCCIsForNISTTags
 } from './utils/global';
 
-const IMPACT_MAPPING: Map<string, number> = new Map([
+const IMPACT_MAPPING = new Map<string, number>([
   ['high', 0.7],
   ['medium', 0.5],
   ['low', 0.3],
@@ -43,23 +44,23 @@ function compileFindings(
   return Object.fromEntries([['data', output]]);
 }
 function formatSummary(entry: unknown): string {
-  const text = [];
-  text.push(`Organization : ${_.get(entry, 'Organization')}`);
-  text.push(`Asset : ${_.get(entry, 'Check Asset')}`);
-  text.push(`Asset Type : ${_.get(entry, 'Asset Type')}`);
-  text.push(`IP Address, Port, Instance : ${_.get(entry, 'Asset Type')}`);
-  text.push(
+  const text = [
+    `Organization : ${_.get(entry, 'Organization')}`,
+    `Asset : ${_.get(entry, 'Check Asset')}`,
+    `Asset Type : ${_.get(entry, 'Asset Type')}`,
+    `IP Address, Port, Instance : ${_.get(entry, 'Asset Type')}`,
     `IP Address, Port, Instance : ${_.get(
       entry,
       'IP Address, Port, Instance'
     )} `
-  );
+  ];
   return text.join('\n');
 }
 function formatDesc(entry: unknown): string {
-  const text = [];
-  text.push(`Task : ${_.get(entry, 'Task')}`);
-  text.push(`Check Category : ${_.get(entry, 'Check Category')}`);
+  const text = [
+    `Task : ${_.get(entry, 'Task')}`,
+    `Check Category : ${_.get(entry, 'Check Category')}`
+  ];
   return text.join('; ');
 }
 function getStatus(input: unknown): ExecJSON.ControlResultStatus {
@@ -144,6 +145,7 @@ export class DBProtectMapper extends BaseConverter {
       }
     }
   };
+
   constructor(dbProtectXml: string, withRaw = false) {
     super(compileFindings(parseXml(dbProtectXml)));
     this.withRaw = withRaw;

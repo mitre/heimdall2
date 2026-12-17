@@ -93,7 +93,7 @@ export default class Users extends Vue {
   @Prop({type: Boolean, required: false, default: false})
   readonly admin!: boolean;
 
-  editedUserID: string = '0'; // Default to '0', as the id indices start at '1'
+  editedUserID = '0'; // Default to '0', as the id indices start at '1'
   usersToAdd: string[] = [];
 
   dialogDelete = false;
@@ -116,14 +116,20 @@ export default class Users extends Vue {
     }
   ];
 
-  get displayedHeaders() {
-    // If the user is editing the group, then display the actions column.
+  get displayedHeaders(): DataTableHeader[] {
+    // A computed must not mutate its own dependency. Pushing into this.headers
+    // marked the computed dirty, so every re-evaluation — each toggle of
+    // `editable` — appended another Actions column (5, 6, 7, ...). Return a new
+    // array instead and leave this.headers as the fixed base set.
     if (this.editable) {
-      this.headers.push({
-        text: 'Actions',
-        value: 'actions',
-        sortable: false
-      });
+      return [
+        ...this.headers,
+        {
+          text: 'Actions',
+          value: 'actions',
+          sortable: false
+        }
+      ];
     }
     return this.headers;
   }
@@ -150,7 +156,12 @@ export default class Users extends Vue {
       ...editedUser,
       groupRole: newRole
     };
-    this.currentUsers[userToUpdate] = updatedGroupUser;
+    // splice, not index assignment: Vue 2 cannot observe arr[i] = x at all
+    // (this write was silently non-reactive), and indexOf's -1 used to create
+    // a stray '-1' own property instead of updating anyone.
+    if (userToUpdate !== -1) {
+      this.currentUsers.splice(userToUpdate, 1, updatedGroupUser);
+    }
 
     if (this.numberOfOwners() < 1) {
       saveable = false;
@@ -177,10 +188,11 @@ export default class Users extends Vue {
   deleteUserConfirm(): boolean {
     let saveable = true;
     const userToDelete = this.currentUsers.indexOf(this.getEditedUser());
-    if (
-      this.currentUsers[userToDelete].groupRole === 'owner' &&
-      this.numberOfOwners() < 2
-    ) {
+    // Guard BEFORE .at(): indexOf's -1 would read the LAST user via .at(-1)
+    // where the old blind index crashed on undefined.
+    const userBeingDeleted =
+      userToDelete === -1 ? undefined : this.currentUsers.at(userToDelete);
+    if (userBeingDeleted?.groupRole === 'owner' && this.numberOfOwners() < 2) {
       saveable = false;
     }
     if (this.editedUserID !== '0') {
@@ -202,11 +214,11 @@ export default class Users extends Vue {
 
   // Filter out users that are already in the group from the user search
   get availableUsers(): IVuetifyItems[] {
-    const currentUserIds: string[] = this.currentUsers.map((user) => user.id);
+    const currentUserIds = new Set(this.currentUsers.map((user) => user.id));
     const users: IVuetifyItems[] = [];
     for (const user of ServerModule.allUsers) {
       if (
-        !currentUserIds.includes(user.id) &&
+        !currentUserIds.has(user.id) &&
         (user.id !== ServerModule.userInfo.id || this.admin || !this.create)
       ) {
         users.push({

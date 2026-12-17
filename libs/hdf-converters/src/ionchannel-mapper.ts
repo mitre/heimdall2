@@ -1,16 +1,18 @@
-import axios, {AxiosInstance} from 'axios';
-import {ExecJSON} from 'inspecjs';
+import type {AxiosInstance} from 'axios';
+import axios from 'axios';
+import type {ExecJSON} from 'inspecjs';
 import * as _ from 'lodash';
 import {version as HeimdallToolsVersion} from '../package.json';
-import {
+import type {
   ContextualizedDependency,
   Dependency,
   IonChannelAnalysisResponse,
   ScanSummary
 } from '../types/ionchannelAnalysis';
-import {Project} from '../types/ionchannelProjects';
-import {Team} from '../types/ionchannelTeams';
-import {BaseConverter, ILookupPath, MappedTransform} from './base-converter';
+import type {Project} from '../types/ionchannelProjects';
+import type {Team} from '../types/ionchannelTeams';
+import type { ILookupPath, MappedTransform} from './base-converter';
+import {BaseConverter} from './base-converter';
 import {
   DEFAULT_INFORMATION_SYSTEM_COMPONENT_MANAGEMENT_NIST_TAGS,
   getCCIsForNISTTags
@@ -20,11 +22,12 @@ import {
 function extractAllDependencies(
   dependency: Dependency
 ): ContextualizedDependency[] {
-  const result: ContextualizedDependency[] = [];
-  result.push({
-    ...dependency,
-    parentDependencies: []
-  });
+  const result: ContextualizedDependency[] = [
+    {
+      ...dependency,
+      parentDependencies: []
+    }
+  ];
   if (Array.isArray(dependency.dependencies)) {
     dependency.dependencies.forEach((subDependency) => {
       result.push(...extractAllDependencies(subDependency));
@@ -58,7 +61,7 @@ function preprocessIonChannelData(ionchannelData: string) {
   result.metadata = _.omit(parsed, 'scan_summaries');
 
   if (!Array.isArray(scanSummaries)) {
-    throw new Error(
+    throw new TypeError(
       `Ion Channel scan_summaries invalid summary data (expecting array, got ${typeof scanSummaries})`
     );
   }
@@ -126,9 +129,9 @@ export class IonChannelAPIMapper {
     this.analysisId = analysisId;
 
     this.apiClient = axios.create();
-    this.apiClient.defaults.headers.common['Authorization'] =
+    this.apiClient.defaults.headers.common.Authorization =
       `Bearer ${this.apiKey}`;
-    this.apiClient.defaults.headers.common['Accept'] =
+    this.apiClient.defaults.headers.common.Accept =
       'application/json, text/plain, */*';
   }
 
@@ -157,9 +160,10 @@ export class IonChannelAPIMapper {
     if (!this.apiKey) {
       throw new Error('No API-Key Set');
     }
-    return this.apiClient
-      .get('https://api.ionchannel.io/v1/teams/getTeams')
-      .then(({data}) => data.data);
+    const {data} = await this.apiClient.get(
+      'https://api.ionchannel.io/v1/teams/getTeams'
+    );
+    return data.data;
   }
 
   async setProject(projectName: string) {
@@ -185,13 +189,15 @@ export class IonChannelAPIMapper {
     if (!this.teamId) {
       throw new Error('No Team ID Defined');
     }
-    return this.apiClient
-      .get('https://api.ionchannel.io/v1/report/getProjects', {
+    const {data} = await this.apiClient.get(
+      'https://api.ionchannel.io/v1/report/getProjects',
+      {
         params: {
           team_id: this.teamId
         }
-      })
-      .then(({data}) => data.data);
+      }
+    );
+    return data.data;
   }
 
   async getAnalysis(): Promise<IonChannelAnalysisResponse> {
@@ -207,15 +213,17 @@ export class IonChannelAPIMapper {
     if (!this.analysisId) {
       throw new Error('No Analysis ID Defined');
     }
-    return this.apiClient
-      .get('https://api.ionchannel.io/v1/report/getAnalysis', {
+    const {data} = await this.apiClient.get(
+      'https://api.ionchannel.io/v1/report/getAnalysis',
+      {
         params: {
           project_id: this.projectId,
           team_id: this.teamId,
           analysis_id: this.analysisId
         }
-      })
-      .then(({data}) => data.data);
+      }
+    );
+    return data.data;
   }
 }
 
@@ -270,7 +278,7 @@ export class IonChannelMapper extends BaseConverter {
                         DEFAULT_INFORMATION_SYSTEM_COMPONENT_MANAGEMENT_NIST_TAGS
                       ),
                       dependencies: dependency.dependencies.map(
-                        (subDependency) => `${subDependency.name}`
+                        (subDependency) => subDependency.name
                       )
                     }
                   : {
@@ -321,7 +329,7 @@ export class IonChannelMapper extends BaseConverter {
               }
             },
             desc: '',
-            impact: 0.0,
+            impact: 0,
             code: {
               transformer: (dependency: Dependency) =>
                 JSON.stringify(dependency, null, 2)

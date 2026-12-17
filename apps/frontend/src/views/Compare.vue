@@ -316,7 +316,7 @@ export default class Compare extends Vue {
     return new ComparisonContext(selectedData);
   }
 
-  /** Yields the control pairings that have changed*/
+  /** Yields the control pairings that have changed */
   get delta_sets(): [string, ControlSeries][] {
     return this.searched_sets.filter(([_id, series]) => {
       const controls = Object.values(series).map(
@@ -361,34 +361,37 @@ export default class Compare extends Vue {
   }
 
   get show_sets(): [string, ControlSeries][] {
-    const sets: [string, ControlSeries][] = Array.from(
-      this.changedOnly ? this.delta_sets : this.searched_sets
-    );
+    // toSorted copies, so the old protective spread of the source is gone
+    const sets: [string, ControlSeries][] = this.changedOnly
+      ? this.delta_sets
+      : this.searched_sets;
     let searchModifier = -1;
 
     if (this.ascending) {
       searchModifier = 1;
     }
-    return sets.sort(
+    return sets.toSorted(
       ([a, _seriesA], [b, _seriesB]) => a.localeCompare(b) * searchModifier
     );
   }
 
   getPassthroughFields() {
     for (const file of this.files) {
-      if ('passthrough' in file.evaluation.data) {
-        const passthroughData = _.get(file.evaluation.data, 'passthrough');
-        if (_.isObject(passthroughData)) {
-          this.compareItems = this.compareItems.concat(
-            Object.keys(passthroughData)
-              .filter(
-                (key) =>
-                  !this.compareItems.includes(`Passthrough Field: ${key}`)
-              )
-              .map((key) => `Passthrough Field: ${key}`)
-          );
-        }
+      if (!('passthrough' in file.evaluation.data)) {
+        continue;
       }
+      const passthroughData = _.get(file.evaluation.data, 'passthrough');
+      if (!_.isObject(passthroughData)) {
+        continue;
+      }
+      this.compareItems = [
+        ...this.compareItems,
+        ...Object.keys(passthroughData)
+          .filter(
+            (key) => !this.compareItems.includes(`Passthrough Field: ${key}`)
+          )
+          .map((key) => `Passthrough Field: ${key}`)
+      ];
     }
   }
 
@@ -404,7 +407,7 @@ export default class Compare extends Vue {
     a: SourcedContextualizedEvaluation,
     b: SourcedContextualizedEvaluation
   ) {
-    const field = this.sortControlSetsBy.split('Passthrough Field: ')[1];
+    const field = this.sortControlSetsBy.split('Passthrough Field: ', 2)[1];
     const aPassthroughField = _.get(a.data, `passthrough.${field}`);
     const bPassthroughField = _.get(b.data, `passthrough.${field}`);
     if (
@@ -416,7 +419,7 @@ export default class Compare extends Vue {
     ) {
       if (typeof aPassthroughField === 'string') {
         return (aPassthroughField as string).localeCompare(
-          bPassthroughField as string
+          bPassthroughField
         );
       } else if (typeof aPassthroughField === 'number') {
         return aPassthroughField - Number(bPassthroughField);
@@ -435,9 +438,9 @@ export default class Compare extends Vue {
   }
 
   get files(): EvaluationFile[] {
-    const fileList = Array.from(
-      FilteredDataModule.evaluations(FilteredDataModule.selected_file_ids)
-    );
+    const fileList = [
+      ...FilteredDataModule.evaluations(FilteredDataModule.selected_file_ids)
+    ];
 
     switch (this.sortControlSetsBy) {
       case '':
@@ -455,7 +458,7 @@ export default class Compare extends Vue {
         break;
       default:
         if (this.sortControlSetsBy.startsWith('Passthrough Field')) {
-          fileList.sort(this.comparePassthrough);
+          fileList.sort((a, b) => this.comparePassthrough(a, b));
         }
         break;
     }
@@ -539,7 +542,7 @@ export default class Compare extends Vue {
   }
 
   get total_failed(): number {
-    if (this.files.length < 1) {
+    if (this.files.length === 0) {
       return 0;
     }
     let highestFailed = 0;

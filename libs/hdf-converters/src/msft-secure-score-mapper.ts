@@ -1,11 +1,12 @@
-import {
+import type {
   SecureScore,
   ControlScore,
   SecureScoreControlProfile
 } from '@microsoft/microsoft-graph-types';
 import {ExecJSON} from 'inspecjs';
 import {version as HeimdallToolsVersion} from '../package.json';
-import {BaseConverter, ILookupPath, MappedTransform} from './base-converter';
+import type { ILookupPath, MappedTransform} from './base-converter';
+import {BaseConverter} from './base-converter';
 import * as _ from 'lodash';
 import {
   conditionallyProvideAttribute,
@@ -62,19 +63,6 @@ export class MsftSecureScoreMapper extends BaseConverter {
   rawData: CombinedResponse;
   getProfiles: (controlName: string) => SecureScoreControlProfile[];
 
-  memoizedGetProfiles(): (controlName: string) => SecureScoreControlProfile[] {
-    const cache: Record<string, SecureScoreControlProfile[]> = {};
-
-    return (controlName: string): SecureScoreControlProfile[] => {
-      if (Object.prototype.hasOwnProperty.call(cache, controlName)) {
-        return cache[controlName];
-      }
-      return (cache[controlName] = this.rawData.profiles.value.filter(
-        (profile) => profile.id === controlName
-      ));
-    };
-  }
-
   mappings: MappedTransform<
     ExecJSON.Execution & {passthrough: unknown},
     ILookupPath
@@ -113,7 +101,7 @@ export class MsftSecureScoreMapper extends BaseConverter {
                   return titles.join('\n');
                 } else {
                   return [data.controlCategory || '', data.controlName || '']
-                    .filter((title) => title)
+                    .filter(Boolean)
                     .join(':');
                 }
               }
@@ -131,7 +119,7 @@ export class MsftSecureScoreMapper extends BaseConverter {
                 }
 
                 const highMaxScore = Math.max(...knownMaxScores);
-                return highMaxScore / 10.0;
+                return highMaxScore / 10;
               }
             },
             refs: [],
@@ -145,7 +133,7 @@ export class MsftSecureScoreMapper extends BaseConverter {
                   (() => {
                     const result = this.getProfiles(data.controlName || '')
                       .map((profile) => profile.controlCategory)
-                      .filter((v) => Boolean(v));
+                      .filter(Boolean);
                     return result.length > 0;
                   })()
                 ),
@@ -157,7 +145,7 @@ export class MsftSecureScoreMapper extends BaseConverter {
                   (() => {
                     const result = this.getProfiles(data.controlName || '')
                       .map((profile) => profile.maxScore)
-                      .filter((v) => Boolean(v));
+                      .filter(Boolean);
                     return result.length > 0;
                   })()
                 ),
@@ -169,7 +157,7 @@ export class MsftSecureScoreMapper extends BaseConverter {
                   (() => {
                     const result = this.getProfiles(data.controlName || '')
                       .map((profile) => profile.rank)
-                      .filter((v) => Boolean(v));
+                      .filter(Boolean);
                     return result.length > 0;
                   })()
                 ),
@@ -181,7 +169,7 @@ export class MsftSecureScoreMapper extends BaseConverter {
                   (() => {
                     const result = this.getProfiles(data.controlName || '')
                       .map((profile) => profile.tier)
-                      .filter((v) => Boolean(v));
+                      .filter(Boolean);
                     return result.length > 0;
                   })()
                 ),
@@ -195,7 +183,7 @@ export class MsftSecureScoreMapper extends BaseConverter {
                   (() => {
                     const result = this.getProfiles(data.controlName || '')
                       .map((profile) => profile.threats)
-                      .filter((v) => Boolean(v));
+                      .filter(Boolean);
                     return result.length > 0;
                   })()
                 ),
@@ -209,7 +197,7 @@ export class MsftSecureScoreMapper extends BaseConverter {
                   (() => {
                     const result = this.getProfiles(data.controlName || '')
                       .map((profile) => profile.service)
-                      .filter((v) => Boolean(v));
+                      .filter(Boolean);
                     return result.length > 0;
                   })()
                 ),
@@ -223,7 +211,7 @@ export class MsftSecureScoreMapper extends BaseConverter {
                   (() => {
                     const result = this.getProfiles(data.controlName || '')
                       .map((profile) => profile.userImpact)
-                      .filter((v) => Boolean(v));
+                      .filter(Boolean);
                     return result.length > 0;
                   })()
                 )
@@ -342,11 +330,31 @@ export class MsftSecureScoreMapper extends BaseConverter {
       }
     }
   };
+
   constructor(secureScore_and_profiles_combined: string, withRaw = false) {
     const rawParams = JSON.parse(secureScore_and_profiles_combined);
     super(rawParams.secureScore.value[0]);
     this.withRaw = withRaw;
     this.rawData = rawParams;
     this.getProfiles = this.memoizedGetProfiles();
+  }
+
+  memoizedGetProfiles(): (controlName: string) => SecureScoreControlProfile[] {
+    // Map, not Record: controlName arrives from scan data, and writing a key
+    // like '__proto__' to a plain object hits the prototype setter instead of
+    // storing — the old hasOwnProperty guard protected reads but not writes.
+    const cache = new Map<string, SecureScoreControlProfile[]>();
+
+    return (controlName: string): SecureScoreControlProfile[] => {
+      const cached = cache.get(controlName);
+      if (cached !== undefined) {
+        return cached;
+      }
+      const profiles = this.rawData.profiles.value.filter(
+        (profile) => profile.id === controlName
+      );
+      cache.set(controlName, profiles);
+      return profiles;
+    };
   }
 }

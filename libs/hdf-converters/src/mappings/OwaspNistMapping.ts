@@ -2,13 +2,13 @@ import {data} from './OwaspNistMappingData';
 import * as _ from 'lodash';
 import {OwaspNistMappingItem} from './OwaspNistMappingItem';
 
-export interface IOWASPJSONID {
+export type IOWASPJSONID = {
   'OWASP-ID': string;
   'OWASP Name': string;
   'NIST-ID': string;
   Rev: number;
   'NIST Name': string;
-}
+};
 
 export class OwaspNistMapping {
   data: OwaspNistMappingItem[];
@@ -20,12 +20,9 @@ export class OwaspNistMapping {
   }
 
   nistFilterNoDefault(identifiers: string | string[]): string[] {
-    let ids: string[] = [];
-    if (Array.isArray(identifiers)) {
-      ids = identifiers;
-    } else {
-      ids = [identifiers];
-    }
+    const ids: string[] = Array.isArray(identifiers)
+      ? identifiers
+      : [identifiers];
 
     return _.uniq(
       _.compact(

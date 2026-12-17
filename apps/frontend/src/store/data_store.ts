@@ -19,7 +19,7 @@ import {
 } from 'vuex-module-decorators';
 import {FilteredDataModule} from './data_filters';
 
-/** We make some new variant types of the Contextual types, to include their files*/
+/** We make some new variant types of the Contextual types, to include their files */
 export function isFromProfileFile(p: SourcedContextualizedProfile) {
   return p.sourcedFrom === null;
 }
@@ -39,10 +39,7 @@ export class InspecData extends VuexModule {
 
   /** Return all of the files that we currently have. */
   get allFiles(): (EvaluationFile | ProfileFile)[] {
-    const result: (EvaluationFile | ProfileFile)[] = [];
-    result.push(...this.executionFiles);
-    result.push(...this.profileFiles);
-    return result;
+    return [...this.executionFiles, ...this.profileFiles];
   }
 
   /* Return all evaluation files only */
@@ -92,7 +89,7 @@ export class InspecData extends VuexModule {
   }
 
   get allProfiles(): readonly SourcedContextualizedProfile[] {
-    return this.contextualProfiles.concat(this.contextualExecutionProfiles);
+    return [...this.contextualProfiles, ...this.contextualExecutionProfiles];
   }
 
   /**
@@ -123,26 +120,28 @@ export class InspecData extends VuexModule {
     this.context.commit('REMOVE_RESULT', fileId);
   }
 
-  @Action
-  async loadedDatabaseIdsForFileId(fileId: FileID): Promise<string> {
-    let dbId: string | undefined = '';
-    this.allFiles.forEach((file) => {
-      if (file.uniqueId == fileId) {
-        dbId = file.database_id?.toString();
-      }
-    });
-    return dbId;
+  get loadedDatabaseIdsForFileId(): (fileId: FileID) => string | undefined {
+    return (fileId) => {
+      let dbId: string | undefined = '';
+      this.allFiles.forEach((file) => {
+        if (file.uniqueId == fileId) {
+          dbId = file.database_id?.toString();
+        }
+      });
+      return dbId;
+    };
   }
 
-  @Action
-  async loadedFileIsForDatabaseIds(databaseId: number): Promise<FileID> {
-    let fileId: string | undefined = '';
-    this.allFiles.forEach((file) => {
-      if (file.database_id == databaseId) {
-        fileId = file.uniqueId;
-      }
-    });
-    return fileId;
+  get loadedFileIsForDatabaseIds(): (databaseId: number) => FileID {
+    return (databaseId) => {
+      let fileId = '';
+      this.allFiles.forEach((file) => {
+        if (file.database_id == databaseId) {
+          fileId = file.uniqueId;
+        }
+      });
+      return fileId;
+    };
   }
 
   @Mutation

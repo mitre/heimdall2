@@ -53,29 +53,31 @@ export default class SidebarFileList extends mixins(ServerMixin, RouteMixin) {
   saving = false;
 
   select_file() {
-    if (this.file.hasOwnProperty('evaluation')) {
+    if (Object.hasOwn(this.file, 'evaluation')) {
       FilteredDataModule.toggle_evaluation(this.file.uniqueId);
-    } else if (this.file.hasOwnProperty('profile')) {
+    } else if (Object.hasOwn(this.file, 'profile')) {
       FilteredDataModule.toggle_profile(this.file.uniqueId);
     }
   }
 
   select_file_exclusive() {
-    if (this.file.hasOwnProperty('evaluation')) {
+    if (Object.hasOwn(this.file, 'evaluation')) {
       FilteredDataModule.select_exclusive_evaluation(this.file.uniqueId);
-    } else if (this.file.hasOwnProperty('profile')) {
+    } else if (Object.hasOwn(this.file, 'profile')) {
       FilteredDataModule.select_exclusive_profile(this.file.uniqueId);
     }
   }
 
-  //checks if file is selected
+  // checks if file is selected
   get selected(): boolean {
     return FilteredDataModule.selected_file_ids.includes(this.file.uniqueId);
   }
 
-  //removes uploaded file from the currently observed files
-  remove_file() {
-    EvaluationModule.removeEvaluation(this.file.uniqueId);
+  // removes uploaded file from the currently observed files
+  async remove_file(): Promise<void> {
+    // The evaluation lookup reads the file entry, so it must finish
+    // before removeFile deletes that entry.
+    await EvaluationModule.removeEvaluation(this.file.uniqueId);
     InspecDataModule.removeFile(this.file.uniqueId);
     // Remove any database files that may have been in the URL
     // by calling the router and causing it to write the appropriate
@@ -83,21 +85,22 @@ export default class SidebarFileList extends mixins(ServerMixin, RouteMixin) {
     this.navigateWithNoErrors(`/${this.current_route}`);
   }
 
-  //saves file to database
+  // saves file to database
   save_file() {
     if (this.file?.database_id) {
       SnackbarModule.failure('This file is already in the database.');
     } else if (this.file) {
-      this.save_to_database(this.file);
+      // Fire-and-forget: save_to_database reports its own outcome.
+      void this.save_to_database(this.file);
     }
   }
 
-  //determines if the use can save the file
+  // determines if the use can save the file
   get disable_saving() {
-    return typeof this.file?.database_id !== 'undefined' || this.saving;
+    return this.file?.database_id !== undefined || this.saving;
   }
 
-  save_to_database(file: EvaluationFile | ProfileFile) {
+  async save_to_database(file: EvaluationFile | ProfileFile): Promise<void> {
     this.saving = true;
 
     const createEvaluationDto: ICreateEvaluation = {
@@ -111,48 +114,42 @@ export default class SidebarFileList extends mixins(ServerMixin, RouteMixin) {
     const formData = new FormData();
     // Add the DTO objects to form data
     for (const [key, value] of Object.entries(createEvaluationDto)) {
-      if (typeof value !== 'undefined') {
+      if (value !== undefined) {
         formData.append(key, value);
       }
     }
     // Add evaluation data to the form
-    if (file.hasOwnProperty('evaluation')) {
-      formData.append(
-        'data',
-        new Blob([JSON.stringify(_.get(file, 'evaluation.data'))], {
-          type: 'text/plain'
-        })
+    const dataPath = Object.hasOwn(file, 'evaluation')
+      ? 'evaluation.data'
+      : 'profile.data';
+    const serializedData = JSON.stringify(_.get(file, dataPath));
+    formData.append(
+      'data',
+      new Blob([serializedData], {type: 'text/plain'})
+    );
+    try {
+      const response = await axios.post<IEvaluation>('/evaluations', formData);
+      SnackbarModule.notify('File saved successfully');
+      file.database_id = parseInt(response.data.id);
+      await EvaluationModule.loadEvaluation(response.data.id);
+      const loadedDatabaseIds = InspecDataModule.loadedDatabaseIds.join(',');
+      this.navigateWithNoErrors(`/${this.current_route}/${loadedDatabaseIds}`);
+    } catch (error) {
+      // A network failure has no response body; the old chain crashed
+      // reading it and reported nothing.
+      SnackbarModule.failure(
+        axios.isAxiosError<{message?: string}>(error)
+          ? (error.response?.data?.message ?? error.message)
+          : String(error)
       );
-    } else {
-      formData.append(
-        'data',
-        new Blob([JSON.stringify(_.get(file, 'profile.data'))], {
-          type: 'text/plain'
-        })
-      );
+    } finally {
+      this.saving = false;
     }
-    axios
-      .post<IEvaluation>('/evaluations', formData)
-      .then((response) => {
-        SnackbarModule.notify('File saved successfully');
-        file.database_id = parseInt(response.data.id);
-        EvaluationModule.loadEvaluation(response.data.id);
-        const loadedDatabaseIds = InspecDataModule.loadedDatabaseIds.join(',');
-        this.navigateWithNoErrors(
-          `/${this.current_route}/${loadedDatabaseIds}`
-        );
-      })
-      .catch((error) => {
-        SnackbarModule.failure(error.response.data.message);
-      })
-      .finally(() => {
-        this.saving = false;
-      });
   }
 
-  //gives different icons for a file if it is just a profile
+  // gives different icons for a file if it is just a profile
   get icon(): string {
-    if (this.file.hasOwnProperty('profile')) {
+    if (Object.hasOwn(this.file, 'profile')) {
       return 'mdi-note';
     } else {
       return 'mdi-google-analytics';

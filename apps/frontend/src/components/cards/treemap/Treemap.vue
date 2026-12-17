@@ -79,7 +79,7 @@ export default class Treemap extends Vue {
       for (; depth < this.value.length; depth++) {
         // If the current has no children, then just bail here
         if (curr.children === undefined) {
-          throw Error('no children to go into');
+          throw new Error('no children to go into');
         }
 
         // Fetch the next path spec
@@ -98,16 +98,16 @@ export default class Treemap extends Vue {
           }
         });
         if (newCurr) {
-          if (newCurr.children && newCurr.children.length) {
+          if (newCurr.children && newCurr.children.length > 0) {
             curr = newCurr;
           } else {
-            throw Error('empty');
+            throw new Error('empty');
           }
         } else {
-          throw Error('truncate');
+          throw new Error('truncate');
         }
       }
-    } catch (someTraversalError) {
+    } catch {
       // Slice to last successful depth. Slice is non inclusive so this works
       this.set_path(this.value.slice(0, depth));
     }
@@ -153,7 +153,7 @@ export default class Treemap extends Vue {
     if (is_leaf(n.data)) {
       const id = n.data.control.data.id;
       this.syncedSelectedControl =
-        id !== this.syncedSelectedControl ? id : null;
+        id === this.syncedSelectedControl ? null : id;
     } else {
       // Otherwise, dive away. Set course for the leading title
       const cntrl = n.data.nist_control;
@@ -165,13 +165,14 @@ export default class Treemap extends Vue {
 
   /** Submits an event to go up one node */
   up(): void {
-    if (this.value.length) {
-      // Slice and dice, baybee
-      this.set_path(this.value.slice(0, -1));
-
-      // Also clear selected
-      this.syncedSelectedControl = null;
+    if (this.value.length === 0) {
+      return;
     }
+    // Slice and dice, baybee
+    this.set_path(this.value.slice(0, -1));
+
+    // Also clear selected
+    this.syncedSelectedControl = null;
   }
 
   /** Typed method to wrap changes in the depth */

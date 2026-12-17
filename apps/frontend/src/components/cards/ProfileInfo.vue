@@ -55,7 +55,7 @@
           <v-card-title>
             <div class="mb-2">Inputs for {{ profile.data.title }}</div>
           </v-card-title>
-          <div v-if="inputs.length !== 0">
+          <div v-if="inputs.length > 0">
             <v-data-table :headers="headers" :items="inputs"
               ><template #[`item.options`]="{item}">
                 {{ item.options.value }}
@@ -91,7 +91,7 @@ export default class ProfileInfo extends Vue {
     | SourcedContextualizedProfile
     | undefined;
 
-  headers: Object[] = [
+  headers: object[] = [
     {
       text: 'Name',
       align: 'start',
@@ -102,9 +102,7 @@ export default class ProfileInfo extends Vue {
   ];
 
   get from_file(): string | undefined {
-    return _.get(this.profile, 'sourcedFrom.from_file.filename') as unknown as
-      | string
-      | undefined;
+    return _.get(this.profile, 'sourcedFrom.from_file.filename');
   }
 
   get version(): string | undefined {
@@ -112,7 +110,7 @@ export default class ProfileInfo extends Vue {
   }
 
   get sha256_hash(): string | undefined {
-    return _.get(this.profile, 'data.sha256') as unknown as string | undefined;
+    return _.get(this.profile, 'data.sha256');
   }
 
   get maintainer(): string | undefined {
@@ -134,18 +132,18 @@ export default class ProfileInfo extends Vue {
   }
 
   get control_count(): string | undefined {
-    return `${
+    return String(
       (
         _.get(this.profile, 'data.controls') as unknown as Record<
           string,
           unknown
         >[]
       ).length
-    }`;
+    );
   }
 
   get inputs(): Attribute[] {
-    if (this.profile?.data.hasOwnProperty('attributes')) {
+    if (this.profile && Object.hasOwn(this.profile.data, 'attributes')) {
       return _.get(this.profile, 'data.attributes') as unknown as Attribute[];
     } else {
       return _.get(this.profile, 'data.inputs') as unknown as Attribute[];

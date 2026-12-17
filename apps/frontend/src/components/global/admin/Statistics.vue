@@ -38,23 +38,23 @@ export default class Statistics extends Vue {
   loading = true;
 
   mounted() {
-    this.updateStatistics();
+    // Fire-and-forget: HTTP failures surface via the interceptor snackbar.
+    void this.updateStatistics();
   }
 
-  updateStatistics() {
-    return axios.get<IStatistics>(`/statistics`).then(({data}) => {
-      this.statistics = data;
-      this.loading = false;
-    });
+  async updateStatistics(): Promise<void> {
+    const {data} = await axios.get<IStatistics>(`/statistics`);
+    this.statistics = data;
+    this.loading = false;
   }
 
   toCapitalizedWords(variable: string) {
     var words = variable.match(/[A-Za-z][a-z]*/gv) || [];
-    return words.map(this.capitalize).join(' ');
+    return words.map((word) => this.capitalize(word)).join(' ');
   }
 
   capitalize(word: string) {
-    return word.charAt(0).toUpperCase() + word.substring(1);
+    return word.charAt(0).toUpperCase() + word.slice(1);
   }
 }
 </script>

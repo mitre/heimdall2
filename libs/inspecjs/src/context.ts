@@ -3,8 +3,9 @@
  * Especially useful for handling overlay/wrapper profiles.
  */
 
-import {HDFControl, hdfWrapControl} from './compat_wrappers';
-import {
+import type {HDFControl} from './compat_wrappers';
+import { hdfWrapControl} from './compat_wrappers';
+import type {
   AnyControl,
   AnyEval,
   AnyEvalControl,
@@ -108,7 +109,7 @@ class ContextualizedControlImp implements ContextualizedControl {
   }
 
   get root(): ContextualizedControl {
-    if (this.extendsFrom.length) {
+    if (this.extendsFrom.length > 0) {
       return this.extendsFrom[0].root;
     }
     return this;
@@ -125,7 +126,7 @@ class ContextualizedControlImp implements ContextualizedControl {
 
   get full_code(): string {
     // If we extend from something, we behave slightly differently
-    if (this.extendsFrom.length) {
+    if (this.extendsFrom.length > 0) {
       const ancestor = this.extendsFrom[0];
       if (this.is_redundant) {
         return ancestor.full_code;
@@ -208,7 +209,7 @@ export function contextualizeEvaluation(
   // Link each contextualized control
   for (const cc of allControls) {
     // Behavior changes based on if we have well-formed or malformed profile dependency
-    if (cc.sourcedFrom.extendsFrom.length || cc.sourcedFrom.extendedBy.length) {
+    if (cc.sourcedFrom.extendsFrom.length > 0 || cc.sourcedFrom.extendedBy.length > 0) {
       // Our profile is a baseline! No need to continue - children will make connections for us
       // If we aren't extended from something we just drop. Our children will make connections for us
       if (cc.sourcedFrom.extendsFrom.length === 0) {
@@ -217,18 +218,17 @@ export function contextualizeEvaluation(
 
       // Get the profile(s) that this control's owning profile is extending
       // For a wrapper profile, there might be many of these!
-      // We don't know which one it will be, so we iterate
-      for (const extendedProfile of cc.sourcedFrom.extendsFrom) {
-        // Hunt for its ancestor in the extended profile
-        const ancestor = extendedProfile.contains.find(
-          (c) => c.data.id === cc.data.id
-        );
-        // First one we find with a matching id we assume is the root (or at least, closer to root)
-        if (ancestor) {
-          ancestor.extendedBy.push(cc);
-          cc.extendsFrom.push(ancestor);
-          break; // Note that we're in a nested loop here
-        }
+      // We don't know which one it will be, so we hunt for an ancestor in
+      // each extended profile in order. The first one we find with a
+      // matching id we assume is the root (or at least, closer to root).
+      const ancestor = cc.sourcedFrom.extendsFrom
+        .map((extendedProfile) =>
+          extendedProfile.contains.find((c) => c.data.id === cc.data.id)
+        )
+        .find((candidate) => candidate !== undefined);
+      if (ancestor) {
+        ancestor.extendedBy.push(cc);
+        cc.extendsFrom.push(ancestor);
       }
       // If it's not found, then we just assume it does not exist!
     } else {
@@ -239,7 +239,7 @@ export function contextualizeEvaluation(
       const sameId = allControls.filter((c) => c.data.id === cc.data.id);
       // Find which of them, if any, is populated with results.
       let sameIdPopulated = sameId.find(
-        (c) => c.hdf.segments && c.hdf.segments.length
+        (c) => c.hdf.segments?.length
       );
 
       // If found a populated base, use that. If not, we substitute in the first found element in sameId. This is arbitrary.
@@ -248,11 +248,10 @@ export function contextualizeEvaluation(
       // If the object we end up with is "us", then just ignore
       if (Object.is(cc, sameIdPopulated)) {
         continue;
-      } else {
-        // Otherwise, bind
-        sameIdPopulated.extendedBy.push(cc);
-        cc.extendsFrom.push(sameIdPopulated);
       }
+      // Otherwise, bind
+      sameIdPopulated.extendedBy.push(cc);
+      cc.extendsFrom.push(sameIdPopulated);
     }
   }
   return evalContext;

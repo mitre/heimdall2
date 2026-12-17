@@ -292,13 +292,13 @@ export default class ControlTable extends Vue {
   }
 
   /** Closes all open controls when single-expand is re-enabled */
-  async handleToggleSingleExpand(singleExpand: boolean): Promise<void> {
+  handleToggleSingleExpand(singleExpand: boolean): void {
     if (singleExpand) {
       this.expandAll = false;
     }
   }
 
-  async updateTab(tab: string) {
+  updateTab(tab: string): void {
     this.syncTab = tab;
   }
 
@@ -319,7 +319,7 @@ export default class ControlTable extends Vue {
     } else {
       // Add or remove it from the set, as appropriate. Shortcut this by only adding if delete fails
       const i = this.expanded.indexOf(key);
-      if (i < 0) {
+      if (i === -1) {
         this.expanded.push(key);
         this.jump_to_key(key);
       } else {
@@ -331,7 +331,8 @@ export default class ControlTable extends Vue {
   jump_to_key(key: string) {
     if (!this.$vuetify.breakpoint.smAndDown) {
       this.$nextTick(() => {
-        this.$vuetify.goTo(`#${this.striptoChars(key)}`, {
+        // Fire-and-forget scroll animation; nothing depends on completion.
+        void this.$vuetify.goTo(`#${this.striptoChars(key)}`, {
           offset: this.topOfPage,
           duration: 300
         });
@@ -340,7 +341,7 @@ export default class ControlTable extends Vue {
   }
 
   striptoChars(key: string) {
-    return key.replace(/[^0-9a-z]/giv, '');
+    return key.replaceAll(/[^0-9a-z]/giv, '');
   }
 
   /** Return items as key, value pairs */
@@ -425,8 +426,8 @@ export default class ControlTable extends Vue {
       items = items.filter((val) => !this.viewedControlIds.includes(val.key));
     }
 
-    if (sort === true) {
-      items = items.sort((a, b) => cmp(a, b) * factor);
+    if (sort) {
+      items = items.toSorted((a, b) => cmp(a, b) * factor);
     }
 
     return items;

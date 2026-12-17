@@ -1,11 +1,11 @@
 import {data} from './NessusPluginNistMappingData';
 import {NessusPluginsNistMappingItem} from './NessusPluginsNistMappingItem';
 
-export interface INESSUSJSONID {
+export type INESSUSJSONID = {
   pluginFamily: string;
   pluginID: string | number;
   'NIST-ID': string;
-}
+};
 
 export class NessusPluginsNistMapping {
   data: NessusPluginsNistMappingItem[];
@@ -19,6 +19,7 @@ export class NessusPluginsNistMapping {
       });
     }
   }
+
   nistFilter(family: string, id: string, defaultNist: string[]): string[] {
     const DEFAULT_NIST_TAG = defaultNist;
     const matches: string[] = [];
@@ -34,7 +35,7 @@ export class NessusPluginsNistMapping {
       item !== null &&
       item !== undefined &&
       item.nistId !== '' &&
-      matches.indexOf(item.nistId) === -1
+      !matches.includes(item.nistId)
     ) {
       item.nistId.split('|').forEach((element) => {
         matches.push(element);

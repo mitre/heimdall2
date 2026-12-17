@@ -13,19 +13,20 @@ function calculateColor(colorName: string): string {
   elt.style.color = colorName;
 
   // Add it to the doc and get the resulting style
-  const style = window.getComputedStyle(document.body.appendChild(elt));
+  document.body.append(elt);
+  const style = getComputedStyle(elt);
 
   // Parse out the colors
   const rawColors = style.color.match(/\d+/gv) as RegExpExecArray; // We know this will succeed - we've already given the colors
-  const colors = rawColors.map((a: string) => parseInt(a, 10));
+  const colors = rawColors.map(Number);
 
   // Cleanup
-  document.body.removeChild(elt);
+  elt.remove();
   if (colors.length >= 3) {
     // Make a (padded) integer representing the hex code
     const value = (1 << 24) + (colors[0] << 16) + (colors[1] << 8) + colors[2];
     // Parse it as hex, and replace the leading 1 with a #
-    return `#${value.toString(16).substring(1)}`;
+    return `#${value.toString(16).slice(1)}`;
   } else {
     throw new Error(`Error generating color ${colorName}`);
   }
@@ -44,32 +45,34 @@ export class ColorHack extends VuexModule {
    */
   get lookupColor(): (colorName: string) => string {
     // Establish a cache
-    const localCache: {[key: string]: string} = {};
+    // Map cache: `in` walked the prototype chain and computed writes could
+    // reach the prototype setter.
+    const localCache = new Map<string, string>();
 
     // Establish to vue that we vary on any changes to the theme
     // let _depends: any = this.
     return (colorName: string) => {
       // Check if we have this cached:
-      if (colorName in localCache) {
-        return localCache[colorName];
-      } else {
-        // If not calculate it
-        // We first try class colors, assuming base.
-        let color = calculateColor(`var(--v-${colorName}-base)`);
-
-        // Failing that, we try class colors but without assuming base (in case they did info-darken or something)
-        if (color === '#000000') {
-          color = calculateColor(`var(--v-${colorName}`);
-        }
-
-        // Then we fall back to non-class builtins
-        if (color === '#000000') {
-          color = calculateColor(colorName);
-        }
-
-        localCache[colorName] = color;
-        return color;
+      const cached = localCache.get(colorName);
+      if (cached !== undefined) {
+        return cached;
       }
+      // If not calculate it
+      // We first try class colors, assuming base.
+      let color = calculateColor(`var(--v-${colorName}-base)`);
+
+      // Failing that, we try class colors but without assuming base (in case they did info-darken or something)
+      if (color === '#000000') {
+        color = calculateColor(`var(--v-${colorName}`);
+      }
+
+      // Then we fall back to non-class builtins
+      if (color === '#000000') {
+        color = calculateColor(colorName);
+      }
+
+      localCache.set(colorName, color);
+      return color;
     };
   }
 
@@ -94,8 +97,8 @@ export class ColorHack extends VuexModule {
         case 'Empty':
           return 'black';
         default:
-          // eslint-disable-next-line no-console
-          console.warn(`No color defined for ${status}`);
+           
+          console.warn(`No color defined for ${String(status)}`);
           return 'rgb(187, 187, 187)';
       }
     };
