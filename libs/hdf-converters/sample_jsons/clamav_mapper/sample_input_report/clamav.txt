@@ -219,6 +219,10 @@ LibClamAV debug: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 LibClamAV notes.txt: OK
 win32_openat: File or directory is not a soft link. notes.txt: OK
 win32_openat: File or directory is not a soft link. notes.txt FileHash: 5848b1333bacbcd51334147908a02515fbedcac320e666373b1444a1995fe937 (sha2-256)
+Unable to allocate memory in scanfile() notes.txt: OK
+Unable to allocate memory in scanfile() notes.txt FileHash: 9eea001925a243063b1d6bc3f1297e43a4ce8e71f2fe7fa4f3de6d7f635c0c84 (sha2-256)
+win32_openat: failed allocation notes.txt: OK
+win32_openat: failed allocation notes.txt FileHash: 9eea001925a243063b1d6bc3f1297e43a4ce8e71f2fe7fa4f3de6d7f635c0c84 (sha2-256)
 WARNING: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 ERROR: notes.txt: OK
 ERROR: notes.txt FileHash: 6b85e66e6f43a40d602dad96e8a1d7961be50ef931a4d286cc9d3a0a53fd1fb8 (sha2-256)

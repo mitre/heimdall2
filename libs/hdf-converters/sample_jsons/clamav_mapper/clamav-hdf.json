@@ -1702,6 +1702,54 @@
           "title": "OK - no viruses found"
         },
         {
+          "code": "Unable to allocate memory in scanfile() notes.txt: OK\nUnable to allocate memory in scanfile() notes.txt FileHash: 9eea001925a243063b1d6bc3f1297e43a4ce8e71f2fe7fa4f3de6d7f635c0c84 (sha2-256)",
+          "id": "Unable to allocate memory in scanfile() notes.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "passed",
+              "message": "OK\nFileHash: 9eea001925a243063b1d6bc3f1297e43a4ce8e71f2fe7fa4f3de6d7f635c0c84 (sha2-256)"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
+        },
+        {
+          "code": "win32_openat: failed allocation notes.txt: OK\nwin32_openat: failed allocation notes.txt FileHash: 9eea001925a243063b1d6bc3f1297e43a4ce8e71f2fe7fa4f3de6d7f635c0c84 (sha2-256)",
+          "id": "win32_openat: failed allocation notes.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "passed",
+              "message": "OK\nFileHash: 9eea001925a243063b1d6bc3f1297e43a4ce8e71f2fe7fa4f3de6d7f635c0c84 (sha2-256)"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
+        },
+        {
           "code": "WARNING: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nWARNING: notes.txt: OK\nWARNING: notes.txt FileHash: 6b85e66e6f43a40d602dad96e8a1d7961be50ef931a4d286cc9d3a0a53fd1fb8 (sha2-256)\nWARNING: notes.txt FileType: CL_TYPE_TEXT_ASCII",
           "id": "WARNING: notes.txt",
           "impact": 0.5,
@@ -2832,7 +2880,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "e8a68e8403ccf4fcba86387cecc9544862f3817a47412af969a540849166f8aa",
+      "sha256": "51c8ec0bda52202e169c0bc34db27a5c0151be9f3c3383bcb70bd210bcf4d377",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

@@ -475,6 +475,13 @@ export class ClamAvResults {
     }
 
     const internalFailures = [
+      'Unable to allocate memory in scanfile()',
+      'Unable to allocate memory for db directory...',
+      'win32_openat: failed to allocate memory for next directory name UTF16LE string',
+      'win32_openat: failed to allocate buffer for unicode version of intermediate directory name.',
+      'Wait timeout exceeded; Could not connect to clamd',
+    ];
+    const internalFailurePrefixes = [
       'action_setup: Failed ',
       'action_cleanup: Failed ',
       'traverse_to: Failed ',
@@ -483,15 +490,13 @@ export class ClamAvResults {
       'filecopy_to_fd: Failed ',
       'win32_copy_handle_data: ',
       'win32_openat: Failed ',
-      'win32_openat: failed ',
       'win32_openat: File is a soft link: ',
-      'Unable to allocate memory ',
       'Error creating ',
       'WideCharToMultiByte() failed ',
       'clamd replied "UNKNOWN COMMAND". Command was ',
       'Error verifying signature signed by ',
     ];
-    if (line === 'Wait timeout exceeded; Could not connect to clamd' || internalFailures.some(prefix => line.startsWith(prefix))
+    if (internalFailures.includes(line) || internalFailurePrefixes.some(prefix => line.startsWith(prefix))
       || (line.startsWith('"') && /":\d+: Error parsing signature: /v.test(line))) {
       return record('error');
     }
