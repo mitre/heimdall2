@@ -108,6 +108,8 @@ broken.png: Heuristics.Broken.Media.PNG.EOFReadingChunk FOUND
 macros.xls: Heuristics.OLE2.ContainsMacros.XLM FOUND
 structured.txt: Heuristics.Structured.CreditCardNumber FOUND
 structured.txt: Heuristics.Structured.SSN FOUND
+encrypted-lookalike.txt: Heuristics.EncryptedExample.UNOFFICIAL FOUND
+executable-lookalike.txt: Heuristics.Broken.Executable.Example.UNOFFICIAL FOUND
 
 heuristics-with-detection.tar: Test.HarmlessText.UNOFFICIAL FOUND
 heuristics-with-detection.tar: Test.HarmlessText.UNOFFICIAL FOUND

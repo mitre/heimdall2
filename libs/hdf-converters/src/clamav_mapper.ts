@@ -181,14 +181,13 @@ export class ClamAvResults {
       if (!signature.trim()) {
         return 'unknown';
       }
-      const reviewHeuristics = [
-        'Heuristics.Broken.Executable',
-        'Heuristics.Broken.Media',
-        'Heuristics.Encrypted',
-        'Heuristics.OLE2.ContainsMacros',
-        'Heuristics.Structured',
+      const reviewPrefixes = [
+        'Heuristics.Broken.Media.',
+        'Heuristics.Encrypted.',
+        'Heuristics.OLE2.ContainsMacros.',
+        'Heuristics.Structured.',
       ];
-      if (reviewHeuristics.some(heuristic => signature.startsWith(heuristic))) {
+      if (signature === 'Heuristics.Broken.Executable' || reviewPrefixes.some(prefix => signature.startsWith(prefix))) {
         return 'not_reviewed';
       }
       return signature.startsWith('Heuristics.Limits.Exceeded.') ? 'limit' : 'found';

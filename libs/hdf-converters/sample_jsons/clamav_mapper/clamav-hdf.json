@@ -934,6 +934,54 @@
           "title": "WARNING - review scan details"
         },
         {
+          "code": "encrypted-lookalike.txt: Heuristics.EncryptedExample.UNOFFICIAL FOUND",
+          "id": "encrypted-lookalike.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "failed",
+              "message": "Heuristics.EncryptedExample.UNOFFICIAL FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
+          "code": "executable-lookalike.txt: Heuristics.Broken.Executable.Example.UNOFFICIAL FOUND",
+          "id": "executable-lookalike.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "failed",
+              "message": "Heuristics.Broken.Executable.Example.UNOFFICIAL FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
           "code": "heuristics-with-detection.tar: Test.HarmlessText.UNOFFICIAL FOUND\nheuristics-with-detection.tar: Test.HarmlessText.UNOFFICIAL FOUND\nheuristics-with-detection.tar: Heuristics.Broken.Media.PNG.EOFReadingChunk FOUND",
           "id": "heuristics-with-detection.tar",
           "impact": 0.5,
@@ -2760,7 +2808,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "f25359cf5410c7e1f99f99160f5f2c35256a86a4f029b3e24fd3c117e6c6e07a",
+      "sha256": "808d9313300cf709390dec40d3e87cb2f09d229fe9ac69c918c4fb52eb0293d6",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",
