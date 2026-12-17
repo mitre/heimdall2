@@ -111,7 +111,6 @@ const fileTypeFingerprints: Record<INPUT_TYPES, string[]> = {
   [INPUT_TYPES.NOT_FOUND]: []
 };
 
-const clamdLogPrefix = /^(?:\w{3} \w{3} [\d ]\d \d{2}:\d{2}:\d{2} \d{4} -> |\w{3} [\d ]\d \d{2}:\d{2}:\d{2} \S+ clamd(?:\[\d+\]:|:) )/v;
 const clamdDescriptor = /^fd\[\d+\]$/v;
 
 function isClamAvReport(lines: string[]): boolean {
@@ -120,20 +119,11 @@ function isClamAvReport(lines: string[]): boolean {
   }
   const hashes = new Set<string>();
   const types = new Set<string>();
-  let hasScan = false;
   let hasLogSeparator = false;
   for (const [index, line] of lines.entries()) {
     const previous = lines[index - 1];
     const scannedFile = previous?.startsWith('Scanning ') ? previous.slice(9, previous.endsWith('\r') ? -1 : undefined) : undefined;
     const text = normalizeClamAvLine(line, scannedFile).trimEnd();
-    const servicePrefix = clamdLogPrefix.exec(text)?.[0];
-    const entry = servicePrefix ? text.slice(servicePrefix.length) : text;
-    if (entry.startsWith('clamd daemon ') && entry.includes(' (OS: ') && entry.endsWith(')')) {
-      return false;
-    }
-    if (hasScan || servicePrefix) {
-      continue;
-    }
     if (CLAMAV_LOG_SEPARATORS.includes(text.trimStart())) {
       hasLogSeparator = true;
       continue;
@@ -150,26 +140,30 @@ function isClamAvReport(lines: string[]): boolean {
       || text.startsWith('Scanning ') || (text.startsWith('WARNING: ') && text.endsWith(": Can't access file"))
       || (separator > 0 && (verdict === 'Symbolic link' || isClamAvExclusion(verdict)
         || CLAMAV_FILE_FAILURES.has(isError ? verdict.slice(0, -6) : verdict) || (isFile && isError))));
-    hasScan = text.startsWith('LibClamAV ') || text.startsWith('ERROR: Could not connect to clamd ') || text.startsWith('action_setup: Failed ')
+    if (text.startsWith('LibClamAV ') || text.startsWith('ERROR: Could not connect to clamd ') || text.startsWith('action_setup: Failed ')
       || text === 'INSTREAM size limit exceeded. ERROR' || text.startsWith("ERROR: --file-list: Can't open file ")
       || (separator > 0 && (verdict === 'no reply from clamd' || verdict === 'noreply from clamd'))
       || (text.startsWith('ERROR: Failed to open log file ') && lines[index + 1]?.trimEnd() === 'ERROR: Problem with internal logger.')
       || (text.startsWith('ERROR: ') && text.endsWith(CLAMAV_STREAM_REFUSAL))
       || isLogRecord
       || (separator > 0 && (verdict === 'Empty file' || (isFile && isVerdict)
-        || (isTransport && isError)));
+        || (isTransport && isError)))) {
+      return true;
+    }
     const label = clamAvMetadataLabel(file, verdict);
     if (!label || file.length <= label.length + 1) {
       continue;
     }
     const target = file.slice(0, -label.length - 1);
     const [seen, other] = label === 'FileHash' ? [hashes, types] : [types, hashes];
+    if (other.has(target)) {
+      return true;
+    }
     seen.add(target);
-    hasScan ||= other.has(target);
   }
   // A successful clamdscan --reload can append just the separator and newline.
-  return hasScan || (hasLogSeparator && lines.every((line, index) => index === lines.length - 1
-    ? line === '' : line === CLAMDSCAN_LOG_SEPARATOR || line === `${CLAMDSCAN_LOG_SEPARATOR}\r`));
+  return hasLogSeparator && lines.every((line, index) => index === lines.length - 1
+    ? line === '' : line === CLAMDSCAN_LOG_SEPARATOR || line === `${CLAMDSCAN_LOG_SEPARATOR}\r`);
 }
 
 export function fingerprint(guessOptions: {

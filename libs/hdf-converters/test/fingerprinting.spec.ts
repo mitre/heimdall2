@@ -73,15 +73,12 @@ describe('ClamAV report intake', () => {
   });
 
   it.each([
-    'Wed Dec  2 23:06:32 2026 -> /tmp/a/tag.txt: Example FOUND',
-    'Dec  2 23:06:32 machine clamd[42]: /tmp/a/tag.txt: Example FOUND',
-    'clamd daemon 1.5.5 (OS: Linux, ARCH: x86_64, CPU: x86_64)\n/tmp/a/tag.txt: Example FOUND',
     'status: OK',
     '-'.repeat(38),
     `${'-'.repeat(38)}\nERROR: unrelated failure`,
     'service.log: permission ERROR',
     'fd[x]: OK',
-  ])('rejects operational or unrelated text %s', (report) => {
+  ])('rejects unrelated text %s', (report) => {
     expect(identify(report)).toBe(INPUT_TYPES.NOT_FOUND);
   });
 
