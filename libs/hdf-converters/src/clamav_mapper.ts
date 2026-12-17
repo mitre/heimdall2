@@ -42,7 +42,6 @@ type Reading = {
 type ReadingOptions = Reading & { namedVerdict?: Reading };
 
 type ScanLine = {
-  accessTarget?: string;
   hint?: PathHint;
   isScannerBlock?: boolean;
   literal?: Reading;
@@ -586,7 +585,7 @@ export class ClamAvResults {
       : undefined;
   }
 
-  private recognizeScan(lines: string[]): ScanLine[] {
+  private recognizeScan(lines: string[]) {
     const fuzzyHelp = [
       'Expected format: algorithm#hash[#hammingdistance]',
       '  where',
@@ -594,6 +593,7 @@ export class ClamAvResults {
       '   - hash:            Must be an 8-byte hex string',
       '   - hammingdistance: (optional) Must be an unsigned integer',
     ];
+    const namedTargets = new Set<string>();
     const records: ScanLine[] = [];
     let pendingHelp: Iterator<string> | undefined;
     function addScannerLine(raw: string, outcome: Outcome) {
@@ -626,13 +626,14 @@ export class ClamAvResults {
       const reading = this.recognizeLine(text, previous, next, hint);
       // A leading bell can be terminal formatting or part of a literal filename.
       const literal = raw === text ? undefined : this.recognizeLine(raw, previous, next, undefined);
-      const record: ScanLine = { hint, literal, raw, reading, scan };
-      if (text.startsWith('WARNING: ') && text.endsWith(": Can't access file")) {
-        record.accessTarget = text.slice('WARNING: '.length, -": Can't access file".length);
+      if (scan !== undefined) {
+        namedTargets.add(scan);
+      } else if (text.startsWith('WARNING: ') && text.endsWith(": Can't access file")) {
+        namedTargets.add(text.slice('WARNING: '.length, -": Can't access file".length));
       }
-      records.push(record);
+      records.push({ hint, literal, raw, reading, scan });
     }
-    return records;
+    return { namedTargets, records };
   }
 
   private selectReading(match: ReadingOptions, namedTargets: ReadonlySet<string>, files: ReadonlySet<string>, start: number): Reading {
@@ -662,14 +663,9 @@ export class ClamAvResults {
     };
   }
 
-  // Quoted filenames in actions need earlier evidence; path hints can be confirmed later in the scan.
-  private selectScanReadings(records: ScanLine[]) {
-    const namedTargets = new Set<string>();
-    for (const { accessTarget, scan: target = accessTarget } of records) {
-      if (target !== undefined) {
-        namedTargets.add(target);
-      }
-    }
+  // Resolve readings in place using declared targets and earlier file mentions. Add corroborated
+  // paths to namedTargets and return all recognized file paths for scan-wide ownership checks.
+  private selectScanReadingsInPlace(records: ScanLine[], namedTargets: Set<string>): Set<string> {
     const files = new Set<string>();
     let scanTarget: string | undefined;
     for (const record of records) {
@@ -696,7 +692,7 @@ export class ClamAvResults {
         scanTarget = hint.file;
       }
     }
-    return { files, namedTargets };
+    return files;
   }
 
   private settleRetries(records: ScanLine[], summary: Record<string, string>): void {
@@ -765,8 +761,8 @@ export class ClamAvResults {
     return stdinFiles;
   }
 
-  private assignEvidence(records: ScanLine[], summary: Record<string, string>) {
-    const { files, namedTargets } = this.selectScanReadings(records);
+  private assignEvidence(records: ScanLine[], namedTargets: Set<string>, summary: Record<string, string>) {
+    const files = this.selectScanReadingsInPlace(records, namedTargets);
     const stdinFiles = this.stdinAliases(records);
     this.settleRetries(records, summary);
     const auxiliaryData: string[] = [];
@@ -902,8 +898,8 @@ export class ClamAvResults {
     const [seconds, unit] = (summary.get('Time') ?? '').split(' ', 2);
     const duration = unit === 'sec' && seconds ? Number(seconds) : undefined;
     const fields = Object.fromEntries(summary);
-    const records = this.recognizeScan(resultLines);
-    const { auxiliaryData, findings } = this.assignEvidence(records, fields);
+    const { namedTargets, records } = this.recognizeScan(resultLines);
+    const { auxiliaryData, findings } = this.assignEvidence(records, namedTargets, fields);
     return {
       auxiliaryData,
       ...conditionallyProvideAttribute('duration', duration, duration !== undefined && duration >= 0 && Number.isFinite(duration)),
