@@ -1,0 +1,139 @@
+{
+  "@programName": "ZAP",
+  "@version": "2.17.1",
+  "@generated": "Tue, 15 Dec 2026 23:44:32",
+  "created": "2026-12-15T23:44:32.421543759Z",
+  "insights": [
+    {
+      "level": "Low",
+      "reason": "Warning",
+      "site": "",
+      "key": "insight.log.warn",
+      "description": "ZAP warnings logged - see the zap.log file for details",
+      "statistic": "1"
+    },
+    {
+      "level": "Info",
+      "reason": "Informational",
+      "site": "http://127.0.0.1:19091",
+      "key": "insight.endpoint.ctype.text/html",
+      "description": "Percentage of endpoints with content type text/html",
+      "statistic": "100"
+    },
+    {
+      "level": "Info",
+      "reason": "Informational",
+      "site": "http://127.0.0.1:19091",
+      "key": "insight.endpoint.method.GET",
+      "description": "Percentage of endpoints with method GET",
+      "statistic": "50"
+    },
+    {
+      "level": "Info",
+      "reason": "Informational",
+      "site": "http://127.0.0.1:19091",
+      "key": "insight.endpoint.method.POST",
+      "description": "Percentage of endpoints with method POST",
+      "statistic": "50"
+    },
+    {
+      "level": "Info",
+      "reason": "Informational",
+      "site": "http://127.0.0.1:19091",
+      "key": "insight.endpoint.total",
+      "description": "Count of total endpoints",
+      "statistic": "6"
+    }
+  ],
+  "site": [
+    {
+      "@name": "http://127.0.0.1:19091",
+      "@host": "127.0.0.1",
+      "@port": "19091",
+      "@ssl": "false",
+      "alerts": [
+        {
+          "pluginid": "10023",
+          "alertRef": "10023",
+          "alert": "Information Disclosure - Debug Error Messages",
+          "name": "Information Disclosure - Debug Error Messages",
+          "riskcode": "1",
+          "confidence": "2",
+          "riskdesc": "Low (Medium)",
+          "desc": "<p>The response appeared to contain common error messages returned by platforms such as ASP.NET, and Web-servers such as IIS and Apache. You can configure the list of common debug messages.</p>",
+          "instances": [
+            {
+              "id": "5",
+              "uri": "http://127.0.0.1:19091/WebGoat/IDOR/profile/%7BuserId%7D?View+Profile=View+Profile",
+              "nodeName": "http://127.0.0.1:19091/WebGoat/IDOR/profile/{userId} (View Profile)",
+              "method": "GET",
+              "param": "",
+              "attack": "",
+              "evidence": "Internal Server Error",
+              "otherinfo": ""
+            },
+            {
+              "id": "4",
+              "uri": "http://127.0.0.1:19091/WebGoat/js/goatApp/templates/%3C%25=overview.baseUrl%25%3E",
+              "nodeName": "http://127.0.0.1:19091/WebGoat/js/goatApp/templates/<%=overview.baseUrl%>",
+              "method": "GET",
+              "param": "",
+              "attack": "",
+              "evidence": "Internal Server Error",
+              "otherinfo": ""
+            },
+            {
+              "id": "0",
+              "uri": "http://127.0.0.1:19091/WebGoat/js/goatApp/templates/%3C%25=overview.baseUrl%25%3E/%3C%25=index%25%3E",
+              "nodeName": "http://127.0.0.1:19091/WebGoat/js/goatApp/templates/<%=overview.baseUrl%>/<%=index%>",
+              "method": "GET",
+              "param": "",
+              "attack": "",
+              "evidence": "Internal Server Error",
+              "otherinfo": ""
+            },
+            {
+              "id": "2",
+              "uri": "http://127.0.0.1:19091/WebGoat/IDOR/profile/alt-path",
+              "nodeName": "http://127.0.0.1:19091/WebGoat/IDOR/profile/alt-path ()(value)",
+              "method": "POST",
+              "param": "",
+              "attack": "",
+              "evidence": "Internal Server Error",
+              "otherinfo": ""
+            },
+            {
+              "id": "7",
+              "uri": "http://127.0.0.1:19091/WebGoat/challenge/7",
+              "nodeName": "http://127.0.0.1:19091/WebGoat/challenge/7 ()(value)",
+              "method": "POST",
+              "param": "",
+              "attack": "",
+              "evidence": "Internal Server Error",
+              "otherinfo": ""
+            },
+            {
+              "id": "3",
+              "uri": "http://127.0.0.1:19091/WebGoat/challenge/flag",
+              "nodeName": "http://127.0.0.1:19091/WebGoat/challenge/flag ()(value)",
+              "method": "POST",
+              "param": "",
+              "attack": "",
+              "evidence": "Internal Server Error",
+              "otherinfo": ""
+            }
+          ],
+          "count": "6",
+          "systemic": false,
+          "solution": "<p>Disable debugging messages before pushing to production.</p>",
+          "otherinfo": "",
+          "reference": "",
+          "cweid": "1295",
+          "wascid": "13",
+          "sourceid": "14"
+        }
+      ]
+    }
+  ],
+  "sequences": []
+}
