@@ -18,7 +18,7 @@ check-source: check-version
 GOARCH   ?= $(shell go env GOARCH)
 RPM_ARCH ?= $(shell rpm --eval '%{_arch}')
 
-.PHONY: srpm rpm rpm-install rpm-package clean lint lint-rpm check-version check-source sources cli-build-src heimdall-ctl man runtimes render-spec stage deps check-upstream
+.PHONY: srpm rpm rpm-install rpm-package clean lint lint-rpm check-version check-source sources vendor cli-build-src heimdall-ctl man runtimes render-spec stage deps check-upstream
 
 # Upstream repo for `make check-upstream` (override for forks/mirrors).
 UPSTREAM_REPO ?= mitre/heimdall2
@@ -34,6 +34,13 @@ ifeq ($(CACHE),1)
 else
   RPMBUILD_PREFIX :=
 endif
+
+# The npm and Go dependencies in one tarball (Source22), so that rpmbuild needs
+# no network (ADR-011 Decision 3). Needs network access, npm, go, GNU tar and xz.
+vendor: check-version
+	@mkdir -p "$(TOPDIR)/SOURCES"
+	bash scripts/create-vendor-bundle.sh --source ../.. \
+	  --output "$(TOPDIR)/SOURCES/heimdall2-$(VERSION)-vendor.tar.xz"
 
 # Build current files by default, including downloaded sources without Git metadata.
 # Explicit head/release modes archive validated HEAD.
