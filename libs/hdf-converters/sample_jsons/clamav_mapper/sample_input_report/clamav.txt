@@ -348,6 +348,10 @@ ERROR: Can't read notes.txt: OK
 Scanning LibClamAV debug: cli_scan: notes.txt
 LibClamAV debug: cli_scan: notes.txt: OK
 
+Scanning LibClamAV debug: screnc_decode
+LibClamAV debug: screnc_decode: OK
+LibClamAV debug: screnc_decode: Empty file
+
 Scanning notes
 notes: OK
 Scanning notes

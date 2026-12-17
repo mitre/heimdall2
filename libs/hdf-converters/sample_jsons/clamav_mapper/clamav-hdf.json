@@ -105,6 +105,8 @@
             "LibClamAV debug: Checking realpath of quarantine",
             "",
             "",
+            "LibClamAV debug: screnc_decode: OK",
+            "",
             "",
             "",
             "",
@@ -2710,6 +2712,30 @@
           "title": "OK - no viruses found"
         },
         {
+          "code": "Scanning LibClamAV debug: screnc_decode\nLibClamAV debug: screnc_decode: Empty file",
+          "id": "LibClamAV debug: screnc_decode",
+          "impact": 0,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "skipped",
+              "skip_message": "Scanning LibClamAV debug: screnc_decode\nEmpty file"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "SKIPPED - file was not scanned"
+        },
+        {
           "code": "Scanning notes\nnotes: OK",
           "id": "notes",
           "impact": 0.5,
@@ -2880,7 +2906,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "51c8ec0bda52202e169c0bc34db27a5c0151be9f3c3383bcb70bd210bcf4d377",
+      "sha256": "6f0c86cbc0ce0ee6fc46e287c4ee529e942f976cbebad7a3dccfb8bdde1386a7",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

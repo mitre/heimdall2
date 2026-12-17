@@ -358,6 +358,10 @@ export class ClamAvResults {
       || (next?.startsWith('LibClamAV Error: cli_') && ['calloc', 'malloc', 'realloc', 'strdup'].some(name => line.startsWith(`${name}_problem: `)))) {
       return record('error');
     }
+    // The decoder can print this exact line even when a file has the same name.
+    if (line === 'LibClamAV debug: screnc_decode: OK') {
+      return record('info');
+    }
     const diagnostic = ['ERROR:', 'WARNING:'].find(prefix => line.startsWith(prefix)) ?? clamAvLibraryDiagnosticPrefix(line);
     const diagnosticMessage = diagnostic ? line.slice(diagnostic.length).trimStart() : '';
     const libraryFunction = /^cli?_\w+: /v;
@@ -374,7 +378,7 @@ export class ClamAvResults {
         return record(outcome, line.slice(0, separator), message);
       }
     }
-    if (line === 'LibClamAV debug: screnc_decode: OK' || line.startsWith(ClamAvResults.realpathCheck)) {
+    if (line.startsWith(ClamAvResults.realpathCheck)) {
       return record('info');
     }
     const hasFileVerdict = isOk || message.endsWith(' FOUND') || message === 'Empty file'
