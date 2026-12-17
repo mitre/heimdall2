@@ -461,7 +461,7 @@ export class ClamAvResults {
       if (fileResult?.evidence.outcome === 'not_reviewed') {
         return { ...fileResult, evidence: { ...fileResult.evidence, line } };
       }
-      const isUnassessedFile = message.startsWith("Can't access file");
+      const isUnassessedFile = message === "Can't access file";
       const outcome = !isUnassessedFile && (diagnostic === 'ERROR:' || diagnostic.endsWith('Error:')) ? 'error' : 'not_reviewed';
       return record(outcome);
     }
