@@ -744,7 +744,7 @@ export class ClamAvResults {
     };
   }
 
-  private parseReport(lines: string[], raw: string): ClamAvReport[] {
+  private parseReport(lines: string[], raw: string): ClamAvReport {
     const summaryFields = new Set([
       'Data read',
       'Data scanned',
@@ -761,48 +761,31 @@ export class ClamAvResults {
       'Time',
       'Total errors',
     ]);
-    const reports: { lines: string[]; summary: Record<string, string> }[] = [];
-    let resultLines: string[] = [];
+    const summary = new Map<string, string>();
+    const resultLines: string[] = [];
     let isSummary = false;
 
     for (const rawLine of lines) {
       const line = normalizeClamAvLine(rawLine).trim();
       if (line === CLAMAV_SUMMARY_HEADER) {
-        reports.push({ lines: [...resultLines, rawLine], summary: {} });
-        resultLines = [];
         isSummary = true;
-        continue;
-      }
-      const scan = isSummary ? reports.at(-1) : undefined;
-      if (scan) {
+      } else if (isSummary) {
         const separator = line.indexOf(':');
-        if (separator > 0 && summaryFields.has(line.slice(0, separator).trim())) {
-          scan.summary[line.slice(0, separator).trim()] = line.slice(separator + 1).trim();
-        } else {
-          scan.lines.push(rawLine);
+        const field = line.slice(0, separator).trim();
+        if (separator > 0 && summaryFields.has(field)) {
+          summary.set(field, line.slice(separator + 1).trim());
+          isSummary = field !== 'End Date';
+          continue;
         }
-        if (!line || line.startsWith('End Date:')) {
-          isSummary = false;
-        }
-      } else {
-        resultLines.push(rawLine);
+        isSummary = line !== '';
       }
+      resultLines.push(rawLine);
     }
-
-    if (reports.length === 0) {
-      reports.push({ lines: [], summary: {} });
-    }
-    // Trailing diagnostics belong to the last scan, not a new execution.
-    const lastScan = reports.at(-1);
-    if (lastScan) {
-      lastScan.lines = [...lastScan.lines, ...resultLines];
-    }
-    return reports.map(scan => this.prepareReport(scan.lines, scan.summary, raw));
+    return this.prepareReport(resultLines, Object.fromEntries(summary), raw);
   }
 
   private parseReports(raw: string): ClamAvReport[] {
-    // Native logs frame each invocation with a separator, including scans that
-    // fail before producing a summary. Console captures use summary boundaries.
+    // Native logs frame each invocation with a separator, even when it has no summary.
     const reports: string[][] = [[]];
     for (const rawLine of this.outputLines(raw)) {
       const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine;
@@ -813,7 +796,7 @@ export class ClamAvResults {
       }
     }
     const scans = reports.filter(lines => lines.some(line => line.trim()));
-    return (scans.length > 0 ? scans : reports).flatMap(lines => this.parseReport(lines, raw));
+    return (scans.length > 0 ? scans : reports).map(lines => this.parseReport(lines, raw));
   }
 
   constructor(report: string, withRaw = false) {

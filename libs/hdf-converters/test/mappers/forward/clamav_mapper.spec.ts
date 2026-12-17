@@ -39,7 +39,7 @@ describe('clamav_mapper_withraw', () => {
 });
 
 describe('clamav_mapper_concatenated', () => {
-  it('Successfully converts concatenated console and log captures with boundary, daemon, and Windows cases', () => {
+  it('Converts each invocation in the concatenated fixture using native log separators', () => {
     const data = fs.readFileSync('sample_jsons/clamav_mapper/sample_input_report/concatenated.txt', 'utf8');
     expect(fingerprint({ data, filename: 'concatenated.txt' })).toBe(INPUT_TYPES.CLAMAV);
     const mapper = new ClamAvResults(data);
@@ -65,7 +65,7 @@ describe('clamav_mapper_concatenated', () => {
 });
 
 describe('clamav_mapper_concatenated_withraw', () => {
-  it('Successfully converts concatenated console and log captures with boundary, daemon, and Windows cases with raw output', () => {
+  it('Converts each invocation in the concatenated fixture with the original input as raw output', () => {
     const mapper = new ClamAvResults(
       fs.readFileSync('sample_jsons/clamav_mapper/sample_input_report/concatenated.txt', { encoding: 'utf8' }),
       true,

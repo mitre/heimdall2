@@ -4,6 +4,7 @@
       {
         "data": {
           "output": [
+            "--------------------------------------",
             "",
             "ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory",
             "Could not connect, will try again in 1 second",
