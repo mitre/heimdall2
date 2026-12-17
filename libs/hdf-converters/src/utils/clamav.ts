@@ -29,6 +29,10 @@ export function clamAvMetadataLabel(prefix: string, value: string): 'FileHash' |
   return undefined;
 }
 
+export function isClamAvExclusion(message: string): boolean {
+  return message === 'Excluded' || (message.startsWith('Excluded (') && message.endsWith(')'));
+}
+
 export function normalizeClamAvLine(line: string, scannedFile?: string): string {
   // --bell prefixes the next line; bells within filenames are literal.
   let start = 0;

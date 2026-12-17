@@ -2,7 +2,7 @@ import { ExecJSON } from 'inspecjs';
 import { version as HeimdallToolsVersion } from '../package.json';
 import type { ILookupPath, MappedTransform } from './base-converter';
 import { BaseConverter } from './base-converter';
-import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvMetadataLabel, normalizeClamAvLine } from './utils/clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvMetadataLabel, isClamAvExclusion, normalizeClamAvLine } from './utils/clamav';
 import { conditionallyProvideAttribute, DEFAULT_ANTIVIRUS_CCI_TAGS, DEFAULT_ANTIVIRUS_NIST_TAGS } from './utils/global';
 
 type Outcome = 'error' | 'found' | 'info' | 'limit' | 'not_applicable' | 'not_reviewed' | 'ok' | 'unknown';
@@ -162,10 +162,6 @@ export class ClamAvResults {
   data: ClamAvReport[];
   withRaw: boolean;
 
-  private isExcluded(message: string): boolean {
-    return message === 'Excluded' || (message.startsWith('Excluded (') && message.endsWith(')'));
-  }
-
   private isFileFailure(message: string): boolean {
     const detail = message.endsWith(' ERROR') ? message.slice(0, -6) : message;
     const fileActions = ['access', 'copy', 'move', 'open file', 'read', 'remove', 'stat', 'unlink', 'write'];
@@ -204,7 +200,7 @@ export class ClamAvResults {
     if (message === 'no reply from clamd' || message === 'noreply from clamd' || message.endsWith(' ERROR')) {
       return 'error';
     }
-    if (message === 'Empty file' || message === 'Symbolic link' || this.isExcluded(message)) {
+    if (message === 'Empty file' || message === 'Symbolic link' || isClamAvExclusion(message)) {
       return 'not_applicable';
     }
     const isRemediation = message === 'Removed.' || ["copied to '", "moved to '"].some(prefix => message.startsWith(prefix) && message.endsWith("'") && message.length > prefix.length + 1);
@@ -314,7 +310,7 @@ export class ClamAvResults {
       'Symbolic link',
     ];
     const hasFinalVerdict = CLAMAV_FILE_FAILURES.has(lastMessage) || simpleOutcomes.includes(lastMessage)
-      || lastMessage.endsWith(' FOUND') || lastMessage.endsWith(' ERROR') || this.isExcluded(lastMessage);
+      || lastMessage.endsWith(' FOUND') || lastMessage.endsWith(' ERROR') || isClamAvExclusion(lastMessage);
     if (pathFailure === -1 && !hasFinalVerdict) {
       const metadataLabel = clamAvMetadataLabel(line.slice(0, lastSeparator), lastMessage);
       if (metadataLabel && lastSeparator > metadataLabel.length + 1) {
@@ -385,7 +381,7 @@ export class ClamAvResults {
       return record('info');
     }
     const hasFileVerdict = isOk || message.endsWith(' FOUND') || message === 'Empty file'
-      || message === 'Symbolic link' || this.isExcluded(message);
+      || message === 'Symbolic link' || isClamAvExclusion(message);
     if (hasFileVerdict && !isScannerMessage && separator > 0) {
       return record(isOk ? 'ok' : this.classifyMessage(message), line.slice(0, separator), message);
     }

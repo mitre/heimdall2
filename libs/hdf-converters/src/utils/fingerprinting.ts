@@ -1,5 +1,5 @@
 import * as _ from 'lodash';
-import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvMetadataLabel, normalizeClamAvLine } from './clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvMetadataLabel, isClamAvExclusion, normalizeClamAvLine } from './clamav';
 import { ASCII_BELL } from './global';
 
 export enum INPUT_TYPES {
@@ -153,12 +153,16 @@ function isClamAvReport(lines: string[]): boolean {
     const isFile = isTransport || file.includes('/') || file.includes('\\') || file.includes('.') || scannedFile === file;
     const isVerdict = verdict === 'OK' || (verdict.endsWith(' FOUND') && verdict.length > 6);
     const isError = verdict.endsWith(' ERROR') && verdict.length > 6;
+    const isLogRecord = hasLogSeparator && (text === "ERROR: Can't open file or directory" || text.startsWith("ERROR: Can't access file ")
+      || text.startsWith('Scanning ') || (text.startsWith('WARNING: ') && text.endsWith(": Can't access file"))
+      || (separator > 0 && (verdict === 'Symbolic link' || isClamAvExclusion(verdict)
+        || CLAMAV_FILE_FAILURES.has(isError ? verdict.slice(0, -6) : verdict) || (isFile && isError))));
     hasScan = text.startsWith('LibClamAV ') || text.startsWith('ERROR: Could not connect to clamd ') || text.startsWith('action_setup: Failed ')
-      || text === 'INSTREAM size limit exceeded. ERROR' || text === 'STDIN: noreply from clamd'
+      || text === 'INSTREAM size limit exceeded. ERROR' || text.startsWith("ERROR: --file-list: Can't open file ")
+      || (separator > 0 && (verdict === 'no reply from clamd' || verdict === 'noreply from clamd'))
       || (text.startsWith('ERROR: Failed to open log file ') && lines[index + 1]?.trimEnd() === 'ERROR: Problem with internal logger.')
       || (text.startsWith('ERROR: ') && text.endsWith(CLAMAV_STREAM_REFUSAL))
-      || (hasLogSeparator && (text === "ERROR: Can't open file or directory" || text.startsWith("ERROR: Can't access file ")
-        || (separator > 0 && (CLAMAV_FILE_FAILURES.has(isError ? verdict.slice(0, -6) : verdict) || (isFile && isError)))))
+      || isLogRecord
       || (separator > 0 && (verdict === 'Empty file' || (isFile && isVerdict)
         || (isTransport && isError)));
     const label = clamAvMetadataLabel(file, verdict);

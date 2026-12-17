@@ -27,6 +27,8 @@ describe('ClamAV report intake', () => {
     excerpt('ERROR: /tmp/template-scan/plain.txt: File size exceeds'),
     excerpt('INSTREAM size limit exceeded. ERROR', 0, 1),
     excerpt('STDIN: noreply from clamd', 0, 1),
+    excerpt('/tmp/ordinary.txt: no reply from clamd'),
+    excerpt("ERROR: --file-list: Can't open file "),
     excerpt(`Scanning ${ASCII_BELL}notes`, 0, 1),
   ])('recognizes a summary-free scan record %s', (record) => {
     expect(identify(record)).toBe(INPUT_TYPES.CLAMAV);
@@ -39,6 +41,15 @@ describe('ClamAV report intake', () => {
   const open = "ERROR: Can't open file or directory";
   const unreadable = '/tmp/unreadable.txt: Failed to open file. ERROR';
   const logger = 'ERROR: Failed to open log file ';
+  const logSeparator = excerpt('-'.repeat(79)).trimEnd();
+  it.each(['link.txt: Symbolic link', 'excluded.txt: Excluded', '/proc/version: Excluded', 'WARNING: missing.txt:', 'Scanning clean.txt'])(
+    'recognizes the native log frame around %s',
+    (prefix) => {
+      const record = excerpt(prefix);
+      expect(identify(`${logSeparator}\n\n${record}`)).toBe(INPUT_TYPES.CLAMAV);
+      expect(identify(record)).toBe(INPUT_TYPES.NOT_FOUND);
+    },
+  );
   it.each<[string, string[]]>([
     [excerpt('Scanning README', 0, 1), ['Scanning OTHER\nREADME: OK']],
     [excerpt(denied, 2), [denied]],
