@@ -704,7 +704,8 @@ export class ClamAvResults {
     ];
     const attempts: Evidence[] = [];
     let isRetryPending = false;
-    const hasCompletedSummary = Boolean(summary.Time || summary['End Date']) && summary['Infected files'] !== undefined && (summary['Total errors'] ?? '0') === '0';
+    const hasReportedErrors = (summary['Total errors'] ?? '0') !== '0';
+    const hasCompletedSummary = Boolean(summary.Time || summary['End Date']) && summary['Infected files'] !== undefined;
     for (const { raw, reading } of records) {
       const { evidence, file } = reading;
       // clamdscan can fall back to a different address without printing a retry.
@@ -712,13 +713,12 @@ export class ClamAvResults {
         isRetryPending = true;
         continue;
       }
-      const hasScanResult = file === undefined
-        ? hasCompletedSummary && normalizeClamAvLine(raw) === CLAMAV_SUMMARY_HEADER
-        : evidence.outcome === 'ok' || evidence.message.endsWith(' FOUND');
-      if (hasScanResult || (isRetryPending && evidence.outcome === 'error')) {
+      const hasScanResult = file !== undefined && !hasReportedErrors && (evidence.outcome === 'ok' || evidence.message.endsWith(' FOUND'));
+      const isRecoveryUncertain = hasCompletedSummary && !hasReportedErrors && normalizeClamAvLine(raw) === CLAMAV_SUMMARY_HEADER;
+      if (hasScanResult || isRecoveryUncertain || (isRetryPending && evidence.outcome === 'error')) {
         for (const attempt of attempts) {
           if (isRetryPending || !attempt.message.startsWith("ERROR: Can't send to clamd: ")) {
-            attempt.outcome = 'info';
+            attempt.outcome = isRecoveryUncertain ? 'not_reviewed' : 'info';
           }
         }
         attempts.length = 0;

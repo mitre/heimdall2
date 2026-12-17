@@ -5,7 +5,6 @@
         "data": {
           "output": [
             "--------------------------------------",
-            "ERROR: Could not connect to clamd on LocalSocket /private/tmp/clamav-regression-oxl3skwf/missing.sock: No such file or directory",
             "",
             "----------- SCAN SUMMARY -----------",
             ""
@@ -28,10 +27,35 @@
   "profiles": [
     {
       "attributes": [],
-      "controls": [],
+      "controls": [
+        {
+          "code": "ERROR: Could not connect to clamd on LocalSocket /private/tmp/clamav-regression-oxl3skwf/missing.sock: No such file or directory",
+          "id": "ClamAV scanner (diagnostics)",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-15T03:22:31",
+              "status": "skipped",
+              "skip_message": "ERROR: Could not connect to clamd on LocalSocket /private/tmp/clamav-regression-oxl3skwf/missing.sock: No such file or directory"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        }
+      ],
       "groups": [],
       "name": "ClamAV Scan 27 (2026:12:15 03:22:31)",
-      "sha256": "636b8cb2c724b7416efab485b4dd2f802aafc29d399a5dad2574636b03ae1dad",
+      "sha256": "a3d3e1f9562b1ecf98f464e325404a37f4b6966d9304816224875e49766bad83",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:15 03:22:31)"

@@ -220,6 +220,7 @@ Could not connect, will try again in 1 second
 ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory
 Wait timeout exceeded; Could not connect to clamd
 ERROR: Could not connect to clamd on LocalSocket /tmp/heimdall-no-daemon.sock: No such file or directory
+/tmp/ordinary.txt: OK
 
 ----------- SCAN SUMMARY -----------
 Infected files: 0
@@ -442,3 +443,12 @@ ERROR: Could not connect to clamd on LocalSocket /tmp/heimdall-no-daemon.sock: N
 Infected files: 0
 --------------------------------------
 ERROR: Clamd did not reload the database
+
+--------------------------------------
+ERROR: Could not connect to clamd on LocalSocket /private/tmp/heimdall-clam-ownership-review.20xqVeoQ/nonexistent.sock: No such file or directory
+
+----------- SCAN SUMMARY -----------
+Infected files: 0
+Time: 0.000 sec (0 m 0 s)
+Start Date: 2026:12:17 03:06:59
+End Date:   2026:12:17 03:06:59

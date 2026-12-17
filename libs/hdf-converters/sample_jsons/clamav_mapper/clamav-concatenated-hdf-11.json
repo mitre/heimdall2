@@ -54,11 +54,35 @@
             ]
           },
           "title": "ERROR - scan encountered a problem"
+        },
+        {
+          "code": "/tmp/ordinary.txt: OK",
+          "id": "/tmp/ordinary.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-01T21:13:36",
+              "status": "passed",
+              "message": "OK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan 11 (2026:12:01 21:13:36)",
-      "sha256": "6e0ec455d0f8a798dd285de54a95eb3eac97c88a38dd619e2a682b3ded031283",
+      "sha256": "a640f360ead694211f93249289d8ad8f9185ba998046c46014f7ad7e7c78fc0a",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:01 21:13:36)"
