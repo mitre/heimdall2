@@ -375,8 +375,16 @@ card.
 - Errors and warnings MUST go through the existing `SnackbarModule`
   (`apps/frontend/src/store/snackbar.ts`), the mechanism `report_intake` already uses. No new
   notification surface.
-- New dependencies beyond `@mitre/hdf-engine` and the aliased v3 `@mitre/hdf-converters`
-  require an amendment to this ADR.
+- The permitted dependency set is exactly these, and a new one beyond them requires an
+  amendment to this ADR. None collides with a Heimdall package name except the aliased one.
+  - Runtime: `@mitre/hdf-engine` (document-type detection), `@mitre/hdf-utilities`
+    (`validateInputSize`, `DEFAULT_MAX_INPUT_SIZE`), `@mitre/hdf-validators`
+    (`validateResults`, 56 KB dist — the v3 schema guard against a future major being
+    misread as v3), and the aliased `hdf-converters-v3` (the downgrade itself).
+  - Development only: `@mitre/hdf-fixtures` and `@mitre/hdf-schema`, for the fixture corpus.
+  - `@mitre/hdf-schema`, `@mitre/hdf-parsers` and `@mitre/hdf-utilities` arrive transitively
+    regardless, because the downgrade imports them; declaring the two we import directly is
+    explicitness, not added weight.
 
 **Test strategy per layer:**
 
@@ -487,8 +495,9 @@ the truthful error message on its own, before any downgrade exists.
 - Create: `apps/frontend/src/utilities/hdf_version.ts`
 - Create: `apps/frontend/tests/unit/hdf_version.spec.ts`
 - Create: `apps/frontend/tests/fixtures/hdf_v3/` (corpus per *Shared Abstractions*)
-- Modify: `apps/frontend/package.json` (add `@mitre/hdf-engine` and `@mitre/hdf-utilities`;
-  `@mitre/hdf-fixtures` and `@mitre/hdf-schema` as devDependencies for the fixture corpus)
+- Modify: `apps/frontend/package.json` (add `@mitre/hdf-engine`, `@mitre/hdf-utilities` and
+  `@mitre/hdf-validators`; `@mitre/hdf-fixtures` and `@mitre/hdf-schema` as devDependencies
+  for the fixture corpus)
 
 **Acceptance criteria:**
 
