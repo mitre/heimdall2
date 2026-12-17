@@ -329,6 +329,12 @@ README: OK
 ERROR: policy.txt: Heuristics.Structured.CreditCardNumber FOUND
 ERROR: policy.txt (real path: '/private/tmp/clamav-regression-oxl3skwf/ERROR: policy.txt'): copied to '/private/tmp/clamav-regression-oxl3skwf/quarantine/ERROR: policy.txt'
 
+LibClamAV debug: Checking realpath of quarantine
+LibClamAV debug: Checking realpath of April report FOUND
+April report FOUND: OK
+LibClamAV debug: Checking realpath of LibClamAV debug: Checking realpath of notes.txt
+LibClamAV debug: Checking realpath of notes.txt: OK
+
 Scanning ERROR: Can't read notes.txt
 ERROR: Can't read notes.txt: OK
 Scanning LibClamAV debug: cli_scan: notes.txt

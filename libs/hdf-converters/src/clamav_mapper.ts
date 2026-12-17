@@ -150,6 +150,7 @@ export class ClamAvResults {
   private static readonly disableWrap = '\u{1B}[?7l';
 
   // Output strings were derived from analysis of the ClamAV source: https://github.com/Cisco-Talos/clamav
+  private static readonly realpathCheck = 'LibClamAV debug: Checking realpath of ';
   private static readonly realpathFallback = 'Failed to determine real filename of ';
 
   private static readonly restoreWrap = '\u{1B}[?7h';
@@ -363,9 +364,6 @@ export class ClamAvResults {
       || (next?.startsWith('LibClamAV Error: cli_') && ['calloc', 'malloc', 'realloc', 'strdup'].some(name => line.startsWith(`${name}_problem: `)))) {
       return record('error');
     }
-    if (line === 'LibClamAV debug: screnc_decode: OK') {
-      return record('info');
-    }
     const diagnosticPrefixes = ['ERROR:', 'WARNING:', 'LibClamAV Error:', 'LibClamAV Warning:', 'LibClamAV debug:', 'LibClamAV info:'];
     const diagnostic = diagnosticPrefixes.find(prefix => line.startsWith(prefix));
     const diagnosticMessage = diagnostic ? line.slice(diagnostic.length).trimStart() : '';
@@ -382,6 +380,9 @@ export class ClamAvResults {
       if (outcome !== 'unknown') {
         return record(outcome, line.slice(0, separator), message);
       }
+    }
+    if (line === 'LibClamAV debug: screnc_decode: OK' || line.startsWith(ClamAvResults.realpathCheck)) {
+      return record('info');
     }
     const hasFileVerdict = isOk || message.endsWith(' FOUND') || message === 'Empty file'
       || message === 'Symbolic link' || this.isExcluded(message);
@@ -581,6 +582,7 @@ export class ClamAvResults {
         namedTargets.add(line.slice('WARNING: '.length, -": Can't access file".length));
       }
     }
+    let scanTarget: string | undefined;
     const parsed = lines.map((line, index) => {
       if (line.startsWith("win32_openat: Failed to open file '") && lines[index + 1]?.startsWith('Error: 0x') && lines[index + 2]?.startsWith('ioStatusBlock: 0x')) {
         // An existing quarantine destination makes ClamAV try the next numbered name.
@@ -597,7 +599,16 @@ export class ClamAvResults {
         return { evidence: { line, message: line, outcome: 'error' as const }, file: undefined };
       }
       helpIndex = line.startsWith('LibClamAV Error: Failed to load fuzzy hash logical subsignature ') ? 0 : fuzzyHelp.length;
-      const finding = this.parseEvidence(this.normalizeLine(line), lines[index - 1], lines[index + 1], namedTargets);
+      const text = this.normalizeLine(line);
+      if (scanTarget && text.startsWith(`${scanTarget}: `)) {
+        namedTargets.add(scanTarget);
+      }
+      const finding = this.parseEvidence(text, lines[index - 1], lines[index + 1], namedTargets);
+      if (text.startsWith('Scanning ')) {
+        scanTarget = text.slice(9);
+      } else if (text.startsWith(ClamAvResults.realpathCheck) && finding.file === undefined) {
+        scanTarget = text.slice(ClamAvResults.realpathCheck.length);
+      }
       finding.evidence.line = line;
       return finding;
     });
@@ -674,9 +685,16 @@ export class ClamAvResults {
           finding.evidence.outcome = 'info';
         }
       }
-      if (finding.evidence.outcome === 'info' && line.startsWith(ClamAvResults.realpathFallback) && line.endsWith('.')) {
-        const path = line.slice(ClamAvResults.realpathFallback.length, -1);
-        finding.file = files.has(path) ? path : undefined;
+      if (finding.evidence.outcome === 'info') {
+        if (line.startsWith(ClamAvResults.realpathCheck)) {
+          const path = line.slice(ClamAvResults.realpathCheck.length);
+          if (files.has(path) || namedTargets.has(path)) {
+            finding.file = path;
+          }
+        } else if (line.startsWith(ClamAvResults.realpathFallback) && line.endsWith('.')) {
+          const path = line.slice(ClamAvResults.realpathFallback.length, -1);
+          finding.file = files.has(path) ? path : undefined;
+        }
       }
       if (finding.file === undefined && finding.evidence.outcome === 'info') {
         auxiliaryData.push(finding.evidence.line);
