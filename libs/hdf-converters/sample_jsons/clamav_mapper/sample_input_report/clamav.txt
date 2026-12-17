@@ -329,6 +329,21 @@ README: OK
 ERROR: policy.txt: Heuristics.Structured.CreditCardNumber FOUND
 ERROR: policy.txt (real path: '/private/tmp/clamav-regression-oxl3skwf/ERROR: policy.txt'): copied to '/private/tmp/clamav-regression-oxl3skwf/quarantine/ERROR: policy.txt'
 
+Scanning ERROR: Can't read notes.txt
+ERROR: Can't read notes.txt: OK
+Scanning LibClamAV debug: cli_scan: notes.txt
+LibClamAV debug: cli_scan: notes.txt: OK
+
+ERROR: missing.txt: No such file or directory
+WARNING: ERROR: missing.txt: Can't access file
+
+Scanning ERROR: document.txt
+LibClamAV Error: scan_common: hash_hint provided, but its length (7) does not match the expected length for (null) (64).
+ERROR: document.txt: Invalid argument passed to function ERROR
+Scanning WARNING: document.txt
+LibClamAV Error: scan_common: hash_hint provided, but its length (7) does not match the expected length for (null) (64).
+WARNING: document.txt: Invalid argument passed to function ERROR
+
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258
 Engine version: 1.5.4

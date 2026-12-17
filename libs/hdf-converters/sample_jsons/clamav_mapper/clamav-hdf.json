@@ -102,6 +102,9 @@
             "",
             "",
             "",
+            "",
+            "",
+            "",
             "----------- SCAN SUMMARY -----------",
             "ERROR: Failed to get local time for Start Date.",
             "ERROR: Failed to get local time for End Date.",
@@ -135,7 +138,7 @@
       "attributes": [],
       "controls": [
         {
-          "code": " *** Memory Scanning is not supported on this OS ***\nWARNING: Only scanning files from --file-list (files passed at cmdline are ignored)\nWARNING: Directory recursion limit reached\nWARNING: System limit for file size is lower than engine->maxfilesize",
+          "code": " *** Memory Scanning is not supported on this OS ***\nWARNING: Only scanning files from --file-list (files passed at cmdline are ignored)\nWARNING: Directory recursion limit reached\nWARNING: System limit for file size is lower than engine->maxfilesize\nLibClamAV Error: scan_common: hash_hint provided, but its length (7) does not match the expected length for (null) (64).\nLibClamAV Error: scan_common: hash_hint provided, but its length (7) does not match the expected length for (null) (64).",
           "id": "ClamAV scanner (diagnostics 2)",
           "impact": 0.5,
           "refs": [],
@@ -143,8 +146,8 @@
             {
               "code_desc": "",
               "start_time": "2026-11-11T06:23:36",
-              "status": "skipped",
-              "skip_message": "*** Memory Scanning is not supported on this OS ***\nWARNING: Only scanning files from --file-list (files passed at cmdline are ignored)\nWARNING: Directory recursion limit reached\nWARNING: System limit for file size is lower than engine->maxfilesize"
+              "status": "error",
+              "message": "*** Memory Scanning is not supported on this OS ***\nWARNING: Only scanning files from --file-list (files passed at cmdline are ignored)\nWARNING: Directory recursion limit reached\nWARNING: System limit for file size is lower than engine->maxfilesize\nLibClamAV Error: scan_common: hash_hint provided, but its length (7) does not match the expected length for (null) (64).\nLibClamAV Error: scan_common: hash_hint provided, but its length (7) does not match the expected length for (null) (64)."
             }
           ],
           "source_location": {},
@@ -156,7 +159,7 @@
               "SI-3"
             ]
           },
-          "title": "WARNING - review scan details"
+          "title": "ERROR - scan encountered a problem"
         },
         {
           "code": "Scanning folder-a/LICENSE.txt\nfolder-a/LICENSE.txt: OK\nfolder-a/LICENSE.txt FileHash: a411104a0e54474fa783689fe6123c6841f6d46df2cf2b070eb3138b3d679f3e (sha2-256)\nfolder-a/LICENSE.txt FileType: CL_TYPE_TEXT_ASCII",
@@ -2485,11 +2488,131 @@
             ]
           },
           "title": "WARNING - review scan details"
+        },
+        {
+          "code": "Scanning ERROR: Can't read notes.txt\nERROR: Can't read notes.txt: OK",
+          "id": "ERROR: Can't read notes.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "passed",
+              "message": "Scanning ERROR: Can't read notes.txt\nOK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
+        },
+        {
+          "code": "Scanning LibClamAV debug: cli_scan: notes.txt\nLibClamAV debug: cli_scan: notes.txt: OK",
+          "id": "LibClamAV debug: cli_scan: notes.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "passed",
+              "message": "Scanning LibClamAV debug: cli_scan: notes.txt\nOK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
+        },
+        {
+          "code": "ERROR: missing.txt: No such file or directory\nWARNING: ERROR: missing.txt: Can't access file",
+          "id": "ERROR: missing.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "skipped",
+              "skip_message": "No such file or directory\nCan't access file"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "Scanning ERROR: document.txt\nERROR: document.txt: Invalid argument passed to function ERROR",
+          "id": "ERROR: document.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "error",
+              "message": "Scanning ERROR: document.txt\nInvalid argument passed to function ERROR"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
+        },
+        {
+          "code": "Scanning WARNING: document.txt\nWARNING: document.txt: Invalid argument passed to function ERROR",
+          "id": "WARNING: document.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "error",
+              "message": "Scanning WARNING: document.txt\nInvalid argument passed to function ERROR"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "f892d3a5a2a7594e14abb754d101aba8ace3d253f7d2266743f1213a3ca5a76e",
+      "sha256": "54ce1b174cd83757c4f30ed9104d34ac63463d3e5af600387fd7f12c13f01edc",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

@@ -342,7 +342,7 @@ export class ClamAvResults {
     return { evidence: { line, message, outcome: this.classifyMessage(message) }, file };
   }
 
-  private parseEvidence(line: string, previous: string | undefined, next: string | undefined): { evidence: Evidence; file?: string } {
+  private parseEvidence(line: string, previous: string | undefined, next: string | undefined, namedTargets: Set<string>): { evidence: Evidence; file?: string } {
     const record = (outcome: Outcome, file?: string, message = line) => ({ evidence: { line, message, outcome }, file });
     // clamdscan can follow a named stream refusal with the daemon's reply for the same file.
     const refusal = line === 'Failed to parse reply: "INSTREAM size limit exceeded. ERROR"' ? previous : line;
@@ -377,6 +377,12 @@ export class ClamAvResults {
     const separator = line.lastIndexOf(': ');
     const message = line.slice(separator + 2);
     const isOk = message.trimEnd() === 'OK';
+    if (diagnostic && separator > 0 && namedTargets.has(line.slice(0, separator))) {
+      const outcome = isOk ? 'ok' : this.classifyMessage(message);
+      if (outcome !== 'unknown') {
+        return record(outcome, line.slice(0, separator), message);
+      }
+    }
     const hasFileVerdict = isOk || message.endsWith(' FOUND') || message === 'Empty file'
       || message === 'Symbolic link' || this.isExcluded(message);
     if (hasFileVerdict && !isScannerMessage && separator > 0) {
@@ -566,6 +572,15 @@ export class ClamAvResults {
     let helpIndex = fuzzyHelp.length;
     let windowsStatusEnd = -1;
     let windowsStatusOutcome: 'error' | 'info' = 'error';
+    const namedTargets = new Set<string>();
+    for (const rawLine of lines) {
+      const line = this.normalizeLine(rawLine);
+      if (line.startsWith('Scanning ')) {
+        namedTargets.add(line.slice(9));
+      } else if (line.startsWith('WARNING: ') && line.endsWith(": Can't access file")) {
+        namedTargets.add(line.slice('WARNING: '.length, -": Can't access file".length));
+      }
+    }
     const parsed = lines.map((line, index) => {
       if (line.startsWith("win32_openat: Failed to open file '") && lines[index + 1]?.startsWith('Error: 0x') && lines[index + 2]?.startsWith('ioStatusBlock: 0x')) {
         // An existing quarantine destination makes ClamAV try the next numbered name.
@@ -582,7 +597,7 @@ export class ClamAvResults {
         return { evidence: { line, message: line, outcome: 'error' as const }, file: undefined };
       }
       helpIndex = line.startsWith('LibClamAV Error: Failed to load fuzzy hash logical subsignature ') ? 0 : fuzzyHelp.length;
-      const finding = this.parseEvidence(this.normalizeLine(line), lines[index - 1], lines[index + 1]);
+      const finding = this.parseEvidence(this.normalizeLine(line), lines[index - 1], lines[index + 1], namedTargets);
       finding.evidence.line = line;
       return finding;
     });
