@@ -113,6 +113,10 @@
             "",
             "",
             "",
+            "win32_openat: Failed to open file 'policy.txt'.",
+            "Error: 0xc0000035",
+            "ioStatusBlock: 0x0",
+            "",
             "----------- SCAN SUMMARY -----------",
             "ERROR: Failed to get local time for Start Date.",
             "ERROR: Failed to get local time for End Date.",
@@ -146,7 +150,7 @@
       "attributes": [],
       "controls": [
         {
-          "code": " *** Memory Scanning is not supported on this OS ***\nWARNING: Only scanning files from --file-list (files passed at cmdline are ignored)\nWARNING: Directory recursion limit reached\nWARNING: System limit for file size is lower than engine->maxfilesize\nLibClamAV Error: scan_common: hash_hint provided, but its length (7) does not match the expected length for (null) (64).\nLibClamAV Error: scan_common: hash_hint provided, but its length (7) does not match the expected length for (null) (64).",
+          "code": " *** Memory Scanning is not supported on this OS ***\nWARNING: Only scanning files from --file-list (files passed at cmdline are ignored)\nWARNING: Directory recursion limit reached\nWARNING: System limit for file size is lower than engine->maxfilesize\nLibClamAV Error: scan_common: hash_hint provided, but its length (7) does not match the expected length for (null) (64).\nLibClamAV Error: scan_common: hash_hint provided, but its length (7) does not match the expected length for (null) (64).\nLibClamAV Error: Failed to load fuzzy hash logical subsignature 'fuzzy_img#00#1': Invalid hamming distance: 1\nExpected format: algorithm#hash[#hammingdistance]\n  where\nwin32_openat: Failed to open file 'pua.txt'.\nError: 0xc0000022\nioStatusBlock: 0x0\n   - algorithm:       Must be 'fuzzy_img'\n   - hash:            Must be an 8-byte hex string\n   - hammingdistance: (optional) Must be an unsigned integer",
           "id": "ClamAV scanner (diagnostics 2)",
           "impact": 0.5,
           "refs": [],
@@ -155,7 +159,7 @@
               "code_desc": "",
               "start_time": "2026-11-11T06:23:36",
               "status": "error",
-              "message": "*** Memory Scanning is not supported on this OS ***\nWARNING: Only scanning files from --file-list (files passed at cmdline are ignored)\nWARNING: Directory recursion limit reached\nWARNING: System limit for file size is lower than engine->maxfilesize\nLibClamAV Error: scan_common: hash_hint provided, but its length (7) does not match the expected length for (null) (64).\nLibClamAV Error: scan_common: hash_hint provided, but its length (7) does not match the expected length for (null) (64)."
+              "message": "*** Memory Scanning is not supported on this OS ***\nWARNING: Only scanning files from --file-list (files passed at cmdline are ignored)\nWARNING: Directory recursion limit reached\nWARNING: System limit for file size is lower than engine->maxfilesize\nLibClamAV Error: scan_common: hash_hint provided, but its length (7) does not match the expected length for (null) (64).\nLibClamAV Error: scan_common: hash_hint provided, but its length (7) does not match the expected length for (null) (64).\nLibClamAV Error: Failed to load fuzzy hash logical subsignature 'fuzzy_img#00#1': Invalid hamming distance: 1\nExpected format: algorithm#hash[#hammingdistance]\n  where\nwin32_openat: Failed to open file 'pua.txt'.\nError: 0xc0000022\nioStatusBlock: 0x0\n   - algorithm:       Must be 'fuzzy_img'\n   - hash:            Must be an 8-byte hex string\n   - hammingdistance: (optional) Must be an unsigned integer"
             }
           ],
           "source_location": {},
@@ -2956,7 +2960,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "b8ad637b1854c746a378861b33f2c9cf467e43f837881c4f45c498894d77c2b6",
+      "sha256": "9b7bea3fca8a347ac73d7c71f039409ee36c8470892b062df8df6851a6eca092",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

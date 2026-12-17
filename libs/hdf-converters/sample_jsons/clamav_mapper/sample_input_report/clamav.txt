@@ -378,6 +378,19 @@ Scanning expenses: Example FOUND
 Scanning policy-example.txt
 policy-example.txt: Heuristics.Structured.CreditCardNumber FOUND
 
+LibClamAV Error: Failed to load fuzzy hash logical subsignature 'fuzzy_img#00#1': Invalid hamming distance: 1
+win32_openat: Failed to open file 'policy.txt'.
+Error: 0xc0000035
+ioStatusBlock: 0x0
+Expected format: algorithm#hash[#hammingdistance]
+  where
+win32_openat: Failed to open file 'pua.txt'.
+Error: 0xc0000022
+ioStatusBlock: 0x0
+   - algorithm:       Must be 'fuzzy_img'
+   - hash:            Must be an 8-byte hex string
+   - hammingdistance: (optional) Must be an unsigned integer
+
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258
 Engine version: 1.5.4

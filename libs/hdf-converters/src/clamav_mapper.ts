@@ -27,6 +27,31 @@ type ClamAvReport = {
   summary: Record<string, string>;
 };
 
+type PathHint = { file: string; kind: 'checked' | 'fallback'; memberMarker?: string };
+
+type QuarantineSource = { candidates: string[] } | { explicit: string };
+
+// Filenames in a reading are candidates until the surrounding scan establishes ownership.
+type Reading = {
+  evidence: Evidence;
+  file?: string;
+  memberMarker?: string;
+  quarantineError?: QuarantineSource;
+  sourceEnds?: number[];
+};
+
+type ReadingOptions = Reading & { namedVerdict?: Reading };
+
+type ScanLine = {
+  accessTarget?: string;
+  hint?: PathHint;
+  isScannerBlock?: boolean;
+  literal?: Reading;
+  raw: string;
+  reading: ReadingOptions;
+  scan?: string;
+};
+
 /*
 report (console text)                     ClamAvReport (one entry in ClamAvResults.data)
 file.txt: OK                              {
@@ -146,12 +171,9 @@ class ClamAvMapper extends BaseConverter<ClamAvReport> {
   }
 }
 
+// Output strings were derived from analysis of the ClamAV source: https://github.com/Cisco-Talos/clamav
 export class ClamAvResults {
   private static readonly disableWrap = '\u{1B}[?7l';
-
-  // Output strings were derived from analysis of the ClamAV source: https://github.com/Cisco-Talos/clamav
-  private static readonly realpathCheck = 'LibClamAV debug: Checking realpath of ';
-  private static readonly realpathFallback = 'Failed to determine real filename of ';
 
   private static readonly restoreWrap = '\u{1B}[?7h';
 
@@ -161,6 +183,20 @@ export class ClamAvResults {
 
   data: ClamAvReport[];
   withRaw: boolean;
+
+  private archiveOwner(path: string, files: ReadonlySet<string>, currentFile: string): string | undefined {
+    const isAbbreviated = path.startsWith('...!');
+    for (let end = path.lastIndexOf('!'); end > 0; end = path.lastIndexOf('!', end - 1)) {
+      if (isAbbreviated && end <= currentFile.length) {
+        break;
+      }
+      const parent = path.slice(0, end);
+      if (parent === currentFile || files.has(parent)) {
+        return parent;
+      }
+    }
+    return isAbbreviated && currentFile ? currentFile : undefined;
+  }
 
   private isFileFailure(message: string): boolean {
     const detail = message.endsWith(' ERROR') ? message.slice(0, -6) : message;
@@ -205,15 +241,19 @@ export class ClamAvResults {
     return isRemediation ? 'info' : 'unknown';
   }
 
-  private findArchive(file: string, files: Set<string>, currentFile: string): string {
-    const archive = file.startsWith('...!') || file.startsWith(`${currentFile}!`) ? currentFile : '';
-    for (let separator = file.lastIndexOf('!'); separator > archive.length; separator = file.lastIndexOf('!', separator - 1)) {
-      const candidate = file.slice(0, separator);
-      if (files.has(candidate)) {
-        return candidate;
-      }
-    }
-    return archive;
+  private groupFinding(file: string, evidence: Evidence[]): ClamAvFinding {
+    const hasLimit = evidence.some(item => item.outcome === 'limit');
+    const normalizedEvidence = evidence.map(item => hasLimit && item.message === 'Virus(es) detected ERROR'
+      ? { ...item, outcome: 'info' as const }
+      : item);
+    // A confirmed failure/error takes precedence; incomplete scans cannot pass.
+    const priority: Outcome[] = ['error', 'found', 'limit', 'not_reviewed', 'unknown', 'ok', 'not_applicable'];
+    const overallOutcome = priority.find(candidate => normalizedEvidence.some(item => item.outcome === candidate)) ?? 'unknown';
+    return {
+      evidence: normalizedEvidence,
+      file,
+      overallOutcome,
+    };
   }
 
   private isProgress(text: string): boolean {
@@ -274,21 +314,21 @@ export class ClamAvResults {
     }
   }
 
-  private parseFileEvidence(line: string, files: ReadonlySet<string>): undefined | { evidence: Evidence; file: string } {
-    // Match the longest known filename before treating any "(real path: '…')" suffix as an annotation.
+  private parseFileEvidence(line: string): Reading | undefined {
     const annotation = " (real path: '";
     const firstMarker = line.indexOf(annotation);
     const actionSeparator = line.lastIndexOf("'): ");
     if (firstMarker > 0 && actionSeparator > firstMarker) {
       const action = line.slice(actionSeparator + 4);
-      const subjectEnd = actionSeparator + 2;
-      let fileEnd = subjectEnd;
-      while (fileEnd > firstMarker && !files.has(line.slice(0, fileEnd))) {
-        fileEnd = line.lastIndexOf(annotation, fileEnd - 1);
+      const file = line.slice(0, actionSeparator + 2);
+      const sourceEnds = [file.length];
+      for (let end = file.lastIndexOf(annotation); end > 0; end = file.lastIndexOf(annotation, end - 1)) {
+        sourceEnds.push(end);
       }
       return {
-        evidence: { line, message: fileEnd === subjectEnd ? action : line.slice(fileEnd + 1), outcome: this.classifyMessage(action) },
-        file: line.slice(0, fileEnd),
+        evidence: { line, message: action, outcome: this.classifyMessage(action) },
+        file,
+        sourceEnds,
       };
     }
     // Match verdicts from the right, preserving colons in filenames. Other
@@ -341,8 +381,76 @@ export class ClamAvResults {
     return { evidence: { line, message, outcome: this.classifyMessage(message) }, file };
   }
 
-  private parseEvidence(line: string, previous: string | undefined, next: string | undefined, namedTargets: Set<string>, files: ReadonlySet<string>): { evidence: Evidence; file?: string } {
-    const record = (outcome: Outcome, file?: string, message = line) => ({ evidence: { line, message, outcome }, file });
+  private quarantineErrorSource(line: string): QuarantineSource | undefined {
+    const safeSource = "ERROR: Can't apply quarantine action for scan target '";
+    const targetEnd = line.indexOf("': safe source '");
+    if (line.startsWith(safeSource) && targetEnd > safeSource.length) {
+      return { explicit: line.slice(safeSource.length, targetEnd) };
+    }
+    const prefix = ["ERROR: Can't copy file '", "ERROR: Can't move file '", "ERROR: Can't remove file '", "ERROR: Can't unlink '"]
+      .find(action => line.startsWith(action));
+    if (prefix) {
+      const candidates: string[] = [];
+      for (const suffix of ["' (real path: '", "' to '", "': quarantine destination '", "' after ", "'"]) {
+        const end = suffix === "'" ? line.lastIndexOf(suffix) : line.indexOf(suffix, prefix.length);
+        if (end > prefix.length) {
+          candidates.push(line.slice(prefix.length, end));
+        }
+      }
+      return { candidates };
+    }
+    return undefined;
+  }
+
+  private readDiagnostic(line: string, diagnostic: string, message: string, isScannerMessage: boolean): Reading {
+    const record = (outcome: Outcome, file?: string): Reading => ({ evidence: { line, message: line, outcome }, file });
+    if (!isScannerMessage) {
+      const fileResult = this.parseFileEvidence(line);
+      if (fileResult?.evidence.outcome === 'info') {
+        return fileResult;
+      }
+    }
+    if (diagnostic === 'WARNING:') {
+      const target = this.openWarningTarget(message);
+      if (target) {
+        return record(target.outcome, target.file);
+      }
+      if (message === 'interval_str would go past end of buffer' || message === 'attempt_str would go past end of buffer') {
+        return record('error');
+      }
+    }
+    const accessPrefix = "Can't access file ";
+    if (diagnostic === 'ERROR:' && message.startsWith(accessPrefix) && message.length > accessPrefix.length) {
+      return record('not_reviewed', message.slice(accessPrefix.length));
+    }
+    if (diagnostic === 'ERROR:' && message.startsWith('Failed to read from ') && message.endsWith('.')) {
+      return record('not_reviewed', message.slice('Failed to read from '.length, -1));
+    }
+    const metadataWarnings = ['Failed to get local time for End Date.', 'Failed to get local time for Start Date.', 'Failed to set locale'];
+    const isMetadataWarning = metadataWarnings.includes(message);
+    if (diagnostic === 'LibClamAV debug:' || diagnostic === 'LibClamAV info:' || isMetadataWarning
+      || line === 'LibClamAV Warning: cli_sigperf_print: statistics requested but no bytecodes were loaded!'
+      || line === 'LibClamAV Warning: cli_pcre_perf_print: statistics requested but no PCREs were loaded!') {
+      return record('info');
+    }
+    // Library functions and daemon connections can include colon-separated
+    // details without naming a scanned file.
+    const isScannerDiagnostic = diagnostic.startsWith('LibClamAV ') || isScannerMessage || this.isFileFailure(message);
+    const fileResult = isScannerDiagnostic ? undefined : this.parseFileEvidence(message);
+    if (fileResult?.evidence.outcome === 'not_reviewed') {
+      return { ...fileResult, evidence: { ...fileResult.evidence, line } };
+    }
+    const isUnassessedFile = message === "Can't access file";
+    const outcome = !isUnassessedFile && (diagnostic === 'ERROR:' || diagnostic.endsWith('Error:')) ? 'error' : 'not_reviewed';
+    const reading = record(outcome);
+    if (diagnostic === 'ERROR:' && outcome === 'error') {
+      reading.quarantineError = this.quarantineErrorSource(line);
+    }
+    return reading;
+  }
+
+  private recognizeLine(line: string, previous: string | undefined, next: string | undefined, hint: PathHint | undefined): ReadingOptions {
+    const record = (outcome: Outcome, file?: string, message = line): Reading => ({ evidence: { line, message, outcome }, file });
     // clamdscan can follow a named stream refusal with the daemon's reply for the same file.
     const refusal = line === 'Failed to parse reply: "INSTREAM size limit exceeded. ERROR"' ? previous : line;
     if (refusal?.startsWith('ERROR: ') && refusal.endsWith(CLAMAV_STREAM_REFUSAL)) {
@@ -376,19 +484,17 @@ export class ClamAvResults {
     const separator = line.lastIndexOf(': ');
     const message = line.slice(separator + 2);
     const isOk = message.trimEnd() === 'OK';
-    if (diagnostic && separator > 0 && namedTargets.has(line.slice(0, separator))) {
-      const outcome = isOk ? 'ok' : this.classifyMessage(message);
-      if (outcome !== 'unknown') {
-        return record(outcome, line.slice(0, separator), message);
-      }
-    }
-    if (line.startsWith(ClamAvResults.realpathCheck)) {
-      return record('info');
-    }
     const hasFileVerdict = isOk || message.endsWith(' FOUND') || message === 'Empty file'
       || message === 'Symbolic link' || isClamAvExclusion(message);
-    if (hasFileVerdict && !isScannerMessage && separator > 0) {
-      return record(isOk ? 'ok' : this.classifyMessage(message), line.slice(0, separator), message);
+    const verdict = separator > 0 && (diagnostic || hasFileVerdict)
+      ? record(isOk ? 'ok' : this.classifyMessage(message), line.slice(0, separator), message)
+      : undefined;
+    if (verdict && hasFileVerdict && !isScannerMessage && hint?.kind !== 'checked') {
+      return verdict;
+    }
+    if (diagnostic) {
+      const reading = hint?.kind === 'checked' ? record('info') : this.readDiagnostic(line, diagnostic, diagnosticMessage, isScannerMessage);
+      return verdict && verdict.evidence.outcome !== 'unknown' ? { ...reading, namedVerdict: verdict } : reading;
     }
     const text = line.trim();
     const informationalMessages = [
@@ -413,7 +519,7 @@ export class ClamAvResults {
     ];
     if (!text || line === 'PING failed...' || text === CLAMAV_SUMMARY_HEADER || CLAMAV_LOG_SEPARATORS.includes(text)
       || this.isProgress(text) || ClamAvResults.waitRetry.test(line)
-      || (line.startsWith(ClamAvResults.realpathFallback) && line.endsWith('.'))
+      || hint?.kind === 'fallback'
       || (text.startsWith("traverse_to: Handle opened for '") && text.endsWith("' directory."))
       || informationalMessages.includes(text) || informationalPrefixes.some(prefix => text.startsWith(prefix))
       || (text.startsWith('*** Scanned ') && text.endsWith(' modules ***'))) {
@@ -429,51 +535,6 @@ export class ClamAvResults {
     }
     if (line.startsWith('client.c: fstat failed for file name "-", with ')) {
       return record('error', 'stdin');
-    }
-
-    // Inspect diagnostic prefixes before splitting paths: their messages can
-    // themselves contain colons, filenames, or an ERROR suffix.
-    if (diagnostic) {
-      const message = diagnosticMessage;
-      if (!isScannerMessage) {
-        const fileResult = this.parseFileEvidence(line, files);
-        if (fileResult?.evidence.outcome === 'info') {
-          return fileResult;
-        }
-      }
-      if (diagnostic === 'WARNING:') {
-        const target = this.openWarningTarget(message);
-        if (target) {
-          return record(target.outcome, target.file);
-        }
-        if (message === 'interval_str would go past end of buffer' || message === 'attempt_str would go past end of buffer') {
-          return record('error');
-        }
-      }
-      const accessPrefix = "Can't access file ";
-      if (diagnostic === 'ERROR:' && message.startsWith(accessPrefix) && message.length > accessPrefix.length) {
-        return record('not_reviewed', message.slice(accessPrefix.length));
-      }
-      if (diagnostic === 'ERROR:' && message.startsWith('Failed to read from ') && message.endsWith('.')) {
-        return record('not_reviewed', message.slice('Failed to read from '.length, -1));
-      }
-      const metadataWarnings = ['Failed to get local time for End Date.', 'Failed to get local time for Start Date.', 'Failed to set locale'];
-      const isMetadataWarning = metadataWarnings.includes(message);
-      if (diagnostic === 'LibClamAV debug:' || diagnostic === 'LibClamAV info:' || isMetadataWarning
-        || line === 'LibClamAV Warning: cli_sigperf_print: statistics requested but no bytecodes were loaded!'
-        || line === 'LibClamAV Warning: cli_pcre_perf_print: statistics requested but no PCREs were loaded!') {
-        return record('info');
-      }
-      // Library functions and daemon connections can include colon-separated
-      // details without naming a scanned file.
-      const isScannerDiagnostic = diagnostic.startsWith('LibClamAV ') || isScannerMessage || this.isFileFailure(message);
-      const fileResult = isScannerDiagnostic ? undefined : this.parseFileEvidence(message, files);
-      if (fileResult?.evidence.outcome === 'not_reviewed') {
-        return { ...fileResult, evidence: { ...fileResult.evidence, line } };
-      }
-      const isUnassessedFile = message === "Can't access file";
-      const outcome = !isUnassessedFile && (diagnostic === 'ERROR:' || diagnostic.endsWith('Error:')) ? 'error' : 'not_reviewed';
-      return record(outcome);
     }
 
     const replyFailure = 'Failed to parse reply: "';
@@ -511,54 +572,22 @@ export class ClamAvResults {
     if (line.startsWith('LibClamAV ')) {
       return { evidence: { line, message: line, outcome: 'unknown' } };
     }
-    return this.parseFileEvidence(line, files)
+    return this.parseFileEvidence(line)
       ?? { evidence: { line, message: line, outcome: this.classifyMessage(line) } };
   }
 
-  private groupFinding(file: string, evidence: Evidence[]): ClamAvFinding {
-    const hasLimit = evidence.some(item => item.outcome === 'limit');
-    const normalizedEvidence = evidence.map(item => hasLimit && item.message === 'Virus(es) detected ERROR'
-      ? { ...item, outcome: 'info' as const }
-      : item);
-    // A confirmed failure/error takes precedence; incomplete scans cannot pass.
-    const priority: Outcome[] = ['error', 'found', 'limit', 'not_reviewed', 'unknown', 'ok', 'not_applicable'];
-    const overallOutcome = priority.find(candidate => normalizedEvidence.some(item => item.outcome === candidate)) ?? 'unknown';
-    return {
-      evidence: normalizedEvidence,
-      file,
-      overallOutcome,
-    };
+  private recognizePathHint(line: string): PathHint | undefined {
+    const realpathCheck = 'LibClamAV debug: Checking realpath of ';
+    if (line.startsWith(realpathCheck)) {
+      return { file: line.slice(realpathCheck.length), kind: 'checked' };
+    }
+    const realpathFallback = 'Failed to determine real filename of ';
+    return line.startsWith(realpathFallback) && line.endsWith('.')
+      ? { file: line.slice(realpathFallback.length, -1), kind: 'fallback' }
+      : undefined;
   }
 
-  private parseQuarantineTarget(line: string, files: Set<string>): string | undefined {
-    const safeSource = "ERROR: Can't apply quarantine action for scan target '";
-    const targetEnd = line.indexOf("': safe source '");
-    if (line.startsWith(safeSource) && targetEnd > safeSource.length) {
-      return line.slice(safeSource.length, targetEnd);
-    }
-    const prefix = ["ERROR: Can't copy file '", "ERROR: Can't move file '", "ERROR: Can't remove file '", "ERROR: Can't unlink '"]
-      .find(action => line.startsWith(action));
-    if (prefix) {
-      // Match the scanned name, including literal quotes, before the action's optional details.
-      for (const suffix of ["' (real path: '", "' to '", "': quarantine destination '", "' after ", "'"]) {
-        const end = suffix === "'" ? line.lastIndexOf(suffix) : line.indexOf(suffix, prefix.length);
-        const file = line.slice(prefix.length, end);
-        if (end > prefix.length && files.has(file)) {
-          return file;
-        }
-      }
-    }
-    return undefined;
-  }
-
-  private prepareReport(lines: string[], summary: Record<string, string>, raw: string): ClamAvReport {
-    const auxiliaryData: string[] = [];
-    const groups = new Map<string | undefined, Evidence[]>();
-    function addEvidence(file: string | undefined, item: Evidence) {
-      const evidence = groups.get(file) ?? [];
-      evidence.push(item);
-      groups.set(file, evidence);
-    }
+  private recognizeScan(lines: string[]): ScanLine[] {
     const fuzzyHelp = [
       'Expected format: algorithm#hash[#hammingdistance]',
       '  where',
@@ -566,55 +595,123 @@ export class ClamAvResults {
       '   - hash:            Must be an 8-byte hex string',
       '   - hammingdistance: (optional) Must be an unsigned integer',
     ];
-    let helpIndex = fuzzyHelp.length;
-    let windowsStatusEnd = -1;
-    let windowsStatusOutcome: 'error' | 'info' = 'error';
+    const records: ScanLine[] = [];
+    const memberPattern = /!\(\d+\)/v;
+    let pendingHelp: Iterator<string> | undefined;
+    function addScannerLine(raw: string, outcome: Outcome) {
+      records.push({ isScannerBlock: true, raw, reading: { evidence: { line: raw, message: raw, outcome } } });
+    }
+    // Each record consumes one source line, including lines within a multiline diagnostic.
+    while (records.length < lines.length) {
+      const index = records.length;
+      const raw = lines[records.length];
+      const next = lines[index + 1];
+      if (raw.startsWith("win32_openat: Failed to open file '") && next?.startsWith('Error: 0x') && lines[index + 2]?.startsWith('ioStatusBlock: 0x')) {
+        // An existing quarantine destination makes ClamAV try the next numbered name.
+        const status = next.trimEnd().toLowerCase();
+        const outcome = status === 'error: 0xc0000035' || status === 'error: 0x40000000' ? 'info' : 'error';
+        for (const line of [raw, next, lines[index + 2]]) {
+          addScannerLine(line, outcome);
+        }
+        continue;
+      }
+      // A complete Windows status block leaves fuzzy help pending. The console fixture interleaves the two captures.
+      if (raw === pendingHelp?.next().value) {
+        addScannerLine(raw, 'error');
+        continue;
+      }
+      pendingHelp = raw.startsWith('LibClamAV Error: Failed to load fuzzy hash logical subsignature ') ? fuzzyHelp.values() : undefined;
+      const text = normalizeClamAvLine(raw);
+      const hint = this.recognizePathHint(text);
+      const previous = lines[index - 1];
+      const scan = text.startsWith('Scanning ') ? text.slice(9) : undefined;
+      const reading = this.recognizeLine(text, previous, next, hint);
+      // A leading bell can be terminal formatting or part of a literal filename.
+      const literal = raw === text ? undefined : this.recognizeLine(raw, previous, next, undefined);
+      // A shorter quarantine source may drop a member marker that was inside the real-path annotation.
+      if (text.includes('!(')) {
+        for (const candidate of [reading, reading.namedVerdict, literal, hint]) {
+          if (candidate?.file) {
+            candidate.memberMarker = memberPattern.exec(candidate.file)?.[0];
+          }
+        }
+      }
+      const record: ScanLine = { hint, literal, raw, reading, scan };
+      if (text.startsWith('WARNING: ') && text.endsWith(": Can't access file")) {
+        record.accessTarget = text.slice('WARNING: '.length, -": Can't access file".length);
+      }
+      records.push(record);
+    }
+    return records;
+  }
+
+  private selectReading(match: ReadingOptions, namedTargets: ReadonlySet<string>, files: ReadonlySet<string>, start: number): Reading {
+    if (match.namedVerdict?.file !== undefined && namedTargets.has(match.namedVerdict.file)) {
+      return match.namedVerdict;
+    }
+    const { evidence, file, sourceEnds } = match;
+    if (file === undefined) {
+      return match;
+    }
+    let end = file.length;
+    if (sourceEnds) {
+      // Prefer the longest corroborated name; otherwise use the source before the first annotation.
+      for (const candidate of sourceEnds) {
+        end = candidate;
+        if (files.has(file.slice(start, end))) {
+          break;
+        }
+      }
+    }
+    if (start === 0 && end === file.length) {
+      return match;
+    }
+    const path = file.slice(start, end);
+    return {
+      evidence: { ...evidence, message: end === file.length ? evidence.message : file.slice(end + 1) + ': ' + evidence.message },
+      file: path,
+      memberMarker: match.memberMarker && path.includes(match.memberMarker) ? match.memberMarker : undefined,
+    };
+  }
+
+  // Quoted filenames in actions need earlier evidence; path hints can be confirmed later in the scan.
+  private selectScanReadings(records: ScanLine[]) {
     const namedTargets = new Set<string>();
-    for (const rawLine of lines) {
-      const line = normalizeClamAvLine(rawLine);
-      if (line.startsWith('Scanning ')) {
-        namedTargets.add(line.slice(9));
-      } else if (line.startsWith('WARNING: ') && line.endsWith(": Can't access file")) {
-        namedTargets.add(line.slice('WARNING: '.length, -": Can't access file".length));
+    for (const { accessTarget, scan: target = accessTarget } of records) {
+      if (target !== undefined) {
+        namedTargets.add(target);
       }
     }
     const files = new Set<string>();
     let scanTarget: string | undefined;
-    const parsed = lines.map((line, index) => {
-      if (line.startsWith("win32_openat: Failed to open file '") && lines[index + 1]?.startsWith('Error: 0x') && lines[index + 2]?.startsWith('ioStatusBlock: 0x')) {
-        // An existing quarantine destination makes ClamAV try the next numbered name.
-        const status = lines[index + 1].trimEnd().toLowerCase();
-        windowsStatusOutcome = status === 'error: 0xc0000035' || status === 'error: 0x40000000' ? 'info' : 'error';
-        windowsStatusEnd = index + 2;
+    for (const record of records) {
+      if (record.isScannerBlock) {
+        continue;
       }
-      if (index <= windowsStatusEnd) {
-        return { evidence: { line, message: line, outcome: windowsStatusOutcome }, file: undefined };
-      }
-      // This single library error prints its explanation across unprefixed lines.
-      if (line === fuzzyHelp.at(helpIndex)) {
-        helpIndex++;
-        return { evidence: { line, message: line, outcome: 'error' as const }, file: undefined };
-      }
-      helpIndex = line.startsWith('LibClamAV Error: Failed to load fuzzy hash logical subsignature ') ? 0 : fuzzyHelp.length;
-      const text = normalizeClamAvLine(line, scanTarget);
-      if (scanTarget && text.startsWith(`${scanTarget}: `)) {
+      const { hint, literal, raw, reading, scan } = record;
+      const text = reading.evidence.line;
+      const spelling = literal ? normalizeClamAvLine(raw, scanTarget) : text;
+      if (scanTarget && spelling.startsWith(`${scanTarget}: `)) {
         namedTargets.add(scanTarget);
       }
-      const finding = this.parseEvidence(text, lines[index - 1], lines[index + 1], namedTargets, files);
-      if (finding.file !== undefined && finding.evidence.outcome !== 'unknown') {
-        files.add(finding.file);
+      const isLiteral = literal !== undefined && spelling !== text;
+      record.reading = isLiteral
+        ? this.selectReading(literal, namedTargets, files, raw.length - spelling.length)
+        : this.selectReading(reading, namedTargets, files, 0);
+      const { evidence, file } = record.reading;
+      if (file !== undefined && evidence.outcome !== 'unknown') {
+        files.add(file);
       }
-      if (text.startsWith('Scanning ')) {
-        scanTarget = text.slice(9);
-      } else if (text.startsWith(ClamAvResults.realpathCheck) && finding.file === undefined) {
-        scanTarget = text.slice(ClamAvResults.realpathCheck.length);
+      if (!isLiteral && scan !== undefined) {
+        scanTarget = scan;
+      } else if (!isLiteral && file === undefined && hint?.kind === 'checked') {
+        scanTarget = hint.file;
       }
-      finding.evidence.line = line;
-      return finding;
-    });
-    const stdinFiles = new Set<string>();
-    let scannedPath = '';
-    let isAfterStdin = false;
+    }
+    return { files, namedTargets };
+  }
+
+  private settleRetries(records: ScanLine[], summary: Record<string, string>): void {
     const connectionErrors = [
       "ERROR: Can't create the socket: ",
       "ERROR: Can't send to clamd: ",
@@ -624,20 +721,15 @@ export class ClamAvResults {
     const attempts: Evidence[] = [];
     let isRetryPending = false;
     const hasCompletedSummary = Boolean(summary.Time || summary['End Date']) && summary['Infected files'] !== undefined && (summary['Total errors'] ?? '0') === '0';
-    for (const { evidence, file } of parsed) {
-      const line = normalizeClamAvLine(evidence.line);
-      if (line.startsWith('Scanning ')) {
-        scannedPath = line.slice(9);
-        isAfterStdin = false;
-      }
+    for (const { raw, reading } of records) {
+      const { evidence, file } = reading;
       // clamdscan can fall back to a different address without printing a retry.
-      const isRetry = file === undefined && (evidence.message === 'PING failed...' || ClamAvResults.waitRetry.test(evidence.message));
-      if (isRetry) {
+      if (file === undefined && (evidence.message === 'PING failed...' || ClamAvResults.waitRetry.test(evidence.message))) {
         isRetryPending = true;
         continue;
       }
       const hasScanResult = file === undefined
-        ? line === CLAMAV_SUMMARY_HEADER && hasCompletedSummary
+        ? hasCompletedSummary && normalizeClamAvLine(raw) === CLAMAV_SUMMARY_HEADER
         : evidence.outcome === 'ok' || evidence.message.endsWith(' FOUND');
       if (hasScanResult || (isRetryPending && evidence.outcome === 'error')) {
         for (const attempt of attempts) {
@@ -652,107 +744,132 @@ export class ClamAvResults {
         attempts.push(evidence);
         continue;
       }
-      if (evidence.outcome !== 'info') {
-        attempts.length = 0;
-        isRetryPending = false;
+      if (evidence.outcome === 'info') {
+        continue;
+      }
+      attempts.length = 0;
+      isRetryPending = false;
+    }
+  }
+
+  private stdinAliases(records: ScanLine[]): Set<string> {
+    const stdinFiles = new Set<string>();
+    let stdinSource: string | undefined;
+    for (const { reading: { evidence, file }, scan } of records) {
+      if (scan !== undefined) {
+        stdinSource = ClamAvResults.stdinTemporaryFile.test(scan) ? scan : undefined;
       }
       if (file === undefined || evidence.outcome === 'unknown') {
         continue;
       }
       // clamscan reports the verdict as "stdin", but traverses and hashes its temporary file.
       if (evidence.outcome === 'info') {
-        if (isAfterStdin && ClamAvResults.stdinTemporaryFile.test(file) && (evidence.message.startsWith('FileHash: ') || evidence.message.startsWith('FileType: '))) {
+        if (stdinSource === 'stdin' && ClamAvResults.stdinTemporaryFile.test(file) && (evidence.message.startsWith('FileHash: ') || evidence.message.startsWith('FileType: '))) {
           stdinFiles.add(file);
         }
       } else {
-        isAfterStdin = file === 'stdin';
-        if (isAfterStdin && ClamAvResults.stdinTemporaryFile.test(scannedPath)) {
-          stdinFiles.add(scannedPath);
+        if (file === 'stdin' && stdinSource && stdinSource !== 'stdin') {
+          stdinFiles.add(stdinSource);
         }
-        scannedPath = '';
+        stdinSource = file === 'stdin' ? 'stdin' : undefined;
+      }
+    }
+    return stdinFiles;
+  }
+
+  private assignEvidence(records: ScanLine[], summary: Record<string, string>) {
+    const { files, namedTargets } = this.selectScanReadings(records);
+    const stdinFiles = this.stdinAliases(records);
+    this.settleRetries(records, summary);
+    const auxiliaryData: string[] = [];
+    const groups = new Map<string | undefined, Evidence[]>();
+    function addEvidence(owner: string | undefined, evidence: Evidence) {
+      const group = groups.get(owner);
+      if (group) {
+        group.push(evidence);
+      } else {
+        groups.set(owner, [evidence]);
       }
     }
     let currentFile = '';
     let explicitScan: string | undefined;
-    const archiveMember = /!\(\d+\)/v;
-    const isLog = CLAMAV_LOG_SEPARATORS.includes(lines[0]?.trim());
-    const hasTraversal = parsed.some(({ evidence, file }) => evidence.line.startsWith('Scanning ')
-      && (file === undefined || evidence.outcome === 'unknown' || files.has(evidence.line.slice(9)) || (isLog && evidence.outcome === 'ok')));
-    for (const finding of parsed) {
-      const line = normalizeClamAvLine(finding.evidence.line);
-      if (line.startsWith('Scanning ')) {
-        const scannedFile = line.slice(9);
-        const archive = files.has(scannedFile) ? '' : this.findArchive(scannedFile, files, currentFile);
+    const isLog = CLAMAV_LOG_SEPARATORS.includes(records[0]?.raw.trim());
+    const hasTraversal = records.some((record) => {
+      if (record.scan === undefined || !record.raw.startsWith('Scanning ')) {
+        return false;
+      }
+      const { evidence, file } = record.reading;
+      return file === undefined || evidence.outcome === 'unknown' || files.has(record.scan) || (isLog && evidence.outcome === 'ok');
+    });
+    for (const record of records) {
+      const { hint, raw, reading, scan } = record;
+      let candidate: PathHint | Reading | undefined = reading;
+      let evidence = reading.evidence;
+      if (evidence.line !== raw) {
+        evidence = { ...evidence, line: raw };
+      }
+      if (hint && evidence.outcome === 'info') {
+        if (files.has(hint.file) || (hint.kind === 'checked' && namedTargets.has(hint.file))) {
+          candidate = hint;
+        } else if (hint.kind === 'fallback') {
+          candidate = undefined;
+        }
+      }
+      let owner = candidate?.file;
+      let traversal: string | undefined;
+      if (scan !== undefined) {
+        const parent = files.has(scan) ? scan : this.archiveOwner(scan, files, currentFile);
         // Both verbose logs and infected-only console scans can omit a clean file's verdict.
-        const isTraversal = finding.file !== explicitScan && !archiveMember.test(finding.file ?? '')
-          && ((isLog && hasTraversal) || (line.endsWith(' FOUND') && (hasTraversal || summary['Infected files'] === '0')));
-        if (archive || isTraversal || finding.file === undefined || finding.evidence.outcome === 'unknown' || files.has(scannedFile)) {
-          finding.file = archive || scannedFile;
-          explicitScan = finding.file;
-          finding.evidence.message = line;
-          finding.evidence.outcome = 'info';
+        const isTraversal = owner !== explicitScan && !candidate?.memberMarker
+          && ((isLog && hasTraversal) || (raw.endsWith(' FOUND') && (hasTraversal || summary['Infected files'] === '0')));
+        if (parent !== undefined || isTraversal || owner === undefined || evidence.outcome === 'unknown') {
+          traversal = parent ?? scan;
         }
       }
-      if (finding.evidence.outcome === 'info') {
-        if (line.startsWith(ClamAvResults.realpathCheck)) {
-          const path = line.slice(ClamAvResults.realpathCheck.length);
-          if (files.has(path) || namedTargets.has(path)) {
-            finding.file = path;
-          }
-        } else if (line.startsWith(ClamAvResults.realpathFallback) && line.endsWith('.')) {
-          const path = line.slice(ClamAvResults.realpathFallback.length, -1);
-          finding.file = files.has(path) ? path : undefined;
+      if (traversal !== undefined) {
+        owner = traversal;
+        explicitScan = traversal;
+        evidence = { line: raw, message: normalizeClamAvLine(raw), outcome: 'info' };
+      } else if (owner !== undefined && owner !== explicitScan && candidate?.memberMarker && evidence.message.endsWith(' FOUND')) {
+        // Without an explicit scan, a member-shaped filename with the same signature belongs to the archive.
+        const archive = this.archiveOwner(owner, files, currentFile);
+        if (archive && groups.get(archive)?.some(item => item.message === evidence.message)) {
+          const text = normalizeClamAvLine(raw);
+          evidence = { ...evidence, message: owner.startsWith(`${archive}!`) ? text.slice(archive.length) : text };
+          owner = archive;
         }
       }
-      if (finding.file === undefined && finding.evidence.outcome === 'info') {
-        auxiliaryData.push(finding.evidence.line);
+      if (owner === undefined && evidence.outcome === 'info') {
+        auxiliaryData.push(raw);
         continue;
       }
-      // A standalone filename can be identical to an --archive-verbose member chain.
-      // Without an explicit Scanning line for it, attribute a matching detection to the archive.
-      if (finding.file !== undefined && finding.file !== explicitScan && finding.evidence.message.endsWith(' FOUND') && archiveMember.test(finding.file)) {
-        const archive = this.findArchive(finding.file, files, currentFile);
-        if (archive && groups.get(archive)?.some(item => item.message === finding.evidence.message)) {
-          finding.evidence.message = finding.file.startsWith(`${archive}!`) ? line.slice(archive.length) : line;
-          finding.file = archive;
+      if (owner !== undefined) {
+        if (evidence.outcome === 'info' && stdinFiles.has(owner)) {
+          owner = 'stdin';
         }
+        currentFile = owner;
       }
-      if (finding.file !== undefined && finding.evidence.outcome === 'info' && stdinFiles.has(finding.file)) {
-        finding.file = 'stdin';
-      }
-      if (finding.file !== undefined) {
-        currentFile = finding.file;
-      }
-      if (finding.evidence.outcome === 'unknown') {
+      if (evidence.outcome === 'unknown') {
         console.error(
-          `Unrecognized ClamAV output: ${finding.evidence.line}. Please file an issue at https://github.com/mitre/heimdall2/issues requesting support for this output.`,
+          `Unrecognized ClamAV output: ${raw}. Please file an issue at https://github.com/mitre/heimdall2/issues requesting support for this output.`,
         );
       }
       // Keep the scanner's remediation error visible alongside the affected file's own verdict.
-      if (finding.file === undefined && finding.evidence.outcome === 'error') {
-        const target = this.parseQuarantineTarget(line, files);
+      const error = reading.quarantineError;
+      if (error) {
+        const target = 'explicit' in error ? error.explicit : error.candidates.find(file => files.has(file));
         if (target) {
-          addEvidence(target, { ...finding.evidence, outcome: 'info' });
+          addEvidence(target, { ...evidence, outcome: 'info' });
         }
       }
-      addEvidence(finding.file, finding.evidence);
+      addEvidence(owner, evidence);
     }
-
-    // --no-summary and interrupted scans may omit timing. Time retains the
-    // fractional seconds that Start Date and End Date do not provide.
-    const [seconds, unit] = (summary.Time ?? '').split(' ', 2);
-    const duration = unit === 'sec' && seconds ? Number(seconds) : undefined;
     let scannerId = 'ClamAV scanner (diagnostics)';
     for (let number = 2; groups.has(scannerId); number++) {
       scannerId = `ClamAV scanner (diagnostics ${number})`;
     }
-    return {
-      auxiliaryData,
-      ...conditionallyProvideAttribute('duration', duration, duration !== undefined && duration >= 0 && Number.isFinite(duration)),
-      findings: Array.from(groups, ([file, evidence]) => this.groupFinding(file ?? scannerId, evidence)),
-      raw,
-      summary,
-    };
+    const findings = Array.from(groups, ([file, evidence]) => this.groupFinding(file ?? scannerId, evidence));
+    return { auxiliaryData, findings };
   }
 
   private parseReport(lines: string[], raw: string): ClamAvReport {
@@ -792,7 +909,19 @@ export class ClamAvResults {
       }
       resultLines.push(rawLine);
     }
-    return this.prepareReport(resultLines, Object.fromEntries(summary), raw);
+    // --no-summary and interrupted scans may omit timing. Time retains fractional seconds.
+    const [seconds, unit] = (summary.get('Time') ?? '').split(' ', 2);
+    const duration = unit === 'sec' && seconds ? Number(seconds) : undefined;
+    const fields = Object.fromEntries(summary);
+    const records = this.recognizeScan(resultLines);
+    const { auxiliaryData, findings } = this.assignEvidence(records, fields);
+    return {
+      auxiliaryData,
+      ...conditionallyProvideAttribute('duration', duration, duration !== undefined && duration >= 0 && Number.isFinite(duration)),
+      findings,
+      raw,
+      summary: fields,
+    };
   }
 
   private parseReports(raw: string): ClamAvReport[] {
