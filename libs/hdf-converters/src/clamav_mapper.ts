@@ -2,8 +2,8 @@ import { ExecJSON } from 'inspecjs';
 import { version as HeimdallToolsVersion } from '../package.json';
 import type { ILookupPath, MappedTransform } from './base-converter';
 import { BaseConverter } from './base-converter';
-import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvMetadataLabel } from './utils/clamav';
-import { ASCII_BELL, conditionallyProvideAttribute, DEFAULT_ANTIVIRUS_CCI_TAGS, DEFAULT_ANTIVIRUS_NIST_TAGS } from './utils/global';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvMetadataLabel, normalizeClamAvLine } from './utils/clamav';
+import { conditionallyProvideAttribute, DEFAULT_ANTIVIRUS_CCI_TAGS, DEFAULT_ANTIVIRUS_NIST_TAGS } from './utils/global';
 
 type Outcome = 'error' | 'found' | 'info' | 'limit' | 'not_applicable' | 'not_reviewed' | 'ok' | 'unknown';
 
@@ -525,15 +525,6 @@ export class ClamAvResults {
     };
   }
 
-  private normalizeLine(line: string): string {
-    // --bell prefixes the next line; bells within filenames are literal.
-    let start = 0;
-    while (line.startsWith(ASCII_BELL, start)) {
-      start++;
-    }
-    return line.slice(start);
-  }
-
   private parseQuarantineTarget(line: string, files: Set<string>): string | undefined {
     const safeSource = "ERROR: Can't apply quarantine action for scan target '";
     const targetEnd = line.indexOf("': safe source '");
@@ -575,7 +566,7 @@ export class ClamAvResults {
     let windowsStatusOutcome: 'error' | 'info' = 'error';
     const namedTargets = new Set<string>();
     for (const rawLine of lines) {
-      const line = this.normalizeLine(rawLine);
+      const line = normalizeClamAvLine(rawLine);
       if (line.startsWith('Scanning ')) {
         namedTargets.add(line.slice(9));
       } else if (line.startsWith('WARNING: ') && line.endsWith(": Can't access file")) {
@@ -599,7 +590,7 @@ export class ClamAvResults {
         return { evidence: { line, message: line, outcome: 'error' as const }, file: undefined };
       }
       helpIndex = line.startsWith('LibClamAV Error: Failed to load fuzzy hash logical subsignature ') ? 0 : fuzzyHelp.length;
-      const text = this.normalizeLine(line);
+      const text = normalizeClamAvLine(line, scanTarget);
       if (scanTarget && text.startsWith(`${scanTarget}: `)) {
         namedTargets.add(scanTarget);
       }
@@ -624,7 +615,7 @@ export class ClamAvResults {
     ];
     const attempts: Evidence[] = [];
     for (const { evidence, file } of parsed) {
-      const line = this.normalizeLine(evidence.line);
+      const line = normalizeClamAvLine(evidence.line);
       if (line.startsWith('Scanning ')) {
         scannedPath = line.slice(9);
         isAfterStdin = false;
@@ -671,7 +662,7 @@ export class ClamAvResults {
     const isVerboseLog = CLAMAV_LOG_SEPARATORS.includes(lines[0]?.trim())
       && parsed.some(({ evidence }) => evidence.line.startsWith('Scanning ') && files.has(evidence.line.slice(9)));
     for (const finding of parsed) {
-      const line = this.normalizeLine(finding.evidence.line);
+      const line = normalizeClamAvLine(finding.evidence.line);
       if (line.startsWith('Scanning ')) {
         const scannedFile = line.slice(9);
         const archive = files.has(scannedFile) ? '' : this.findArchive(scannedFile, files, currentFile);
@@ -769,7 +760,7 @@ export class ClamAvResults {
     let isSummary = false;
 
     for (const rawLine of lines) {
-      const line = this.normalizeLine(rawLine).trim();
+      const line = normalizeClamAvLine(rawLine).trim();
       if (line === CLAMAV_SUMMARY_HEADER) {
         reports.push({ lines: [...resultLines, rawLine], summary: {} });
         resultLines = [];
@@ -809,7 +800,7 @@ export class ClamAvResults {
     const reports: string[][] = [[]];
     for (const rawLine of this.outputLines(raw)) {
       const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine;
-      if (CLAMAV_LOG_SEPARATORS.includes(this.normalizeLine(line).trim())) {
+      if (CLAMAV_LOG_SEPARATORS.includes(normalizeClamAvLine(line).trim())) {
         reports.push([line]);
       } else {
         reports.at(-1)?.push(line);

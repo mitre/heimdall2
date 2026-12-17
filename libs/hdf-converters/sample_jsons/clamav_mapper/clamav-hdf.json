@@ -107,6 +107,7 @@
             "",
             "",
             "",
+            "",
             "----------- SCAN SUMMARY -----------",
             "ERROR: Failed to get local time for Start Date.",
             "ERROR: Failed to get local time for End Date.",
@@ -2588,6 +2589,54 @@
           "title": "OK - no viruses found"
         },
         {
+          "code": "Scanning notes\nnotes: OK",
+          "id": "notes",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "passed",
+              "message": "Scanning notes\nOK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
+        },
+        {
+          "code": "Scanning \u0007notes\n\u0007notes: OK",
+          "id": "\u0007notes",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "passed",
+              "message": "Scanning \u0007notes\nOK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
+        },
+        {
           "code": "ERROR: missing.txt: No such file or directory\nWARNING: ERROR: missing.txt: Can't access file",
           "id": "ERROR: missing.txt",
           "impact": 0.5,
@@ -2662,7 +2711,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "0be3175b2eda6e22481141d9b90f754bbb04ec58169b1cfe32b46b04fd023474",
+      "sha256": "b05caa0be5fa5a9edfc41882e6f451ebc0addb1e86bfc0954129f7a6f507f40b",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

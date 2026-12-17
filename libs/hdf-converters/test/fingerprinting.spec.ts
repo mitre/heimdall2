@@ -1,6 +1,7 @@
 import fs from 'fs';
 import { describe, expect, it } from 'vitest';
 import { fingerprint, INPUT_TYPES } from '../src/utils/fingerprinting';
+import { ASCII_BELL } from '../src/utils/global';
 
 describe('ClamAV report intake', () => {
   const identify = (data: string) => fingerprint({ data, filename: 'upload.txt' });
@@ -26,6 +27,7 @@ describe('ClamAV report intake', () => {
     excerpt('ERROR: /tmp/template-scan/plain.txt: File size exceeds'),
     excerpt('INSTREAM size limit exceeded. ERROR', 0, 1),
     excerpt('STDIN: noreply from clamd', 0, 1),
+    excerpt(`Scanning ${ASCII_BELL}notes`, 0, 1),
   ])('recognizes a summary-free scan record %s', (record) => {
     expect(identify(record)).toBe(INPUT_TYPES.CLAMAV);
   });

@@ -1,5 +1,5 @@
 import * as _ from 'lodash';
-import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvMetadataLabel } from './clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvMetadataLabel, normalizeClamAvLine } from './clamav';
 import { ASCII_BELL } from './global';
 
 export enum INPUT_TYPES {
@@ -130,11 +130,9 @@ function isClamAvReport(lines: string[]): boolean {
   let hasScan = false;
   let hasLogSeparator = false;
   for (const [index, line] of lines.entries()) {
-    let start = 0;
-    while (line.startsWith(ASCII_BELL, start)) {
-      start++;
-    }
-    const text = line.slice(start).trimEnd();
+    const previous = lines[index - 1];
+    const scannedFile = previous?.startsWith('Scanning ') ? previous.slice(9, previous.endsWith('\r') ? -1 : undefined) : undefined;
+    const text = normalizeClamAvLine(line, scannedFile).trimEnd();
     const servicePrefix = clamdLogPrefix.exec(text)?.[0];
     const entry = servicePrefix ? text.slice(servicePrefix.length) : text;
     if (administrative.has(text) || (text.startsWith('Could not connect, will PING again in ') && (text.endsWith(' second') || text.endsWith(' seconds')))
@@ -152,8 +150,7 @@ function isClamAvReport(lines: string[]): boolean {
     const file = text.slice(0, separator);
     const verdict = text.slice(separator + 2);
     const isTransport = file === 'stream' || file.toLowerCase() === 'stdin' || clamdDescriptor.test(file);
-    const isFile = isTransport || file.includes('/') || file.includes('\\') || file.includes('.')
-      || lines[index - 1] === `Scanning ${file}` || lines[index - 1] === `Scanning ${file}\r`;
+    const isFile = isTransport || file.includes('/') || file.includes('\\') || file.includes('.') || scannedFile === file;
     const isVerdict = verdict === 'OK' || (verdict.endsWith(' FOUND') && verdict.length > 6);
     const isError = verdict.endsWith(' ERROR') && verdict.length > 6;
     hasScan = text.startsWith('LibClamAV ') || text.startsWith('ERROR: Could not connect to clamd ') || text.startsWith('action_setup: Failed ')

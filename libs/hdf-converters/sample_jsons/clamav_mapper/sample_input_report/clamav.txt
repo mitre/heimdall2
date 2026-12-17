@@ -340,6 +340,11 @@ ERROR: Can't read notes.txt: OK
 Scanning LibClamAV debug: cli_scan: notes.txt
 LibClamAV debug: cli_scan: notes.txt: OK
 
+Scanning notes
+notes: OK
+Scanning notes
+notes: OK
+
 ERROR: missing.txt: No such file or directory
 WARNING: ERROR: missing.txt: Can't access file
 

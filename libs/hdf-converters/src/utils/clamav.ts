@@ -1,3 +1,5 @@
+import { ASCII_BELL } from './global';
+
 // Output strings were derived from analysis of the ClamAV source: https://github.com/Cisco-Talos/clamav
 export const CLAMAV_LOG_SEPARATORS = ['-'.repeat(38), '-'.repeat(79)];
 export const CLAMAV_SUMMARY_HEADER = '----------- SCAN SUMMARY -----------';
@@ -25,4 +27,19 @@ export function clamAvMetadataLabel(prefix: string, value: string): 'FileHash' |
     return 'FileType';
   }
   return undefined;
+}
+
+export function normalizeClamAvLine(line: string, scannedFile?: string): string {
+  // --bell prefixes the next line; bells within filenames are literal.
+  let start = 0;
+  while (line.startsWith(ASCII_BELL, start)) {
+    if (scannedFile?.startsWith(ASCII_BELL) && line.startsWith(scannedFile, start)) {
+      const suffix = line.slice(start + scannedFile.length);
+      if (suffix.startsWith(': ') || suffix.startsWith(' FileHash: ') || suffix.startsWith(' FileType: ')) {
+        break;
+      }
+    }
+    start++;
+  }
+  return line.slice(start);
 }
