@@ -108,6 +108,7 @@
             "",
             "",
             "",
+            "",
             "----------- SCAN SUMMARY -----------",
             "ERROR: Failed to get local time for Start Date.",
             "ERROR: Failed to get local time for End Date.",
@@ -2707,11 +2708,59 @@
             ]
           },
           "title": "ERROR - scan encountered a problem"
+        },
+        {
+          "code": "Scanning expenses: Example FOUND",
+          "id": "expenses: Example FOUND",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "skipped",
+              "skip_message": "Scanning expenses: Example FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "Scanning policy-example.txt\npolicy-example.txt: Heuristics.Structured.CreditCardNumber FOUND",
+          "id": "policy-example.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "skipped",
+              "skip_message": "Scanning policy-example.txt\nHeuristics.Structured.CreditCardNumber FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "b05caa0be5fa5a9edfc41882e6f451ebc0addb1e86bfc0954129f7a6f507f40b",
+      "sha256": "f25359cf5410c7e1f99f99160f5f2c35256a86a4f029b3e24fd3c117e6c6e07a",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

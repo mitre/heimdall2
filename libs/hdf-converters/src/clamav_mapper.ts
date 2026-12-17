@@ -659,17 +659,18 @@ export class ClamAvResults {
     let currentFile = '';
     let explicitScan: string | undefined;
     const archiveMember = /!\(\d+\)/v;
-    const isVerboseLog = CLAMAV_LOG_SEPARATORS.includes(lines[0]?.trim())
-      && parsed.some(({ evidence }) => evidence.line.startsWith('Scanning ') && files.has(evidence.line.slice(9)));
+    const isLog = CLAMAV_LOG_SEPARATORS.includes(lines[0]?.trim());
+    const hasTraversal = parsed.some(({ evidence, file }) => evidence.line.startsWith('Scanning ')
+      && (file === undefined || evidence.outcome === 'unknown' || files.has(evidence.line.slice(9)) || (isLog && evidence.outcome === 'ok')));
     for (const finding of parsed) {
       const line = normalizeClamAvLine(finding.evidence.line);
       if (line.startsWith('Scanning ')) {
         const scannedFile = line.slice(9);
         const archive = files.has(scannedFile) ? '' : this.findArchive(scannedFile, files, currentFile);
-        // Native verbose logs omit OK. Keep genuine detections for explicitly scanned files named "Scanning ...".
-        const isTraversalEndingInFound = line.endsWith(' FOUND') && finding.file !== explicitScan
-          && (summary['Infected files'] === '0' || (isVerboseLog && !archiveMember.test(finding.file ?? '')));
-        if (archive || isTraversalEndingInFound || finding.file === undefined || finding.evidence.outcome === 'unknown' || files.has(scannedFile)) {
+        // Both verbose logs and infected-only console scans can omit a clean file's verdict.
+        const isTraversal = finding.file !== explicitScan && !archiveMember.test(finding.file ?? '')
+          && ((isLog && hasTraversal) || (line.endsWith(' FOUND') && (hasTraversal || summary['Infected files'] === '0')));
+        if (archive || isTraversal || finding.file === undefined || finding.evidence.outcome === 'unknown' || files.has(scannedFile)) {
           finding.file = archive || scannedFile;
           explicitScan = finding.file;
           finding.evidence.message = line;

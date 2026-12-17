@@ -397,18 +397,20 @@ stdin: OK
 
 Scanning report: Example FOUND
 Scanning another Example FOUND
+Scanning report: OK
+Scanning report: Empty file
 
 ----------- SCAN SUMMARY -----------
 Known viruses: 1
 Engine version: 1.5.5
 Scanned directories: 0
-Scanned files: 2
+Scanned files: 4
 Infected files: 0
-Data scanned: 142 B
-Data read: 71 B (ratio 2.00:1)
-Time: 0.014 sec (0 m 0 s)
-Start Date: 2026:12:15 03:25:03
-End Date:   2026:12:15 03:25:03
+Data scanned: 86 B
+Data read: 172 B (ratio 0.50:1)
+Time: 0.007 sec (0 m 0 s)
+Start Date: 2026:12:15 04:27:40
+End Date:   2026:12:15 04:27:40
 --------------------------------------
 ERROR: Could not connect to clamd on LocalSocket /private/tmp/clamav-regression-oxl3skwf/missing.sock: No such file or directory
 

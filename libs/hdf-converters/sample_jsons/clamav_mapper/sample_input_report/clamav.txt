@@ -355,6 +355,10 @@ Scanning WARNING: document.txt
 LibClamAV Error: scan_common: hash_hint provided, but its length (7) does not match the expected length for (null) (64).
 WARNING: document.txt: Invalid argument passed to function ERROR
 
+Scanning expenses: Example FOUND
+Scanning policy-example.txt
+policy-example.txt: Heuristics.Structured.CreditCardNumber FOUND
+
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258
 Engine version: 1.5.4

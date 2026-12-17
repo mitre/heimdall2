@@ -13,13 +13,13 @@
             "Known viruses": "1",
             "Engine version": "1.5.5",
             "Scanned directories": "0",
-            "Scanned files": "2",
+            "Scanned files": "4",
             "Infected files": "0",
-            "Data scanned": "142 B",
-            "Data read": "71 B (ratio 2.00:1)",
-            "Time": "0.014 sec (0 m 0 s)",
-            "Start Date": "2026:12:15 03:25:03",
-            "End Date": "2026:12:15 03:25:03"
+            "Data scanned": "86 B",
+            "Data read": "172 B (ratio 0.50:1)",
+            "Time": "0.007 sec (0 m 0 s)",
+            "Start Date": "2026:12:15 04:27:40",
+            "End Date": "2026:12:15 04:27:40"
           }
         },
         "name": "ClamAV"
@@ -42,7 +42,7 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026-12-15T03:25:03",
+              "start_time": "2026-12-15T04:27:40",
               "status": "skipped",
               "skip_message": "Scanning report: Example FOUND"
             }
@@ -66,9 +66,57 @@
           "results": [
             {
               "code_desc": "",
-              "start_time": "2026-12-15T03:25:03",
+              "start_time": "2026-12-15T04:27:40",
               "status": "skipped",
               "skip_message": "Scanning another Example FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "Scanning report: OK",
+          "id": "report: OK",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-15T04:27:40",
+              "status": "skipped",
+              "skip_message": "Scanning report: OK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "Scanning report: Empty file",
+          "id": "report: Empty file",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-15T04:27:40",
+              "status": "skipped",
+              "skip_message": "Scanning report: Empty file"
             }
           ],
           "source_location": {},
@@ -84,16 +132,16 @@
         }
       ],
       "groups": [],
-      "name": "ClamAV Scan 26 (2026:12:15 03:25:03)",
-      "sha256": "1414eed3e150639504d2a4c6fee63d9dabaca76ebc086f9d6a7b292c138f2339",
+      "name": "ClamAV Scan 26 (2026:12:15 04:27:40)",
+      "sha256": "975ef16650d666c7bd1aa88bb413e2f1883f225aba23d1ee0a3549a45a45dbbf",
       "status": "loaded",
       "supports": [],
-      "title": "ClamAV Scan (2026:12:15 03:25:03)",
+      "title": "ClamAV Scan (2026:12:15 04:27:40)",
       "version": "1.5.5"
     }
   ],
   "statistics": {
-    "duration": 0.014
+    "duration": 0.007
   },
   "version": "2.15.0"
 }
