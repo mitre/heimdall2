@@ -614,30 +614,39 @@ export class ClamAvResults {
       'ERROR: Could not lookup ',
     ];
     const attempts: Evidence[] = [];
+    let isRetryPending = false;
+    const hasCompletedSummary = Boolean(summary.Time || summary['End Date']) && summary['Infected files'] !== undefined && (summary['Total errors'] ?? '0') === '0';
     for (const { evidence, file } of parsed) {
       const line = normalizeClamAvLine(evidence.line);
       if (line.startsWith('Scanning ')) {
         scannedPath = line.slice(9);
         isAfterStdin = false;
       }
+      // clamdscan can fall back to a different address without printing a retry.
+      const isRetry = file === undefined && (evidence.message === 'PING failed...' || ClamAvResults.waitRetry.test(evidence.message));
+      if (isRetry) {
+        isRetryPending = true;
+        continue;
+      }
+      const hasScanResult = file === undefined
+        ? line === CLAMAV_SUMMARY_HEADER && hasCompletedSummary
+        : evidence.outcome === 'ok' || evidence.message.endsWith(' FOUND');
+      if (hasScanResult || (isRetryPending && evidence.outcome === 'error')) {
+        for (const attempt of attempts) {
+          if (isRetryPending || !attempt.message.startsWith("ERROR: Can't send to clamd: ")) {
+            attempt.outcome = 'info';
+          }
+        }
+        attempts.length = 0;
+        isRetryPending = false;
+      }
       if (file === undefined && evidence.outcome === 'error' && connectionErrors.some(prefix => evidence.message.startsWith(prefix))) {
         attempts.push(evidence);
         continue;
       }
-      // clamdscan can fall back to a different address without printing a retry.
-      const isRetry = file === undefined && (evidence.message === 'PING failed...' || ClamAvResults.waitRetry.test(evidence.message));
-      const hasScanResult = file === undefined
-        ? line === CLAMAV_SUMMARY_HEADER && summary['Infected files'] !== undefined && (summary['Total errors'] ?? '0') === '0'
-        : evidence.outcome === 'ok' || evidence.message.endsWith(' FOUND');
-      if (isRetry || hasScanResult) {
-        for (const attempt of attempts) {
-          if (isRetry || !attempt.message.startsWith("ERROR: Can't send to clamd: ")) {
-            attempt.outcome = 'info';
-          }
-        }
-      }
-      if (isRetry || hasScanResult || evidence.outcome !== 'info') {
+      if (evidence.outcome !== 'info') {
         attempts.length = 0;
+        isRetryPending = false;
       }
       if (file === undefined || evidence.outcome === 'unknown') {
         continue;
