@@ -274,17 +274,21 @@ export class ClamAvResults {
     }
   }
 
-  private parseFileEvidence(line: string): undefined | { evidence: Evidence; file: string } {
-    // Quarantine actions can annotate a symlink's resolved path. Keep that
-    // evidence with the original file instead of interpreting the annotation
-    // colon as a file/result delimiter.
-    const realPath = line.indexOf(" (real path: '");
+  private parseFileEvidence(line: string, files: ReadonlySet<string>): undefined | { evidence: Evidence; file: string } {
+    // Match the longest known filename before treating any "(real path: '…')" suffix as an annotation.
+    const annotation = " (real path: '";
+    const firstMarker = line.indexOf(annotation);
     const actionSeparator = line.lastIndexOf("'): ");
-    if (realPath > 0 && actionSeparator > realPath) {
-      const message = line.slice(actionSeparator + 4);
+    if (firstMarker > 0 && actionSeparator > firstMarker) {
+      const action = line.slice(actionSeparator + 4);
+      const subjectEnd = actionSeparator + 2;
+      let fileEnd = subjectEnd;
+      while (fileEnd > firstMarker && !files.has(line.slice(0, fileEnd))) {
+        fileEnd = line.lastIndexOf(annotation, fileEnd - 1);
+      }
       return {
-        evidence: { line, message: line.slice(realPath + 1), outcome: this.classifyMessage(message) },
-        file: line.slice(0, realPath),
+        evidence: { line, message: fileEnd === subjectEnd ? action : line.slice(fileEnd + 1), outcome: this.classifyMessage(action) },
+        file: line.slice(0, fileEnd),
       };
     }
     // Match verdicts from the right, preserving colons in filenames. Other
@@ -337,7 +341,7 @@ export class ClamAvResults {
     return { evidence: { line, message, outcome: this.classifyMessage(message) }, file };
   }
 
-  private parseEvidence(line: string, previous: string | undefined, next: string | undefined, namedTargets: Set<string>): { evidence: Evidence; file?: string } {
+  private parseEvidence(line: string, previous: string | undefined, next: string | undefined, namedTargets: Set<string>, files: ReadonlySet<string>): { evidence: Evidence; file?: string } {
     const record = (outcome: Outcome, file?: string, message = line) => ({ evidence: { line, message, outcome }, file });
     // clamdscan can follow a named stream refusal with the daemon's reply for the same file.
     const refusal = line === 'Failed to parse reply: "INSTREAM size limit exceeded. ERROR"' ? previous : line;
@@ -432,7 +436,7 @@ export class ClamAvResults {
     if (diagnostic) {
       const message = diagnosticMessage;
       if (!isScannerMessage) {
-        const fileResult = this.parseFileEvidence(line);
+        const fileResult = this.parseFileEvidence(line, files);
         if (fileResult?.evidence.outcome === 'info') {
           return fileResult;
         }
@@ -463,7 +467,7 @@ export class ClamAvResults {
       // Library functions and daemon connections can include colon-separated
       // details without naming a scanned file.
       const isScannerDiagnostic = diagnostic.startsWith('LibClamAV ') || isScannerMessage || this.isFileFailure(message);
-      const fileResult = isScannerDiagnostic ? undefined : this.parseFileEvidence(message);
+      const fileResult = isScannerDiagnostic ? undefined : this.parseFileEvidence(message, files);
       if (fileResult?.evidence.outcome === 'not_reviewed') {
         return { ...fileResult, evidence: { ...fileResult.evidence, line } };
       }
@@ -507,7 +511,7 @@ export class ClamAvResults {
     if (line.startsWith('LibClamAV ')) {
       return { evidence: { line, message: line, outcome: 'unknown' } };
     }
-    return this.parseFileEvidence(line)
+    return this.parseFileEvidence(line, files)
       ?? { evidence: { line, message: line, outcome: this.classifyMessage(line) } };
   }
 
@@ -574,6 +578,7 @@ export class ClamAvResults {
         namedTargets.add(line.slice('WARNING: '.length, -": Can't access file".length));
       }
     }
+    const files = new Set<string>();
     let scanTarget: string | undefined;
     const parsed = lines.map((line, index) => {
       if (line.startsWith("win32_openat: Failed to open file '") && lines[index + 1]?.startsWith('Error: 0x') && lines[index + 2]?.startsWith('ioStatusBlock: 0x')) {
@@ -595,7 +600,10 @@ export class ClamAvResults {
       if (scanTarget && text.startsWith(`${scanTarget}: `)) {
         namedTargets.add(scanTarget);
       }
-      const finding = this.parseEvidence(text, lines[index - 1], lines[index + 1], namedTargets);
+      const finding = this.parseEvidence(text, lines[index - 1], lines[index + 1], namedTargets, files);
+      if (finding.file !== undefined && finding.evidence.outcome !== 'unknown') {
+        files.add(finding.file);
+      }
       if (text.startsWith('Scanning ')) {
         scanTarget = text.slice(9);
       } else if (text.startsWith(ClamAvResults.realpathCheck) && finding.file === undefined) {
@@ -604,7 +612,6 @@ export class ClamAvResults {
       finding.evidence.line = line;
       return finding;
     });
-    const files = new Set<string>();
     const stdinFiles = new Set<string>();
     let scannedPath = '';
     let isAfterStdin = false;
@@ -652,7 +659,6 @@ export class ClamAvResults {
       if (file === undefined || evidence.outcome === 'unknown') {
         continue;
       }
-      files.add(file);
       // clamscan reports the verdict as "stdin", but traverses and hashes its temporary file.
       if (evidence.outcome === 'info') {
         if (isAfterStdin && ClamAvResults.stdinTemporaryFile.test(file) && (evidence.message.startsWith('FileHash: ') || evidence.message.startsWith('FileType: '))) {

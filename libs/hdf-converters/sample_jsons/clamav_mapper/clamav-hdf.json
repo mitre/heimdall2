@@ -25,6 +25,8 @@
             "",
             "",
             "",
+            "",
+            "",
             "LibClamAV debug: cli_unzip: decrypt failed - will attempt to unzip as if it were not encrypted",
             "",
             "LibClamAV debug: Loaded 1 (0 skipped) password entries",
@@ -742,6 +744,54 @@
             ]
           },
           "title": "FOUND - detection reported"
+        },
+        {
+          "code": "draft (real path: 'x'): Heuristics.Structured.CreditCardNumber FOUND\ndraft (real path: 'x') (real path: '/private/tmp/clamav-quarantine-c1_vz2a8/draft (real path: 'x')'): Removed.",
+          "id": "draft (real path: 'x')",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "skipped",
+              "skip_message": "Heuristics.Structured.CreditCardNumber FOUND\n(real path: '/private/tmp/clamav-quarantine-c1_vz2a8/draft (real path: 'x')'): Removed."
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "Scanning /private/tmp/clamav-quarantine-c1_vz2a8/draft (real path: 'x')\n/private/tmp/clamav-quarantine-c1_vz2a8/draft (real path: 'x'): Heuristics.Structured.CreditCardNumber FOUND\n/private/tmp/clamav-quarantine-c1_vz2a8/draft (real path: 'x'): Removed.",
+          "id": "/private/tmp/clamav-quarantine-c1_vz2a8/draft (real path: 'x')",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "skipped",
+              "skip_message": "Scanning /private/tmp/clamav-quarantine-c1_vz2a8/draft (real path: 'x')\nHeuristics.Structured.CreditCardNumber FOUND\nRemoved."
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
         },
         {
           "code": "symlink.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nsymlink.txt (real path: '/input/symlink-target.txt'): copied to '/input/quarantine/symlink-target.txt'",
@@ -2906,7 +2956,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "6f0c86cbc0ce0ee6fc46e287c4ee529e942f976cbebad7a3dccfb8bdde1386a7",
+      "sha256": "b8ad637b1854c746a378861b33f2c9cf467e43f837881c4f45c498894d77c2b6",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

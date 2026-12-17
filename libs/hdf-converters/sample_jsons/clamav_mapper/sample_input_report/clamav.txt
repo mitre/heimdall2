@@ -92,6 +92,13 @@ move name: part.txt (real path: '/input/move name: part.txt'): moved to '/input/
 remove.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 remove.txt (real path: '/input/remove.txt'): Removed.
 
+draft (real path: 'x'): Heuristics.Structured.CreditCardNumber FOUND
+draft (real path: 'x') (real path: '/private/tmp/clamav-quarantine-c1_vz2a8/draft (real path: 'x')'): Removed.
+
+Scanning /private/tmp/clamav-quarantine-c1_vz2a8/draft (real path: 'x')
+/private/tmp/clamav-quarantine-c1_vz2a8/draft (real path: 'x'): Heuristics.Structured.CreditCardNumber FOUND
+/private/tmp/clamav-quarantine-c1_vz2a8/draft (real path: 'x'): Removed.
+
 symlink.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 symlink.txt (real path: '/input/symlink-target.txt'): copied to '/input/quarantine/symlink-target.txt'
 
