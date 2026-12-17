@@ -255,3 +255,23 @@ describe.sequential('zap_mapper API compatibility', () => {
     }
   );
 });
+
+describe('zap_mapper instance descriptions', () => {
+  it.each([
+    {kind: 'an array', instance: ['unexpected instance']},
+    {kind: 'null', instance: null}
+  ])('Leaves a blank description for $kind', async ({instance}) => {
+    const report = JSON.parse(
+      fs.readFileSync(
+        'sample_jsons/zap_mapper/sample_input_report/zap-2.17.1-insights.json',
+        'utf-8'
+      )
+    );
+    report.site[0].alerts[0].instances = [instance];
+
+    const hdf = await new ZapResults(JSON.stringify(report)).toHdf();
+    const results = hdf.profiles[0].controls[0].results;
+    expect(results).toHaveLength(1);
+    expect(results[0].code_desc).toBe('\n');
+  });
+});

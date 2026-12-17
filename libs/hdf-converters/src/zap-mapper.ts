@@ -59,7 +59,11 @@ function deduplicateId(input: unknown[]): ExecJSON.Control[] {
     input
       .filter((element) => _.get(element, 'id') === id)
       .forEach((element) => {
-        if (element instanceof Object) {
+        if (
+          typeof element === 'object' &&
+          element !== null &&
+          !Array.isArray(element)
+        ) {
           _.set(element, 'id', `${id}.${index.toString()}`);
         }
         index++;
@@ -186,7 +190,11 @@ export class ZapMapper extends BaseConverter {
                 code_desc: {
                   transformer: (input: ZapInstance): string => {
                     const text: string[] = [];
-                    if (input instanceof Object) {
+                    if (
+                      typeof input === 'object' &&
+                      input !== null &&
+                      !Array.isArray(input)
+                    ) {
                       Object.keys(input).forEach((key) => {
                         text.push(
                           `${key.charAt(0).toUpperCase() + key.slice(1)}: ${_.get(input, key)}`
