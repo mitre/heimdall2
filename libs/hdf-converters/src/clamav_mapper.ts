@@ -176,9 +176,8 @@ export class ClamAvResults {
     if (message === 'INSTREAM size limit exceeded. ERROR') {
       return 'limit';
     }
-    const limitSignaturePrefix = 'Heuristics.Limits.Exceeded.';
-    if (message.endsWith(' FOUND') || message.startsWith(limitSignaturePrefix)) {
-      const signature = message.endsWith(' FOUND') ? message.slice(0, -6) : message;
+    if (message.endsWith(' FOUND')) {
+      const signature = message.slice(0, -6);
       if (!signature.trim()) {
         return 'unknown';
       }
@@ -192,7 +191,7 @@ export class ClamAvResults {
       if (reviewHeuristics.some(heuristic => signature.startsWith(heuristic))) {
         return 'not_reviewed';
       }
-      return signature.startsWith(limitSignaturePrefix) ? 'limit' : 'found';
+      return signature.startsWith('Heuristics.Limits.Exceeded.') ? 'limit' : 'found';
     }
     if (this.isFileFailure(message)) {
       return 'not_reviewed';
