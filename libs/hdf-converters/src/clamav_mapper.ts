@@ -383,10 +383,14 @@ export class ClamAvResults {
       return record(isOk ? 'ok' : this.classifyMessage(message), line.slice(0, separator), message);
     }
     const text = line.trim();
+    const informationalMessages = [
+      '*** Memory Scan: using ToolHelp ***',
+      '*** Memory Scan: using PsApi ***',
+      '*** Scanning Programs in Computer Memory ***',
+      '*** Computer Memory Scan Completed ***',
+      'win32_openat: File or directory is not a soft link.',
+    ];
     const informationalPrefixes = [
-      '*** Memory Scan:',
-      '*** Scanning Programs in Computer Memory',
-      '*** Computer Memory Scan Completed',
       'Unloading program ',
       'Unloading module ',
       'isremote: socket() returning: ',
@@ -398,13 +402,12 @@ export class ClamAvResults {
       'CallbackProc: ',
       'win32_openat: Opened file "',
       'win32_openat: tagInfo.',
-      'win32_openat: File or directory is not a soft link.',
     ];
     if (!text || line === 'PING failed...' || text === CLAMAV_SUMMARY_HEADER || CLAMAV_LOG_SEPARATORS.includes(text)
       || this.isProgress(text) || ClamAvResults.waitRetry.test(line)
       || (line.startsWith(ClamAvResults.realpathFallback) && line.endsWith('.'))
       || (text.startsWith("traverse_to: Handle opened for '") && text.endsWith("' directory."))
-      || informationalPrefixes.some(prefix => text.startsWith(prefix))
+      || informationalMessages.includes(text) || informationalPrefixes.some(prefix => text.startsWith(prefix))
       || (text.startsWith('*** Scanned ') && text.endsWith(' modules ***'))) {
       return record('info');
     }

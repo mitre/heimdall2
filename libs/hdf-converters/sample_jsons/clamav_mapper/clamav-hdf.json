@@ -1678,6 +1678,30 @@
           "title": "OK - no viruses found"
         },
         {
+          "code": "win32_openat: File or directory is not a soft link. notes.txt: OK\nwin32_openat: File or directory is not a soft link. notes.txt FileHash: 5848b1333bacbcd51334147908a02515fbedcac320e666373b1444a1995fe937 (sha2-256)",
+          "id": "win32_openat: File or directory is not a soft link. notes.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "passed",
+              "message": "OK\nFileHash: 5848b1333bacbcd51334147908a02515fbedcac320e666373b1444a1995fe937 (sha2-256)"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "OK - no viruses found"
+        },
+        {
           "code": "WARNING: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\nWARNING: notes.txt: OK\nWARNING: notes.txt FileHash: 6b85e66e6f43a40d602dad96e8a1d7961be50ef931a4d286cc9d3a0a53fd1fb8 (sha2-256)\nWARNING: notes.txt FileType: CL_TYPE_TEXT_ASCII",
           "id": "WARNING: notes.txt",
           "impact": 0.5,
@@ -2808,7 +2832,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "808d9313300cf709390dec40d3e87cb2f09d229fe9ac69c918c4fb52eb0293d6",
+      "sha256": "e8a68e8403ccf4fcba86387cecc9544862f3817a47412af969a540849166f8aa",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

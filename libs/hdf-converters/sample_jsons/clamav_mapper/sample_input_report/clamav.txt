@@ -217,6 +217,8 @@ invoice FileType: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 LibClamAV info: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 LibClamAV debug: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 LibClamAV notes.txt: OK
+win32_openat: File or directory is not a soft link. notes.txt: OK
+win32_openat: File or directory is not a soft link. notes.txt FileHash: 5848b1333bacbcd51334147908a02515fbedcac320e666373b1444a1995fe937 (sha2-256)
 WARNING: notes.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 ERROR: notes.txt: OK
 ERROR: notes.txt FileHash: 6b85e66e6f43a40d602dad96e8a1d7961be50ef931a4d286cc9d3a0a53fd1fb8 (sha2-256)
