@@ -1,0 +1,59 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "--------------------------------------",
+            ""
+          ],
+          "summary": {}
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "ERROR: Clamd did not reload the database",
+          "id": "ClamAV scanner (diagnostics)",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "error",
+              "message": "ERROR: Clamd did not reload the database"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 30",
+      "sha256": "b8514f1afb476c86521b351c8bcd167b57357f40d6aaca5af82e5accfa08cfeb",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan"
+    }
+  ],
+  "statistics": {},
+  "version": "2.15.0"
+}

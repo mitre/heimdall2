@@ -41,6 +41,13 @@ describe('ClamAV report intake', () => {
   const open = "ERROR: Can't open file or directory";
   const unreadable = '/tmp/unreadable.txt: Failed to open file. ERROR';
   const logger = 'ERROR: Failed to open log file ';
+  const reloadLog = excerpt('ERROR: Clamd did not reload the database', 1);
+  const emptyInvocation = reloadLog.slice(0, reloadLog.indexOf('\n') + 1);
+  it.each([reloadLog, emptyInvocation, emptyInvocation.repeat(2).replaceAll('\n', '\r\n')])(
+    'recognizes a native clamdscan reload log %s', (report) => {
+      expect(identify(report)).toBe(INPUT_TYPES.CLAMAV);
+    },
+  );
   const logSeparator = excerpt('-'.repeat(79)).trimEnd();
   it.each(['link.txt: Symbolic link', 'excluded.txt: Excluded', '/proc/version: Excluded', 'WARNING: missing.txt:', 'Scanning clean.txt'])(
     'recognizes the native log frame around %s',

@@ -1,5 +1,5 @@
 import * as _ from 'lodash';
-import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvMetadataLabel, isClamAvExclusion, normalizeClamAvLine } from './clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMDSCAN_LOG_SEPARATOR, clamAvMetadataLabel, isClamAvExclusion, normalizeClamAvLine } from './clamav';
 import { ASCII_BELL } from './global';
 
 export enum INPUT_TYPES {
@@ -119,7 +119,6 @@ function isClamAvReport(lines: string[]): boolean {
     return true;
   }
   const administrative = new Set([
-    'ERROR: Clamd did not reload the database',
     'ERROR: Error occurred while receiving version information.',
     'PING timeout exceeded; No response from clamd',
     'PONG',
@@ -154,6 +153,7 @@ function isClamAvReport(lines: string[]): boolean {
     const isVerdict = verdict === 'OK' || (verdict.endsWith(' FOUND') && verdict.length > 6);
     const isError = verdict.endsWith(' ERROR') && verdict.length > 6;
     const isLogRecord = hasLogSeparator && (text === "ERROR: Can't open file or directory" || text.startsWith("ERROR: Can't access file ")
+      || text === 'ERROR: Clamd did not reload the database'
       || text.startsWith('Scanning ') || (text.startsWith('WARNING: ') && text.endsWith(": Can't access file"))
       || (separator > 0 && (verdict === 'Symbolic link' || isClamAvExclusion(verdict)
         || CLAMAV_FILE_FAILURES.has(isError ? verdict.slice(0, -6) : verdict) || (isFile && isError))));
@@ -174,7 +174,9 @@ function isClamAvReport(lines: string[]): boolean {
     seen.add(target);
     hasScan ||= other.has(target);
   }
-  return hasScan;
+  // A successful clamdscan --reload can append just the separator and newline.
+  return hasScan || (hasLogSeparator && lines.every((line, index) => index === lines.length - 1
+    ? line === '' : line === CLAMDSCAN_LOG_SEPARATOR || line === `${CLAMDSCAN_LOG_SEPARATOR}\r`));
 }
 
 export function fingerprint(guessOptions: {

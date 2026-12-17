@@ -429,3 +429,5 @@ ERROR: Could not connect to clamd on LocalSocket /tmp/heimdall-no-daemon.sock: N
 
 ----------- SCAN SUMMARY -----------
 Infected files: 0
+--------------------------------------
+ERROR: Clamd did not reload the database
