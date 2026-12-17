@@ -118,12 +118,6 @@ function isClamAvReport(lines: string[]): boolean {
   if (lines.some(line => line.includes(CLAMAV_SUMMARY_HEADER) && line.replaceAll(ASCII_BELL, '').trim() === CLAMAV_SUMMARY_HEADER)) {
     return true;
   }
-  const administrative = new Set([
-    'ERROR: Error occurred while receiving version information.',
-    'PING timeout exceeded; No response from clamd',
-    'PONG',
-    'WARNING: VERSION command disabled in clamd, printing the local version.',
-  ]);
   const hashes = new Set<string>();
   const types = new Set<string>();
   let hasScan = false;
@@ -134,8 +128,7 @@ function isClamAvReport(lines: string[]): boolean {
     const text = normalizeClamAvLine(line, scannedFile).trimEnd();
     const servicePrefix = clamdLogPrefix.exec(text)?.[0];
     const entry = servicePrefix ? text.slice(servicePrefix.length) : text;
-    if (administrative.has(text) || (text.startsWith('Could not connect, will PING again in ') && (text.endsWith(' second') || text.endsWith(' seconds')))
-      || (entry.startsWith('clamd daemon ') && entry.includes(' (OS: ') && entry.endsWith(')'))) {
+    if (entry.startsWith('clamd daemon ') && entry.includes(' (OS: ') && entry.endsWith(')')) {
       return false;
     }
     if (hasScan || servicePrefix) {

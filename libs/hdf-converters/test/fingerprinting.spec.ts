@@ -25,6 +25,7 @@ describe('ClamAV report intake', () => {
     excerpt('empty.txt: Empty file'),
     excerpt('/tmp/ordinary.txt: OK'),
     excerpt('ERROR: /tmp/template-scan/plain.txt: File size exceeds'),
+    excerpt('ERROR: Could not connect to clamd on LocalSocket'),
     excerpt('INSTREAM size limit exceeded. ERROR', 0, 1),
     excerpt('STDIN: noreply from clamd', 0, 1),
     excerpt('/tmp/ordinary.txt: no reply from clamd'),
@@ -36,7 +37,6 @@ describe('ClamAV report intake', () => {
 
   const hash = excerpt('clean.zip FileHash:');
   const type = excerpt('clean.zip FileType:');
-  const connection = excerpt('ERROR: Could not connect to clamd on LocalSocket').trimEnd();
   const denied = 'empty.txt: Access denied';
   const open = "ERROR: Can't open file or directory";
   const unreadable = '/tmp/unreadable.txt: Failed to open file. ERROR';
@@ -65,11 +65,6 @@ describe('ClamAV report intake', () => {
     [excerpt(logger, 0, 1), [excerpt(logger)]],
     [excerpt('clean.zip FileHash:', 0, 1), [hash, type]],
     [`${type}\n${hash}`, [`${type}\n ${hash}`, `${hash}\nother.zip FileType: CL_TYPE_ZIP`]],
-    [excerpt(connection, 0, 1), [
-      `${connection}\nCould not connect, will PING again in 1 second`,
-      `${connection}\nPING timeout exceeded; No response from clamd`,
-      `${connection}\nPONG`,
-    ]],
   ])('distinguishes the scan excerpt %s from incomplete or unrelated output', (scan, alternatives) => {
     expect(identify(scan)).toBe(INPUT_TYPES.CLAMAV);
     for (const alternative of alternatives) {
