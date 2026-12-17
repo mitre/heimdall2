@@ -2,7 +2,7 @@ import { ExecJSON } from 'inspecjs';
 import { version as HeimdallToolsVersion } from '../package.json';
 import type { ILookupPath, MappedTransform } from './base-converter';
 import { BaseConverter } from './base-converter';
-import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvMetadataLabel, isClamAvExclusion, normalizeClamAvLine } from './utils/clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvLibraryDiagnosticPrefix, clamAvMetadataLabel, isClamAvExclusion, normalizeClamAvLine } from './utils/clamav';
 import { conditionallyProvideAttribute, DEFAULT_ANTIVIRUS_CCI_TAGS, DEFAULT_ANTIVIRUS_NIST_TAGS } from './utils/global';
 
 type Outcome = 'error' | 'found' | 'info' | 'limit' | 'not_applicable' | 'not_reviewed' | 'ok' | 'unknown';
@@ -358,8 +358,7 @@ export class ClamAvResults {
       || (next?.startsWith('LibClamAV Error: cli_') && ['calloc', 'malloc', 'realloc', 'strdup'].some(name => line.startsWith(`${name}_problem: `)))) {
       return record('error');
     }
-    const diagnosticPrefixes = ['ERROR:', 'WARNING:', 'LibClamAV Error:', 'LibClamAV Warning:', 'LibClamAV debug:', 'LibClamAV info:'];
-    const diagnostic = diagnosticPrefixes.find(prefix => line.startsWith(prefix));
+    const diagnostic = ['ERROR:', 'WARNING:'].find(prefix => line.startsWith(prefix)) ?? clamAvLibraryDiagnosticPrefix(line);
     const diagnosticMessage = diagnostic ? line.slice(diagnostic.length).trimStart() : '';
     const libraryFunction = /^cli?_\w+: /v;
     const isScannerMessage = diagnosticMessage.startsWith("Can't ") || diagnosticMessage.startsWith('Could not connect to clamd ')

@@ -20,6 +20,10 @@ export const CLAMAV_FILE_FAILURES = new Set([
 
 const clamAvHash = /^[\da-f]+ \([\w\-]+\)$/iv;
 
+export function clamAvLibraryDiagnosticPrefix(line: string): string | undefined {
+  return ['LibClamAV Error:', 'LibClamAV Warning:', 'LibClamAV debug:', 'LibClamAV info:'].find(prefix => line.startsWith(prefix));
+}
+
 export function clamAvMetadataLabel(prefix: string, value: string): 'FileHash' | 'FileType' | undefined {
   if (prefix.endsWith(' FileHash') && clamAvHash.test(value)) {
     return 'FileHash';

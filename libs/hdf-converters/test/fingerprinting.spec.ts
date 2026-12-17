@@ -24,6 +24,11 @@ describe('ClamAV report intake', () => {
     excerpt('stream: PUA.'),
     excerpt('empty.txt: Empty file'),
     excerpt('/tmp/ordinary.txt: OK'),
+    excerpt('LibClamAV notes.txt: OK'),
+    excerpt('LibClamAV Error: scan_common:'),
+    excerpt('LibClamAV Warning: cli_sigperf_print:'),
+    excerpt('LibClamAV debug: Loaded 1'),
+    excerpt('LibClamAV info: PCRE Expression'),
     excerpt('ERROR: /tmp/template-scan/plain.txt: File size exceeds'),
     excerpt('ERROR: Could not connect to clamd on LocalSocket'),
     excerpt('INSTREAM size limit exceeded. ERROR', 0, 1),
@@ -74,6 +79,7 @@ describe('ClamAV report intake', () => {
 
   it.each([
     'status: OK',
+    'LibClamAV meeting notes',
     '-'.repeat(38),
     `${'-'.repeat(38)}\nERROR: unrelated failure`,
     'service.log: permission ERROR',

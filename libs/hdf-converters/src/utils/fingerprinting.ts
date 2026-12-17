@@ -1,5 +1,5 @@
 import * as _ from 'lodash';
-import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMDSCAN_LOG_SEPARATOR, clamAvMetadataLabel, isClamAvExclusion, normalizeClamAvLine } from './clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvLibraryDiagnosticPrefix, clamAvMetadataLabel, CLAMDSCAN_LOG_SEPARATOR, isClamAvExclusion, normalizeClamAvLine } from './clamav';
 import { ASCII_BELL } from './global';
 
 export enum INPUT_TYPES {
@@ -140,7 +140,7 @@ function isClamAvReport(lines: string[]): boolean {
       || text.startsWith('Scanning ') || (text.startsWith('WARNING: ') && text.endsWith(": Can't access file"))
       || (separator > 0 && (verdict === 'Symbolic link' || isClamAvExclusion(verdict)
         || CLAMAV_FILE_FAILURES.has(isError ? verdict.slice(0, -6) : verdict) || (isFile && isError))));
-    if (text.startsWith('LibClamAV ') || text.startsWith('ERROR: Could not connect to clamd ') || text.startsWith('action_setup: Failed ')
+    if (clamAvLibraryDiagnosticPrefix(text) || text.startsWith('ERROR: Could not connect to clamd ') || text.startsWith('action_setup: Failed ')
       || text === 'INSTREAM size limit exceeded. ERROR' || text.startsWith("ERROR: --file-list: Can't open file ")
       || (separator > 0 && (verdict === 'no reply from clamd' || verdict === 'noreply from clamd'))
       || (text.startsWith('ERROR: Failed to open log file ') && lines[index + 1]?.trimEnd() === 'ERROR: Problem with internal logger.')
