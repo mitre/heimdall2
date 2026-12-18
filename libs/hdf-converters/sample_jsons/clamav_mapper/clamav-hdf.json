@@ -120,6 +120,7 @@
             "",
             "",
             "",
+            "",
             "----------- SCAN SUMMARY -----------",
             "ERROR: Failed to get local time for Start Date.",
             "ERROR: Failed to get local time for End Date.",
@@ -3105,6 +3106,30 @@
           "title": "ERROR - scan encountered a problem"
         },
         {
+          "code": "/private/tmp/heimdall-clam-ownership-review.20xqVeoQ/copies: copied to 'old': Test.LocalMarker.UNOFFICIAL FOUND\n/private/tmp/heimdall-clam-ownership-review.20xqVeoQ/copies: copied to 'old': copied to '/private/tmp/heimdall-clam-ownership-review.20xqVeoQ/destination/copies: copied to 'old''",
+          "id": "/private/tmp/heimdall-clam-ownership-review.20xqVeoQ/copies: copied to 'old'",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "failed",
+              "message": "Test.LocalMarker.UNOFFICIAL FOUND\ncopied to '/private/tmp/heimdall-clam-ownership-review.20xqVeoQ/destination/copies: copied to 'old''"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
           "code": "Scanning untyped.archive\nScanning untyped.archive!note.txt\nuntyped.archive: Test.LocalMarker.UNOFFICIAL FOUND\nuntyped.archive!(1)note.txt: Test.LocalMarker.UNOFFICIAL FOUND",
           "id": "untyped.archive",
           "impact": 0.5,
@@ -3131,7 +3156,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "a26c5a7511ac875200b9eee7c42a40d55bf10d4167799729f4214c1c71ac6c29",
+      "sha256": "ef8ac9e193722f00bc81cc24893fa5c0a1e294b1983014fd0872ad1777cbb454",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

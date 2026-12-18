@@ -405,6 +405,9 @@ Scanning item (real path: 'x')
 LibClamAV Error: scan_common: hash_hint provided, but its length (1) does not match the expected length for (null) (64).
 item (real path: 'x'): Invalid argument passed to function ERROR
 
+/private/tmp/heimdall-clam-ownership-review.20xqVeoQ/copies: copied to 'old': Test.LocalMarker.UNOFFICIAL FOUND
+/private/tmp/heimdall-clam-ownership-review.20xqVeoQ/copies: copied to 'old': copied to '/private/tmp/heimdall-clam-ownership-review.20xqVeoQ/destination/copies: copied to 'old''
+
 Scanning untyped.archive
 Scanning untyped.archive!note.txt
 untyped.archive: Test.LocalMarker.UNOFFICIAL FOUND

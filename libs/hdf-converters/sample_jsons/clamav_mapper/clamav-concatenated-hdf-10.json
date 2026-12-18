@@ -114,7 +114,7 @@
           "title": "WARNING - review scan details"
         },
         {
-          "code": "move policy.txt: Heuristics.Structured.CreditCardNumber FOUND\nERROR: Can't move file 'move policy.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/move policy.txt'): quarantine destination '/private/tmp/clamav-regression-oxl3skwf/quarantine' is unavailable",
+          "code": "ERROR: Can't move file 'move policy.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/move policy.txt'): quarantine destination '/private/tmp/clamav-regression-oxl3skwf/quarantine' is unavailable\nmove policy.txt: Heuristics.Structured.CreditCardNumber FOUND",
           "id": "move policy.txt",
           "impact": 0.5,
           "refs": [],
@@ -123,7 +123,7 @@
               "code_desc": "",
               "start_time": "2026-11-17T06:32:32",
               "status": "skipped",
-              "skip_message": "Heuristics.Structured.CreditCardNumber FOUND\nERROR: Can't move file 'move policy.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/move policy.txt'): quarantine destination '/private/tmp/clamav-regression-oxl3skwf/quarantine' is unavailable"
+              "skip_message": "ERROR: Can't move file 'move policy.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/move policy.txt'): quarantine destination '/private/tmp/clamav-regression-oxl3skwf/quarantine' is unavailable\nHeuristics.Structured.CreditCardNumber FOUND"
             }
           ],
           "source_location": {},
@@ -140,7 +140,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 10 (2026:11:17 06:32:32)",
-      "sha256": "01eadcb198bd32aeee5d37e49098b69807ba585fdc2c95bcbf9238a65e90fde1",
+      "sha256": "39431890d99c6bf6d992dd6fc7b8174a9f060178d2e18b4dd134d45e0c3d3ca9",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:17 06:32:32)",

@@ -189,8 +189,8 @@ ERROR: Can't remove file 'readonly/document.txt' (real path: '/private/tmp/clama
 copy's policy.txt: Heuristics.Structured.CreditCardNumber FOUND
 ERROR: Can't copy file 'copy's policy.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/copy's policy.txt'): quarantine destination '/private/tmp/clamav-regression-oxl3skwf/quarantine' is unavailable
 
-move policy.txt: Heuristics.Structured.CreditCardNumber FOUND
 ERROR: Can't move file 'move policy.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/move policy.txt'): quarantine destination '/private/tmp/clamav-regression-oxl3skwf/quarantine' is unavailable
+move policy.txt: Heuristics.Structured.CreditCardNumber FOUND
 
 action_setup: Failed to get realpath of /tmp/heimdall-no-quarantine-dir
 

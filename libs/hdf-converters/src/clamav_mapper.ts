@@ -385,12 +385,19 @@ export class ClamAvResults {
         const labelStart = lastSeparator - metadataLabel.length;
         return { evidence: { line, message: line.slice(labelStart), outcome: 'info' }, file: line.slice(0, labelStart - 1) };
       }
-      for (const label of [": copied to '", ": moved to '"]) {
-        const index = line.lastIndexOf(label);
-        if (index > 0 && line.endsWith("'")) {
+      if (line.endsWith("'")) {
+        const sourceEnds: number[] = [];
+        for (let end = lastSeparator; end > 0; end = line.lastIndexOf(': ', end - 1)) {
+          if (line.startsWith(": copied to '", end) || line.startsWith(": moved to '", end)) {
+            sourceEnds.push(end);
+          }
+        }
+        const longest = sourceEnds[0];
+        if (longest !== undefined) {
           return {
-            evidence: { line, message: line.slice(index + 1).trimStart(), outcome: 'info' },
-            file: line.slice(0, index),
+            evidence: { line, message: line.slice(longest + 2), outcome: 'info' },
+            file: line.slice(0, longest),
+            sourceEnds,
           };
         }
       }
@@ -687,7 +694,7 @@ export class ClamAvResults {
       // Prefer the longest corroborated name; otherwise use the source before the first annotation.
       for (const candidate of sourceEnds) {
         end = candidate;
-        if (files.has(file.slice(start, end))) {
+        if (files.has(file.slice(start, end)) || namedTargets.has(file.slice(start, end))) {
           break;
         }
       }
@@ -696,7 +703,7 @@ export class ClamAvResults {
       return match;
     }
     return {
-      evidence: { ...evidence, message: end === file.length ? evidence.message : file.slice(end + 1) + ': ' + evidence.message },
+      evidence: { ...evidence, message: end === file.length ? evidence.message : file.slice(end + 1).trimStart() + ': ' + evidence.message },
       file: file.slice(start, end),
     };
   }
