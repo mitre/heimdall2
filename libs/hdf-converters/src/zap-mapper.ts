@@ -235,26 +235,6 @@ class ZapReportMapper extends BaseConverter {
       transformer: (alert: ZapAlert) => controlIds.get(alert)
     };
   }
-
-  toHdf(): ExecJSON.Execution {
-    const original = super.toHdf();
-    _.get(original, 'profiles').forEach((profile) => {
-      _.get(profile, 'controls').forEach((control) => {
-        _.set(
-          control,
-          'results',
-          _.get(control, 'results').filter(function (
-            element: ExecJSON.ControlResult,
-            index: number,
-            self: ExecJSON.ControlResult[]
-          ) {
-            return index === self.indexOf(element);
-          })
-        );
-      });
-    });
-    return original;
-  }
 }
 
 // Preserve the JSON-string constructor for direct mapper callers.
