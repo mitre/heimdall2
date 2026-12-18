@@ -16,6 +16,11 @@ import {
 
 type ZapSiteReport = Omit<ZapReport, 'site'> & {site: ZapSite | undefined};
 
+type PreparedZapReport = {
+  data: ZapSiteReport;
+  controlIds: Map<ZapAlert, string>;
+};
+
 const CWE_NIST_MAPPING = new CweNistMapping();
 
 let parseHtml: (input: unknown) => string;
@@ -45,34 +50,31 @@ function nistTag(cweid: ZapAlert['cweid']): string[] {
   );
 }
 
-function deduplicateId(input: unknown[]): ExecJSON.Control[] {
-  const controlId = input.map((element) => {
-    return _.get(element, 'id');
-  });
-  const dupId = _.chain(controlId)
+function prepareZapReport(zapJson: string, name?: string): PreparedZapReport {
+  const data: ZapReport = JSON.parse(zapJson);
+  const site = filterSite(data.site, name);
+  const alerts = site?.alerts ?? [];
+  const controlIds = new Map<ZapAlert, string>(
+    alerts.map((alert) => [alert, _.get(alert, 'pluginid') ?? ''])
+  );
+  const duplicateIds = _.chain(Array.from(controlIds.values()))
     .groupBy()
     .pickBy((value) => value.length > 1)
     .keys()
     .value();
-  dupId.forEach((id) => {
+  duplicateIds.forEach((id) => {
     let index = 1;
-    input
-      .filter((element) => _.get(element, 'id') === id)
-      .forEach((element) => {
-        if (
-          typeof element === 'object' &&
-          element !== null &&
-          !Array.isArray(element)
-        ) {
-          _.set(element, 'id', `${id}.${index.toString()}`);
-        }
+    alerts
+      .filter((alert) => controlIds.get(alert) === id)
+      .forEach((alert) => {
+        controlIds.set(alert, `${id}.${index.toString()}`);
         index++;
       });
   });
-  return input as ExecJSON.Control[];
+  return {data: {...data, site}, controlIds};
 }
 
-export class ZapMapper extends BaseConverter {
+class ZapReportMapper extends BaseConverter {
   withRaw: boolean;
 
   mappings: MappedTransform<
@@ -108,7 +110,6 @@ export class ZapMapper extends BaseConverter {
         controls: [
           {
             path: 'site.alerts',
-            arrayTransformer: deduplicateId,
             tags: {
               cci: {
                 path: 'cweid',
@@ -226,10 +227,13 @@ export class ZapMapper extends BaseConverter {
       }
     }
   };
-  constructor(zapJson: string, name?: string, withRaw = false) {
-    const data: ZapReport = JSON.parse(zapJson);
-    super({...data, site: filterSite(data.site, name)}, false);
+  constructor({data, controlIds}: PreparedZapReport, withRaw = false) {
+    super(data, false);
     this.withRaw = withRaw;
+    // Keep generated HDF IDs separate from the source alert data.
+    this.mappings.profiles[0].controls[0].id = {
+      transformer: (alert: ZapAlert) => controlIds.get(alert)
+    };
   }
 
   toHdf(): ExecJSON.Execution {
@@ -253,6 +257,13 @@ export class ZapMapper extends BaseConverter {
   }
 }
 
+// Preserve the JSON-string constructor for direct mapper callers.
+export class ZapMapper extends ZapReportMapper {
+  constructor(zapJson: string, name?: string, withRaw = false) {
+    super(prepareZapReport(zapJson, name), withRaw);
+  }
+}
+
 export class ZapResults {
   constructor(readonly zapJson: string, readonly name?: string, readonly withRaw = false) {}
 
@@ -260,6 +271,7 @@ export class ZapResults {
     parseHtml = await buildParseHtmlFunc();
     htmlparser = await import('htmlparser2');
 
-    return (new ZapMapper(this.zapJson, this.name, this.withRaw)).toHdf();
+    const prepared = prepareZapReport(this.zapJson, this.name);
+    return new ZapReportMapper(prepared, this.withRaw).toHdf();
   }
 }

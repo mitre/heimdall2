@@ -1,6 +1,7 @@
 import fs from 'fs';
 import {describe, expect, it, vi} from 'vitest';
 import {ZapMapper, ZapResults} from '../../../src/zap-mapper';
+import type {ZapReport} from '../../../types/zap-report';
 import {omitVersions} from '../../utils';
 
 describe('zap_mapper', () => {
@@ -273,5 +274,64 @@ describe('zap_mapper instance descriptions', () => {
     const results = hdf.profiles[0].controls[0].results;
     expect(results).toHaveLength(1);
     expect(results[0].code_desc).toBe('\n');
+  });
+});
+
+describe('zap_mapper repeated plugin IDs', () => {
+  it('Preserves repeated findings, raw alerts, and IDs across conversions', async () => {
+    const input = fs.readFileSync(
+      'sample_jsons/zap_mapper/sample_input_report/webgoat.json',
+      'utf-8'
+    );
+    const report: ZapReport = JSON.parse(input);
+    const site = report.site.find(
+      (entry) => entry['@name'] === 'http://mymac.com:8191'
+    );
+    const results = new ZapResults(input, 'http://mymac.com:8191', true);
+    const hdf = await results.toHdf();
+    const controls = hdf.profiles[0].controls;
+    const ids = controls.map((control) => control.id);
+
+    expect(ids.filter((id) => id.startsWith('10023'))).toEqual([
+      '10023.1',
+      '10023.2',
+      '10023.3'
+    ]);
+    expect(ids.filter((id) => id.startsWith('90028'))).toEqual([
+      '90028.1',
+      '90028.2',
+      '90028.3',
+      '90028.4',
+      '90028.5',
+      '90028.6',
+      '90028.7',
+      '90028.8',
+      '90028.9'
+    ]);
+    expect(controls.map((control) => JSON.parse(control.code ?? ''))).toEqual(
+      site?.alerts
+    );
+    expect(hdf).toHaveProperty('passthrough.raw', {...report, site});
+
+    const mapper = new ZapMapper(input, 'http://mymac.com:8191', true);
+    expect(mapper.data).toEqual({...report, site});
+    expect(mapper.toHdf()).toEqual(hdf);
+    expect(mapper.toHdf()).toEqual(hdf);
+    expect(await results.toHdf()).toEqual(hdf);
+  });
+
+  it('Keeps IDs local to the selected site', async () => {
+    const input = fs.readFileSync(
+      'sample_jsons/zap_mapper/sample_input_report/webgoat.json',
+      'utf-8'
+    );
+    const hdf = await new ZapResults(
+      input,
+      'http://ciscobinary.openh264.org'
+    ).toHdf();
+
+    expect(hdf.profiles[0].controls.map((control) => control.id)).toEqual([
+      '10021'
+    ]);
   });
 });
