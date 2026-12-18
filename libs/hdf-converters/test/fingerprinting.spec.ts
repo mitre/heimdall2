@@ -54,6 +54,12 @@ describe('ClamAV report intake', () => {
     },
   );
   const logSeparator = excerpt('-'.repeat(79)).trimEnd();
+  it('recognizes empty clamscan log frames with their native line endings', () => {
+    const frame = `\n${logSeparator}\n\n`;
+    expect(identify(frame)).toBe(INPUT_TYPES.CLAMAV);
+    expect(identify(frame.repeat(2).replaceAll('\n', '\r\n'))).toBe(INPUT_TYPES.CLAMAV);
+    expect(identify(logSeparator)).toBe(INPUT_TYPES.NOT_FOUND);
+  });
   it.each(['link.txt: Symbolic link', 'excluded.txt: Excluded', '/proc/version: Excluded', 'WARNING: missing.txt:', 'Scanning clean.txt'])(
     'recognizes the native log frame around %s',
     (prefix) => {
@@ -63,6 +69,7 @@ describe('ClamAV report intake', () => {
     },
   );
   it.each<[string, string[]]>([
+    [excerpt('NOTICE: Local.ImportMarker', 2), ['NOTICE: Local.ImportMarker.UNOFFICIAL FOUND', `${logSeparator}\n\nNOTICE:   FOUND`]],
     [excerpt('Scanning README', 0, 1), ['Scanning OTHER\nREADME: OK']],
     [excerpt(denied, 2), [denied]],
     [excerpt(open, 2), [open]],

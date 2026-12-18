@@ -2,7 +2,7 @@ import { ExecJSON } from 'inspecjs';
 import { version as HeimdallToolsVersion } from '../package.json';
 import type { ILookupPath, MappedTransform } from './base-converter';
 import { BaseConverter } from './base-converter';
-import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvLibraryDiagnosticPrefix, clamAvMetadataLabel, isClamAvExclusion, normalizeClamAvLine } from './utils/clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvLibraryDiagnosticPrefix, clamAvMetadataLabel, isClamAvDetection, isClamAvExclusion, normalizeClamAvLine } from './utils/clamav';
 import { conditionallyProvideAttribute, DEFAULT_ANTIVIRUS_CCI_TAGS, DEFAULT_ANTIVIRUS_NIST_TAGS } from './utils/global';
 
 type Outcome = 'error' | 'found' | 'info' | 'limit' | 'not_applicable' | 'not_reviewed' | 'ok' | 'unknown';
@@ -210,11 +210,8 @@ export class ClamAvResults {
     if (message === 'INSTREAM size limit exceeded. ERROR') {
       return 'limit';
     }
-    if (message.endsWith(' FOUND')) {
+    if (isClamAvDetection(message)) {
       const signature = message.slice(0, -6);
-      if (!signature.trim()) {
-        return 'unknown';
-      }
       const reviewPrefixes = [
         'Heuristics.Broken.Media.',
         'Heuristics.Encrypted.',
@@ -713,7 +710,7 @@ export class ClamAvResults {
         isRetryPending = true;
         continue;
       }
-      const hasScanResult = file !== undefined && !hasReportedErrors && (evidence.outcome === 'ok' || evidence.message.endsWith(' FOUND'));
+      const hasScanResult = file !== undefined && !hasReportedErrors && (evidence.outcome === 'ok' || isClamAvDetection(evidence.message));
       const isRecoveryUncertain = hasCompletedSummary && !hasReportedErrors && normalizeClamAvLine(raw) === CLAMAV_SUMMARY_HEADER;
       if (hasScanResult || isRecoveryUncertain || (isRetryPending && evidence.outcome === 'error')) {
         for (const attempt of attempts) {
@@ -815,7 +812,7 @@ export class ClamAvResults {
         owner = traversal;
         explicitScan = traversal;
         evidence = { line: raw, message: normalizeClamAvLine(raw), outcome: 'info' };
-      } else if (owner !== undefined && owner !== explicitScan && isMember && evidence.message.endsWith(' FOUND')) {
+      } else if (owner !== undefined && owner !== explicitScan && isMember && isClamAvDetection(evidence.message)) {
         // Without an explicit scan, a member-shaped filename with the same signature belongs to the archive.
         const archive = this.archiveOwner(owner, files, currentFile);
         if (archive && groups.get(archive)?.some(item => item.message === evidence.message)) {

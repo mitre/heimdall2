@@ -2,7 +2,8 @@ import { ASCII_BELL } from './global';
 
 // Output strings were derived from analysis of the ClamAV source: https://github.com/Cisco-Talos/clamav
 export const CLAMDSCAN_LOG_SEPARATOR = '-'.repeat(38);
-export const CLAMAV_LOG_SEPARATORS = [CLAMDSCAN_LOG_SEPARATOR, '-'.repeat(79)];
+export const CLAMSCAN_LOG_SEPARATOR = '-'.repeat(79);
+export const CLAMAV_LOG_SEPARATORS = [CLAMDSCAN_LOG_SEPARATOR, CLAMSCAN_LOG_SEPARATOR];
 export const CLAMAV_SUMMARY_HEADER = '----------- SCAN SUMMARY -----------';
 export const CLAMAV_STREAM_REFUSAL = ': File size exceeds StreamMaxLength; refusing to send a truncated quarantine stream. ERROR';
 export const CLAMAV_FILE_FAILURES = new Set([
@@ -32,6 +33,10 @@ export function clamAvMetadataLabel(prefix: string, value: string): 'FileHash' |
     return 'FileType';
   }
   return undefined;
+}
+
+export function isClamAvDetection(message: string): boolean {
+  return message.endsWith(' FOUND') && message.slice(0, -6).trim().length > 0;
 }
 
 export function isClamAvExclusion(message: string): boolean {

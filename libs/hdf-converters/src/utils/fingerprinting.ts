@@ -1,6 +1,5 @@
 import * as _ from 'lodash';
-import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvLibraryDiagnosticPrefix, clamAvMetadataLabel, CLAMDSCAN_LOG_SEPARATOR, isClamAvExclusion, normalizeClamAvLine } from './clamav';
-import { ASCII_BELL } from './global';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvLibraryDiagnosticPrefix, clamAvMetadataLabel, CLAMDSCAN_LOG_SEPARATOR, CLAMSCAN_LOG_SEPARATOR, isClamAvDetection, isClamAvExclusion, normalizeClamAvLine } from './clamav';
 
 export enum INPUT_TYPES {
   ASFF = 'asff',
@@ -113,10 +112,8 @@ const fileTypeFingerprints: Record<INPUT_TYPES, string[]> = {
 
 const clamdDescriptor = /^fd\[\d+\]$/v;
 
-function isClamAvReport(lines: string[]): boolean {
-  if (lines.some(line => line.includes(CLAMAV_SUMMARY_HEADER) && line.replaceAll(ASCII_BELL, '').trim() === CLAMAV_SUMMARY_HEADER)) {
-    return true;
-  }
+function isClamAvReport(raw: string): boolean {
+  const lines = raw.split('\n');
   const hashes = new Set<string>();
   const types = new Set<string>();
   let hasLogSeparator = false;
@@ -124,8 +121,11 @@ function isClamAvReport(lines: string[]): boolean {
     const previous = lines[index - 1];
     const scannedFile = previous?.startsWith('Scanning ') ? previous.slice(9, previous.endsWith('\r') ? -1 : undefined) : undefined;
     const text = normalizeClamAvLine(line, scannedFile).trimEnd();
+    if (text.trimStart() === CLAMAV_SUMMARY_HEADER) {
+      return true;
+    }
     if (CLAMAV_LOG_SEPARATORS.includes(text.trimStart())) {
-      hasLogSeparator = true;
+      hasLogSeparator = text === CLAMDSCAN_LOG_SEPARATOR || (text === CLAMSCAN_LOG_SEPARATOR && lines[index + 1]?.trimEnd() === '');
       continue;
     }
     const separator = text.lastIndexOf(': ');
@@ -133,12 +133,12 @@ function isClamAvReport(lines: string[]): boolean {
     const verdict = text.slice(separator + 2);
     const isTransport = file === 'stream' || file.toLowerCase() === 'stdin' || clamdDescriptor.test(file);
     const isFile = isTransport || file.includes('/') || file.includes('\\') || file.includes('.') || scannedFile === file;
-    const isVerdict = verdict === 'OK' || (verdict.endsWith(' FOUND') && verdict.length > 6);
+    const isVerdict = verdict === 'OK' || isClamAvDetection(verdict);
     const isError = verdict.endsWith(' ERROR') && verdict.length > 6;
     const isLogRecord = hasLogSeparator && (text === "ERROR: Can't open file or directory" || text.startsWith("ERROR: Can't access file ")
       || text === 'ERROR: Clamd did not reload the database'
       || text.startsWith('Scanning ') || (text.startsWith('WARNING: ') && text.endsWith(": Can't access file"))
-      || (separator > 0 && (verdict === 'Symbolic link' || isClamAvExclusion(verdict)
+      || (separator > 0 && (isVerdict || verdict === 'Symbolic link' || isClamAvExclusion(verdict)
         || CLAMAV_FILE_FAILURES.has(isError ? verdict.slice(0, -6) : verdict) || (isFile && isError))));
     if (clamAvLibraryDiagnosticPrefix(text) || text.startsWith('ERROR: Could not connect to clamd ') || text.startsWith('action_setup: Failed ')
       || text === 'INSTREAM size limit exceeded. ERROR' || text.startsWith("ERROR: --file-list: Can't open file ")
@@ -161,9 +161,20 @@ function isClamAvReport(lines: string[]): boolean {
     }
     seen.add(target);
   }
-  // A successful clamdscan --reload can append just the separator and newline.
-  return hasLogSeparator && lines.every((line, index) => index === lines.length - 1
-    ? line === '' : line === CLAMDSCAN_LOG_SEPARATOR || line === `${CLAMDSCAN_LOG_SEPARATOR}\r`);
+  // Successful summary-free invocations can append only their native framing.
+  if (!hasLogSeparator) {
+    return false;
+  }
+  const log = raw.replaceAll('\r\n', '\n');
+  const frames = [`${CLAMDSCAN_LOG_SEPARATOR}\n`, `\n${CLAMSCAN_LOG_SEPARATOR}\n\n`];
+  for (let offset = 0; offset < log.length;) {
+    const frame = frames.find(candidate => log.startsWith(candidate, offset));
+    if (!frame) {
+      return false;
+    }
+    offset += frame.length;
+  }
+  return true;
 }
 
 export function fingerprint(guessOptions: {
@@ -202,7 +213,7 @@ export function fingerprint(guessOptions: {
       guessOptions.data.indexOf('<STIG_INFO>') !== -1
     ) {
       return INPUT_TYPES.CHECKLIST;
-    } else if (isClamAvReport(guessOptions.data.split('\n'))) {
+    } else if (isClamAvReport(guessOptions.data)) {
       return INPUT_TYPES.CLAMAV;
     } else if (
       guessOptions.data.match(/xmlns.*http.*\/xccdf/) || // Keys matching (hopefully) all xccdf formats
