@@ -340,12 +340,12 @@ export class ClamAvResults {
     }
   }
 
-  private parseFileEvidence(line: string): Reading | undefined {
+  private parseFileEvidence(line: string): ReadingOptions | undefined {
     const annotation = " (real path: '";
     const firstMarker = line.indexOf(annotation);
     const actionSeparator = line.lastIndexOf("'): ");
-    if (firstMarker > 0 && actionSeparator > firstMarker) {
-      const action = line.slice(actionSeparator + 4);
+    const action = line.slice(actionSeparator + 4);
+    if (firstMarker > 0 && actionSeparator > firstMarker && this.classifyMessage(action) === 'info') {
       const file = line.slice(0, actionSeparator + 2);
       const sourceEnds = [file.length];
       for (let end = file.lastIndexOf(annotation); end > 0; end = file.lastIndexOf(annotation, end - 1)) {
@@ -404,7 +404,17 @@ export class ClamAvResults {
     }
     const file = line.slice(0, separator);
     const message = line.slice(separator + 2);
-    return { evidence: { line, message, outcome: this.classifyMessage(message) }, file };
+    const reading = { evidence: { line, message, outcome: this.classifyMessage(message) }, file };
+    if (hasFinalVerdict && pathFailure > 0 && lastSeparator > pathFailure) {
+      return {
+        ...reading,
+        namedVerdict: {
+          evidence: { line, message: lastMessage, outcome: this.classifyMessage(lastMessage) },
+          file: line.slice(0, lastSeparator),
+        },
+      };
+    }
+    return reading;
   }
 
   private quarantineErrorSource(line: string): QuarantineSource | undefined {

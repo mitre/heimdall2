@@ -398,6 +398,13 @@ Scanning ordinary.txt
 Scanning marked.txt
 marked.txt: Test.LocalMarker.UNOFFICIAL FOUND
 
+Scanning budget: File path check failure: notes.txt
+LibClamAV Error: scan_common: hash_hint provided, but its length (1) does not match the expected length for (null) (64).
+budget: File path check failure: notes.txt: Invalid argument passed to function ERROR
+Scanning item (real path: 'x')
+LibClamAV Error: scan_common: hash_hint provided, but its length (1) does not match the expected length for (null) (64).
+item (real path: 'x'): Invalid argument passed to function ERROR
+
 Scanning untyped.archive
 Scanning untyped.archive!note.txt
 untyped.archive: Test.LocalMarker.UNOFFICIAL FOUND
