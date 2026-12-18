@@ -652,6 +652,7 @@ export class ClamAvResults {
     const namedTargets = new Set<string>();
     const records: ScanLine[] = [];
     let pendingHelp: Iterator<string> | undefined;
+    let isMacroContent = false;
     function addScannerLine(raw: string, outcome: Outcome) {
       records.push({ isScannerBlock: true, raw, reading: { evidence: { line: raw, message: raw, outcome } } });
     }
@@ -660,6 +661,11 @@ export class ClamAvResults {
       const index = records.length;
       const raw = lines[records.length];
       const next = lines[index + 1];
+      if (next && raw.startsWith('traverse_unlink: Failed to get basename of target path: ') && /^\tError: -?\d+$/v.test(next)) {
+        addScannerLine(raw, 'error');
+        addScannerLine(next, 'error');
+        continue;
+      }
       if (raw.startsWith("win32_openat: Failed to open file '") && next?.startsWith('Error: 0x') && lines[index + 2]?.startsWith('ioStatusBlock: 0x')) {
         // An existing quarantine destination makes ClamAV try the next numbered name.
         const status = next.trimEnd().toLowerCase();
@@ -680,6 +686,14 @@ export class ClamAvResults {
       const previous = lines[index - 1];
       const scan = text.startsWith('Scanning ') ? text.slice(9) : undefined;
       const reading = this.recognizeLine(text, previous, next, hint);
+      // Project content is free-form. Resume ordinary recognition at the first independent record.
+      if (isMacroContent && scan === undefined && reading.evidence.outcome === 'unknown') {
+        const isMacroLine = text === 'Sub MAIN' || text === 'End Sub' || text.startsWith("'");
+        addScannerLine(raw, isMacroLine ? 'info' : 'not_reviewed');
+        isMacroContent = text !== 'End Sub';
+        continue;
+      }
+      isMacroContent = text === 'LibClamAV debug: cli_ole2_tempdir_scan_vba: Project content:';
       // A leading bell can be terminal formatting or part of a literal filename.
       const literal = raw === text ? undefined : this.recognizeLine(raw, previous, next, undefined);
       if (scan !== undefined) {

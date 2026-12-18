@@ -379,6 +379,11 @@ Scanning expenses: Example FOUND
 Scanning policy-example.txt
 policy-example.txt: Heuristics.Structured.CreditCardNumber FOUND
 
+LibClamAV debug: Checking realpath of Error
+win32_openat: Failed to open file 'policy.txt'.
+Error: 0xc0000035
+ioStatusBlock: 0x0
+
 LibClamAV Error: Failed to load fuzzy hash logical subsignature 'fuzzy_img#00#1': Invalid hamming distance: 1
 win32_openat: Failed to open file 'policy.txt'.
 Error: 0xc0000035
@@ -425,6 +430,20 @@ ERROR: Can't parse clamd configuration file absent.conf
 /private/tmp/clamav-fix-MrK9DPMH/bin/clamscan: unrecognized option `--bad-option'
 ERROR: Unknown option passed
 ERROR: Can't parse command line options
+
+traverse_unlink: Failed to get basename of target path: /tmp/plain.txt
+	Error: 22
+
+LibClamAV debug: cli_ole2_tempdir_scan_vba: Project content:
+Sub MAIN
+' harmless example
+End Sub
+macro-example.doc: OK
+
+LibClamAV debug: cli_ole2_tempdir_scan_vba: Project content:
+Harmless project text with uncertain ownership
+Scanning next-document.doc
+next-document.doc: OK
 
 Scanning untyped.archive
 Scanning untyped.archive!note.txt
