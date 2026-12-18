@@ -1,6 +1,7 @@
 import {ExecJSON} from 'inspecjs';
 import * as _ from 'lodash';
 import {version as HeimdallToolsVersion} from '../package.json';
+import type {ZapAlert, ZapInstance, ZapReport, ZapSite} from '../types/zap-report';
 import {
   BaseConverter,
   ILookupPath,
@@ -13,101 +14,67 @@ import {
   getCCIsForNISTTags
 } from './utils/global';
 
+type ZapSiteReport = Omit<ZapReport, 'site'> & {site: ZapSite | undefined};
+
+type PreparedZapReport = {
+  data: ZapSiteReport;
+  controlIds: Map<ZapAlert, string>;
+};
+
 const CWE_NIST_MAPPING = new CweNistMapping();
 
 let parseHtml: (input: unknown) => string;
+let htmlparser: typeof import('htmlparser2');
 
-function filterSite<T>(input: Array<T>, name?: string) {
+function filterSite(input: ZapSite[], name?: string) {
   // Choose passed site if provided
   if (name) {
     return input.find(
-      (element) => (_.get(element, '@name') as unknown as string) === name
+      (element) => element['@name'] === name
     );
   }
   // Otherwise choose the site with the most alerts
   else {
     return input.reduce((a, b) =>
-      (_.get(a, 'alerts') as unknown as Record<string, unknown>[]).length >
-      (_.get(b, 'alerts') as unknown as Record<string, unknown>[]).length
+      a.alerts.length > b.alerts.length
         ? a
         : b
     );
   }
 }
-function impactMapping(input: unknown): number {
-  if (typeof input === 'string') {
-    const impact = parseInt(input);
-    if (0 <= impact && impact <= 1) {
-      return 0.3;
-    } else if (impact === 2) {
-      return 0.5;
-    } else if (impact >= 3) {
-      return 0.7;
-    } else {
-      return 0;
-    }
-  } else {
-    return 0;
-  }
-}
-function nistTag(cweid: string): string[] {
+
+function nistTag(cweid: ZapAlert['cweid']): string[] {
   return CWE_NIST_MAPPING.nistFilter(
-    [cweid],
+    [cweid ?? ''],
     DEFAULT_STATIC_CODE_ANALYSIS_NIST_TAGS
   );
 }
-function checkText(input: Record<string, unknown>): string {
-  const text = [];
-  text.push(_.get(input, 'solution'));
-  text.push(_.get(input, 'otherinfo'));
-  text.push(_.get(input, 'otherinfo'));
-  return text.join('\n');
-}
-function formatCodeDesc(input: unknown): string {
-  const text: string[] = [];
-  if (input instanceof Object) {
-    Object.keys(input).forEach((key) => {
-      text.push(
-        `${key.charAt(0).toUpperCase() + key.slice(1)}: ${_.get(input, key)}`
-      );
-    });
-  }
-  return text.join('\n') + '\n';
-}
-function deduplicateId(input: unknown[]): ExecJSON.Control[] {
-  const controlId = input.map((element) => {
-    return _.get(element, 'id');
-  });
-  const dupId = _.chain(controlId)
+
+function prepareZapReport(zapJson: string, name?: string): PreparedZapReport {
+  const data: ZapReport = JSON.parse(zapJson);
+  const site = filterSite(data.site, name);
+  const alerts = site?.alerts ?? [];
+  const controlIds = new Map<ZapAlert, string>(
+    alerts.map((alert) => [alert, _.get(alert, 'pluginid') ?? ''])
+  );
+  const duplicateIds = _.chain(Array.from(controlIds.values()))
     .groupBy()
     .pickBy((value) => value.length > 1)
     .keys()
     .value();
-  dupId.forEach((id) => {
+  duplicateIds.forEach((id) => {
     let index = 1;
-    input
-      .filter((element) => _.get(element, 'id') === id)
-      .forEach((element) => {
-        if (element instanceof Object) {
-          _.set(element, 'id', `${id}.${index.toString()}`);
-        }
+    alerts
+      .filter((alert) => controlIds.get(alert) === id)
+      .forEach((alert) => {
+        controlIds.set(alert, `${id}.${index.toString()}`);
         index++;
       });
   });
-  return input as ExecJSON.Control[];
+  return {data: {...data, site}, controlIds};
 }
 
-export class ZapResults {
-  constructor(readonly zapJson: string, readonly name?: string, readonly withRaw = false) {}
-
-  async toHdf(): Promise<ExecJSON.Execution> {
-    parseHtml = await buildParseHtmlFunc();
-
-    return (new ZapMapper(this.zapJson, this.name, this.withRaw)).toHdf();
-  }
-}
-
-export class ZapMapper extends BaseConverter {
+class ZapReportMapper extends BaseConverter {
   withRaw: boolean;
 
   mappings: MappedTransform<
@@ -126,13 +93,13 @@ export class ZapMapper extends BaseConverter {
         version: {path: '@version'},
         title: {
           path: 'site.@host',
-          transformer: (input: unknown): string => {
+          transformer: (input: ZapSite['@host']): string => {
             return `OWASP ZAP Scan of Host: ${input}`;
           }
         },
         summary: {
           path: 'site.@host',
-          transformer: (input: unknown): string => {
+          transformer: (input: ZapSite['@host']): string => {
             return `OWASP ZAP Scan of Host: ${input}`;
           }
         },
@@ -143,40 +110,101 @@ export class ZapMapper extends BaseConverter {
         controls: [
           {
             path: 'site.alerts',
-            arrayTransformer: deduplicateId,
             tags: {
               cci: {
                 path: 'cweid',
-                transformer: (cwe: string) => getCCIsForNISTTags(nistTag(cwe))
+                transformer: (cwe: ZapAlert['cweid']) => getCCIsForNISTTags(nistTag(cwe))
               },
               nist: {path: 'cweid', transformer: nistTag},
               cweid: {path: 'cweid'},
               wascid: {path: 'wascid'},
               sourceid: {path: 'sourceid'},
               confidence: {path: 'confidence'},
-              riskdesc: {path: 'riskdesc'}
+              riskdesc: {path: 'riskdesc'},
+              riskcode: {path: 'riskcode'}
             },
-            refs: [],
+            refs: {
+              path: 'reference',
+              transformer: (
+                reference: ZapAlert['reference']
+              ): ExecJSON.Reference[] => {
+                if (typeof reference !== 'string') {
+                  return [];
+                }
+
+                const document = htmlparser.parseDocument(reference);
+
+                return htmlparser.DomUtils.getElementsByTagName(
+                  'p',
+                  document.children,
+                  true
+                )
+                  .map((paragraph) =>
+                    htmlparser.DomUtils.textContent(paragraph).trim()
+                  )
+                  .filter(Boolean)
+                  .map((url) => ({url}));
+              }
+            } as unknown as ExecJSON.Reference[],
             source_location: {},
             title: {path: 'name'},
             id: {path: 'pluginid'},
             desc: {path: 'desc', transformer: parseHtml},
             descriptions: [
               {
-                data: {transformer: checkText},
-                label: 'check'
+                data: {path: 'solution', transformer: parseHtml},
+                label: 'fix'
+              },
+              {
+                data: {path: 'otherinfo', transformer: parseHtml},
+                label: 'additional_information'
               }
             ],
-            impact: {path: 'riskcode', transformer: impactMapping},
+            impact: {
+              path: 'riskcode',
+              transformer: (input: ZapAlert['riskcode']): number => {
+                switch (input) {
+                  case '0':
+                    return 0;
+                  case '1':
+                    return 0.3;
+                  case '2':
+                    return 0.5;
+                  case '3':
+                    return 0.7;
+                  default:
+                    console.error(
+                      `Warning: Unrecognized ZAP risk code "${String(input)}"; defaulting to impact 0.5.`
+                    );
+                    return 0.5;
+                }
+              }
+            },
             code: {
-              transformer: (vulnerability: Record<string, unknown>): string =>
+              transformer: (vulnerability: ZapAlert): string =>
                 JSON.stringify(vulnerability, null, 2)
             },
             results: [
               {
                 path: 'instances',
                 status: ExecJSON.ControlResultStatus.Failed,
-                code_desc: {transformer: formatCodeDesc},
+                code_desc: {
+                  transformer: (input: ZapInstance): string => {
+                    const text: string[] = [];
+                    if (
+                      typeof input === 'object' &&
+                      input !== null &&
+                      !Array.isArray(input)
+                    ) {
+                      Object.keys(input).forEach((key) => {
+                        text.push(
+                          `${key.charAt(0).toUpperCase() + key.slice(1)}: ${_.get(input, key)}`
+                        );
+                      });
+                    }
+                    return text.join('\n') + '\n';
+                  }
+                },
                 start_time: {path: '$.@generated'}
               }
             ]
@@ -186,12 +214,12 @@ export class ZapMapper extends BaseConverter {
       }
     ],
     passthrough: {
-      transformer: (data: Record<string, unknown>): Record<string, unknown> => {
+      transformer: (data: ZapSiteReport): Record<string, unknown> => {
         return {
           auxiliary_data: [
             {
               name: 'OWASP ZAP',
-              data: _.pick(data, ['site.@port', 'site.@ssl'])
+              data: _.pick(data, ['site.@port', 'site.@ssl', 'insights'])
             }
           ],
           ...(this.withRaw && {raw: data})
@@ -199,35 +227,31 @@ export class ZapMapper extends BaseConverter {
       }
     }
   };
-  constructor(zapJson: string, name?: string, withRaw = false) {
-    super(
-      _.set(
-        JSON.parse(zapJson),
-        'site',
-        filterSite(_.get(JSON.parse(zapJson), 'site'), name)
-      ),
-      false
-    );
+  constructor({data, controlIds}: PreparedZapReport, withRaw = false) {
+    super(data, false);
     this.withRaw = withRaw;
+    // Keep generated HDF IDs separate from the source alert data.
+    this.mappings.profiles[0].controls[0].id = {
+      transformer: (alert: ZapAlert) => controlIds.get(alert)
+    };
   }
+}
 
-  toHdf(): ExecJSON.Execution {
-    const original = super.toHdf();
-    _.get(original, 'profiles').forEach((profile) => {
-      _.get(profile, 'controls').forEach((control) => {
-        _.set(
-          control,
-          'results',
-          _.get(control, 'results').filter(function (
-            element: ExecJSON.ControlResult,
-            index: number,
-            self: ExecJSON.ControlResult[]
-          ) {
-            return index === self.indexOf(element);
-          })
-        );
-      });
-    });
-    return original;
+// Preserve the JSON-string constructor for direct mapper callers.
+export class ZapMapper extends ZapReportMapper {
+  constructor(zapJson: string, name?: string, withRaw = false) {
+    super(prepareZapReport(zapJson, name), withRaw);
+  }
+}
+
+export class ZapResults {
+  constructor(readonly zapJson: string, readonly name?: string, readonly withRaw = false) {}
+
+  async toHdf(): Promise<ExecJSON.Execution> {
+    parseHtml = await buildParseHtmlFunc();
+    htmlparser = await import('htmlparser2');
+
+    const prepared = prepareZapReport(this.zapJson, this.name);
+    return new ZapReportMapper(prepared, this.withRaw).toHdf();
   }
 }

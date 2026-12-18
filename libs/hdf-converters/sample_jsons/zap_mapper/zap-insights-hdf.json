@@ -1,0 +1,145 @@
+{
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.14.0"
+  },
+  "version": "2.14.0",
+  "statistics": {},
+  "profiles": [
+    {
+      "name": "OWASP ZAP Scan",
+      "version": "2.17.1",
+      "title": "OWASP ZAP Scan of Host: 127.0.0.1",
+      "summary": "OWASP ZAP Scan of Host: 127.0.0.1",
+      "supports": [],
+      "attributes": [],
+      "groups": [],
+      "status": "loaded",
+      "controls": [
+        {
+          "tags": {
+            "cci": [
+              "CCI-003173",
+              "CCI-001643"
+            ],
+            "nist": [
+              "SA-11",
+              "RA-5"
+            ],
+            "cweid": "1295",
+            "wascid": "13",
+            "sourceid": "14",
+            "confidence": "2",
+            "riskdesc": "Low (Medium)",
+            "riskcode": "1"
+          },
+          "refs": [],
+          "source_location": {},
+          "title": "Information Disclosure - Debug Error Messages",
+          "id": "10023",
+          "desc": "The response appeared to contain common error messages returned by platforms such as ASP.NET, and Web-servers such as IIS and Apache. You can configure the list of common debug messages.",
+          "descriptions": [
+            {
+              "data": "Disable debugging messages before pushing to production.",
+              "label": "fix"
+            },
+            {
+              "data": "",
+              "label": "additional_information"
+            }
+          ],
+          "impact": 0.3,
+          "code": "{\n  \"pluginid\": \"10023\",\n  \"alertRef\": \"10023\",\n  \"alert\": \"Information Disclosure - Debug Error Messages\",\n  \"name\": \"Information Disclosure - Debug Error Messages\",\n  \"riskcode\": \"1\",\n  \"confidence\": \"2\",\n  \"riskdesc\": \"Low (Medium)\",\n  \"desc\": \"<p>The response appeared to contain common error messages returned by platforms such as ASP.NET, and Web-servers such as IIS and Apache. You can configure the list of common debug messages.</p>\",\n  \"instances\": [\n    {\n      \"id\": \"5\",\n      \"uri\": \"http://127.0.0.1:19091/WebGoat/IDOR/profile/%7BuserId%7D?View+Profile=View+Profile\",\n      \"nodeName\": \"http://127.0.0.1:19091/WebGoat/IDOR/profile/{userId} (View Profile)\",\n      \"method\": \"GET\",\n      \"param\": \"\",\n      \"attack\": \"\",\n      \"evidence\": \"Internal Server Error\",\n      \"otherinfo\": \"\"\n    },\n    {\n      \"id\": \"4\",\n      \"uri\": \"http://127.0.0.1:19091/WebGoat/js/goatApp/templates/%3C%25=overview.baseUrl%25%3E\",\n      \"nodeName\": \"http://127.0.0.1:19091/WebGoat/js/goatApp/templates/<%=overview.baseUrl%>\",\n      \"method\": \"GET\",\n      \"param\": \"\",\n      \"attack\": \"\",\n      \"evidence\": \"Internal Server Error\",\n      \"otherinfo\": \"\"\n    },\n    {\n      \"id\": \"0\",\n      \"uri\": \"http://127.0.0.1:19091/WebGoat/js/goatApp/templates/%3C%25=overview.baseUrl%25%3E/%3C%25=index%25%3E\",\n      \"nodeName\": \"http://127.0.0.1:19091/WebGoat/js/goatApp/templates/<%=overview.baseUrl%>/<%=index%>\",\n      \"method\": \"GET\",\n      \"param\": \"\",\n      \"attack\": \"\",\n      \"evidence\": \"Internal Server Error\",\n      \"otherinfo\": \"\"\n    },\n    {\n      \"id\": \"2\",\n      \"uri\": \"http://127.0.0.1:19091/WebGoat/IDOR/profile/alt-path\",\n      \"nodeName\": \"http://127.0.0.1:19091/WebGoat/IDOR/profile/alt-path ()(value)\",\n      \"method\": \"POST\",\n      \"param\": \"\",\n      \"attack\": \"\",\n      \"evidence\": \"Internal Server Error\",\n      \"otherinfo\": \"\"\n    },\n    {\n      \"id\": \"7\",\n      \"uri\": \"http://127.0.0.1:19091/WebGoat/challenge/7\",\n      \"nodeName\": \"http://127.0.0.1:19091/WebGoat/challenge/7 ()(value)\",\n      \"method\": \"POST\",\n      \"param\": \"\",\n      \"attack\": \"\",\n      \"evidence\": \"Internal Server Error\",\n      \"otherinfo\": \"\"\n    },\n    {\n      \"id\": \"3\",\n      \"uri\": \"http://127.0.0.1:19091/WebGoat/challenge/flag\",\n      \"nodeName\": \"http://127.0.0.1:19091/WebGoat/challenge/flag ()(value)\",\n      \"method\": \"POST\",\n      \"param\": \"\",\n      \"attack\": \"\",\n      \"evidence\": \"Internal Server Error\",\n      \"otherinfo\": \"\"\n    }\n  ],\n  \"count\": \"6\",\n  \"systemic\": false,\n  \"solution\": \"<p>Disable debugging messages before pushing to production.</p>\",\n  \"otherinfo\": \"\",\n  \"reference\": \"\",\n  \"cweid\": \"1295\",\n  \"wascid\": \"13\",\n  \"sourceid\": \"14\"\n}",
+          "results": [
+            {
+              "status": "failed",
+              "code_desc": "Id: 5\nUri: http://127.0.0.1:19091/WebGoat/IDOR/profile/%7BuserId%7D?View+Profile=View+Profile\nNodeName: http://127.0.0.1:19091/WebGoat/IDOR/profile/{userId} (View Profile)\nMethod: GET\nParam: \nAttack: \nEvidence: Internal Server Error\nOtherinfo: \n",
+              "start_time": "Tue, 15 Dec 2026 23:44:32"
+            },
+            {
+              "status": "failed",
+              "code_desc": "Id: 4\nUri: http://127.0.0.1:19091/WebGoat/js/goatApp/templates/%3C%25=overview.baseUrl%25%3E\nNodeName: http://127.0.0.1:19091/WebGoat/js/goatApp/templates/<%=overview.baseUrl%>\nMethod: GET\nParam: \nAttack: \nEvidence: Internal Server Error\nOtherinfo: \n",
+              "start_time": "Tue, 15 Dec 2026 23:44:32"
+            },
+            {
+              "status": "failed",
+              "code_desc": "Id: 0\nUri: http://127.0.0.1:19091/WebGoat/js/goatApp/templates/%3C%25=overview.baseUrl%25%3E/%3C%25=index%25%3E\nNodeName: http://127.0.0.1:19091/WebGoat/js/goatApp/templates/<%=overview.baseUrl%>/<%=index%>\nMethod: GET\nParam: \nAttack: \nEvidence: Internal Server Error\nOtherinfo: \n",
+              "start_time": "Tue, 15 Dec 2026 23:44:32"
+            },
+            {
+              "status": "failed",
+              "code_desc": "Id: 2\nUri: http://127.0.0.1:19091/WebGoat/IDOR/profile/alt-path\nNodeName: http://127.0.0.1:19091/WebGoat/IDOR/profile/alt-path ()(value)\nMethod: POST\nParam: \nAttack: \nEvidence: Internal Server Error\nOtherinfo: \n",
+              "start_time": "Tue, 15 Dec 2026 23:44:32"
+            },
+            {
+              "status": "failed",
+              "code_desc": "Id: 7\nUri: http://127.0.0.1:19091/WebGoat/challenge/7\nNodeName: http://127.0.0.1:19091/WebGoat/challenge/7 ()(value)\nMethod: POST\nParam: \nAttack: \nEvidence: Internal Server Error\nOtherinfo: \n",
+              "start_time": "Tue, 15 Dec 2026 23:44:32"
+            },
+            {
+              "status": "failed",
+              "code_desc": "Id: 3\nUri: http://127.0.0.1:19091/WebGoat/challenge/flag\nNodeName: http://127.0.0.1:19091/WebGoat/challenge/flag ()(value)\nMethod: POST\nParam: \nAttack: \nEvidence: Internal Server Error\nOtherinfo: \n",
+              "start_time": "Tue, 15 Dec 2026 23:44:32"
+            }
+          ]
+        }
+      ],
+      "sha256": "64a66b8c81545669013a64d51e59b236387584222d6a931f5ee486a68960c270"
+    }
+  ],
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "name": "OWASP ZAP",
+        "data": {
+          "site": {
+            "@port": "19091",
+            "@ssl": "false"
+          },
+          "insights": [
+            {
+              "level": "Low",
+              "reason": "Warning",
+              "site": "",
+              "key": "insight.log.warn",
+              "description": "ZAP warnings logged - see the zap.log file for details",
+              "statistic": "1"
+            },
+            {
+              "level": "Info",
+              "reason": "Informational",
+              "site": "http://127.0.0.1:19091",
+              "key": "insight.endpoint.ctype.text/html",
+              "description": "Percentage of endpoints with content type text/html",
+              "statistic": "100"
+            },
+            {
+              "level": "Info",
+              "reason": "Informational",
+              "site": "http://127.0.0.1:19091",
+              "key": "insight.endpoint.method.GET",
+              "description": "Percentage of endpoints with method GET",
+              "statistic": "50"
+            },
+            {
+              "level": "Info",
+              "reason": "Informational",
+              "site": "http://127.0.0.1:19091",
+              "key": "insight.endpoint.method.POST",
+              "description": "Percentage of endpoints with method POST",
+              "statistic": "50"
+            },
+            {
+              "level": "Info",
+              "reason": "Informational",
+              "site": "http://127.0.0.1:19091",
+              "key": "insight.endpoint.total",
+              "description": "Count of total endpoints",
+              "statistic": "6"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

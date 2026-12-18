@@ -26,7 +26,9 @@
     "test": "vitest",
     "test:ci": "vitest run",
     "csv2json": "node data/converters/csv2json.ts",
-    "xml2json": "node data/converters/xml2json.ts"
+    "xml2json": "node data/converters/xml2json.ts",
+    "generate:zap-types": "node schemas/zap/generate_types.cjs",
+    "check:zap-types": "node schemas/zap/generate_types.cjs --check"
   },
   "dependencies": {
     "@aws-sdk/client-config-service": "3.1187.0",
@@ -71,6 +73,8 @@
   "devDependencies": {
     "@types/lodash": "^4.14.161",
     "@types/node": "^26.0.0",
+    "ajv": "^6.12.4",
+    "quicktype": "^15.0.260",
     "vitest": "^4.0.18",
     "xml2js": "^0.6.0"
   }
