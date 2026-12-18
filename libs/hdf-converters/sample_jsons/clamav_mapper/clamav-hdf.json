@@ -121,6 +121,7 @@
             "",
             "",
             "",
+            "",
             "----------- SCAN SUMMARY -----------",
             "ERROR: Failed to get local time for Start Date.",
             "ERROR: Failed to get local time for End Date.",
@@ -1714,7 +1715,7 @@
           "title": "FOUND - detection reported"
         },
         {
-          "code": "LibClamAV notes.txt: OK",
+          "code": "LibClamAV notes.txt: OK\nScanning LibClamAV notes.txt\nLibClamAV notes.txt: Test.LocalMarker.UNOFFICIAL FOUND\nLibClamAV notes.txt FileHash: a2fbba65505e12eb4a80523fb79730d4c1286bd76a9eeea864ddfb637183e0c7 (sha2-256)\nLibClamAV notes.txt FileType: CL_TYPE_TEXT_ASCII",
           "id": "LibClamAV notes.txt",
           "impact": 0.5,
           "refs": [],
@@ -1722,8 +1723,8 @@
             {
               "code_desc": "",
               "start_time": "2026-11-11T06:23:36",
-              "status": "passed",
-              "message": "OK"
+              "status": "failed",
+              "message": "OK\nScanning LibClamAV notes.txt\nTest.LocalMarker.UNOFFICIAL FOUND\nFileHash: a2fbba65505e12eb4a80523fb79730d4c1286bd76a9eeea864ddfb637183e0c7 (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
             }
           ],
           "source_location": {},
@@ -1735,7 +1736,7 @@
               "SI-3"
             ]
           },
-          "title": "OK - no viruses found"
+          "title": "FOUND - detection reported"
         },
         {
           "code": "win32_openat: File or directory is not a soft link. notes.txt: OK\nwin32_openat: File or directory is not a soft link. notes.txt FileHash: 5848b1333bacbcd51334147908a02515fbedcac320e666373b1444a1995fe937 (sha2-256)",
@@ -3130,6 +3131,30 @@
           "title": "FOUND - detection reported"
         },
         {
+          "code": "Scanning Unloading program annual.txt\nUnloading program annual.txt: Test.LocalMarker.UNOFFICIAL FOUND\nUnloading program annual.txt FileHash: a2fbba65505e12eb4a80523fb79730d4c1286bd76a9eeea864ddfb637183e0c7 (sha2-256)\nUnloading program annual.txt FileType: CL_TYPE_TEXT_ASCII",
+          "id": "Unloading program annual.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "failed",
+              "message": "Scanning Unloading program annual.txt\nTest.LocalMarker.UNOFFICIAL FOUND\nFileHash: a2fbba65505e12eb4a80523fb79730d4c1286bd76a9eeea864ddfb637183e0c7 (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
           "code": "Scanning untyped.archive\nScanning untyped.archive!note.txt\nuntyped.archive: Test.LocalMarker.UNOFFICIAL FOUND\nuntyped.archive!(1)note.txt: Test.LocalMarker.UNOFFICIAL FOUND",
           "id": "untyped.archive",
           "impact": 0.5,
@@ -3156,7 +3181,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "ef8ac9e193722f00bc81cc24893fa5c0a1e294b1983014fd0872ad1777cbb454",
+      "sha256": "3179f30c08c26060fd4f15a9dfb957eecb3f12348dd3fd7aa15d0ffb890076b1",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

@@ -267,6 +267,15 @@ export class ClamAvResults {
     return owners;
   }
 
+  private fileMetadata(line: string, separator = line.lastIndexOf(': ')): Reading | undefined {
+    const label = clamAvMetadataLabel(line.slice(0, separator), line.slice(separator + 2));
+    if (label && separator > label.length + 1) {
+      const start = separator - label.length;
+      return { evidence: { line, message: line.slice(start), outcome: 'info' }, file: line.slice(0, start - 1) };
+    }
+    return undefined;
+  }
+
   private groupFinding(file: string, evidence: Evidence[]): ClamAvFinding {
     const hasLimit = evidence.some(item => item.outcome === 'limit');
     const normalizedEvidence = evidence.map(item => hasLimit && item.message === 'Virus(es) detected ERROR'
@@ -380,10 +389,9 @@ export class ClamAvResults {
     const hasFinalVerdict = CLAMAV_FILE_FAILURES.has(lastMessage) || simpleOutcomes.includes(lastMessage)
       || lastMessage.endsWith(' FOUND') || lastMessage.endsWith(' ERROR') || isClamAvExclusion(lastMessage);
     if (pathFailure === -1 && !hasFinalVerdict) {
-      const metadataLabel = clamAvMetadataLabel(line.slice(0, lastSeparator), lastMessage);
-      if (metadataLabel && lastSeparator > metadataLabel.length + 1) {
-        const labelStart = lastSeparator - metadataLabel.length;
-        return { evidence: { line, message: line.slice(labelStart), outcome: 'info' }, file: line.slice(0, labelStart - 1) };
+      const metadata = this.fileMetadata(line, lastSeparator);
+      if (metadata) {
+        return metadata;
       }
       if (line.endsWith("'")) {
         const sourceEnds: number[] = [];
@@ -835,6 +843,13 @@ export class ClamAvResults {
       const { hint, raw, reading, scan } = record;
       let owner = reading.file;
       let evidence = reading.evidence;
+      if (owner === undefined && (evidence.outcome === 'info' || evidence.outcome === 'unknown') && !record.isScannerBlock) {
+        const metadata = this.fileMetadata(evidence.line);
+        if (metadata?.file && (files.has(metadata.file) || namedTargets.has(metadata.file))) {
+          owner = metadata.file;
+          evidence = metadata.evidence;
+        }
+      }
       if (evidence.line !== raw) {
         evidence = { ...evidence, line: raw };
       }

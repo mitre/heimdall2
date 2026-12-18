@@ -408,6 +408,15 @@ item (real path: 'x'): Invalid argument passed to function ERROR
 /private/tmp/heimdall-clam-ownership-review.20xqVeoQ/copies: copied to 'old': Test.LocalMarker.UNOFFICIAL FOUND
 /private/tmp/heimdall-clam-ownership-review.20xqVeoQ/copies: copied to 'old': copied to '/private/tmp/heimdall-clam-ownership-review.20xqVeoQ/destination/copies: copied to 'old''
 
+Scanning LibClamAV notes.txt
+LibClamAV notes.txt: Test.LocalMarker.UNOFFICIAL FOUND
+LibClamAV notes.txt FileHash: a2fbba65505e12eb4a80523fb79730d4c1286bd76a9eeea864ddfb637183e0c7 (sha2-256)
+LibClamAV notes.txt FileType: CL_TYPE_TEXT_ASCII
+Scanning Unloading program annual.txt
+Unloading program annual.txt: Test.LocalMarker.UNOFFICIAL FOUND
+Unloading program annual.txt FileHash: a2fbba65505e12eb4a80523fb79730d4c1286bd76a9eeea864ddfb637183e0c7 (sha2-256)
+Unloading program annual.txt FileType: CL_TYPE_TEXT_ASCII
+
 Scanning untyped.archive
 Scanning untyped.archive!note.txt
 untyped.archive: Test.LocalMarker.UNOFFICIAL FOUND
