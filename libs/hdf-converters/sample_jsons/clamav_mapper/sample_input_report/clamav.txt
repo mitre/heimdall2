@@ -189,6 +189,7 @@ pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
 clean.txt: OK
 clean.txt FileHash: d69e3e80146c95ca5db708e94e0e51991f77301135ef4437ea36c7bfba04888d (sha2-256)
 
+Scanning Scanning notes.txt
 Scanning notes.txt: OK
 
 LibClamAV info: performance: full scan: 17.168ms, prescan cb: 0.000ms, postscan cb: 0.000ms, cache: 11.690ms, filetype: 2.235ms, container: 0.054ms, script: 0.604ms, pe: 0.000ms, raw: 0.624ms, raw container: 0.000ms, map: 0.000ms, bytecode: 0.000ms, kernel: 0.000ms, user: 10.000ms, 
@@ -390,6 +391,17 @@ ioStatusBlock: 0x0
    - algorithm:       Must be 'fuzzy_img'
    - hash:            Must be an 8-byte hex string
    - hammingdistance: (optional) Must be an unsigned integer
+
+Scanning note: OK
+Scanning note: Empty file
+Scanning ordinary.txt
+Scanning marked.txt
+marked.txt: Test.LocalMarker.UNOFFICIAL FOUND
+
+Scanning untyped.archive
+Scanning untyped.archive!note.txt
+untyped.archive: Test.LocalMarker.UNOFFICIAL FOUND
+untyped.archive!(1)note.txt: Test.LocalMarker.UNOFFICIAL FOUND
 
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258

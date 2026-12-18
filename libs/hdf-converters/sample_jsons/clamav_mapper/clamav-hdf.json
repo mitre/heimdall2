@@ -117,6 +117,8 @@
             "Error: 0xc0000035",
             "ioStatusBlock: 0x0",
             "",
+            "",
+            "",
             "----------- SCAN SUMMARY -----------",
             "ERROR: Failed to get local time for Start Date.",
             "ERROR: Failed to get local time for End Date.",
@@ -1470,7 +1472,7 @@
           "title": "OK - no viruses found"
         },
         {
-          "code": "Scanning notes.txt: OK",
+          "code": "Scanning Scanning notes.txt\nScanning notes.txt: OK",
           "id": "Scanning notes.txt",
           "impact": 0.5,
           "refs": [],
@@ -1479,7 +1481,7 @@
               "code_desc": "",
               "start_time": "2026-11-11T06:23:36",
               "status": "passed",
-              "message": "OK"
+              "message": "Scanning Scanning notes.txt\nOK"
             }
           ],
           "source_location": {},
@@ -2956,11 +2958,131 @@
             ]
           },
           "title": "WARNING - review scan details"
+        },
+        {
+          "code": "Scanning note: OK",
+          "id": "note: OK",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "skipped",
+              "skip_message": "Scanning note: OK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "Scanning note: Empty file",
+          "id": "note: Empty file",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "skipped",
+              "skip_message": "Scanning note: Empty file"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "Scanning ordinary.txt",
+          "id": "ordinary.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "skipped",
+              "skip_message": "Scanning ordinary.txt"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "Scanning marked.txt\nmarked.txt: Test.LocalMarker.UNOFFICIAL FOUND",
+          "id": "marked.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "failed",
+              "message": "Scanning marked.txt\nTest.LocalMarker.UNOFFICIAL FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
+          "code": "Scanning untyped.archive\nScanning untyped.archive!note.txt\nuntyped.archive: Test.LocalMarker.UNOFFICIAL FOUND\nuntyped.archive!(1)note.txt: Test.LocalMarker.UNOFFICIAL FOUND",
+          "id": "untyped.archive",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "failed",
+              "message": "Scanning untyped.archive\nScanning untyped.archive!note.txt\nTest.LocalMarker.UNOFFICIAL FOUND\n!(1)note.txt: Test.LocalMarker.UNOFFICIAL FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "9b7bea3fca8a347ac73d7c71f039409ee36c8470892b062df8df6851a6eca092",
+      "sha256": "4dd3000df71267e25033ca576bfca90bc837e26e66da9d8bfd7a857c0a61c708",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

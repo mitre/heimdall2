@@ -173,6 +173,10 @@ class ClamAvMapper extends BaseConverter<ClamAvReport> {
 export class ClamAvResults {
   private static readonly disableWrap = '\u{1B}[?7l';
 
+  private static readonly memberNumber = /!\(\d+\)/v;
+
+  private static readonly memberPrefix = /^!(?:\.\.\.!)*(?:\(\d+\)|[A-Z][\dA-Z_]*:)/v;
+
   private static readonly restoreWrap = '\u{1B}[?7h';
 
   private static readonly stdinTemporaryFile = /(?:^|\/|\\)clamav-[\da-f]{32}\.tmp$/iv;
@@ -189,7 +193,7 @@ export class ClamAvResults {
         break;
       }
       const parent = path.slice(0, end);
-      if (parent === currentFile || files.has(parent)) {
+      if ((parent === currentFile || files.has(parent)) && ClamAvResults.memberPrefix.test(path.slice(end))) {
         return parent;
       }
     }
@@ -234,6 +238,33 @@ export class ClamAvResults {
     }
     const isRemediation = message === 'Removed.' || ["copied to '", "moved to '"].some(prefix => message.startsWith(prefix) && message.endsWith("'") && message.length > prefix.length + 1);
     return isRemediation ? 'info' : 'unknown';
+  }
+
+  private corroboratedMembers(records: ScanLine[], namedTargets: ReadonlySet<string>): Map<string, string> {
+    const owners = new Map<string, string>();
+    let verdicts: Set<string> | undefined;
+    for (const { reading: { evidence, file } } of records) {
+      if (!file?.includes('!(') || namedTargets.has(file) || !isClamAvDetection(evidence.message)) {
+        continue;
+      }
+      const marker = ClamAvResults.memberNumber.exec(file);
+      if (!marker) {
+        continue;
+      }
+      const archive = file.slice(0, marker.index);
+      const suffix = '!' + file.slice(marker.index + marker[0].length);
+      const member = archive + suffix;
+      if (!namedTargets.has(member) || ClamAvResults.memberPrefix.test(suffix)) {
+        continue;
+      }
+      // An untyped traversal needs the same detection on both the numbered member and its archive.
+      verdicts ??= new Set(records.filter(({ reading }) => reading.file !== undefined && isClamAvDetection(reading.evidence.message))
+        .map(({ reading }) => `${reading.file}: ${reading.evidence.message}`));
+      if (verdicts.has(`${archive}: ${evidence.message}`)) {
+        owners.set(member, archive);
+      }
+    }
+    return owners;
   }
 
   private groupFinding(file: string, evidence: Evidence[]): ClamAvFinding {
@@ -761,6 +792,7 @@ export class ClamAvResults {
   private assignEvidence(records: ScanLine[], namedTargets: Set<string>, summary: Record<string, string>) {
     const files = this.selectScanReadingsInPlace(records, namedTargets);
     const stdinFiles = this.stdinAliases(records);
+    const memberOwners = this.corroboratedMembers(records, namedTargets);
     this.settleRetries(records, summary);
     const auxiliaryData: string[] = [];
     const groups = new Map<string | undefined, Evidence[]>();
@@ -782,7 +814,6 @@ export class ClamAvResults {
       const { evidence, file } = record.reading;
       return file === undefined || evidence.outcome === 'unknown' || files.has(record.scan) || (isLog && evidence.outcome === 'ok');
     });
-    const memberPattern = /!\(\d+\)/v;
     for (const record of records) {
       const { hint, raw, reading, scan } = record;
       let owner = reading.file;
@@ -797,13 +828,13 @@ export class ClamAvResults {
           owner = undefined;
         }
       }
-      const isMember = owner !== undefined && memberPattern.test(owner);
+      const isMember = owner !== undefined && ClamAvResults.memberNumber.test(owner);
       let traversal: string | undefined;
-      if (scan !== undefined) {
-        const parent = files.has(scan) ? scan : this.archiveOwner(scan, files, currentFile);
+      if (scan !== undefined && (owner === undefined || owner !== explicitScan)) {
+        const parent = files.has(scan) ? scan : this.archiveOwner(scan, files, currentFile) ?? memberOwners.get(scan);
         // Both verbose logs and infected-only console scans can omit a clean file's verdict.
-        const isTraversal = owner !== explicitScan && !isMember
-          && ((isLog && hasTraversal) || (raw.endsWith(' FOUND') && (hasTraversal || summary['Infected files'] === '0')));
+        const isTraversal = (owner === undefined || !namedTargets.has(owner)) && !isMember
+          && (hasTraversal || (raw.endsWith(' FOUND') && summary['Infected files'] === '0'));
         if (parent !== undefined || isTraversal || owner === undefined || evidence.outcome === 'unknown') {
           traversal = parent ?? scan;
         }
