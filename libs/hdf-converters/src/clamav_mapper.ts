@@ -2,7 +2,7 @@ import { ExecJSON } from 'inspecjs';
 import { version as HeimdallToolsVersion } from '../package.json';
 import type { ILookupPath, MappedTransform } from './base-converter';
 import { BaseConverter } from './base-converter';
-import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvLibraryDiagnosticPrefix, clamAvMetadataLabel, isClamAvDetection, isClamAvExclusion, normalizeClamAvLine } from './utils/clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvLibraryDiagnosticPrefix, clamAvMetadataLabel, isClamAvDetection, isClamAvExclusion, isClamAvOptionError, normalizeClamAvLine } from './utils/clamav';
 import { conditionallyProvideAttribute, DEFAULT_ANTIVIRUS_CCI_TAGS, DEFAULT_ANTIVIRUS_NIST_TAGS } from './utils/global';
 
 type Outcome = 'error' | 'found' | 'info' | 'limit' | 'not_applicable' | 'not_reviewed' | 'ok' | 'unknown';
@@ -502,6 +502,9 @@ export class ClamAvResults {
 
   private recognizeLine(line: string, previous: string | undefined, next: string | undefined, hint: PathHint | undefined): ReadingOptions {
     const record = (outcome: Outcome, file?: string, message = line): Reading => ({ evidence: { line, message, outcome }, file });
+    if (next === 'ERROR: Unknown option passed' && isClamAvOptionError(line)) {
+      return record('error');
+    }
     // clamdscan can follow a named stream refusal with the daemon's reply for the same file.
     const refusal = line === 'Failed to parse reply: "INSTREAM size limit exceeded. ERROR"' ? previous : line;
     if (refusal?.startsWith('ERROR: ') && refusal.endsWith(CLAMAV_STREAM_REFUSAL)) {

@@ -122,6 +122,9 @@
             "",
             "",
             "",
+            "",
+            "",
+            "",
             "----------- SCAN SUMMARY -----------",
             "ERROR: Failed to get local time for Start Date.",
             "ERROR: Failed to get local time for End Date.",
@@ -155,7 +158,7 @@
       "attributes": [],
       "controls": [
         {
-          "code": " *** Memory Scanning is not supported on this OS ***\nWARNING: Only scanning files from --file-list (files passed at cmdline are ignored)\nWARNING: Directory recursion limit reached\nWARNING: System limit for file size is lower than engine->maxfilesize\nLibClamAV Error: scan_common: hash_hint provided, but its length (7) does not match the expected length for (null) (64).\nLibClamAV Error: scan_common: hash_hint provided, but its length (7) does not match the expected length for (null) (64).\nLibClamAV Error: Failed to load fuzzy hash logical subsignature 'fuzzy_img#00#1': Invalid hamming distance: 1\nExpected format: algorithm#hash[#hammingdistance]\n  where\nwin32_openat: Failed to open file 'pua.txt'.\nError: 0xc0000022\nioStatusBlock: 0x0\n   - algorithm:       Must be 'fuzzy_img'\n   - hash:            Must be an 8-byte hex string\n   - hammingdistance: (optional) Must be an unsigned integer\nLibClamAV Error: scan_common: hash_hint provided, but its length (1) does not match the expected length for (null) (64).\nLibClamAV Error: scan_common: hash_hint provided, but its length (1) does not match the expected length for (null) (64).",
+          "code": " *** Memory Scanning is not supported on this OS ***\nWARNING: Only scanning files from --file-list (files passed at cmdline are ignored)\nWARNING: Directory recursion limit reached\nWARNING: System limit for file size is lower than engine->maxfilesize\nLibClamAV Error: scan_common: hash_hint provided, but its length (7) does not match the expected length for (null) (64).\nLibClamAV Error: scan_common: hash_hint provided, but its length (7) does not match the expected length for (null) (64).\nLibClamAV Error: Failed to load fuzzy hash logical subsignature 'fuzzy_img#00#1': Invalid hamming distance: 1\nExpected format: algorithm#hash[#hammingdistance]\n  where\nwin32_openat: Failed to open file 'pua.txt'.\nError: 0xc0000022\nioStatusBlock: 0x0\n   - algorithm:       Must be 'fuzzy_img'\n   - hash:            Must be an 8-byte hex string\n   - hammingdistance: (optional) Must be an unsigned integer\nLibClamAV Error: scan_common: hash_hint provided, but its length (1) does not match the expected length for (null) (64).\nLibClamAV Error: scan_common: hash_hint provided, but its length (1) does not match the expected length for (null) (64).\nERROR: Can't parse clamd configuration file absent.conf\n/private/tmp/clamav-fix-MrK9DPMH/bin/clamscan: unrecognized option `--bad-option'\nERROR: Unknown option passed\nERROR: Can't parse command line options",
           "id": "ClamAV scanner (diagnostics 2)",
           "impact": 0.5,
           "refs": [],
@@ -164,7 +167,7 @@
               "code_desc": "",
               "start_time": "2026-11-11T06:23:36",
               "status": "error",
-              "message": "*** Memory Scanning is not supported on this OS ***\nWARNING: Only scanning files from --file-list (files passed at cmdline are ignored)\nWARNING: Directory recursion limit reached\nWARNING: System limit for file size is lower than engine->maxfilesize\nLibClamAV Error: scan_common: hash_hint provided, but its length (7) does not match the expected length for (null) (64).\nLibClamAV Error: scan_common: hash_hint provided, but its length (7) does not match the expected length for (null) (64).\nLibClamAV Error: Failed to load fuzzy hash logical subsignature 'fuzzy_img#00#1': Invalid hamming distance: 1\nExpected format: algorithm#hash[#hammingdistance]\n  where\nwin32_openat: Failed to open file 'pua.txt'.\nError: 0xc0000022\nioStatusBlock: 0x0\n   - algorithm:       Must be 'fuzzy_img'\n   - hash:            Must be an 8-byte hex string\n   - hammingdistance: (optional) Must be an unsigned integer\nLibClamAV Error: scan_common: hash_hint provided, but its length (1) does not match the expected length for (null) (64).\nLibClamAV Error: scan_common: hash_hint provided, but its length (1) does not match the expected length for (null) (64)."
+              "message": "*** Memory Scanning is not supported on this OS ***\nWARNING: Only scanning files from --file-list (files passed at cmdline are ignored)\nWARNING: Directory recursion limit reached\nWARNING: System limit for file size is lower than engine->maxfilesize\nLibClamAV Error: scan_common: hash_hint provided, but its length (7) does not match the expected length for (null) (64).\nLibClamAV Error: scan_common: hash_hint provided, but its length (7) does not match the expected length for (null) (64).\nLibClamAV Error: Failed to load fuzzy hash logical subsignature 'fuzzy_img#00#1': Invalid hamming distance: 1\nExpected format: algorithm#hash[#hammingdistance]\n  where\nwin32_openat: Failed to open file 'pua.txt'.\nError: 0xc0000022\nioStatusBlock: 0x0\n   - algorithm:       Must be 'fuzzy_img'\n   - hash:            Must be an 8-byte hex string\n   - hammingdistance: (optional) Must be an unsigned integer\nLibClamAV Error: scan_common: hash_hint provided, but its length (1) does not match the expected length for (null) (64).\nLibClamAV Error: scan_common: hash_hint provided, but its length (1) does not match the expected length for (null) (64).\nERROR: Can't parse clamd configuration file absent.conf\n/private/tmp/clamav-fix-MrK9DPMH/bin/clamscan: unrecognized option `--bad-option'\nERROR: Unknown option passed\nERROR: Can't parse command line options"
             }
           ],
           "source_location": {},
@@ -3155,6 +3158,30 @@
           "title": "FOUND - detection reported"
         },
         {
+          "code": "missing: Q2.txt: No such file or directory\nWARNING: missing: Q2.txt: Can't access file",
+          "id": "missing: Q2.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "skipped",
+              "skip_message": "No such file or directory\nCan't access file"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
           "code": "Scanning untyped.archive\nScanning untyped.archive!note.txt\nuntyped.archive: Test.LocalMarker.UNOFFICIAL FOUND\nuntyped.archive!(1)note.txt: Test.LocalMarker.UNOFFICIAL FOUND",
           "id": "untyped.archive",
           "impact": 0.5,
@@ -3181,7 +3208,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "3179f30c08c26060fd4f15a9dfb957eecb3f12348dd3fd7aa15d0ffb890076b1",
+      "sha256": "3d6287a1e2133448404e58d7ebf1f718f71846c4fc5d10c2f9ad8168aec096c3",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",

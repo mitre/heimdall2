@@ -43,6 +43,16 @@ export function isClamAvExclusion(message: string): boolean {
   return message === 'Excluded' || (message.startsWith('Excluded (') && message.endsWith(')'));
 }
 
+export function isClamAvOptionError(line: string): boolean {
+  const separator = line.indexOf(': unrecognized option ');
+  if (separator === -1) {
+    return false;
+  }
+  const executable = line.slice(0, separator);
+  const name = executable.slice(Math.max(executable.lastIndexOf('/'), executable.lastIndexOf('\\')) + 1).toLowerCase();
+  return ['clamdscan', 'clamdscan.exe', 'clamscan', 'clamscan.exe'].includes(name);
+}
+
 export function normalizeClamAvLine(line: string, scannedFile?: string): string {
   // --bell prefixes the next line; bells within filenames are literal.
   let start = 0;

@@ -417,6 +417,15 @@ Unloading program annual.txt: Test.LocalMarker.UNOFFICIAL FOUND
 Unloading program annual.txt FileHash: a2fbba65505e12eb4a80523fb79730d4c1286bd76a9eeea864ddfb637183e0c7 (sha2-256)
 Unloading program annual.txt FileType: CL_TYPE_TEXT_ASCII
 
+missing: Q2.txt: No such file or directory
+WARNING: missing: Q2.txt: Can't access file
+
+ERROR: Can't parse clamd configuration file absent.conf
+
+/private/tmp/clamav-fix-MrK9DPMH/bin/clamscan: unrecognized option `--bad-option'
+ERROR: Unknown option passed
+ERROR: Can't parse command line options
+
 Scanning untyped.archive
 Scanning untyped.archive!note.txt
 untyped.archive: Test.LocalMarker.UNOFFICIAL FOUND

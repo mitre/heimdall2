@@ -31,6 +31,7 @@ describe('ClamAV report intake', () => {
     excerpt('LibClamAV info: PCRE Expression'),
     excerpt('ERROR: /tmp/template-scan/plain.txt: File size exceeds'),
     excerpt('ERROR: Could not connect to clamd on LocalSocket'),
+    excerpt("ERROR: Can't parse clamd configuration file "),
     excerpt('INSTREAM size limit exceeded. ERROR', 0, 1),
     excerpt('STDIN: noreply from clamd', 0, 1),
     excerpt('/tmp/ordinary.txt: no reply from clamd'),
@@ -60,7 +61,18 @@ describe('ClamAV report intake', () => {
     expect(identify(frame.repeat(2).replaceAll('\n', '\r\n'))).toBe(INPUT_TYPES.CLAMAV);
     expect(identify(logSeparator)).toBe(INPUT_TYPES.NOT_FOUND);
   });
-  it.each(['link.txt: Symbolic link', 'excluded.txt: Excluded', '/proc/version: Excluded', 'WARNING: missing.txt:', 'Scanning clean.txt'])(
+  it.each([
+    'link.txt: Symbolic link',
+    'excluded.txt: Excluded',
+    '/proc/version: Excluded',
+    'WARNING: missing.txt:',
+    'Scanning clean.txt',
+    'ERROR: Invalid argument for --structured-ssn-format',
+    'ERROR: --follow-file-symlinks:',
+    'ERROR: max-recursion set to ',
+    'ERROR: ClamAV CA certificates directory is missing:',
+    "ERROR: Can't get file status",
+  ])(
     'recognizes the native log frame around %s',
     (prefix) => {
       const record = excerpt(prefix);
@@ -70,6 +82,9 @@ describe('ClamAV report intake', () => {
   );
   it.each<[string, string[]]>([
     [excerpt('NOTICE: Local.ImportMarker', 2), ['NOTICE: Local.ImportMarker.UNOFFICIAL FOUND', `${logSeparator}\n\nNOTICE:   FOUND`]],
+    [excerpt('missing: Q2.txt:', 0, 1), [excerpt('missing: Q2.txt:'), "missing: No such file or directory\nWARNING: other: Can't access file"]],
+    [excerpt('/private/tmp/clamav-fix-', 0, 2), ["tool: unrecognized option '--bad-option'\nERROR: Unknown option passed"]],
+    [[excerpt(' *** Memory Scan: using ToolHelp'), excerpt(' *** Computer Memory Scan Completed')].join('\n'), [excerpt(' *** Memory Scan: using ToolHelp')]],
     [excerpt('Scanning README', 0, 1), ['Scanning OTHER\nREADME: OK']],
     [excerpt(denied, 2), [denied]],
     [excerpt(open, 2), [open]],

@@ -164,6 +164,11 @@ End Date:   2026:11:11 06:23:53
 
 ERROR: Failed to open log file /tmp/triage/absent/report.log: No such file or directory
 ERROR: Problem with internal logger.
+ERROR: Invalid argument for --structured-ssn-format
+ERROR: --follow-file-symlinks: Invalid argument
+ERROR: max-recursion set to 0, but  cannot be larger than 100, and cannot be 0.
+ERROR: ClamAV CA certificates directory is missing: /private/tmp/clamav-families-dec.cXH1rnHa/missingcerts - It should have been provided as a part of installation.
+ERROR: Can't get file status
 ERROR: --file-list: Can't open file nonexistent.txt
 Unable to allocate memory in scanfile()
 WideCharToMultiByte() failed with 1

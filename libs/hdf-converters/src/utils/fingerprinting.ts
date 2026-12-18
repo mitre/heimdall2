@@ -1,5 +1,5 @@
 import * as _ from 'lodash';
-import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvLibraryDiagnosticPrefix, clamAvMetadataLabel, CLAMDSCAN_LOG_SEPARATOR, CLAMSCAN_LOG_SEPARATOR, isClamAvDetection, isClamAvExclusion, normalizeClamAvLine } from './clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvLibraryDiagnosticPrefix, clamAvMetadataLabel, CLAMDSCAN_LOG_SEPARATOR, CLAMSCAN_LOG_SEPARATOR, isClamAvDetection, isClamAvExclusion, isClamAvOptionError, normalizeClamAvLine } from './clamav';
 
 export enum INPUT_TYPES {
   ASFF = 'asff',
@@ -117,6 +117,7 @@ function isClamAvReport(raw: string): boolean {
   const hashes = new Set<string>();
   const types = new Set<string>();
   let hasLogSeparator = false;
+  let hasMemoryScan = false;
   for (const [index, line] of lines.entries()) {
     const previous = lines[index - 1];
     const scannedFile = previous?.startsWith('Scanning ') ? previous.slice(9, previous.endsWith('\r') ? -1 : undefined) : undefined;
@@ -135,8 +136,15 @@ function isClamAvReport(raw: string): boolean {
     const isFile = isTransport || file.includes('/') || file.includes('\\') || file.includes('.') || scannedFile === file;
     const isVerdict = verdict === 'OK' || isClamAvDetection(verdict);
     const isError = verdict.endsWith(' ERROR') && verdict.length > 6;
+    if (text.trimStart() === '*** Memory Scan: using ToolHelp ***' || text.trimStart() === '*** Memory Scan: using PsApi ***') {
+      hasMemoryScan = true;
+    }
     const isLogRecord = hasLogSeparator && (text === "ERROR: Can't open file or directory" || text.startsWith("ERROR: Can't access file ")
       || text === 'ERROR: Clamd did not reload the database'
+      || text === "ERROR: Can't get file status" || text === 'ERROR: Invalid argument for --structured-ssn-format'
+      || text === 'ERROR: --follow-file-symlinks: Invalid argument' || text === 'ERROR: --follow-dir-symlinks: Invalid argument'
+      || (text.startsWith('ERROR: max-recursion set to ') && text.endsWith(', and cannot be 0.'))
+      || (text.startsWith('ERROR: ClamAV CA certificates directory is missing: ') && text.endsWith(' - It should have been provided as a part of installation.'))
       || text.startsWith('Scanning ') || (text.startsWith('WARNING: ') && text.endsWith(": Can't access file"))
       || (separator > 0 && (isVerdict || verdict === 'Symbolic link' || isClamAvExclusion(verdict)
         || CLAMAV_FILE_FAILURES.has(isError ? verdict.slice(0, -6) : verdict) || (isFile && isError))));
@@ -145,6 +153,10 @@ function isClamAvReport(raw: string): boolean {
       || (separator > 0 && (verdict === 'no reply from clamd' || verdict === 'noreply from clamd'))
       || (text.startsWith('ERROR: Failed to open log file ') && lines[index + 1]?.trimEnd() === 'ERROR: Problem with internal logger.')
       || (text.startsWith('ERROR: ') && text.endsWith(CLAMAV_STREAM_REFUSAL))
+      || text.startsWith("ERROR: Can't parse clamd configuration file ")
+      || (hasMemoryScan && text.trimStart() === '*** Computer Memory Scan Completed ***')
+      || (isClamAvOptionError(text) && lines[index + 1]?.trimEnd() === 'ERROR: Unknown option passed')
+      || (verdict === 'No such file or directory' && separator > 0 && lines[index + 1]?.trimEnd() === `WARNING: ${file}: Can't access file`)
       || isLogRecord
       || (separator > 0 && (verdict === 'Empty file' || (isFile && isVerdict)
         || (isTransport && isError)))) {
