@@ -476,3 +476,23 @@ Data read: 140 B (ratio 1.00:1)
 Time: 0.005 sec (0 m 0 s)
 Start Date: 2026:12:17 03:05:08
 End Date:   2026:12:17 03:05:08
+
+-------------------------------------------------------------------------------
+
+stdin: Test.LocalMarker.UNOFFICIAL FOUND
+stdin FileHash: a2fbba65505e12eb4a80523fb79730d4c1286bd76a9eeea864ddfb637183e0c7 (sha2-256)
+stdin FileType: CL_TYPE_TEXT_ASCII
+clamav-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.tmp FileHash: f094a74c1003b478ec64fe738faba748a08909da46146905604b3c3e3c750804 (sha2-256)
+clamav-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.tmp FileType: CL_TYPE_TEXT_ASCII
+
+----------- SCAN SUMMARY -----------
+Known viruses: 1
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 2
+Infected files: 1
+Data scanned: 173 B
+Data read: 129 B (ratio 1.34:1)
+Time: 0.005 sec (0 m 0 s)
+Start Date: 2026:12:17 03:06:24
+End Date:   2026:12:17 03:06:24

@@ -801,8 +801,12 @@ export class ClamAvResults {
       }
       // clamscan reports the verdict as "stdin", but traverses and hashes its temporary file.
       if (evidence.outcome === 'info') {
-        if (stdinSource === 'stdin' && ClamAvResults.stdinTemporaryFile.test(file) && (evidence.message.startsWith('FileHash: ') || evidence.message.startsWith('FileType: '))) {
-          stdinFiles.add(file);
+        if (stdinSource === 'stdin' && (evidence.message.startsWith('FileHash: ') || evidence.message.startsWith('FileType: '))) {
+          if (file === 'stdin') {
+            stdinSource = undefined;
+          } else if (ClamAvResults.stdinTemporaryFile.test(file)) {
+            stdinFiles.add(file);
+          }
         }
       } else {
         if (file === 'stdin' && stdinSource && stdinSource !== 'stdin') {
