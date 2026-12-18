@@ -919,8 +919,9 @@ export class ClamAvResults {
         currentFile = owner;
       }
       if (evidence.outcome === 'unknown') {
+        const escapedLine = raw.replaceAll(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gv, char => String.raw`\u{${char.codePointAt(0)?.toString(16)}}`);
         console.error(
-          `Unrecognized ClamAV output: ${raw}. Please file an issue at https://github.com/mitre/heimdall2/issues requesting support for this output.`,
+          `Unrecognized ClamAV output: ${escapedLine}. Please file an issue at https://github.com/mitre/heimdall2/issues requesting support for this output.`,
         );
       }
       // Keep the scanner's remediation error visible alongside the affected file's own verdict.
