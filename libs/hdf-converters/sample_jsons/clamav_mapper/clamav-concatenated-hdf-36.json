@@ -1,0 +1,68 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "--------------------------------------",
+            "",
+            "----------- SCAN SUMMARY -----------",
+            ""
+          ],
+          "summary": {
+            "Infected files": "0",
+            "Time": "0.002 sec (0 m 0 s)",
+            "Start Date": "2026:12:17 04:04:33",
+            "End Date": "2026:12:17 04:04:33"
+          }
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "--------------------------------------\n\n----------- SCAN SUMMARY -----------\nInfected files: 0\nTime: 0.002 sec (0 m 0 s)\nStart Date: 2026:12:17 04:04:33\nEnd Date:   2026:12:17 04:04:33\n",
+          "id": "ClamAV scanner (diagnostics)",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-17T04:04:33",
+              "status": "skipped",
+              "skip_message": "The output does not establish what was scanned."
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan metadata"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 36 (2026:12:17 04:04:33)",
+      "sha256": "49ceb8bfb5b86bc5444784d912d010e036b7ee2f48f1a7f8593f40ad640c82f9",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:12:17 04:04:33)"
+    }
+  ],
+  "statistics": {
+    "duration": 0.002
+  },
+  "version": "2.15.0"
+}

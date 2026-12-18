@@ -21,10 +21,35 @@
   "profiles": [
     {
       "attributes": [],
-      "controls": [],
+      "controls": [
+        {
+          "code": "-------------------------------------------------------------------------------\n\n",
+          "id": "ClamAV scanner (diagnostics)",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "passed",
+              "message": "No findings reported in this log entry"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan metadata"
+        }
+      ],
       "groups": [],
       "name": "ClamAV Scan 33",
-      "sha256": "0bcf8c6c1ec7213e54d3920730acb96d563e581bd483360c38464c05cf59a963",
+      "sha256": "8a533610b142a37bd59738643cb8a8a4738d81baf827a5317faad5ff3a91da4b",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan"

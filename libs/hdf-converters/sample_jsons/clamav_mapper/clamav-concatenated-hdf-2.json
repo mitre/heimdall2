@@ -34,10 +34,35 @@
   "profiles": [
     {
       "attributes": [],
-      "controls": [],
+      "controls": [
+        {
+          "code": "-------------------------------------------------------------------------------\n\n\n----------- SCAN SUMMARY -----------\nKnown viruses: 3628258\nEngine version: 1.5.4\nScanned directories: 0\nScanned files: 1\nInfected files: 0\nData scanned: 100 B\nData read: 50 B (ratio 2.00:1)\nTime: 5.869 sec (0 m 5 s)\nStart Date: 2026:11:12 21:39:39\nEnd Date:   2026:11:12 21:39:45\n",
+          "id": "ClamAV scanner (diagnostics)",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-12T21:39:39",
+              "status": "passed",
+              "message": "No findings identified"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan metadata"
+        }
+      ],
       "groups": [],
       "name": "ClamAV Scan 2 (2026:11:12 21:39:39)",
-      "sha256": "dc262f254560deea5c74f98e0fc4fea2a0be16bca728d275680510f6d410d6a6",
+      "sha256": "f553ff6f9b6223dff4ec59f78ca1237f7f7563e102e1a8bcc987f10b7d162c6f",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:12 21:39:39)",

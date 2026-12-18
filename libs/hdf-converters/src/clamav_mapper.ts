@@ -17,6 +17,7 @@ type ClamAvFinding = {
   evidence: Evidence[];
   file: string;
   overallOutcome: Outcome;
+  title?: string;
 };
 
 type ClamAvReport = {
@@ -136,7 +137,7 @@ class ClamAvMapper extends BaseConverter<ClamAvReport> {
               not_applicable: 'SKIPPED - file was not scanned',
               ok: 'OK - no viruses found',
             };
-            return titles[finding.overallOutcome] ?? 'WARNING - review scan details';
+            return finding.title ?? titles[finding.overallOutcome] ?? 'WARNING - review scan details';
           },
         },
       }],
@@ -178,6 +179,8 @@ export class ClamAvResults {
   private static readonly memberPrefix = /^!(?:\.\.\.!)*(?:\(\d+\)|[A-Z][\dA-Z_]*:)/v;
 
   private static readonly restoreWrap = '\u{1B}[?7h';
+
+  private static readonly scannerId = 'ClamAV scanner (diagnostics)';
 
   private static readonly stdinTemporaryFile = /(?:^|\/|\\)clamav-[\da-f]{32}\.tmp$/iv;
 
@@ -930,7 +933,7 @@ export class ClamAvResults {
       }
       addEvidence(owner, evidence);
     }
-    let scannerId = 'ClamAV scanner (diagnostics)';
+    let scannerId = ClamAvResults.scannerId;
     for (let number = 2; groups.has(scannerId); number++) {
       scannerId = `ClamAV scanner (diagnostics ${number})`;
     }
@@ -981,6 +984,23 @@ export class ClamAvResults {
     const fields = Object.fromEntries(summary);
     const { namedTargets, records } = this.recognizeScan(resultLines);
     const { auxiliaryData, findings } = this.assignEvidence(records, namedTargets, fields);
+    if (findings.length === 0 && lines.some(line => line.trim())) {
+      let outcome: Outcome = 'not_reviewed';
+      let message = 'The output does not establish what was scanned.';
+      const hasCleanSummary = fields['Infected files'] === '0' && (fields['Total errors'] ?? '0') === '0';
+      if (lines.every(line => !line.trim() || CLAMAV_LOG_SEPARATORS.includes(line.trim()))) {
+        outcome = 'ok';
+        message = 'No findings reported in this log entry';
+      } else if (hasCleanSummary && fields['Scanned files'] === '0') {
+        outcome = 'not_applicable';
+        message = 'No files were scanned';
+      } else if (hasCleanSummary && Number(fields['Scanned files']) > 0 && (fields.Time || fields['End Date'])) {
+        outcome = 'ok';
+        message = 'No findings identified';
+      }
+      const evidence = { line: lines.join('\n'), message, outcome };
+      findings.push({ ...this.groupFinding(ClamAvResults.scannerId, [evidence]), title: 'ClamAV scan metadata' });
+    }
     return {
       auxiliaryData,
       ...conditionallyProvideAttribute('duration', duration, duration !== undefined && duration >= 0 && Number.isFinite(duration)),
