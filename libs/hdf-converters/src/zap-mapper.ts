@@ -1,3 +1,4 @@
+import * as htmlparser from 'htmlparser2';
 import {ExecJSON} from 'inspecjs';
 import * as _ from 'lodash';
 import {version as HeimdallToolsVersion} from '../package.json';
@@ -6,7 +7,6 @@ import {
   BaseConverter,
   ILookupPath,
   MappedTransform,
-  buildParseHtmlFunc,
 } from './base-converter';
 import {CweNistMapping} from './mappings/CweNistMapping';
 import {
@@ -23,8 +23,11 @@ type PreparedZapReport = {
 
 const CWE_NIST_MAPPING = new CweNistMapping();
 
-let parseHtml: (input: unknown) => string;
-let htmlparser: typeof import('htmlparser2');
+function parseHtml(input: unknown): string {
+  return typeof input === 'string'
+    ? htmlparser.DomUtils.textContent(htmlparser.parseDocument(input))
+    : '';
+}
 
 function filterSite(input: ZapSite[], name?: string) {
   // Choose passed site if provided
@@ -250,18 +253,12 @@ export class ZapResults {
   constructor(readonly zapJson: string, readonly name?: string, readonly withRaw = false) {}
 
   async toHdf(): Promise<ExecJSON.Execution> {
-    parseHtml = await buildParseHtmlFunc();
-    htmlparser = await import('htmlparser2');
-
     const data: ZapReport = JSON.parse(this.zapJson);
     const prepared = prepareZapReport(data, filterSite(data.site, this.name));
     return new ZapReportMapper(prepared, this.withRaw).toHdf();
   }
 
   async toHdfs(): Promise<ExecJSON.Execution[]> {
-    parseHtml = await buildParseHtmlFunc();
-    htmlparser = await import('htmlparser2');
-
     const data: ZapReport = JSON.parse(this.zapJson);
     let sites = data.site;
     if (this.name) {
