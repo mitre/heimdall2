@@ -335,3 +335,58 @@ describe('zap_mapper repeated plugin IDs', () => {
     ]);
   });
 });
+
+describe('zap_mapper multiple sites', () => {
+  it.each([
+    { filename: 'webgoat.json', withRaw: false },
+    { filename: 'webgoat.json', withRaw: true },
+    { filename: 'zero.webappsecurity.json', withRaw: false },
+    { filename: 'zero.webappsecurity.json', withRaw: true },
+  ])('Converts every site in $filename (withRaw=$withRaw)', async ({ filename, withRaw }) => {
+    const input = fs.readFileSync(
+      `sample_jsons/zap_mapper/sample_input_report/${filename}`,
+      'utf8',
+    );
+    const report: ZapReport = JSON.parse(input);
+    const results = await new ZapResults(input, undefined, withRaw).toHdfs();
+    const expected = await Promise.all(report.site.map(async (site) => {
+      const result = await new ZapResults(input, site['@name'], withRaw).toHdf();
+      result.platform.target_id = site['@name'];
+      return result;
+    }));
+
+    expect(results).toEqual(expected);
+  });
+
+  it.each([false, true])('Converts only the named site (withRaw=%s)', async (withRaw) => {
+    const input = fs.readFileSync(
+      'sample_jsons/zap_mapper/sample_input_report/webgoat.json',
+      'utf8',
+    );
+    const mapper = new ZapResults(input, 'http://mymac.com:8191', withRaw);
+    const expected = await mapper.toHdf();
+    expected.platform.target_id = 'http://mymac.com:8191';
+    expect(await mapper.toHdfs()).toEqual([expected]);
+  });
+
+  it('Rejects an unknown site name', async () => {
+    const input = fs.readFileSync(
+      'sample_jsons/zap_mapper/sample_input_report/webgoat.json',
+      'utf8',
+    );
+    await expect(
+      new ZapResults(input, 'https://missing.example').toHdfs(),
+    ).rejects.toThrow('ZAP report does not contain site "https://missing.example".');
+  });
+
+  it('Returns no HDFs when the report has no sites', async () => {
+    const report: ZapReport = JSON.parse(
+      fs.readFileSync(
+        'sample_jsons/zap_mapper/sample_input_report/webgoat.json',
+        'utf8',
+      ),
+    );
+    report.site = [];
+    expect(await new ZapResults(JSON.stringify(report)).toHdfs()).toEqual([]);
+  });
+});

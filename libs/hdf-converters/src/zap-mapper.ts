@@ -50,9 +50,10 @@ function nistTag(cweid: ZapAlert['cweid']): string[] {
   );
 }
 
-function prepareZapReport(zapJson: string, name?: string): PreparedZapReport {
-  const data: ZapReport = JSON.parse(zapJson);
-  const site = filterSite(data.site, name);
+function prepareZapReport(
+  data: ZapReport,
+  site: undefined | ZapSite,
+): PreparedZapReport {
   const alerts = site?.alerts ?? [];
   const controlIds = new Map<ZapAlert, string>(
     alerts.map((alert) => [alert, _.get(alert, 'pluginid') ?? ''])
@@ -240,7 +241,8 @@ class ZapReportMapper extends BaseConverter {
 // Preserve the JSON-string constructor for direct mapper callers.
 export class ZapMapper extends ZapReportMapper {
   constructor(zapJson: string, name?: string, withRaw = false) {
-    super(prepareZapReport(zapJson, name), withRaw);
+    const data: ZapReport = JSON.parse(zapJson);
+    super(prepareZapReport(data, filterSite(data.site, name)), withRaw);
   }
 }
 
@@ -251,7 +253,32 @@ export class ZapResults {
     parseHtml = await buildParseHtmlFunc();
     htmlparser = await import('htmlparser2');
 
-    const prepared = prepareZapReport(this.zapJson, this.name);
+    const data: ZapReport = JSON.parse(this.zapJson);
+    const prepared = prepareZapReport(data, filterSite(data.site, this.name));
     return new ZapReportMapper(prepared, this.withRaw).toHdf();
+  }
+
+  async toHdfs(): Promise<ExecJSON.Execution[]> {
+    parseHtml = await buildParseHtmlFunc();
+    htmlparser = await import('htmlparser2');
+
+    const data: ZapReport = JSON.parse(this.zapJson);
+    let sites = data.site;
+    if (this.name) {
+      const site = filterSite(sites, this.name);
+      if (!site) {
+        throw new Error(`ZAP report does not contain site "${this.name}".`);
+      }
+      sites = [site];
+    }
+
+    return sites.map((site) => {
+      const mapper = new ZapReportMapper(
+        prepareZapReport(data, site),
+        this.withRaw,
+      );
+      mapper.mappings.platform.target_id = site['@name'];
+      return mapper.toHdf();
+    });
   }
 }
