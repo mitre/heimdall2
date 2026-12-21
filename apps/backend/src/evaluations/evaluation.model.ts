@@ -65,7 +65,7 @@ export class Evaluation extends Model {
 
   // Client-reported (browser File.lastModified); not server-verified.
   @AllowNull(true)
-  @Column
+  @Column(DataType.DATE)
   declare lastModified: Date | null;
 
   @HasMany(() => EvaluationTag)
