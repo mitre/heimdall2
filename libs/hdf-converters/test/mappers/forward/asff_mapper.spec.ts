@@ -5,12 +5,21 @@ import {ASFFResults as Mapper} from '../../../src/asff-mapper/asff-mapper';
 import {omitVersions} from '../../utils';
 
 describe('ASFF Mapper', () => {
-  it('Successfully converts SecurityHub benchmark ASFFs', () => {
+  it.each([
+    ['without a standards export', undefined],
+    [
+      'with an unrelated standards export',
+      'sample_jsons/asff_mapper/sample_input_report/securityhub-standards-controls.json'
+    ]
+  ])('Successfully converts SecurityHub benchmark ASFFs %s', (_description, standardsFile) => {
     const mapper = new Mapper(
       fs.readFileSync(
         'sample_jsons/asff_mapper/sample_input_report/asff_sample.json',
         {encoding: 'utf-8'}
-      )
+      ),
+      standardsFile
+        ? [fs.readFileSync(standardsFile, {encoding: 'utf-8'})]
+        : undefined
     );
 
     // fs.writeFileSync(
@@ -53,6 +62,26 @@ describe('ASFF Mapper', () => {
         )
       )
     });
+  });
+
+  it('Successfully converts consolidated Security Hub findings', () => {
+    const mapper = new Mapper(
+      fs.readFileSync(
+        'sample_jsons/asff_mapper/sample_input_report/securityhub-consolidated.json',
+        {encoding: 'utf-8'}
+      )
+    );
+
+    expect(omitVersions(mapper.toHdf()['AWS Security Hub.json'])).toEqual(
+      omitVersions(
+        JSON.parse(
+          fs.readFileSync(
+            'sample_jsons/asff_mapper/securityhub-consolidated-hdf.json',
+            {encoding: 'utf-8'}
+          )
+        )
+      )
+    );
   });
 
   it('Successfully converts Prowler ASFF as Array', () => {

@@ -1,0 +1,58 @@
+{
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0",
+    "target_id": "AWS Security Hub"
+  },
+  "version": "2.15.0",
+  "statistics": {
+    "duration": null
+  },
+  "profiles": [
+    {
+      "name": "AWS Security Finding Format",
+      "version": "",
+      "title": "ASFF Findings",
+      "maintainer": null,
+      "summary": "",
+      "license": null,
+      "copyright": null,
+      "copyright_email": null,
+      "supports": [],
+      "attributes": [],
+      "depends": [],
+      "groups": [],
+      "status": "loaded",
+      "controls": [
+        {
+          "id": "Lambda.1",
+          "title": "AWS Security Hub: Lambda functions should prohibit public access",
+          "tags": {
+            "cci": [
+              "CCI-003173",
+              "CCI-001643"
+            ],
+            "nist": [
+              "SA-11",
+              "RA-5"
+            ]
+          },
+          "impact": 0.7,
+          "desc": "Check the Lambda function policy for public access.",
+          "descriptions": [],
+          "refs": [],
+          "source_location": {},
+          "code": "{\n  \"Findings\": [\n    {\n      \"SchemaVersion\": \"2018-10-08\",\n      \"Id\": \"arn:aws:securityhub:us-east-1:000000000001:security-control/Lambda.1/finding/00000000-0000-4000-8000-000000000001\",\n      \"ProductArn\": \"arn:aws:securityhub:us-east-1::product/aws/securityhub\",\n      \"GeneratorId\": \"security-control/Lambda.1\",\n      \"AwsAccountId\": \"000000000001\",\n      \"Types\": [\n        \"Software and Configuration Checks/Industry and Regulatory Standards\"\n      ],\n      \"Title\": \"Lambda functions should prohibit public access\",\n      \"Description\": \"Check the Lambda function policy for public access.\",\n      \"Severity\": {\n        \"Label\": \"HIGH\"\n      },\n      \"Compliance\": {\n        \"Status\": \"FAILED\",\n        \"SecurityControlId\": \"Lambda.1\",\n        \"AssociatedStandards\": [\n          {\n            \"StandardsId\": \"standards/aws-foundational-security-best-practices/v/1.0.0\"\n          },\n          {\n            \"StandardsId\": \"standards/nist-800-53/v/5.0.0\"\n          }\n        ]\n      },\n      \"UpdatedAt\": \"2025-05-30T03:30:32.781Z\",\n      \"Resources\": [\n        {\n          \"Type\": \"AwsLambdaFunction\",\n          \"Id\": \"arn:aws:lambda:us-east-1:000000000001:function:example-function\"\n        }\n      ]\n    }\n  ]\n}",
+          "results": [
+            {
+              "status": "failed",
+              "code_desc": "Resources: [Type: AwsLambdaFunction, Id: arn:aws:lambda:us-east-1:000000000001:function:example-function]",
+              "start_time": "2025-05-30T03:30:32.781Z"
+            }
+          ]
+        }
+      ],
+      "sha256": "e16ca8e46437c78f855dbaac3aa4eee634aff42b22ec465bb182043d7e63fbe3"
+    }
+  ]
+}
