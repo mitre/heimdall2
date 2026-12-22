@@ -1,6 +1,6 @@
 module github.com/mitre/heimdall2/apps/heimdall-ctl
 
-go 1.26.11
+go 1.27.5
 
 require (
 	charm.land/huh/v2 v2.0.3

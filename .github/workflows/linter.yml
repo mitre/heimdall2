@@ -44,4 +44,6 @@ jobs:
         run: bash .github/scripts/check-dependencies.sh
 
       - name: Check that every tool version comes from its one source
-        run: bash .github/scripts/check-toolchain-pins.sh
+        run: |
+          bash .github/scripts/test-check-toolchain-pins.sh
+          bash .github/scripts/check-toolchain-pins.sh

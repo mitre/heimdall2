@@ -15,7 +15,7 @@ RUN --mount=type=bind,source=packaging/rpm/tests/prepare-host.sh,target=/tmp/pre
 CMD ["/sbin/init"]
 
 FROM trusted-base AS builder
-COPY --from=golang:1.26.11 /usr/local/go /usr/local/go
+COPY --from=golang:1.27.5 /usr/local/go /usr/local/go
 ENV PATH=/usr/local/go/bin:$PATH
 ENV GOTOOLCHAIN=local
 RUN --mount=type=bind,source=packaging/rpm/scripts/setup-build-deps.sh,target=/tmp/setup-build-deps.sh \

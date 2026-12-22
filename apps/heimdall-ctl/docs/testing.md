@@ -1,7 +1,7 @@
 # heimdall-ctl Testing Guide
 
 Four layers, each with a Makefile target; non-unit layers use build tags.
-Run these commands from `apps/heimdall-ctl` using Go 1.26.11 and
+Run these commands from `apps/heimdall-ctl` using Go 1.27.5 and
 `GOTOOLCHAIN=local`.
 
 | Layer | Tag | Target | What it covers | Speed |
@@ -27,7 +27,7 @@ make test-all           # test + test-functional
 native Linux jobs named `CLI / amd64` and `CLI / arm64`. Release validation calls
 the same workflow; all checkouts use the event's exact `github.sha`, including
 manual runs on a selected branch or tag. Actions cache reuse is enabled only for
-pull requests and pushes to `master`. Both jobs use Go 1.26.11 with
+pull requests and pushes to `master`. Both jobs use Go 1.27.5 with
 `GOTOOLCHAIN=local`, read-only repository permissions, and no publishing secrets.
 After the first successful hosted run, maintainers should add these stable check
 names to repository rules while preserving existing required checks.
@@ -36,7 +36,7 @@ Run the same checks locally from this module directory:
 
 ```bash
 export GOTOOLCHAIN=local
-test "$(go env GOVERSION)" = go1.26.11
+test "$(go env GOVERSION)" = go1.27.5
 test -z "$(gofmt -l .)"
 go mod download
 go mod verify

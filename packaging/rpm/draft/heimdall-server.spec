@@ -106,9 +106,9 @@ BuildRequires:  nodejs-devel >= 24.22.1
 BuildRequires:  python3
 BuildRequires:  /usr/bin/yarn
 # The administration CLI is compiled here from apps/heimdall-ctl.
-# go.mod asks for go 1.26.11. Checked 2026-12-02 against Rocky Linux AppStream:
-# golang is 1.26.11 on EL8 and 1.27.4 on EL9 and EL10.
-BuildRequires:  golang >= 1.26.11
+# go.mod asks for go 1.27.5. Checked 2026-12-22 against Rocky Linux AppStream:
+# golang is 1.27.5 on EL8, EL9 and EL10.
+BuildRequires:  golang >= 1.27.5
 BuildRequires:  bzip2
 BuildRequires:  systemd-rpm-macros
 

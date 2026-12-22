@@ -392,7 +392,7 @@ type FakePrompter struct {
 	Confirms      map[string]bool   // prompt text → answer
 	Selects       map[string]int    // prompt text → selected index
 	IsTTY         bool
-	Err           error // returned by all methods when non-nil
+	Err           error    // returned by all methods when non-nil
 	Asked         []string // every question, in the order of the calls
 }
 

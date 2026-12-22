@@ -76,7 +76,7 @@ jobs:
           make -C packaging/rpm deps
           dnf install -y findutils
           # Rocky 10 omits PATH from image metadata; retain the shell's system path.
-          echo "/opt/heimdall-build/go-1.26.11/bin:$PATH" >> "$GITHUB_PATH"
+          echo "/opt/heimdall-build/go-1.27.5/bin:$PATH" >> "$GITHUB_PATH"
 
       - name: Verify packaging fixtures
         run: |

@@ -4,7 +4,8 @@
 # mise installs the tools (docs/adrs/adr-011-rpm-packaging-on-distribution-runtimes.md,
 # D4). Each version has one source:
 #   - Node.js: .nvmrc
-#   - Go: apps/heimdall-ctl/go.mod (mise selects Go inside that folder)
+#   - Go: apps/heimdall-ctl/go.mod (mise selects Go inside that folder); the
+#     files that must repeat the number name the same one
 #   - actionlint, golangci-lint, shellcheck, zizmor: mise.toml, exact versions
 #   - the workflows: the same files, through .github/actions/toolchain
 # The check asks mise which version it uses and which file gave it, then asks
@@ -13,6 +14,7 @@
 # system configuration. The RPM build does not use mise.
 #
 # Needs: mise and jq.
+# Tests: .github/scripts/test-check-toolchain-pins.sh
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)
@@ -43,6 +45,21 @@ while IFS= read -r file; do
     done < <(grep -n 'jdx/mise-action@' "$file" || true)
   fi
 done <<<"$ci_files"
+
+# Every file that names a Go version names the one in go.mod. Not read: the
+# change log and the decision records (they keep old versions), the
+# converters (data and types of other tools), and the two tests that need a
+# second version.
+go_version=$(sed -n 's/^go //p' "$ctl/go.mod")
+go_named='(^|[^A-Za-z])([Gg]olang( is |:| *>= *)|GO_VERSION:-|[Gg]o[ -]?)[0-9]+(\.[0-9]+)+'
+while IFS=: read -r file line text; do
+  [[ -n $file ]] || continue
+  while IFS= read -r named; do
+    [[ $named == "$go_version" ]] || fail "$file: line $line names Go $named; $ctl/go.mod says $go_version"
+  done < <(grep -oE "$go_named" <<<"$text" | grep -oE '[0-9]+(\.[0-9]+)+$')
+done < <(git grep --untracked -nIE "$go_named" -- . \
+  ':!CHANGELOG' ':!docs/adrs' ':!libs/hdf-converters' \
+  ':!packaging/rpm/tests/cli-acquisition.py' ':!.github/scripts/test-check-toolchain-pins.sh' || true)
 
 # mise runs offline with an empty global and system configuration: these
 # paths do not exist, so no file of the user or of the machine is read.

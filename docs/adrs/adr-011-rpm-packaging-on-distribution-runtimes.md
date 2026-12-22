@@ -58,8 +58,8 @@ Forces:
   The Node.js guideline is specific: bundle the node modules, not the interpreter
   (`Requires: nodejs`, `BuildRequires: nodejs-devel`). **(V)** read 2026-12-02; links under
   "What to read".
-- **Nothing needs bundling.** RHEL-family 8, 9 and 10 ship Node.js 24.22.3 with npm, Go 1.26.11
-  or newer, a PostgreSQL the application supports (13 to 18) and nginx. **(V)** see "Verified
+- **Nothing needs bundling.** RHEL-family 8, 9 and 10 ship Node.js 24.22.3 with npm, Go 1.27.5,
+  a PostgreSQL the application supports (13 to 18) and nginx. **(V)** see "Verified
   facts", including which of these need a module stream enabled.
 - **Patching.** A runtime inside the package is updated only by a new Heimdall RPM. The
   packaging README says so: "update them through new Heimdall RPMs". A distribution runtime is
@@ -198,8 +198,9 @@ the tracking checklist and the cards refer to them.
   cgo, so the binary stays static, and which turns FIPS 140-3 mode on by default in the built
   program. From Go's FIPS 140-3 documentation, read 2026-12-03 **(V)**: module v1.0.0 is
   covered by CMVP certificate #5247 and is available from Go 1.24.8, 1.25.2 and 1.26, which
-  includes the distribution's Go on all three releases (1.26.11, 1.27.4); module v1.26.0
-  (certificate #5581) needs Go 1.26.12 or 1.27.5, newer than the distribution ships today.
+  includes the distribution's Go on all three releases (1.27.5); module v1.26.0
+  (certificate #5581) needs Go 1.26.12 or 1.27.5, and the distribution ships 1.27.5 on all
+  three releases (checked 2026-12-22).
   `crypto/fips140.Enabled` reports whether the mode is active, which is what
   `heimdall-ctl status` shows. The unused `build-fips` target (boringcrypto), which Go's
   documentation says is incompatible with the native mode, is removed. The alternative
@@ -531,25 +532,27 @@ ADR-006 (password hashing by a FIPS 140-3 validated module) holds packaging mate
 Checked 2026-12-02 against the AppStream repository metadata of Rocky Linux 8, 9 and 10. Red
 Hat's own repositories were not queried; Red Hat's Application Streams page agrees on Node.js 24
 (RHEL 8.10, 9.7, 10.1). Re-check before relying on a version.
+The `golang` versions were checked again on 2026-12-22 with `dnf` in Rocky Linux 8, 9 and 10
+containers.
 
 - **EL8:** `nodejs`, `nodejs-devel` 24.22.3 and `npm` 11.19.1 from module stream `nodejs:24`
-  (the default stream is 10); `/usr/bin/node`; `golang` 1.26.11; `rpmlint` 1.10. PostgreSQL
+  (the default stream is 10); `/usr/bin/node`; `golang` 1.27.5; `rpmlint` 1.10. PostgreSQL
   and nginx are module streams too: the defaults are `postgresql:10` and `nginx:1.14`, and the
   newest are `postgresql:16` (16.16) and `nginx:1.24` (1.24.0). **(V)**
 - **EL9:** the same Node.js packages from module stream `nodejs:24` (no default stream);
-  `/usr/bin/node`; `golang` 1.27.4; `rpmlint` 1.11. The ordinary packages are PostgreSQL 13.23
+  `/usr/bin/node`; `golang` 1.27.5; `rpmlint` 1.11. The ordinary packages are PostgreSQL 13.23
   and nginx 1.20.1; newer ones are module streams, up to `postgresql:18` (18.7) and
   `nginx:1.26` (1.26.3). **(V)**
 - **EL10:** `nodejs24`, `nodejs24-devel`, `nodejs24-npm` as ordinary packages; the interpreter
   is `/usr/bin/node-24` only; both `nodejs-devel` (Node.js 22) and `nodejs24-devel` provide
-  `nodejs-devel`, so the requirement must carry a version; `golang` 1.27.4; PostgreSQL 16.16
+  `nodejs-devel`, so the requirement must carry a version; `golang` 1.27.5; PostgreSQL 16.16
   and nginx 1.26.3 as ordinary packages, with no module streams; `rpmlint` in EPEL only. **(V)**
 - **What a plain `dnf install postgresql-server` gives (V, 2026-12-03, same metadata):**
   PostgreSQL 10 on EL8, 13 on EL9, 16 on EL10. The application needs 13 or newer, so EL8 must
   have a newer `postgresql` stream enabled; a plain `dnf install nginx` gives 1.14 on EL8 and
   1.20 on EL9.
 - **Requirements met everywhere:** `package.json` needs Node.js 24.22.1 or newer;
-  `apps/heimdall-ctl/go.mod` needs Go 1.26.11. **(V)**
+  `apps/heimdall-ctl/go.mod` needs Go 1.27.5. **(V)**
 - **EPEL:** Caddy is the only runtime package that needs it. `yarnpkg` 1.22.22 is in EPEL 8, 9
   and 10. The sysusers macros for EL8 are in `epel-rpm-macros`. **(V)**
 - **fapolicyd:** default trust is `rpmdb,file`; its RPM filter skips most of `/usr/share`,

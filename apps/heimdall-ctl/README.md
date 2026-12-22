@@ -19,7 +19,7 @@ automatically upgrade an RPM-owned executable.
 
 ## Build
 
-From the repository root, using Go 1.26.11:
+From the repository root, using Go 1.27.5:
 
 ```sh
 make -C apps/heimdall-ctl build

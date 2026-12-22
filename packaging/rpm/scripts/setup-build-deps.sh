@@ -225,9 +225,9 @@ rpm -qf /usr/bin/yarn >/dev/null
 # ---------------------------------------------------------------------------
 # Step 5/5: Go (required for building heimdall-ctl)
 # ---------------------------------------------------------------------------
-# Distro Go packages are typically too old (1.20-1.21). We install the
-# official Go tarball from go.dev which works on all EL variants.
-GO_VERSION="${GO_VERSION:-1.26.11}"
+# The official Go tarball from go.dev, which works on all EL variants. The
+# version is the one in apps/heimdall-ctl/go.mod.
+GO_VERSION="${GO_VERSION:-1.27.5}"
 echo ""
 echo "=== Step 5/5: Go ==="
 installed_go=$(go version 2>/dev/null | awk '{sub(/^go/, "", $3); print $3}' || true)

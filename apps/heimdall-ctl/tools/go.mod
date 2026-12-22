@@ -1,6 +1,6 @@
 module github.com/mitre/heimdall2/apps/heimdall-ctl/tools
 
-go 1.26.11
+go 1.27.5
 
 tool golang.org/x/vuln/cmd/govulncheck
 
