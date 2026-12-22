@@ -582,3 +582,10 @@ Data read: 5.19 KiB (ratio 0.00:1)
 Time: 1e2 sec
 Start Date: 2026:02:31 00:00:00
 End Da
+-------------------------------------------------------------------------------
+
+Scanning stdin
+Scanning /tmp/clamav-bccc54468b8fce2ce603a558f1fd9c14.tmp
+stdin: Test.LocalText.UNOFFICIAL FOUND
+stdin: Test.LocalText2.UNOFFICIAL FOUND
+stdin: Test.LocalText2.UNOFFICIAL FOUND

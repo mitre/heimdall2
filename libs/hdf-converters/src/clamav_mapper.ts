@@ -1014,6 +1014,8 @@ export class ClamAvResults {
         if (file === 'stdin' && stdinSource && stdinSource !== 'stdin') {
           stdinFiles.add(stdinSource);
           streamVerdicts.add(reading);
+          // --allmatch can emit several verdicts for the same stream.
+          continue;
         }
         stdinSource = file === 'stdin' ? 'stdin' : undefined;
       }

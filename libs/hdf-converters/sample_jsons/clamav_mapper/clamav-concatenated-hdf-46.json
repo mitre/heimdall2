@@ -1,0 +1,108 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "-------------------------------------------------------------------------------",
+            ""
+          ],
+          "summary": {}
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "Scanning stdin",
+          "id": "stdin",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "Scanning stdin"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "Scanning /tmp/clamav-bccc54468b8fce2ce603a558f1fd9c14.tmp\nstdin: Test.LocalText.UNOFFICIAL FOUND\nstdin: Test.LocalText2.UNOFFICIAL FOUND\nstdin: Test.LocalText2.UNOFFICIAL FOUND",
+          "id": "stdin (stream)",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "failed",
+              "message": "Scanning /tmp/clamav-bccc54468b8fce2ce603a558f1fd9c14.tmp\nTest.LocalText.UNOFFICIAL FOUND\nTest.LocalText2.UNOFFICIAL FOUND\nTest.LocalText2.UNOFFICIAL FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 \"stdin\" │ Scanning stdin\n004 \"stdin (stream)\" │ Scanning /tmp/clamav-bccc54468b8fce2ce603a558f1fd9c14.tmp\n005 \"stdin (stream)\" │ stdin: Test.LocalText.UNOFFICIAL FOUND\n006 \"stdin (stream)\" │ stdin: Test.LocalText2.UNOFFICIAL FOUND\n007 \"stdin (stream)\" │ stdin: Test.LocalText2.UNOFFICIAL FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 46",
+      "sha256": "881adf55e14f11a7427672961111d07ee780a81e2a596d770df82992159dcfa5",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan"
+    }
+  ],
+  "statistics": {},
+  "version": "2.15.0"
+}
