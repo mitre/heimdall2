@@ -3,7 +3,7 @@ import { version as HeimdallToolsVersion } from '../package.json';
 import type { ILookupPath, MappedTransform } from './base-converter';
 import { BaseConverter } from './base-converter';
 import { CLAMAV_FILE_FAILURES, CLAMAV_MEMBER_PREFIX, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvLines, clamAvReadFailureTarget, clamAvStatFailureIndex, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvLogSeparator, isClamAvOptionError, isClamAvRemediation, normalizeClamAvLine, parseClamAvLine } from './utils/clamav';
-import { conditionallyProvideAttribute, DEFAULT_ANTIVIRUS_CCI_TAGS, DEFAULT_ANTIVIRUS_NIST_TAGS } from './utils/global';
+import { ASCII_BELL, conditionallyProvideAttribute, DEFAULT_ANTIVIRUS_CCI_TAGS, DEFAULT_ANTIVIRUS_NIST_TAGS } from './utils/global';
 
 type MappingNote = { label: string; message: string };
 
@@ -819,7 +819,7 @@ export class ClamAvResults {
       : undefined;
   }
 
-  private recognizeScan(lines: string[], summary: ScanSummary) {
+  private recognizeScan(lines: string[], summary: ScanSummary, isLog: boolean) {
     const namedTargets = new Set<string>();
     const records: ScanLine[] = [];
     function addScannerLine(raw: string, outcome: Outcome) {
@@ -868,11 +868,25 @@ export class ClamAvResults {
       const previous = lines[index - 1];
       const parts = parseClamAvLine(text);
       const { metadata, scan } = parts;
-      // Without --verbose, file metadata can still confirm a name that resembles a diagnostic.
-      if (metadata) {
-        namedTargets.add(metadata.file);
-      }
       const reading = this.recognizeLine(text, previous, next, hint, parts);
+      // In combined console output, --bell can prefix the next line after a detection.
+      const prior = records[index - 1]?.reading;
+      if (!isLog && text.startsWith(ASCII_BELL) && reading.file && reading.file.length > 1
+        && prior?.file && isClamAvDetection(prior.evidence.message)) {
+        const withoutBell = reading.file.slice(1);
+        // Metadata belongs with its verdict. A second detection would ring again.
+        const isPriorFile = withoutBell === prior.file;
+        const isMissingBell = isClamAvDetection(reading.evidence.message) && !next?.startsWith(ASCII_BELL);
+        const shouldStripBell = metadata ? isPriorFile : !isPriorFile && !isMissingBell;
+        if (shouldStripBell) {
+          reading.file = withoutBell;
+        }
+        reading.ambiguous = !metadata;
+      }
+      // Without --verbose, file metadata can still confirm a name that resembles a diagnostic.
+      if (metadata && reading.file) {
+        namedTargets.add(reading.file);
+      }
       // A leading bell can be terminal formatting or part of a literal filename.
       const literal = raw === text ? undefined : this.recognizeLine(raw, previous, next, undefined);
       if (scan !== undefined) {
@@ -1032,7 +1046,7 @@ export class ClamAvResults {
     return { stdinFiles, streamId, streamVerdicts };
   }
 
-  private assignEvidence(records: ScanLine[], namedTargets: Set<string>, summary: ScanSummary) {
+  private assignEvidence(records: ScanLine[], namedTargets: Set<string>, summary: ScanSummary, isLog: boolean) {
     const { files, lengths } = this.selectScanReadingsInPlace(records, namedTargets);
     const { stdinFiles, streamId, streamVerdicts } = this.stdinAliases(records, files, namedTargets);
     const memberOwners = this.corroboratedMembers(records, namedTargets);
@@ -1065,7 +1079,6 @@ export class ClamAvResults {
     }
     let currentFile = '';
     let explicitScan: string | undefined;
-    const isLog = records.some(record => isClamAvLogSeparator(record.raw));
     const hasTraversal = records.some((record) => {
       if (record.scan === undefined || !record.raw.startsWith('Scanning ')) {
         return false;
@@ -1168,8 +1181,9 @@ export class ClamAvResults {
   private parseReport(lines: string[], raw: string): ClamAvReport {
     const scanSummary = this.readSummary(lines);
     const { fields, unverifiedSummary } = scanSummary;
-    const { namedTargets, records } = this.recognizeScan(lines, scanSummary);
-    const { auxiliaryData, findings } = this.assignEvidence(records, namedTargets, scanSummary);
+    const isLog = lines.some(line => isClamAvLogSeparator(line));
+    const { namedTargets, records } = this.recognizeScan(lines, scanSummary, isLog);
+    const { auxiliaryData, findings } = this.assignEvidence(records, namedTargets, scanSummary, isLog);
     return {
       auxiliaryData,
       ...conditionallyProvideAttribute('duration', Number(fields.Time?.split(' ', 1)[0]), fields.Time !== undefined),

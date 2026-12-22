@@ -58,6 +58,10 @@ describe('ClamAV report intake', () => {
     excerpt('/tmp/ordinary.txt: no reply from clamd'),
     excerpt("ERROR: --file-list: Can't open file "),
     excerpt(`Scanning ${ASCII_BELL}notes`, 0, 1),
+    excerpt(`${ASCII_BELL}: OK`),
+    excerpt(`${ASCII_BELL}: Empty file`),
+    excerpt(`${ASCII_BELL} : Test.LocalMarker`),
+    excerpt(' : OK'),
   ])('recognizes a summary-free scan record %s', (record) => {
     expect(identify(record)).toBe(INPUT_TYPES.CLAMAV);
   });
@@ -120,6 +124,7 @@ describe('ClamAV report intake', () => {
     [excerpt('README FileType:', 1), [excerpt('README FileType:')]],
     [excerpt('plain: Heuristics.Limits.Exceeded.', 0, 1), ['plain: Example FOUND\nother: Virus(es) detected ERROR']],
     [excerpt('Scanning README', 0, 1), ['Scanning OTHER\nREADME: OK']],
+    [`\n${logSeparator}\n\nScanning  \n`, ['Scanning  ', `\n${logSeparator}\n\nScanning \n`]],
     [excerpt(denied, 2), [denied]],
     [excerpt(open, 2), [open]],
     [excerpt(unreadable, 1), [unreadable]],
@@ -135,6 +140,8 @@ describe('ClamAV report intake', () => {
 
   it.each([
     'status: OK',
+    ': OK',
+    ': Empty file',
     'LibClamAV meeting notes',
     'ERROR: Failed to read from another file.',
     'bare: OK',

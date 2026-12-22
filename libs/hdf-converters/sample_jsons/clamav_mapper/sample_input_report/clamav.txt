@@ -551,6 +551,27 @@ ERROR: Can't parse command line options
 README: OK
 LICENSE: OK
 
+: OK
+ FileHash: 76207a3cdc424d56f3b5b0ec5426e29afa4d3a50ae03b25c8e387939e063363c (sha2-256)
+ FileType: CL_TYPE_TEXT_ASCII
+ : OK
+  FileHash: 76207a3cdc424d56f3b5b0ec5426e29afa4d3a50ae03b25c8e387939e063363c (sha2-256)
+  FileType: CL_TYPE_TEXT_ASCII
+ : Test.LocalMarker.UNOFFICIAL FOUND
+  FileHash: a2fbba65505e12eb4a80523fb79730d4c1286bd76a9eeea864ddfb637183e0c7 (sha2-256)
+  FileType: CL_TYPE_TEXT_ASCII
+ : Empty file
+	: OK
+	 FileHash: 76207a3cdc424d56f3b5b0ec5426e29afa4d3a50ae03b25c8e387939e063363c (sha2-256)
+	 FileType: CL_TYPE_TEXT_ASCII
+
+	: Test.LocalMarker.UNOFFICIAL FOUND
+	: Empty file
+
+ordinary-marker.txt: Test.LocalMarker.UNOFFICIAL FOUND
+ : Test.LocalMarker.UNOFFICIAL FOUND
+ : OK
+
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258
 Engine version: 1.5.4

@@ -53,6 +53,10 @@ export function clamAvStatFailureIndex(line: string): number {
   return line.endsWith(', clamd may not be responding') ? line.lastIndexOf(': stat() failed with ') : -1;
 }
 
+export function isClamAvBlankFilename(file: string): boolean {
+  return file.length > 0 && file.replaceAll(ASCII_BELL, '').trim() === '';
+}
+
 export function isClamAvConnectionError(line: string): boolean {
   return line.startsWith("ERROR: Can't create the socket: ") || line.startsWith("ERROR: Can't lookup clamd hostname: ")
     || line.startsWith("ERROR: Can't send to clamd: ") || line.startsWith('ERROR: Could not connect to clamd ')
@@ -103,6 +107,13 @@ export function normalizeClamAvLine(line: string, scannedFile?: string): string 
       if (suffix.startsWith(': ') || suffix.startsWith('!(') || suffix.startsWith(' FileHash: ') || suffix.startsWith(' FileType: ')) {
         return line.slice(offset);
       }
+    }
+  }
+  // A bell may be the only non-whitespace character in a filename.
+  if (start) {
+    const { file, metadata } = parseClamAvLine(line);
+    if (isClamAvBlankFilename(metadata?.file ?? file)) {
+      return line;
     }
   }
   return line.slice(start);

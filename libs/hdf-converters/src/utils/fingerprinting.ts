@@ -1,5 +1,5 @@
 import * as _ from 'lodash';
-import { CLAMAV_FILE_FAILURES, CLAMAV_MEMBER_PREFIX, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvLines, clamAvReadFailureTarget, clamAvStatFailureIndex, CLAMDSCAN_LOG_SEPARATOR, CLAMSCAN_LOG_SEPARATOR, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvLogSeparator, isClamAvOptionError, isClamAvRemediation, normalizeClamAvLine, parseClamAvLine } from './clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_MEMBER_PREFIX, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvLines, clamAvReadFailureTarget, clamAvStatFailureIndex, CLAMDSCAN_LOG_SEPARATOR, CLAMSCAN_LOG_SEPARATOR, isClamAvBlankFilename, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvLogSeparator, isClamAvOptionError, isClamAvRemediation, normalizeClamAvLine, parseClamAvLine } from './clamav';
 
 export enum INPUT_TYPES {
   ASFF = 'asff',
@@ -144,7 +144,7 @@ function isClamAvReport(raw: string): boolean {
     }
     scanTarget = scan;
     const isTransport = file === 'stream' || file.toLowerCase() === 'stdin' || clamdDescriptor.test(file);
-    const isFile = isTransport || file.includes('/') || file.includes('\\') || file.includes('.') || isScannedFile;
+    const isFile = isTransport || file.includes('/') || file.includes('\\') || file.includes('.') || isScannedFile || isClamAvBlankFilename(file);
     const isVerdict = isClamAvFileVerdict(verdict);
     const isError = verdict.endsWith(' ERROR') && verdict.length > 6;
     // A bare name like README needs a verdict for another file or evidence for the same file.
@@ -173,7 +173,7 @@ function isClamAvReport(raw: string): boolean {
       || text === 'ERROR: --follow-file-symlinks: Invalid argument' || text === 'ERROR: --follow-dir-symlinks: Invalid argument'
       || (text.startsWith('ERROR: max-recursion set to ') && text.endsWith(', and cannot be 0.'))
       || (text.startsWith('ERROR: ClamAV CA certificates directory is missing: ') && text.endsWith(' - It should have been provided as a part of installation.'))
-      || text.startsWith('Scanning ') || (text.startsWith('WARNING: ') && text.endsWith(": Can't access file"))
+      || Boolean(scan) || (text.startsWith('WARNING: ') && text.endsWith(": Can't access file"))
       || (separator > 0 && (isVerdict || verdict === 'Symbolic link' || isClamAvExclusion(verdict)
         || CLAMAV_FILE_FAILURES.has(isError ? verdict.slice(0, -6) : verdict) || (isFile && isError))));
     if (isLogRecord || text === CLAMAV_WAIT_TIMEOUT

@@ -4,7 +4,8 @@
       {
         "data": {
           "output": [
-            "--------------------------------------"
+            "--------------------------------------",
+            ""
           ],
           "summary": {}
         },
@@ -55,7 +56,7 @@
               "code_desc": "Annotated transcript",
               "start_time": "",
               "status": "skipped",
-              "skip_message": "001 scanner │ --------------------------------------\n002 scanner │ ERROR: Clamd closed the connection before scanning all files."
+              "skip_message": "001 scanner │ --------------------------------------\n002 scanner │ ERROR: Clamd closed the connection before scanning all files.\n003 scanner │ "
             }
           ],
           "source_location": {},
@@ -72,7 +73,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 54",
-      "sha256": "ad3cc1a1b68046d7e438a74f3d559283325181029d9f47460a829ea5cf5df94b",
+      "sha256": "ea7d224c8a974b32361051b69a3b6b93a292a29f4e9e25186030b3edf9372ea6",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan"
