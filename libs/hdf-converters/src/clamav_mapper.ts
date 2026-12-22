@@ -248,9 +248,11 @@ export class ClamAvResults {
 
   private isFileFailure(message: string): boolean {
     const detail = message.endsWith(' ERROR') ? message.slice(0, -6) : message;
+    if (CLAMAV_FILE_FAILURES.has(detail) || detail.startsWith('File path check failure:')) {
+      return true;
+    }
     const fileActions = ['access', 'copy', 'move', 'open file', 'read', 'remove', 'stat', 'unlink', 'write'];
-    return CLAMAV_FILE_FAILURES.has(detail) || detail.startsWith('File path check failure:')
-      || fileActions.some(action => detail === `Can't ${action}` || detail.startsWith(`Can't ${action} `));
+    return detail.startsWith("Can't ") && fileActions.some(action => detail === `Can't ${action}` || detail.startsWith(`Can't ${action} `));
   }
 
   private classifyMessage(message: string): Outcome {
