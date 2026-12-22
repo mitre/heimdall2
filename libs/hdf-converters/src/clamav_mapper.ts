@@ -2,7 +2,7 @@ import { ExecJSON } from 'inspecjs';
 import { version as HeimdallToolsVersion } from '../package.json';
 import type { ILookupPath, MappedTransform } from './base-converter';
 import { BaseConverter } from './base-converter';
-import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvMetadataLabel, CLAMDSCAN_LOG_SEPARATOR, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvOptionError, normalizeClamAvLine } from './utils/clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, CLAMDSCAN_LOG_SEPARATOR, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvOptionError, normalizeClamAvLine, parseClamAvLine } from './utils/clamav';
 import { conditionallyProvideAttribute, DEFAULT_ANTIVIRUS_CCI_TAGS, DEFAULT_ANTIVIRUS_NIST_TAGS } from './utils/global';
 
 type MappingNote = { label: string; message: string };
@@ -311,19 +311,18 @@ export class ClamAvResults {
   }
 
   private declaredReading(line: string, targets: ReadonlySet<string>): Reading | undefined {
-    const separator = line.lastIndexOf(': ');
-    if (separator <= 0 || line === 'LibClamAV debug: screnc_decode: OK') {
+    const parts = parseClamAvLine(line);
+    const { file, message } = parts;
+    if (!file || line === 'LibClamAV debug: screnc_decode: OK') {
       return undefined;
     }
-    const file = line.slice(0, separator);
     if (targets.has(file)) {
-      const message = line.slice(separator + 2);
       const outcome = this.classifyMessage(message);
       if (outcome !== 'unknown') {
         return { evidence: { line, message, outcome }, file };
       }
     }
-    const metadata = this.fileMetadata(line, separator);
+    const metadata = this.fileMetadata(line, parts);
     return metadata?.file && targets.has(metadata.file) ? metadata : undefined;
   }
 
@@ -331,13 +330,8 @@ export class ClamAvResults {
     return text.replaceAll(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gv, char => String.raw`\u{${char.codePointAt(0)?.toString(16)}}`);
   }
 
-  private fileMetadata(line: string, separator = line.lastIndexOf(': ')): Reading | undefined {
-    const label = clamAvMetadataLabel(line.slice(0, separator), line.slice(separator + 2));
-    if (label && separator > label.length + 1) {
-      const start = separator - label.length;
-      return { evidence: { line, message: line.slice(start), outcome: 'info' }, file: line.slice(0, start - 1) };
-    }
-    return undefined;
+  private fileMetadata(line: string, { metadata } = parseClamAvLine(line)): Reading | undefined {
+    return metadata ? { evidence: { line, message: metadata.message, outcome: 'info' }, file: metadata.file } : undefined;
   }
 
   private groupFinding(file: string, evidence: Evidence[]): ClamAvFinding {
@@ -482,7 +476,7 @@ export class ClamAvResults {
     }
   }
 
-  private parseFileEvidence(line: string): Reading | undefined {
+  private parseFileEvidence(line: string, parts = parseClamAvLine(line)): Reading | undefined {
     const annotation = " (real path: '";
     const firstMarker = line.indexOf(annotation);
     const actionSeparator = line.lastIndexOf("'): ");
@@ -501,8 +495,7 @@ export class ClamAvResults {
     }
     // Match verdicts from the right, preserving colons in filenames. Other
     // diagnostics may contain colons within the message itself.
-    const lastSeparator = line.lastIndexOf(': ');
-    const lastMessage = line.slice(lastSeparator + 2);
+    const { message: lastMessage, separator: lastSeparator } = parts;
     if (line.endsWith(', clamd may not be responding')) {
       const stat = line.lastIndexOf(': stat() failed with ');
       if (stat > 0) {
@@ -522,7 +515,7 @@ export class ClamAvResults {
     const hasFinalVerdict = CLAMAV_FILE_FAILURES.has(lastMessage) || simpleOutcomes.includes(lastMessage)
       || lastMessage.endsWith(' FOUND') || lastMessage.endsWith(' ERROR') || isClamAvExclusion(lastMessage);
     if (pathFailure === -1 && !hasFinalVerdict) {
-      const metadata = this.fileMetadata(line, lastSeparator);
+      const metadata = this.fileMetadata(line, parts);
       if (metadata) {
         return metadata;
       }
@@ -680,7 +673,7 @@ export class ClamAvResults {
     return { fields: Object.fromEntries(values), invalid, positions, unverifiedSummary };
   }
 
-  private recognizeLine(line: string, previous: string | undefined, next: string | undefined, hint: PathHint | undefined): Reading {
+  private recognizeLine(line: string, previous: string | undefined, next: string | undefined, hint: PathHint | undefined, parts = parseClamAvLine(line)): Reading {
     const record = (outcome: Outcome, file?: string, message = line): Reading => ({ evidence: { line, message, outcome }, file });
     if (next === 'ERROR: Unknown option passed' && isClamAvOptionError(line)) {
       return record('error');
@@ -715,9 +708,7 @@ export class ClamAvResults {
       || diagnosticMessage.startsWith("--file-list: Can't open file ") || diagnosticMessage.startsWith('Failed to open log file ')
       || libraryFunction.test(diagnosticMessage);
     // Filenames can contain diagnostic prefixes and metadata labels.
-    const separator = line.lastIndexOf(': ');
-    const file = separator > 0 ? line.slice(0, separator) : '';
-    const message = separator > 0 ? line.slice(separator + 2) : line;
+    const { file, message } = parts;
     const isOk = message.trimEnd() === 'OK';
     const hasFileVerdict = isOk || isClamAvDetection(message) || message === 'Empty file'
       || message === 'Symbolic link' || isClamAvExclusion(message);
@@ -807,7 +798,7 @@ export class ClamAvResults {
     if (line.startsWith('LibClamAV ')) {
       return { evidence: { line, message: line, outcome: 'unknown' } };
     }
-    return this.parseFileEvidence(line)
+    return this.parseFileEvidence(line, parts)
       ?? { evidence: { line, message: line, outcome: this.classifyMessage(line) } };
   }
 
@@ -868,8 +859,9 @@ export class ClamAvResults {
       const text = normalizeClamAvLine(raw);
       const hint = this.recognizePathHint(text);
       const previous = lines[index - 1];
-      const scan = text.startsWith('Scanning ') ? text.slice(9) : undefined;
-      const reading = this.recognizeLine(text, previous, next, hint);
+      const parts = parseClamAvLine(text);
+      const { scan } = parts;
+      const reading = this.recognizeLine(text, previous, next, hint, parts);
       // A leading bell can be terminal formatting or part of a literal filename.
       const literal = raw === text ? undefined : this.recognizeLine(raw, previous, next, undefined);
       if (scan !== undefined) {

@@ -26,16 +26,6 @@ export function clamAvLibraryDiagnosticPrefix(line: string): string | undefined 
   return ['LibClamAV Error:', 'LibClamAV Warning:', 'LibClamAV debug:', 'LibClamAV info:'].find(prefix => line.startsWith(prefix));
 }
 
-export function clamAvMetadataLabel(prefix: string, value: string): 'FileHash' | 'FileType' | undefined {
-  if (prefix.endsWith(' FileHash') && clamAvHash.test(value)) {
-    return 'FileHash';
-  }
-  if (prefix.endsWith(' FileType') && value.startsWith('CL_TYPE_') && value.length > 'CL_TYPE_'.length) {
-    return 'FileType';
-  }
-  return undefined;
-}
-
 export function isClamAvConnectionError(line: string): boolean {
   return line.startsWith("ERROR: Can't create the socket: ") || line.startsWith("ERROR: Can't lookup clamd hostname: ")
     || line.startsWith("ERROR: Can't send to clamd: ") || line.startsWith('ERROR: Could not connect to clamd ')
@@ -86,4 +76,14 @@ export function parseClamAvLine(line: string) {
     : undefined;
   const scan = line.startsWith('Scanning ') ? line.slice(9) : undefined;
   return { file, message, metadata, scan, separator };
+}
+
+function clamAvMetadataLabel(prefix: string, value: string): 'FileHash' | 'FileType' | undefined {
+  if (prefix.endsWith(' FileHash') && clamAvHash.test(value)) {
+    return 'FileHash';
+  }
+  if (prefix.endsWith(' FileType') && value.startsWith('CL_TYPE_') && value.length > 'CL_TYPE_'.length) {
+    return 'FileType';
+  }
+  return undefined;
 }
