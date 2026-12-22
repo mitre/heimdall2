@@ -1073,12 +1073,9 @@ export class ClamAvResults {
       if (evidence.line !== raw) {
         evidence = { ...evidence, line: raw };
       }
-      if (hint && owner === undefined && evidence.outcome === 'info') {
-        if (files.has(hint.file) || (hint.kind === 'checked' && namedTargets.has(hint.file))) {
-          owner = hint.file;
-        } else if (hint.kind === 'fallback') {
-          owner = undefined;
-        }
+      if (hint && owner === undefined && evidence.outcome === 'info'
+        && (files.has(hint.file) || (hint.kind === 'checked' && namedTargets.has(hint.file)))) {
+        owner = hint.file;
       }
       const isMember = owner !== undefined && ClamAvResults.memberNumber.test(owner);
       let isAmbiguous = reading.ambiguous;
