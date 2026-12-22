@@ -1,5 +1,5 @@
 import * as _ from 'lodash';
-import { CLAMAV_FILE_FAILURES, CLAMAV_MEMBER_PREFIX, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvLines, CLAMDSCAN_LOG_SEPARATOR, CLAMSCAN_LOG_SEPARATOR, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvLogSeparator, isClamAvOptionError, isClamAvRemediation, normalizeClamAvLine, parseClamAvLine } from './clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_MEMBER_PREFIX, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvLines, clamAvReadFailureTarget, CLAMDSCAN_LOG_SEPARATOR, CLAMSCAN_LOG_SEPARATOR, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvLogSeparator, isClamAvOptionError, isClamAvRemediation, normalizeClamAvLine, parseClamAvLine } from './clamav';
 
 export enum INPUT_TYPES {
   ASFF = 'asff',
@@ -159,6 +159,8 @@ function isClamAvReport(raw: string): boolean {
       || text === 'ERROR: Clamd did not reload the database' || text === 'ERROR: Broken or not a CVD file'
       || text === 'WARNING: System limit for file size is lower than engine->maxfilesize'
       || text.startsWith("ERROR: Can't access database directory/file: ")
+      || clamAvReadFailureTarget(text) !== undefined
+      || (text.startsWith("WARNING: Can't open file ") && text.includes(' for safe quarantine action'))
       || text === 'WARNING: Only scanning files from --file-list (files passed at cmdline are ignored)'
       || text === "ERROR: Can't get file status" || text === 'ERROR: Invalid argument for --structured-ssn-format'
       || text === 'ERROR: --follow-file-symlinks: Invalid argument' || text === 'ERROR: --follow-dir-symlinks: Invalid argument'

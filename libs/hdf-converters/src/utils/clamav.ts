@@ -44,6 +44,11 @@ export function* clamAvLines(raw: string): Generator<string, undefined> {
   }
 }
 
+export function clamAvReadFailureTarget(line: string): string | undefined {
+  const prefix = 'ERROR: Failed to read from ';
+  return line.startsWith(prefix) && line.endsWith('.') ? line.slice(prefix.length, -1) : undefined;
+}
+
 export function isClamAvConnectionError(line: string): boolean {
   return line.startsWith("ERROR: Can't create the socket: ") || line.startsWith("ERROR: Can't lookup clamd hostname: ")
     || line.startsWith("ERROR: Can't send to clamd: ") || line.startsWith('ERROR: Could not connect to clamd ')

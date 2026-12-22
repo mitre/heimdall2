@@ -94,6 +94,8 @@ describe('ClamAV report intake', () => {
     "ERROR: Can't get file status",
     'ERROR: Broken or not a CVD file',
     'WARNING: System limit for file size',
+    'ERROR: Failed to read from /scan/',
+    "WARNING: Can't open file unreadable.txt for safe quarantine action",
   ])(
     'recognizes the native log frame around %s',
     (prefix) => {

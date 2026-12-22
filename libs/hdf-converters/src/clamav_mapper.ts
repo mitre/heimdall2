@@ -2,7 +2,7 @@ import { ExecJSON } from 'inspecjs';
 import { version as HeimdallToolsVersion } from '../package.json';
 import type { ILookupPath, MappedTransform } from './base-converter';
 import { BaseConverter } from './base-converter';
-import { CLAMAV_FILE_FAILURES, CLAMAV_MEMBER_PREFIX, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvLines, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvLogSeparator, isClamAvOptionError, isClamAvRemediation, normalizeClamAvLine, parseClamAvLine } from './utils/clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_MEMBER_PREFIX, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvLines, clamAvReadFailureTarget, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvLogSeparator, isClamAvOptionError, isClamAvRemediation, normalizeClamAvLine, parseClamAvLine } from './utils/clamav';
 import { conditionallyProvideAttribute, DEFAULT_ANTIVIRUS_CCI_TAGS, DEFAULT_ANTIVIRUS_NIST_TAGS } from './utils/global';
 
 type MappingNote = { label: string; message: string };
@@ -601,8 +601,9 @@ export class ClamAvResults {
     if (diagnostic === 'ERROR:' && message.startsWith(accessPrefix) && message.length > accessPrefix.length) {
       return record('not_reviewed', message.slice(accessPrefix.length));
     }
-    if (diagnostic === 'ERROR:' && message.startsWith('Failed to read from ') && message.endsWith('.')) {
-      return record('not_reviewed', message.slice('Failed to read from '.length, -1));
+    const readFailure = clamAvReadFailureTarget(line);
+    if (readFailure) {
+      return record('not_reviewed', readFailure);
     }
     const metadataWarnings = ['Failed to get local time for End Date.', 'Failed to get local time for Start Date.', 'Failed to set locale'];
     const isMetadataWarning = metadataWarnings.includes(message);
