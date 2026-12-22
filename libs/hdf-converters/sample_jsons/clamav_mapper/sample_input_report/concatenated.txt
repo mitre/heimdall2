@@ -629,3 +629,19 @@ Data read: 0 B (ratio 0.00:1)
 Time: 0.004 sec (0 m 0 s)
 Start Date: 2026:12:21 20:39:43
 End Date:   2026:12:21 20:39:43
+
+-------------------------------------------------------------------------------
+
+ERROR: Can't read notice.txt: Test.LocalMarker.UNOFFICIAL FOUND
+
+----------- SCAN SUMMARY -----------
+Known viruses: 1
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 1
+Infected files: 1
+Data scanned: 85 B
+Data read: 85 B (ratio 1.00:1)
+Time: 0.005 sec (0 m 0 s)
+Start Date: 2026:12:21 20:40:58
+End Date:   2026:12:21 20:40:58

@@ -7,7 +7,8 @@
             "-------------------------------------------------------------------------------",
             "",
             "",
-            "----------- SCAN SUMMARY -----------"
+            "----------- SCAN SUMMARY -----------",
+            ""
           ],
           "summary": {
             "Known viruses": "1",
@@ -94,7 +95,7 @@
               "code_desc": "Annotated transcript",
               "start_time": "2026-12-21T20:39:43",
               "status": "skipped",
-              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 scanner │ traverse_to: Failed open unreadable.txt\n004 \"unreadable.txt\" │ WARNING: Can't open file unreadable.txt for safe quarantine action: Can't open file or directory\n005 scanner │ \n006 scanner │ ----------- SCAN SUMMARY -----------\n007 scanner │ Known viruses: 1\n008 scanner │ Engine version: 1.5.5\n009 scanner │ Scanned directories: 0\n010 scanner │ Scanned files: 0\n011 scanner │ Infected files: 0\n012 scanner │ Total errors: 1\n013 scanner │ Data scanned: 0 B\n014 scanner │ Data read: 0 B (ratio 0.00:1)\n015 scanner │ Time: 0.004 sec (0 m 0 s)\n016 scanner │ Start Date: 2026:12:21 20:39:43\n017 scanner │ End Date:   2026:12:21 20:39:43"
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 scanner │ traverse_to: Failed open unreadable.txt\n004 \"unreadable.txt\" │ WARNING: Can't open file unreadable.txt for safe quarantine action: Can't open file or directory\n005 scanner │ \n006 scanner │ ----------- SCAN SUMMARY -----------\n007 scanner │ Known viruses: 1\n008 scanner │ Engine version: 1.5.5\n009 scanner │ Scanned directories: 0\n010 scanner │ Scanned files: 0\n011 scanner │ Infected files: 0\n012 scanner │ Total errors: 1\n013 scanner │ Data scanned: 0 B\n014 scanner │ Data read: 0 B (ratio 0.00:1)\n015 scanner │ Time: 0.004 sec (0 m 0 s)\n016 scanner │ Start Date: 2026:12:21 20:39:43\n017 scanner │ End Date:   2026:12:21 20:39:43\n018 scanner │ "
             }
           ],
           "source_location": {},
@@ -111,7 +112,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 49 (2026:12:21 20:39:43)",
-      "sha256": "b427df58bd0a5388ab95d4ee79b1e254a078295509bd434abf617b88080c8b94",
+      "sha256": "939e270199e5a75920d970c3a61ff605636a712e05ac03a3ca615a217bbdb984",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:21 20:39:43)",

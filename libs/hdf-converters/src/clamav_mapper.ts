@@ -398,7 +398,7 @@ export class ClamAvResults {
     }
   }
 
-  private mappingNotes(summary: ScanSummary, findings: ClamAvFinding[], ambiguous: number[], unknown: number[], transcript: string[]): MappingNote[] {
+  private mappingNotes(summary: ScanSummary, findings: ClamAvFinding[], scannerId: string, ambiguous: number[], unknown: number[], transcript: string[]): MappingNote[] {
     const notes: MappingNote[] = [];
     const discrepancies: number[] = [];
     const details: string[] = [];
@@ -413,10 +413,10 @@ export class ClamAvResults {
       }
       counts.delete(field);
       let explained = 0;
-      for (const { evidence } of findings) {
+      for (const { evidence, file } of findings) {
         if (field === 'Infected files') {
           // A scan limit can also increment this count. Multiple signatures still describe one file.
-          if (evidence.some(item => item.outcome !== 'info' && isClamAvDetection(item.message))) {
+          if (file !== scannerId && evidence.some(item => item.outcome !== 'info' && isClamAvDetection(item.message))) {
             explained++;
           }
         } else {
@@ -731,7 +731,7 @@ export class ClamAvResults {
     }
     if (diagnostic) {
       const reading = hint?.kind === 'checked' ? record('info') : this.readDiagnostic(line, diagnostic, diagnosticMessage, isScannerMessage);
-      if (file && !hint && reading.evidence.outcome === 'info' && (isOk || message.endsWith(' ERROR') || isClamAvDetection(message))) {
+      if (file && !hint && (isClamAvDetection(message) || (reading.evidence.outcome === 'info' && (isOk || message.endsWith(' ERROR'))))) {
         reading.ambiguous = true;
       }
       return reading;
@@ -1173,7 +1173,7 @@ export class ClamAvResults {
     findings.push({
       evidence: [],
       file: this.availableId('ClamAV scan transcript', id => groups.has(id)),
-      notes: this.mappingNotes(summary, findings, ambiguous, unknown, transcript),
+      notes: this.mappingNotes(summary, findings, scannerId, ambiguous, unknown, transcript),
       overallOutcome: 'not_reviewed',
     });
     return { auxiliaryData, findings };
