@@ -67,6 +67,16 @@ Source23:       heimdall-server.sysusers
 
 ExclusiveArch:  aarch64 x86_64
 
+# The one definition of the Node.js interpreter the unit, the launcher and
+# db-setup run. EL10's nodejs24 installs /usr/bin/node-24 only (/usr/bin/node
+# belongs to its Node.js 22 package); EL8 and EL9 install /usr/bin/node from
+# the nodejs:24 module stream. %%install fills it in as @HEIMDALL_NODE@.
+%if 0%{?rhel} >= 10
+%global heimdall_node /usr/bin/node-24
+%else
+%global heimdall_node /usr/bin/node
+%endif
+
 # Vendored node_modules are shipped with the application and must not drive
 # automatic RPM dependency/provide generation.
 %global __requires_exclude_from ^%{_datadir}/%{name}/(apps/backend/node_modules|libs)/.*$
@@ -84,9 +94,9 @@ BuildRequires:  make
 # On EL10 both nodejs-devel (Node 22) and nodejs24-devel provide the name
 # nodejs-devel (checked in the Rocky 10 AppStream metadata), so the version
 # on this line is what selects the Node 24 headers.
-# REVIEW: EL10's nodejs24 installs /usr/bin/node-24 only; /usr/bin/node
-# belongs to the Node 22 package. The build commands and heimdall-server.sh
-# must call the right interpreter on EL10.
+# EL10's nodejs24 installs /usr/bin/node-24 only; /usr/bin/node belongs to
+# the Node 22 package. The unit, the launcher and db-setup take the
+# interpreter from heimdall_node (above); the build commands are lmnv.64's.
 # On EL8 and EL9 the packages are plain nodejs, nodejs-devel and npm and they
 # install /usr/bin/node, but they come from the nodejs:24 module stream. EL8's
 # default stream is 10 and EL9 has no default, so the host (and the build
@@ -213,11 +223,18 @@ cp -a libs/common %{buildroot}%{_datadir}/%{name}/libs/
 cp -a libs/password-complexity %{buildroot}%{_datadir}/%{name}/libs/
 cp -a dist %{buildroot}%{_datadir}/%{name}/
 
-install -m 0644 %{SOURCE1} %{buildroot}%{_unitdir}/%{name}.service
+sed -e "s|@HEIMDALL_NODE@|%{heimdall_node}|g" %{SOURCE1} > %{name}.service
+sed -e "s|@HEIMDALL_NODE@|%{heimdall_node}|g" %{SOURCE3} > %{name}.sh
+sed -e "s|@HEIMDALL_NODE@|%{heimdall_node}|g" %{SOURCE4} > %{name}-db-setup.sh
+if grep -l '@HEIMDALL_NODE@' %{name}.service %{name}.sh %{name}-db-setup.sh; then
+  echo "@HEIMDALL_NODE@ was not filled in" >&2
+  exit 1
+fi
+install -m 0644 %{name}.service %{buildroot}%{_unitdir}/%{name}.service
 install -m 0640 %{SOURCE2} %{buildroot}%{_sysconfdir}/%{name}/backend.env
 install -m 0644 %{SOURCE8} %{buildroot}%{_tmpfilesdir}/%{name}.conf
-install -m 0755 %{SOURCE3} %{buildroot}%{_bindir}/%{name}
-install -m 0755 %{SOURCE4} %{buildroot}%{_bindir}/%{name}-db-setup
+install -m 0755 %{name}.sh %{buildroot}%{_bindir}/%{name}
+install -m 0755 %{name}-db-setup.sh %{buildroot}%{_bindir}/%{name}-db-setup
 install -m 0755 %{SOURCE7} %{buildroot}%{_bindir}/%{name}-setup
 install -m 0755 %{SOURCE5} %{buildroot}%{_libexecdir}/%{name}/configure.sh
 install -m 0755 %{SOURCE6} %{buildroot}%{_libexecdir}/%{name}/postgres-setup.sh
