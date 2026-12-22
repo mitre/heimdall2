@@ -169,15 +169,16 @@ function isClamAvReport(raw: string): boolean {
       || text.startsWith('Scanning ') || (text.startsWith('WARNING: ') && text.endsWith(": Can't access file"))
       || (separator > 0 && (isVerdict || verdict === 'Symbolic link' || isClamAvExclusion(verdict)
         || CLAMAV_FILE_FAILURES.has(isError ? verdict.slice(0, -6) : verdict) || (isFile && isError))));
-    if (clamAvLibraryDiagnosticPrefix(text) || isClamAvConnectionError(text) || text === CLAMAV_WAIT_TIMEOUT
+    if (isLogRecord || text === CLAMAV_WAIT_TIMEOUT
       || text === 'ERROR: Clamd closed the connection before scanning all files.'
       || text === 'WARNING: --allmatch is ignored when quarantine actions are enabled.'
       || text === 'ERROR: --exclude-pua and --include-pua cannot be used at the same time'
       || text === 'ERROR: Failed to read from STDIN.' || text === "ERROR: Can't write to temporary directory"
       || text === 'ERROR: Scanning from standard input requires "-" to be the only file argument'
-      || text.startsWith('action_setup: Failed ')
-      || text === 'INSTREAM size limit exceeded. ERROR' || text.startsWith("ERROR: --file-list: Can't open file ")
+      || text === 'INSTREAM size limit exceeded. ERROR'
+      || clamAvLibraryDiagnosticPrefix(text) || isClamAvConnectionError(text)
       || text.startsWith('clamd replied "UNKNOWN COMMAND". Command was ') || clamAvStatFailureIndex(text) > 0
+      || text.startsWith('action_setup: Failed ') || text.startsWith("ERROR: --file-list: Can't open file ")
       || (separator > 0 && (verdict === 'no reply from clamd' || verdict === 'noreply from clamd'))
       || (text.startsWith('ERROR: Failed to open log file ') && next.value?.trimEnd() === 'ERROR: Problem with internal logger.')
       || (text.startsWith('ERROR: ') && text.endsWith(CLAMAV_STREAM_REFUSAL))
@@ -186,7 +187,6 @@ function isClamAvReport(raw: string): boolean {
       || (isClamAvOptionError(text) && next.value?.trimEnd() === 'ERROR: Unknown option passed')
       || (text.startsWith('ERROR: Incorrect argument format for option --') && next.value?.trimEnd() === "ERROR: Can't parse command line options")
       || (verdict === 'No such file or directory' && separator > 0 && next.value?.trimEnd() === `WARNING: ${file}: Can't access file`)
-      || isLogRecord
       || (separator > 0 && (verdict === 'Empty file' || (isFile && isVerdict)
         || (isTransport && isError)))) {
       return true;
