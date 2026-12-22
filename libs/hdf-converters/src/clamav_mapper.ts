@@ -824,18 +824,25 @@ export class ClamAvResults {
   }
 
   private recognizeScan(lines: string[], summary: ScanSummary) {
-    const fuzzyHelp = [
-      'Expected format: algorithm#hash[#hammingdistance]',
-      '  where',
-      "   - algorithm:       Must be 'fuzzy_img'",
-      '   - hash:            Must be an 8-byte hex string',
-      '   - hammingdistance: (optional) Must be an unsigned integer',
-    ];
     const namedTargets = new Set<string>();
     const records: ScanLine[] = [];
-    let pendingHelp: Iterator<string> | undefined;
     function addScannerLine(raw: string, outcome: Outcome) {
       records.push({ isScannerBlock: true, raw, reading: { evidence: { line: raw, message: raw, outcome } } });
+    }
+    function addFuzzyHelp() {
+      const help = [
+        'Expected format: algorithm#hash[#hammingdistance]',
+        '  where',
+        "   - algorithm:       Must be 'fuzzy_img'",
+        '   - hash:            Must be an 8-byte hex string',
+        '   - hammingdistance: (optional) Must be an unsigned integer',
+      ];
+      for (const line of help) {
+        if (lines[records.length] !== line) {
+          return;
+        }
+        addScannerLine(line, 'error');
+      }
     }
     // Each record consumes one source line, including lines within a multiline diagnostic.
     while (records.length < lines.length) {
@@ -860,12 +867,6 @@ export class ClamAvResults {
         }
         continue;
       }
-      // A complete Windows status block leaves fuzzy help pending. The console fixture interleaves the two captures.
-      if (raw === pendingHelp?.next().value) {
-        addScannerLine(raw, 'error');
-        continue;
-      }
-      pendingHelp = raw.startsWith('LibClamAV Error: Failed to load fuzzy hash logical subsignature ') ? fuzzyHelp.values() : undefined;
       const text = normalizeClamAvLine(raw);
       const hint = this.recognizePathHint(text);
       const previous = lines[index - 1];
@@ -884,6 +885,9 @@ export class ClamAvResults {
         namedTargets.add(text.slice('WARNING: '.length, -": Can't access file".length));
       }
       records.push({ hint, literal, raw, reading, scan });
+      if (raw.startsWith('LibClamAV Error: Failed to load fuzzy hash logical subsignature ')) {
+        addFuzzyHelp();
+      }
     }
     return { namedTargets, records };
   }
