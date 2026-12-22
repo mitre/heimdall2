@@ -60,7 +60,9 @@ describe('clamav_mapper_concatenated', () => {
     const expected = filenames.map((filename): ExecJSON.Execution => JSON.parse(
       fs.readFileSync(`sample_jsons/clamav_mapper/${filename}`, { encoding: 'utf8' }),
     ));
-    expect(converted.map(omitConverterVersions)).toEqual(expected.map(omitConverterVersions));
+    expect(converted.map(execution => omitConverterVersions(execution))).toEqual(
+      expected.map(execution => omitConverterVersions(execution)),
+    );
   });
 });
 
@@ -87,7 +89,9 @@ describe('clamav_mapper_concatenated_withraw', () => {
     const expected = filenames.map((filename): ExecJSON.Execution => JSON.parse(
       fs.readFileSync(`sample_jsons/clamav_mapper/${filename}`, { encoding: 'utf8' }),
     ));
-    expect(converted.map(omitConverterVersions)).toEqual(expected.map(omitConverterVersions));
+    expect(converted.map(execution => omitConverterVersions(execution))).toEqual(
+      expected.map(execution => omitConverterVersions(execution)),
+    );
   });
 });
 

@@ -71,7 +71,8 @@ describe('ClamAV report intake', () => {
   const reloadLog = excerpt('ERROR: Clamd did not reload the database', 1);
   const emptyInvocation = reloadLog.slice(0, reloadLog.indexOf('\n') + 1);
   it.each([reloadLog, emptyInvocation, emptyInvocation.repeat(2).replaceAll('\n', '\r\n')])(
-    'recognizes a native clamdscan reload log %s', (report) => {
+    'recognizes a native clamdscan reload log %s',
+    (report) => {
       expect(identify(report)).toBe(INPUT_TYPES.CLAMAV);
     },
   );
