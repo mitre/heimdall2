@@ -86,7 +86,7 @@ export function normalizeClamAvLine(line: string, scannedFile?: string): string 
     const offset = start - literal;
     if (line.startsWith(scannedFile, offset)) {
       const suffix = line.slice(offset + scannedFile.length);
-      if (suffix.startsWith(': ') || suffix.startsWith(' FileHash: ') || suffix.startsWith(' FileType: ')) {
+      if (suffix.startsWith(': ') || suffix.startsWith('!(') || suffix.startsWith(' FileHash: ') || suffix.startsWith(' FileType: ')) {
         return line.slice(offset);
       }
     }

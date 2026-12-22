@@ -505,6 +505,20 @@ ERROR: Can't open file report.txt FileHash: a2fbba65505e12eb4a80523fb79730d4c128
 LibClamAV debug: cli_read: regular.txt: OK
 LibClamAV debug: cli_read: regular.txt FileType: CL_TYPE_TEXT_ASCII
 
+Scanning bell.zip
+Scanning bell.zip!ZIP:entry.txt
+Scanning bell.zip!ZIP:entry.txt
+bell.zip: OK
+bell.zip FileHash: 9a05c163b87c50f467a61dfaeb50c08b248dd12c34f4d1ba999e2604c1a6b7db (sha2-256)
+bell.zip FileType: CL_TYPE_ZIP
+Scanning bell.zip
+Scanning bell.zip!ZIP:entry.txt
+Scanning bell.zip!ZIP:entry.txt
+bell.zip: Test.LocalMarker.UNOFFICIAL FOUND
+bell.zip!(1)ZIP:entry.txt: Test.LocalMarker.UNOFFICIAL FOUND
+bell.zip FileHash: 1313f07855a2cdc6d0b7aef3bd6465ab472560966e5ecb04ad24143dc785237c (sha2-256)
+bell.zip FileType: CL_TYPE_ZIP
+
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258
 Engine version: 1.5.4

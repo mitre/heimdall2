@@ -940,7 +940,7 @@ export class ClamAvResults {
         files.add(file);
         lengths.add(file.length);
       }
-      if (!isLiteral && scan !== undefined) {
+      if (!isLiteral && scan !== undefined && !(scanTarget && scan.startsWith(scanTarget + '!'))) {
         scanTarget = scan;
       } else if (!isLiteral && file === undefined && hint?.kind === 'checked') {
         scanTarget = hint.file;
@@ -1108,7 +1108,7 @@ export class ClamAvResults {
         // Without an explicit scan, a member-shaped filename with the same signature belongs to the archive.
         const archive = this.archiveOwner(owner, files, lengths, currentFile);
         if (archive && hasSignature(archive, evidence.message)) {
-          const text = normalizeClamAvLine(raw);
+          const text = normalizeClamAvLine(raw, archive);
           evidence = { ...evidence, message: owner.startsWith(`${archive}!`) ? text.slice(archive.length) : text };
           owner = archive;
         }
