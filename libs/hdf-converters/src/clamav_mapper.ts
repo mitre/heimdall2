@@ -333,7 +333,9 @@ export class ClamAvResults {
   }
 
   private escapeControls(text: string): string {
-    return text.replaceAll(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gv, char => String.raw`\u{${char.codePointAt(0)?.toString(16)}}`);
+    // Use concatenation because Terser misparses interpolated Unicode escapes in String.raw templates.
+    // https://github.com/terser/terser/issues/1832
+    return text.replaceAll(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gv, char => '\\u{' + char.codePointAt(0)?.toString(16) + '}');
   }
 
   private groupFinding(file: string, evidence: Evidence[]): ClamAvFinding {
