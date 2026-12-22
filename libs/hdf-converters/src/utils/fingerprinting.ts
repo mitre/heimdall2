@@ -229,8 +229,6 @@ export function fingerprint(guessOptions: {
       guessOptions.data.indexOf('<STIG_INFO>') !== -1
     ) {
       return INPUT_TYPES.CHECKLIST;
-    } else if (isClamAvReport(guessOptions.data)) {
-      return INPUT_TYPES.CLAMAV;
     } else if (
       guessOptions.data.match(/xmlns.*http.*\/xccdf/) || // Keys matching (hopefully) all xccdf formats
       guessOptions.filename.toLowerCase().indexOf('xccdf') !== -1
@@ -243,6 +241,8 @@ export function fingerprint(guessOptions: {
       return INPUT_TYPES.NETSPARKER;
     } else if (guessOptions.filename.toLowerCase().endsWith('.fvdl')) {
       return INPUT_TYPES.FORTIFY;
+    } else if (isClamAvReport(guessOptions.data)) {
+      return INPUT_TYPES.CLAMAV;
     } else if (
       guessOptions.data.indexOf('"AwsAccountId"') !== -1 &&
       guessOptions.data.indexOf('"SchemaVersion"') !== -1

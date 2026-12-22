@@ -119,6 +119,14 @@ describe('ClamAV report intake', () => {
     expect(identify(report)).toBe(INPUT_TYPES.NOT_FOUND);
   });
 
+  it.each([
+    ['report.xml', '<Benchmark xmlns="http://checklists.nist.gov/xccdf/1.2">', INPUT_TYPES.XCCDF],
+    ['report.xml', '<invicti-enterprise generated="2026-12-18">', INPUT_TYPES.NETSPARKER],
+    ['report.fvdl', '<FVDL>', INPUT_TYPES.FORTIFY],
+  ])('preserves the format of %s containing a ClamAV verdict under %s', (filename, header, type) => {
+    expect(fingerprint({ data: `${header}\nnotes.txt: OK\n`, filename })).toBe(type);
+  });
+
   it('recognizes a checklist quoting a standalone ClamAV verdict', () => {
     const checklist = fs.readFileSync('sample_jsons/checklist_mapper/sample_input_report/small_ckl_overrides.ckl', 'utf8');
     const verdict = 'notes.txt: OK';
