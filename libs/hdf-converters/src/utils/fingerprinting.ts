@@ -1,5 +1,5 @@
 import * as _ from 'lodash';
-import { CLAMAV_FILE_FAILURES, CLAMAV_MEMBER_PREFIX, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvLines, clamAvReadFailureTarget, CLAMDSCAN_LOG_SEPARATOR, CLAMSCAN_LOG_SEPARATOR, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvLogSeparator, isClamAvOptionError, isClamAvRemediation, normalizeClamAvLine, parseClamAvLine } from './clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_MEMBER_PREFIX, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvLines, clamAvReadFailureTarget, clamAvStatFailureIndex, CLAMDSCAN_LOG_SEPARATOR, CLAMSCAN_LOG_SEPARATOR, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvLogSeparator, isClamAvOptionError, isClamAvRemediation, normalizeClamAvLine, parseClamAvLine } from './clamav';
 
 export enum INPUT_TYPES {
   ASFF = 'asff',
@@ -170,11 +170,14 @@ function isClamAvReport(raw: string): boolean {
       || (separator > 0 && (isVerdict || verdict === 'Symbolic link' || isClamAvExclusion(verdict)
         || CLAMAV_FILE_FAILURES.has(isError ? verdict.slice(0, -6) : verdict) || (isFile && isError))));
     if (clamAvLibraryDiagnosticPrefix(text) || isClamAvConnectionError(text) || text === CLAMAV_WAIT_TIMEOUT
+      || text === 'ERROR: Clamd closed the connection before scanning all files.'
+      || text === 'WARNING: --allmatch is ignored when quarantine actions are enabled.'
       || text === 'ERROR: --exclude-pua and --include-pua cannot be used at the same time'
       || text === 'ERROR: Failed to read from STDIN.' || text === "ERROR: Can't write to temporary directory"
       || text === 'ERROR: Scanning from standard input requires "-" to be the only file argument'
       || text.startsWith('action_setup: Failed ')
       || text === 'INSTREAM size limit exceeded. ERROR' || text.startsWith("ERROR: --file-list: Can't open file ")
+      || text.startsWith('clamd replied "UNKNOWN COMMAND". Command was ') || clamAvStatFailureIndex(text) > 0
       || (separator > 0 && (verdict === 'no reply from clamd' || verdict === 'noreply from clamd'))
       || (text.startsWith('ERROR: Failed to open log file ') && next.value?.trimEnd() === 'ERROR: Problem with internal logger.')
       || (text.startsWith('ERROR: ') && text.endsWith(CLAMAV_STREAM_REFUSAL))

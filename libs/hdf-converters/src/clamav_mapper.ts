@@ -2,7 +2,7 @@ import { ExecJSON } from 'inspecjs';
 import { version as HeimdallToolsVersion } from '../package.json';
 import type { ILookupPath, MappedTransform } from './base-converter';
 import { BaseConverter } from './base-converter';
-import { CLAMAV_FILE_FAILURES, CLAMAV_MEMBER_PREFIX, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvLines, clamAvReadFailureTarget, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvLogSeparator, isClamAvOptionError, isClamAvRemediation, normalizeClamAvLine, parseClamAvLine } from './utils/clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_MEMBER_PREFIX, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvLines, clamAvReadFailureTarget, clamAvStatFailureIndex, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvLogSeparator, isClamAvOptionError, isClamAvRemediation, normalizeClamAvLine, parseClamAvLine } from './utils/clamav';
 import { conditionallyProvideAttribute, DEFAULT_ANTIVIRUS_CCI_TAGS, DEFAULT_ANTIVIRUS_NIST_TAGS } from './utils/global';
 
 type MappingNote = { label: string; message: string };
@@ -506,11 +506,9 @@ export class ClamAvResults {
     // Match verdicts from the right, preserving colons in filenames. Other
     // diagnostics may contain colons within the message itself.
     const { message: lastMessage, separator: lastSeparator } = parts;
-    if (line.endsWith(', clamd may not be responding')) {
-      const stat = line.lastIndexOf(': stat() failed with ');
-      if (stat > 0) {
-        return { evidence: { line, message: line.slice(stat + 2), outcome: 'not_reviewed' }, file: line.slice(0, stat) };
-      }
+    const stat = clamAvStatFailureIndex(line);
+    if (stat > 0) {
+      return { evidence: { line, message: line.slice(stat + 2), outcome: 'not_reviewed' }, file: line.slice(0, stat) };
     }
     const pathFailure = line.indexOf(': File path check failure:');
     const simpleOutcomes = [

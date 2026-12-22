@@ -653,3 +653,7 @@ ERROR: Broken or not a CVD file
 -------------------------------------------------------------------------------
 
 ERROR: --exclude-pua and --include-pua cannot be used at the same time
+--------------------------------------
+WARNING: --allmatch is ignored when quarantine actions are enabled.
+--------------------------------------
+ERROR: Clamd closed the connection before scanning all files.

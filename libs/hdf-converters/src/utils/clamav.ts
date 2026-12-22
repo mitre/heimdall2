@@ -49,6 +49,10 @@ export function clamAvReadFailureTarget(line: string): string | undefined {
   return line.startsWith(prefix) && line.endsWith('.') ? line.slice(prefix.length, -1) : undefined;
 }
 
+export function clamAvStatFailureIndex(line: string): number {
+  return line.endsWith(', clamd may not be responding') ? line.lastIndexOf(': stat() failed with ') : -1;
+}
+
 export function isClamAvConnectionError(line: string): boolean {
   return line.startsWith("ERROR: Can't create the socket: ") || line.startsWith("ERROR: Can't lookup clamd hostname: ")
     || line.startsWith("ERROR: Can't send to clamd: ") || line.startsWith('ERROR: Could not connect to clamd ')
