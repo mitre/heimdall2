@@ -140,11 +140,36 @@
             ]
           },
           "title": "WARNING - review scan details"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "2026-12-01T22:54:43",
+              "status": "skipped",
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 scanner │ traverse_to: Handle opened for 'input' directory.\n004 scanner │ traverse_to: Handle opened for 'input' directory.\n005 scanner │ traverse_to: Handle opened for 'archive name: part.zip' directory.\n006 \"archive name: part.zip\" │ Scanning archive name: part.zip\n007 \"archive name: part.zip\" │ Scanning archive name: part.zip!ZIP:empty.txt\n008 \"archive name: part.zip\" │ Scanning archive name: part.zip!ZIP:empty.txt\n009 \"archive name: part.zip\" │ Scanning archive name: part.zip!ZIP:clean.txt\n010 \"archive name: part.zip\" │ Scanning archive name: part.zip!ZIP:clean.txt\n011 \"archive name: part.zip\" │ Scanning archive name: part.zip!ZIP:pua-one.txt\n012 \"archive name: part.zip\" │ Scanning archive name: part.zip!ZIP:pua-one.txt\n013 \"archive name: part.zip\" │ archive name: part.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND\n014 \"archive name: part.zip\" │ archive name: part.zip!(1)ZIP:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\n015 \"archive name: part.zip\" │ archive name: part.zip FileHash: e452349f5649e3b5914f8b0c9ae5486a1213abb763557099709dce258b94f34c (sha2-256)\n016 \"archive name: part.zip\" │ archive name: part.zip FileType: CL_TYPE_ZIP\n017 \"archive name: part.zip\" │ archive name: part.zip (real path: '/input/archive name: part.zip'): copied to '/input/quarantine/archive name: part.zip'\n018 scanner │ traverse_to: Handle opened for 'input' directory.\n019 scanner │ traverse_to: Handle opened for 'pua-one.txt' directory.\n020 \"pua-one.txt\" │ Scanning pua-one.txt\n021 \"pua-one.txt\" │ pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\n022 \"pua-one.txt\" │ pua-one.txt!(0): PUA.Test.HarmlessText.UNOFFICIAL FOUND\n023 \"pua-one.txt\" │ pua-one.txt FileHash: 97bae84b8512eafaff69545073546e33aa94f4abc9ae749b1105130cb49ea599 (sha2-256)\n024 \"pua-one.txt\" │ pua-one.txt FileType: CL_TYPE_TEXT_ASCII\n025 \"pua-one.txt\" │ pua-one.txt (real path: '/input/pua-one.txt'): copied to '/input/quarantine/pua-one.txt'\n026 scanner │ traverse_to: Handle opened for 'input' directory.\n027 scanner │ traverse_to: Handle opened for 'empty.txt' directory.\n028 \"empty.txt\" │ empty.txt: Empty file\n029 scanner │ traverse_to: Handle opened for 'input' directory.\n030 scanner │ traverse_to: Handle opened for 'clean.txt' directory.\n031 \"clean.txt\" │ Scanning clean.txt\n032 \"clean.txt\" │ clean.txt FileHash: 79554a6c066ab5b5500a4a788022d5f6d0a2d048dbcee7ef1cf490716c34271d (sha2-256)\n033 \"clean.txt\" │ clean.txt FileType: CL_TYPE_TEXT_ASCII\n034 scanner │ \n035 scanner │ ----------- SCAN SUMMARY -----------\n036 scanner │ Known viruses: 2\n037 scanner │ Engine version: 1.5.5\n038 scanner │ Scanned directories: 0\n039 scanner │ Scanned files: 3\n040 scanner │ Infected files: 2\n041 scanner │ Not removed: 1\n042 scanner │ Data scanned: 665 B\n043 scanner │ Data read: 490 B (ratio 1.36:1)\n044 scanner │ Time: 0.101 sec (0 m 0 s)\n045 scanner │ Start Date: 2026:12:01 22:54:43\n046 scanner │ End Date:   2026:12:01 22:54:43\n047 scanner │ "
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan 6 (2026:12:01 22:54:43)",
-      "sha256": "46f961eedf9eff755a7c131a9e8f047bc50dd92d75b9930ddf48d1ede3d7b127",
+      "sha256": "edf026ada53d7af54d8255db70949ca449d5a562eca2462a39df736244ee5147",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:01 22:54:43)",

@@ -452,6 +452,15 @@ untyped.archive!(1)note.txt: Test.LocalMarker.UNOFFICIAL FOUND
 
 Unrecognized diagnostic detail 012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789
 
+ClamAV scan transcript: OK
+ClamAV scan transcript (2): OK
+scanner: OK
+uncertain: OK
+notes│old.txt: OK
+<em>report & notes.txt: OK
+quoted "document".txt: OK
+check  : OK
+
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258
 Engine version: 1.5.4

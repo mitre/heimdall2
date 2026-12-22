@@ -1,0 +1,124 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "-------------------------------------------------------------------------------",
+            "",
+            "LibClamAV debug: cli_test: notes.txt: Heuristics.Limits.Exceeded.MaxFileSize FOUND",
+            "LibClamAV debug: cli_test: notes.txt: Virus(es) detected ERROR",
+            "",
+            "----------- SCAN SUMMARY -----------"
+          ],
+          "summary": {
+            "Known viruses": "1",
+            "Engine version": "1.5.5",
+            "Scanned directories": "0",
+            "Scanned files": "1",
+            "Infected files": "1",
+            "Total errors": "1",
+            "Data scanned": "20 B",
+            "Data read": "5.19 KiB (ratio 0.00:1)",
+            "Time": "1e2 sec",
+            "Start Date": "2026:02:31 00:00:00"
+          }
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "Unexpected summary diagnostic",
+          "id": "ClamAV scanner (diagnostics)",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "Unexpected summary diagnostic"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Summary discrepancy",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "ClamAV reported 1 for \"Total errors\". The findings account for 0. Check 1 transcript line (014)."
+            },
+            {
+              "code_desc": "Unreliable summary",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "Some summary values are incomplete, invalid or conflicting. Check 5 transcript lines (012, 013, 017, 018, 019)."
+            },
+            {
+              "code_desc": "Ambiguous evidence",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "The file or meaning of some output is uncertain. Check 2 transcript lines (003, 004)."
+            },
+            {
+              "code_desc": "Unrecognized output",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "Some output could not be interpreted. Check 1 transcript line (006)."
+            },
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 uncertain │ LibClamAV debug: cli_test: notes.txt: Heuristics.Limits.Exceeded.MaxFileSize FOUND\n004 uncertain │ LibClamAV debug: cli_test: notes.txt: Virus(es) detected ERROR\n005 scanner │ \n006 uncertain │ Unexpected summary diagnostic\n007 scanner │ ----------- SCAN SUMMARY -----------\n008 scanner │ Known viruses: 1\n009 scanner │ Engine version: 1.5.5\n010 scanner │ Scanned directories: 0\n011 scanner │ Scanned files: 1\n012 scanner │ Infected files: 0\n013 scanner │ Infected files: 1\n014 scanner │ Total errors: 1\n015 scanner │ Data scanned: 20 B\n016 scanner │ Data read: 5.19 KiB (ratio 0.00:1)\n017 scanner │ Time: 1e2 sec\n018 scanner │ Start Date: 2026:02:31 00:00:00\n019 scanner │ End Da"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 39",
+      "sha256": "228775a5b8932a613922da90ea57c614f92d5a3b3f56b278632c1be96cb90b0b",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan",
+      "version": "1.5.5"
+    }
+  ],
+  "statistics": {},
+  "version": "2.15.0"
+}

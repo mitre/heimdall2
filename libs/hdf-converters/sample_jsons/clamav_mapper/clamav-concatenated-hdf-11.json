@@ -78,11 +78,36 @@
             ]
           },
           "title": "OK - no viruses found"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "2026-12-01T21:13:36",
+              "status": "skipped",
+              "skip_message": "001 scanner │ --------------------------------------\n002 scanner │ \n003 scanner │ ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory\n004 scanner │ Could not connect, will try again in 1 second\n005 scanner │ ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory\n006 scanner │ Wait timeout exceeded; Could not connect to clamd\n007 scanner │ ERROR: Could not connect to clamd on LocalSocket /tmp/heimdall-no-daemon.sock: No such file or directory\n008 \"/tmp/ordinary.txt\" │ /tmp/ordinary.txt: OK\n009 scanner │ \n010 scanner │ ----------- SCAN SUMMARY -----------\n011 scanner │ Infected files: 0\n012 scanner │ Total errors: 1\n013 scanner │ Time: 0.001 sec (0 m 0 s)\n014 scanner │ Start Date: 2026:12:01 21:13:36\n015 scanner │ End Date:   2026:12:01 21:13:36"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan 11 (2026:12:01 21:13:36)",
-      "sha256": "a640f360ead694211f93249289d8ad8f9185ba998046c46014f7ad7e7c78fc0a",
+      "sha256": "c3d958553641c7c5e7c90105142491f02c79685ef6cf11776abf67433e4c93c8",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:01 21:13:36)"

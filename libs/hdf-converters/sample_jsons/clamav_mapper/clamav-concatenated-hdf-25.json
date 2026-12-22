@@ -45,11 +45,36 @@
             ]
           },
           "title": "OK - no viruses found"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 \"stdin\" │ Scanning /tmp/clamav-28af82f8d44d71918bfb2d9b5402189e.tmp\n004 \"stdin\" │ stdin: OK\n005 \"stdin\" │ /tmp/clamav-28af82f8d44d71918bfb2d9b5402189e.tmp FileHash: d69e3e80146c95ca5db708e94e0e51991f77301135ef4437ea36c7bfba04888d (sha2-256)\n006 \"stdin\" │ /tmp/clamav-28af82f8d44d71918bfb2d9b5402189e.tmp FileType: CL_TYPE_TEXT_ASCII\n007 scanner │ "
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan 25",
-      "sha256": "a91a915d05ee75a309edbe9cc0a89d82416b20ddb1338eafed045e181bb927f3",
+      "sha256": "c83a2c493ba2ade802d3c16d52d9ad3e47730236b7b89bfda0a75a7f66978389",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan"

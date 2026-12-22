@@ -129,11 +129,36 @@
             ]
           },
           "title": "WARNING - review scan details"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "2026-12-15T04:27:40",
+              "status": "skipped",
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 \"report: Example FOUND\" │ Scanning report: Example FOUND\n004 \"another Example FOUND\" │ Scanning another Example FOUND\n005 \"report: OK\" │ Scanning report: OK\n006 \"report: Empty file\" │ Scanning report: Empty file\n007 scanner │ \n008 scanner │ ----------- SCAN SUMMARY -----------\n009 scanner │ Known viruses: 1\n010 scanner │ Engine version: 1.5.5\n011 scanner │ Scanned directories: 0\n012 scanner │ Scanned files: 4\n013 scanner │ Infected files: 0\n014 scanner │ Data scanned: 86 B\n015 scanner │ Data read: 172 B (ratio 0.50:1)\n016 scanner │ Time: 0.007 sec (0 m 0 s)\n017 scanner │ Start Date: 2026:12:15 04:27:40\n018 scanner │ End Date:   2026:12:15 04:27:40"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan 26 (2026:12:15 04:27:40)",
-      "sha256": "975ef16650d666c7bd1aa88bb413e2f1883f225aba23d1ee0a3549a45a45dbbf",
+      "sha256": "4aeeb1615e6446c479547d82571483e6a7ae69ae8f8b9f85dc1f8bd90eb6dacb",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:15 04:27:40)",

@@ -105,11 +105,36 @@
             ]
           },
           "title": "OK - no viruses found"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "2026-12-01T21:57:29",
+              "status": "skipped",
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 scanner │ LibClamAV Warning: load_oneyara: yara rule contains no supported strings, skipping YARA.HarmlessNoStrings\n004 \"stream\" │ stream: OK\n005 \"/tmp/ordinary.txt\" │ /tmp/ordinary.txt: OK\n006 scanner │ \n007 scanner │ ----------- SCAN SUMMARY -----------\n008 scanner │ Known viruses: 1\n009 scanner │ Engine version: 1.5.5\n010 scanner │ Scanned directories: 0\n011 scanner │ Scanned files: 1\n012 scanner │ Infected files: 0\n013 scanner │ Data scanned: 184 B\n014 scanner │ Data read: 92 B (ratio 2.00:1)\n015 scanner │ Time: 0.091 sec (0 m 0 s)\n016 scanner │ Start Date: 2026:12:01 21:57:29\n017 scanner │ End Date:   2026:12:01 21:57:29"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan 12 (2026:12:01 21:57:29)",
-      "sha256": "f876e5cd0bc88ba6664db7ead024c4d4865c373efb951c3fdb4c46eb119017dd",
+      "sha256": "9d41852f5fe3f1e4b12c0d5958a137ea332d2282378636605edd07535365972b",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:01 21:57:29)",

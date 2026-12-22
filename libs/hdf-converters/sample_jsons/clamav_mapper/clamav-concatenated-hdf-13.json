@@ -52,11 +52,36 @@
             ]
           },
           "title": "ERROR - scan encountered a problem"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "2026-12-01T21:57:29",
+              "status": "skipped",
+              "skip_message": "001 scanner │ --------------------------------------\n002 scanner │ \n003 \"/tmp/template-scan/plain.txt\" │ ERROR: /tmp/template-scan/plain.txt: File size exceeds StreamMaxLength; refusing to send a truncated quarantine stream. ERROR\n004 \"/tmp/template-scan/plain.txt\" │ Failed to parse reply: \"INSTREAM size limit exceeded. ERROR\"\n005 scanner │ \n006 scanner │ ----------- SCAN SUMMARY -----------\n007 scanner │ Infected files: 0\n008 scanner │ Total errors: 1\n009 scanner │ Time: 0.017 sec (0 m 0 s)\n010 scanner │ Start Date: 2026:12:01 21:57:29\n011 scanner │ End Date:   2026:12:01 21:57:29"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan 13 (2026:12:01 21:57:29)",
-      "sha256": "e013afd9bf4065d935271c401c21236bc841f293718c9e0e162a85e052f81fa3",
+      "sha256": "baf0089eb8cca91a9a447e5ab7e50c5b351f5c64fc3d842fa0211532b023e000",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:01 21:57:29)"

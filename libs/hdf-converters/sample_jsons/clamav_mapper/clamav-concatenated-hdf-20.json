@@ -94,11 +94,36 @@
             ]
           },
           "title": "WARNING - review scan details"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 \"/tmp/metadata.txt\" │ /tmp/metadata.txt FileHash: 3af7c380e0635f1bacc3d846683266f6dbc21d5d8273404066f9e0006575b908 (sha2-256)\n004 \"/tmp/metadata.txt\" │ /tmp/metadata.txt FileType: CL_TYPE_TEXT_ASCII\n005 scanner │ \n006 \"report: Example FOUND\" │ Scanning report: Example FOUND\n007 \"Scanning policy.txt\" │ Scanning Scanning policy.txt\n008 \"Scanning policy.txt\" │ Scanning policy.txt: Heuristics.Structured.CreditCardNumber FOUND\n009 scanner │ "
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan 20",
-      "sha256": "3d31304703a5093f26b834806e6e50ff6682f42fd5e7652657607210b73a7bee",
+      "sha256": "f25be65c0a2bf08b77a116b1eaca688d951511bf56061de3fe7627b0075cf837",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan"

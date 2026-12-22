@@ -47,11 +47,36 @@
             ]
           },
           "title": "ERROR - scan encountered a problem"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "001 scanner │ --------------------------------------\n002 scanner │ ERROR: Could not connect to clamd on LocalSocket /tmp/heimdall-no-daemon.sock: No such file or directory\n003 scanner │ \n004 scanner │ ----------- SCAN SUMMARY -----------\n005 scanner │ Infected files: 0"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan 29",
-      "sha256": "8a4c671d8fe3c94a537622c31c65f7ac87f9b2129ffad4fa28e4dca72d619080",
+      "sha256": "94b8a964ab0649c4d81ac28189d489f4ffa22c8e7b06d4a0be57a9e54d2540c6",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan"

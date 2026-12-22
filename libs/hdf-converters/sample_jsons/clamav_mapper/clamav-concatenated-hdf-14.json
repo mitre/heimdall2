@@ -51,11 +51,36 @@
             ]
           },
           "title": "WARNING - review scan details"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "2026-12-01T21:58:28",
+              "status": "skipped",
+              "skip_message": "001 scanner │ --------------------------------------\n002 scanner │ \n003 scanner │ INSTREAM size limit exceeded. ERROR\n004 scanner │ Failed to parse reply: \"INSTREAM size limit exceeded. ERROR\"\n005 scanner │ \n006 scanner │ ----------- SCAN SUMMARY -----------\n007 scanner │ Infected files: 0\n008 scanner │ Time: 0.001 sec (0 m 0 s)\n009 scanner │ Start Date: 2026:12:01 21:58:28\n010 scanner │ End Date:   2026:12:01 21:58:28"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan 14 (2026:12:01 21:58:28)",
-      "sha256": "f98402ce7354cff103e908070090745804792cfc0f16f32d33c295fbe713d7e0",
+      "sha256": "15dd2485fbdb0dd0ebd95c51dde7f01b0abbe15d952ad532df5d0c68f96c6377",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:01 21:58:28)"

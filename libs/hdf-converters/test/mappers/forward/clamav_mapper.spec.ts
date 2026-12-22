@@ -90,3 +90,36 @@ describe('clamav_mapper_concatenated_withraw', () => {
     expect(converted.map(omitConverterVersions)).toEqual(expected.map(omitConverterVersions));
   });
 });
+
+describe('clamav_mapper_ambiguous_alert', () => {
+  it('Flags an unexplained alert and its ambiguous debug-like line', () => {
+    const data = fs.readFileSync('sample_jsons/clamav_mapper/sample_input_report/ambiguous_alert.txt', 'utf8');
+    expect(fingerprint({ data, filename: 'ambiguous_alert.txt' })).toBe(INPUT_TYPES.CLAMAV);
+    const mapper = new ClamAvResults(data);
+
+    // fs.writeFileSync(
+    //   'sample_jsons/clamav_mapper/clamav-ambiguous-alert-hdf.json',
+    //   JSON.stringify(mapper.toHdf(), null, 2)
+    // );
+
+    const expected: ExecJSON.Execution = JSON.parse(fs.readFileSync('sample_jsons/clamav_mapper/clamav-ambiguous-alert-hdf.json', { encoding: 'utf8' }));
+    expect(omitConverterVersions(mapper.toHdf() as ExecJSON.Execution)).toEqual(omitConverterVersions(expected));
+  });
+});
+
+describe('clamav_mapper_ambiguous_alert_withraw', () => {
+  it('Flags an unexplained alert and its ambiguous debug-like line with raw output', () => {
+    const mapper = new ClamAvResults(
+      fs.readFileSync('sample_jsons/clamav_mapper/sample_input_report/ambiguous_alert.txt', { encoding: 'utf8' }),
+      true,
+    );
+
+    // fs.writeFileSync(
+    //   'sample_jsons/clamav_mapper/clamav-ambiguous-alert-hdf-withraw.json',
+    //   JSON.stringify(mapper.toHdf(), null, 2)
+    // );
+
+    const expected: ExecJSON.Execution = JSON.parse(fs.readFileSync('sample_jsons/clamav_mapper/clamav-ambiguous-alert-hdf-withraw.json', { encoding: 'utf8' }));
+    expect(omitConverterVersions(mapper.toHdf() as ExecJSON.Execution)).toEqual(omitConverterVersions(expected));
+  });
+});

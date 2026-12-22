@@ -44,11 +44,36 @@
             ]
           },
           "title": "OK - no viruses found"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "001 scanner │ --------------------------------------\n002 \"/tmp/README\" │ /tmp/README: OK\n003 scanner │ "
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan 38",
-      "sha256": "23152ff031820936dae39da5ec0f1407ef9ad5fe6f77a4b8c0e1dec777c629af",
+      "sha256": "e317db70f41bc131b9996f3776403e3ae5740a4e4afa2142e62f4cbbfd74294f",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan"

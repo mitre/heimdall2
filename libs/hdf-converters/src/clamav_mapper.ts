@@ -5,6 +5,8 @@ import { BaseConverter } from './base-converter';
 import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvLibraryDiagnosticPrefix, clamAvMetadataLabel, CLAMDSCAN_LOG_SEPARATOR, isClamAvDetection, isClamAvExclusion, isClamAvOptionError, normalizeClamAvLine } from './utils/clamav';
 import { conditionallyProvideAttribute, DEFAULT_ANTIVIRUS_CCI_TAGS, DEFAULT_ANTIVIRUS_NIST_TAGS } from './utils/global';
 
+type MappingNote = { label: string; message: string };
+
 type Outcome = 'error' | 'found' | 'info' | 'limit' | 'not_applicable' | 'not_reviewed' | 'ok' | 'unknown';
 
 type Evidence = {
@@ -16,8 +18,8 @@ type Evidence = {
 type ClamAvFinding = {
   evidence: Evidence[];
   file: string;
+  notes?: MappingNote[];
   overallOutcome: Outcome;
-  title?: string;
 };
 
 type ClamAvReport = {
@@ -26,6 +28,7 @@ type ClamAvReport = {
   findings: ClamAvFinding[];
   raw: string;
   summary: Record<string, string>;
+  unverifiedSummary?: Record<string, string>;
 };
 
 type PathHint = { file: string; kind: 'checked' | 'fallback' };
@@ -34,6 +37,7 @@ type QuarantineSource = { candidates: string[] } | { explicit: string };
 
 // Filenames in a reading are candidates until the surrounding scan establishes ownership.
 type Reading = {
+  ambiguous?: boolean;
   evidence: Evidence;
   file?: string;
   quarantineError?: QuarantineSource;
@@ -45,10 +49,17 @@ type ReadingOptions = Reading & { namedVerdict?: Reading };
 type ScanLine = {
   hint?: PathHint;
   isScannerBlock?: boolean;
+  isSummaryField?: boolean;
   literal?: Reading;
   raw: string;
   reading: ReadingOptions;
   scan?: string;
+};
+
+type ScanSummary = {
+  fields: Record<string, string>;
+  invalid: Set<number>;
+  positions: Map<number, string>;
 };
 
 /*
@@ -66,6 +77,12 @@ End Date:   2026:11:10 04:00:00                  outcome: 'ok'
                                               }],
                                               file: 'file.txt',
                                               overallOutcome: 'ok'
+                                            }, {
+                                              file: 'ClamAV scan transcript',
+                                              evidence: [],
+                                              notes: [{ label: 'Annotated transcript',
+                                                message: '001 "file.txt" │ file.txt: OK\n…' }],
+                                              overallOutcome: 'not_reviewed'
                                             }],
                                             raw: report,
                                             summary: {
@@ -91,7 +108,7 @@ class ClamAvMapper extends BaseConverter<ClamAvReport> {
   mappings: MappedTransform<ExecJSON.Execution & { passthrough: unknown }, ILookupPath> = {
     passthrough: {
       transformer: (data: ClamAvReport): Record<string, unknown> => ({
-        auxiliary_data: [{ data: { output: data.auxiliaryData, summary: data.summary }, name: 'ClamAV' }],
+        auxiliary_data: [{ data: { output: data.auxiliaryData, summary: data.unverifiedSummary ?? data.summary }, name: 'ClamAV' }],
         ...conditionallyProvideAttribute('raw', data.raw, this.withRaw),
       }),
     },
@@ -100,12 +117,20 @@ class ClamAvMapper extends BaseConverter<ClamAvReport> {
       attributes: [],
       controls: [{
         code: { transformer: (finding: ClamAvFinding): string => finding.evidence.map(item => item.line).join('\n') },
+        desc: {
+          transformer: (finding: ClamAvFinding): string | undefined => finding.notes
+            ? 'ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.'
+            : undefined,
+        },
         id: { path: 'file' },
         impact: { transformer: (finding: ClamAvFinding): number => finding.overallOutcome === 'not_applicable' ? 0 : 0.5 },
         path: 'findings',
         refs: [],
         results: [{
-          code_desc: '',
+          code_desc: { path: 'label' },
+          path: 'evidence',
+          pathTransform: (_: unknown, { evidence, notes, overallOutcome: outcome }: ClamAvFinding) =>
+            notes?.map(note => ({ ...note, outcome })) ?? [{ label: '', message: evidence.map(item => item.message).join('\n'), outcome }],
           start_time: {
             transformer: (): string => {
               const start = this.data.summary['Start Date'] ?? '';
@@ -114,10 +139,10 @@ class ClamAvMapper extends BaseConverter<ClamAvReport> {
                 : start;
             },
           },
-          status: { transformer: (finding: ClamAvFinding): ExecJSON.ControlResultStatus => ClamAvMapper.resultStatus[finding.overallOutcome] },
-          transformer: (finding: ClamAvFinding): Partial<ExecJSON.ControlResult> => {
-            const isSkipped = ClamAvMapper.resultStatus[finding.overallOutcome] === ExecJSON.ControlResultStatus.Skipped;
-            const message = finding.evidence.map(item => item.message).join('\n');
+          status: { transformer: (result: Pick<Evidence, 'outcome'>): ExecJSON.ControlResultStatus => ClamAvMapper.resultStatus[result.outcome] },
+          transformer: (result: Pick<Evidence, 'message' | 'outcome'>): Partial<ExecJSON.ControlResult> => {
+            const { message } = result;
+            const isSkipped = ClamAvMapper.resultStatus[result.outcome] === ExecJSON.ControlResultStatus.Skipped;
             return {
               ...conditionallyProvideAttribute('message', message, !isSkipped),
               ...conditionallyProvideAttribute('skip_message', message, isSkipped),
@@ -137,7 +162,7 @@ class ClamAvMapper extends BaseConverter<ClamAvReport> {
               not_applicable: 'SKIPPED - file was not scanned',
               ok: 'OK - no viruses found',
             };
-            return finding.title ?? titles[finding.overallOutcome] ?? 'WARNING - review scan details';
+            return finding.notes ? 'ClamAV scan transcript and mapping notes' : titles[finding.overallOutcome] ?? 'WARNING - review scan details';
           },
         },
       }],
@@ -201,6 +226,23 @@ export class ClamAvResults {
       }
     }
     return isAbbreviated && currentFile ? currentFile : undefined;
+  }
+
+  private availableId(name: string, isTaken: (id: string) => boolean): string {
+    let id = name;
+    for (let number = 2; isTaken(id); number++) {
+      id = name === ClamAvResults.scannerId ? `ClamAV scanner (diagnostics ${number})` : `${name} (${number})`;
+    }
+    return id;
+  }
+
+  private hasOnlyDigits(text: string): boolean {
+    for (const character of text) {
+      if (character < '0' || character > '9') {
+        return false;
+      }
+    }
+    return text.length > 0;
   }
 
   private isFileFailure(message: string): boolean {
@@ -270,6 +312,10 @@ export class ClamAvResults {
     return owners;
   }
 
+  private escapeControls(text: string): string {
+    return text.replaceAll(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gv, char => String.raw`\u{${char.codePointAt(0)?.toString(16)}}`);
+  }
+
   private fileMetadata(line: string, separator = line.lastIndexOf(': ')): Reading | undefined {
     const label = clamAvMetadataLabel(line.slice(0, separator), line.slice(separator + 2));
     if (label && separator > label.length + 1) {
@@ -301,6 +347,22 @@ export class ClamAvResults {
       && (/^(?:Compiling|Loading):\s+\d.*(?:sigs|tasks)$/v.test(body) || (body.startsWith('Unloading') && body.endsWith(' tasks')));
   }
 
+  private isValidSummaryValue(field: string, value: string): boolean {
+    if (field === 'Time') {
+      const [seconds, unit, ...elapsed] = value.split(' ');
+      const parts = seconds.split('.');
+      return unit === 'sec' && parts.length <= 2 && parts.every(part => this.hasOnlyDigits(part)) && Number.isFinite(Number(seconds))
+        && (elapsed.length === 0 || (elapsed.length === 4 && elapsed[0].startsWith('(') && this.hasOnlyDigits(elapsed[0].slice(1))
+          && elapsed[1] === 'm' && this.hasOnlyDigits(elapsed[2]) && elapsed[3] === 's)'));
+    }
+    if (field === 'Start Date' || field === 'End Date') {
+      const iso = `${value.slice(0, 10).replaceAll(':', '-')}T${value.slice(11)}.000Z`;
+      const date = new Date(iso);
+      return value[10] === ' ' && Number.isFinite(date.getTime()) && date.toISOString() === iso;
+    }
+    return ['Data read', 'Data scanned', 'Engine version'].includes(field) ? value !== '' : this.hasOnlyDigits(value) && Number.isSafeInteger(Number(value));
+  }
+
   private* linesWithProgress(text: string): Generator<string> {
     for (let line of text.split('\n')) {
       // Windows updates a progress bar with CR, without the terminal wrap sequences.
@@ -312,6 +374,59 @@ export class ClamAvResults {
       }
       yield line;
     }
+  }
+
+  private mappingNotes(summary: ScanSummary, findings: ClamAvFinding[], ambiguous: number[], unknown: number[], transcript: string[]): MappingNote[] {
+    const notes: MappingNote[] = [];
+    const discrepancies: number[] = [];
+    const details: string[] = [];
+    const counts = new Map([
+      ['Infected files', Number(summary.fields['Infected files'])],
+      ['Total errors', Number(summary.fields['Total errors'])],
+    ]);
+    for (const [number, field] of summary.positions) {
+      const count = counts.get(field);
+      if (!count || summary.invalid.has(number)) {
+        continue;
+      }
+      counts.delete(field);
+      let explained = 0;
+      for (const { evidence } of findings) {
+        if (field === 'Infected files') {
+          // A scan limit can also increment this count. Multiple signatures still describe one file.
+          if (evidence.some(item => item.outcome !== 'info' && isClamAvDetection(item.message))) {
+            explained++;
+          }
+        } else {
+          for (const { message, outcome } of evidence) {
+            if (outcome === 'error' || (outcome === 'not_reviewed' && (this.isFileFailure(message) || message.startsWith('ERROR:')))) {
+              explained++;
+            }
+          }
+        }
+      }
+      if (count <= explained) {
+        continue;
+      }
+      discrepancies.push(number);
+      details.push(`ClamAV reported ${count} for "${field}". The findings account for ${explained}.`);
+    }
+    const addWarning = (label: string, lines: number[], reason: string) => {
+      if (lines.length === 0) {
+        return;
+      }
+      const references = lines.map(line => String(line).padStart(3, '0')).join(', ');
+      const unit = lines.length === 1 ? 'line' : 'lines';
+      notes.push({ label, message: `${reason} Check ${lines.length} transcript ${unit} (${references}).` });
+    };
+    addWarning('Summary discrepancy', discrepancies, details.join(' '));
+    addWarning('Unreliable summary', [...summary.invalid], 'Some summary values are incomplete, invalid or conflicting.');
+    addWarning('Ambiguous evidence', ambiguous, 'The file or meaning of some output is uncertain.');
+    addWarning('Unrecognized output', unknown, 'Some output could not be interpreted.');
+    // Heimdall displays result messages as HTML. Render captured markup literally.
+    const message = transcript.join('\n').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    notes.push({ label: 'Annotated transcript', message });
+    return notes;
   }
 
   private openWarningTarget(message: string): undefined | { file: string; outcome: Outcome } {
@@ -348,7 +463,7 @@ export class ClamAvResults {
       text = chunk.slice(end + restoreWrap.length);
     }
     if (text || chunks.length === 0) {
-      yield* this.linesWithProgress(text);
+      yield* this.linesWithProgress(text.endsWith('\n') ? text.slice(0, -1) : text);
     }
   }
 
@@ -503,6 +618,63 @@ export class ClamAvResults {
     return reading;
   }
 
+  private readSummary(lines: string[]) {
+    const summaryFields = new Set([
+      'Data read',
+      'Data scanned',
+      'End Date',
+      'Engine version',
+      'Infected files',
+      'Known viruses',
+      'Not copied',
+      'Not moved',
+      'Not removed',
+      'Scanned directories',
+      'Scanned files',
+      'Start Date',
+      'Time',
+      'Total errors',
+    ]);
+    const values = new Map<string, string>();
+    const positions = new Map<number, string>();
+    const unreliable = new Set<string>();
+    let isSummary = false;
+
+    for (const [index, rawLine] of lines.entries()) {
+      const line = normalizeClamAvLine(rawLine).trim();
+      if (line === CLAMAV_SUMMARY_HEADER) {
+        isSummary = true;
+      } else if (isSummary) {
+        const separator = line.indexOf(':');
+        const field = separator === -1 ? line : line.slice(0, separator).trim();
+        if (summaryFields.has(field)) {
+          const value = separator === -1 ? '' : line.slice(separator + 1).trim();
+          if (!this.isValidSummaryValue(field, value) || (values.has(field) && values.get(field) !== value)) {
+            unreliable.add(field);
+          }
+          positions.set(index + 1, field);
+          values.set(field, value);
+          isSummary = field !== 'End Date';
+        } else if (line.length >= 4 && index === lines.length - 1 && [...summaryFields].some(key => key.startsWith(line))) {
+          positions.set(index + 1, line);
+          unreliable.add(line);
+        } else {
+          isSummary = line !== '';
+        }
+      }
+    }
+    const invalid = new Set<number>();
+    const unverifiedSummary = unreliable.size > 0 ? Object.fromEntries(values) : undefined;
+    for (const [number, field] of positions) {
+      if (!unreliable.has(field)) {
+        continue;
+      }
+      invalid.add(number);
+      values.delete(field);
+    }
+    return { fields: Object.fromEntries(values), invalid, positions, unverifiedSummary };
+  }
+
   private recognizeLine(line: string, previous: string | undefined, next: string | undefined, hint: PathHint | undefined): ReadingOptions {
     const record = (outcome: Outcome, file?: string, message = line): Reading => ({ evidence: { line, message, outcome }, file });
     if (next === 'ERROR: Unknown option passed' && isClamAvOptionError(line)) {
@@ -529,7 +701,7 @@ export class ClamAvResults {
     }
     // The decoder can print this exact line even when a file has the same name.
     if (line === 'LibClamAV debug: screnc_decode: OK') {
-      return record('info');
+      return { ...record('info'), ambiguous: true };
     }
     const diagnostic = ['ERROR:', 'WARNING:'].find(prefix => line.startsWith(prefix)) ?? clamAvLibraryDiagnosticPrefix(line);
     const diagnosticMessage = diagnostic ? line.slice(diagnostic.length).trimStart() : '';
@@ -551,6 +723,9 @@ export class ClamAvResults {
     }
     if (diagnostic) {
       const reading = hint?.kind === 'checked' ? record('info') : this.readDiagnostic(line, diagnostic, diagnosticMessage, isScannerMessage);
+      if (verdict && !hint && reading.evidence.outcome === 'info' && (isOk || message.endsWith(' ERROR') || isClamAvDetection(message))) {
+        reading.ambiguous = true;
+      }
       return verdict && verdict.evidence.outcome !== 'unknown' ? { ...reading, namedVerdict: verdict } : reading;
     }
     const text = line.trim();
@@ -644,7 +819,7 @@ export class ClamAvResults {
       : undefined;
   }
 
-  private recognizeScan(lines: string[]) {
+  private recognizeScan(lines: string[], summary: ScanSummary) {
     const fuzzyHelp = [
       'Expected format: algorithm#hash[#hammingdistance]',
       '  where',
@@ -656,13 +831,17 @@ export class ClamAvResults {
     const records: ScanLine[] = [];
     let pendingHelp: Iterator<string> | undefined;
     let isMacroContent = false;
-    function addScannerLine(raw: string, outcome: Outcome) {
-      records.push({ isScannerBlock: true, raw, reading: { evidence: { line: raw, message: raw, outcome } } });
+    function addScannerLine(raw: string, outcome: Outcome, isAmbiguous = false) {
+      records.push({ isScannerBlock: true, raw, reading: { ambiguous: isAmbiguous, evidence: { line: raw, message: raw, outcome } } });
     }
     // Each record consumes one source line, including lines within a multiline diagnostic.
     while (records.length < lines.length) {
       const index = records.length;
       const raw = lines[records.length];
+      if (summary.positions.has(index + 1)) {
+        records.push({ isSummaryField: true, raw, reading: { evidence: { line: raw, message: raw, outcome: 'info' } } });
+        continue;
+      }
       const next = lines[index + 1];
       if (next && raw.startsWith('traverse_unlink: Failed to get basename of target path: ') && /^\tError: -?\d+$/v.test(next)) {
         addScannerLine(raw, 'error');
@@ -692,7 +871,7 @@ export class ClamAvResults {
       // Project content is free-form. Resume ordinary recognition at the first independent record.
       if (isMacroContent && scan === undefined && reading.evidence.outcome === 'unknown') {
         const isMacroLine = text === 'Sub MAIN' || text === 'End Sub' || text.startsWith("'");
-        addScannerLine(raw, isMacroLine ? 'info' : 'not_reviewed');
+        addScannerLine(raw, isMacroLine ? 'info' : 'not_reviewed', !isMacroLine);
         isMacroContent = text !== 'End Sub';
         continue;
       }
@@ -742,7 +921,7 @@ export class ClamAvResults {
     const files = new Set<string>();
     let scanTarget: string | undefined;
     for (const record of records) {
-      if (record.isScannerBlock) {
+      if (record.isScannerBlock || record.isSummaryField) {
         continue;
       }
       const { hint, literal, raw, reading, scan } = record;
@@ -838,11 +1017,14 @@ export class ClamAvResults {
     return stdinFiles;
   }
 
-  private assignEvidence(records: ScanLine[], namedTargets: Set<string>, summary: Record<string, string>) {
+  private assignEvidence(records: ScanLine[], namedTargets: Set<string>, summary: ScanSummary) {
     const files = this.selectScanReadingsInPlace(records, namedTargets);
     const stdinFiles = this.stdinAliases(records);
     const memberOwners = this.corroboratedMembers(records, namedTargets);
-    this.settleRetries(records, summary);
+    this.settleRetries(records, summary.fields);
+    const ambiguous: number[] = [];
+    const unknown: number[] = [];
+    const transcript: string[] = [];
     const auxiliaryData: string[] = [];
     const groups = new Map<string | undefined, Evidence[]>();
     function addEvidence(owner: string | undefined, evidence: Evidence) {
@@ -855,7 +1037,7 @@ export class ClamAvResults {
     }
     let currentFile = '';
     let explicitScan: string | undefined;
-    const isLog = CLAMAV_LOG_SEPARATORS.includes(records[0]?.raw.trim());
+    const isLog = records.some(record => CLAMAV_LOG_SEPARATORS.includes(record.raw.trim()));
     const hasTraversal = records.some((record) => {
       if (record.scan === undefined || !record.raw.startsWith('Scanning ')) {
         return false;
@@ -890,7 +1072,7 @@ export class ClamAvResults {
         const parent = files.has(scan) ? scan : this.archiveOwner(scan, files, currentFile) ?? memberOwners.get(scan);
         // Both verbose logs and infected-only console scans can omit a clean file's verdict.
         const isTraversal = (owner === undefined || !namedTargets.has(owner)) && !isMember
-          && (hasTraversal || (raw.endsWith(' FOUND') && summary['Infected files'] === '0'));
+          && (hasTraversal || (raw.endsWith(' FOUND') && summary.fields['Infected files'] === '0'));
         if (parent !== undefined || isTraversal || owner === undefined || evidence.outcome === 'unknown') {
           traversal = parent ?? scan;
         }
@@ -908,106 +1090,68 @@ export class ClamAvResults {
           owner = archive;
         }
       }
-      if (owner === undefined && evidence.outcome === 'info') {
-        auxiliaryData.push(raw);
-        continue;
-      }
       if (owner !== undefined) {
         if (evidence.outcome === 'info' && stdinFiles.has(owner)) {
           owner = 'stdin';
         }
         currentFile = owner;
       }
+      const error = reading.quarantineError;
+      const target = error && ('explicit' in error ? error.explicit : error.candidates.find(file => files.has(file)));
+      const number = transcript.length + 1;
+      const file = target ?? owner;
+      let label = 'scanner';
       if (evidence.outcome === 'unknown') {
-        const escapedLine = raw.replaceAll(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gv, char => String.raw`\u{${char.codePointAt(0)?.toString(16)}}`);
+        unknown.push(number);
+        label = 'uncertain';
+      } else if (reading.ambiguous) {
+        ambiguous.push(number);
+        label = 'uncertain';
+      } else if (file !== undefined) {
+        label = this.escapeControls(JSON.stringify(file)).replaceAll('│', '\\u2502');
+      }
+      const escapedLine = this.escapeControls(raw);
+      transcript.push(`${String(number).padStart(3, '0')} ${label} │ ${escapedLine}`);
+      if (owner === undefined && evidence.outcome === 'info') {
+        if (!record.isSummaryField) {
+          auxiliaryData.push(raw);
+        }
+        continue;
+      }
+      if (evidence.outcome === 'unknown') {
         console.error(
           `Unrecognized ClamAV output: ${escapedLine}. Please file an issue at https://github.com/mitre/heimdall2/issues requesting support for this output.`,
         );
       }
       // Keep the scanner's remediation error visible alongside the affected file's own verdict.
-      const error = reading.quarantineError;
-      if (error) {
-        const target = 'explicit' in error ? error.explicit : error.candidates.find(file => files.has(file));
-        if (target) {
-          addEvidence(target, { ...evidence, outcome: 'info' });
-        }
+      if (target) {
+        addEvidence(target, { ...evidence, outcome: 'info' });
       }
       addEvidence(owner, evidence);
     }
-    let scannerId = ClamAvResults.scannerId;
-    for (let number = 2; groups.has(scannerId); number++) {
-      scannerId = `ClamAV scanner (diagnostics ${number})`;
-    }
+    const scannerId = this.availableId(ClamAvResults.scannerId, id => groups.has(id));
     const findings = Array.from(groups, ([file, evidence]) => this.groupFinding(file ?? scannerId, evidence));
+    findings.push({
+      evidence: [],
+      file: this.availableId('ClamAV scan transcript', id => groups.has(id)),
+      notes: this.mappingNotes(summary, findings, ambiguous, unknown, transcript),
+      overallOutcome: 'not_reviewed',
+    });
     return { auxiliaryData, findings };
   }
 
   private parseReport(lines: string[], raw: string): ClamAvReport {
-    const summaryFields = new Set([
-      'Data read',
-      'Data scanned',
-      'End Date',
-      'Engine version',
-      'Infected files',
-      'Known viruses',
-      'Not copied',
-      'Not moved',
-      'Not removed',
-      'Scanned directories',
-      'Scanned files',
-      'Start Date',
-      'Time',
-      'Total errors',
-    ]);
-    const summary = new Map<string, string>();
-    const resultLines: string[] = [];
-    let isSummary = false;
-
-    for (const rawLine of lines) {
-      const line = normalizeClamAvLine(rawLine).trim();
-      if (line === CLAMAV_SUMMARY_HEADER) {
-        isSummary = true;
-      } else if (isSummary) {
-        const separator = line.indexOf(':');
-        const field = line.slice(0, separator).trim();
-        if (separator > 0 && summaryFields.has(field)) {
-          summary.set(field, line.slice(separator + 1).trim());
-          isSummary = field !== 'End Date';
-          continue;
-        }
-        isSummary = line !== '';
-      }
-      resultLines.push(rawLine);
-    }
-    // --no-summary and interrupted scans may omit timing. Time retains fractional seconds.
-    const [seconds, unit] = (summary.get('Time') ?? '').split(' ', 2);
-    const duration = unit === 'sec' && seconds ? Number(seconds) : undefined;
-    const fields = Object.fromEntries(summary);
-    const { namedTargets, records } = this.recognizeScan(resultLines);
-    const { auxiliaryData, findings } = this.assignEvidence(records, namedTargets, fields);
-    if (findings.length === 0 && lines.some(line => line.trim())) {
-      let outcome: Outcome = 'not_reviewed';
-      let message = 'The output does not establish what was scanned.';
-      const hasCleanSummary = fields['Infected files'] === '0' && (fields['Total errors'] ?? '0') === '0';
-      if (lines.every(line => !line.trim() || CLAMAV_LOG_SEPARATORS.includes(line.trim()))) {
-        outcome = 'ok';
-        message = 'No findings reported in this log entry';
-      } else if (hasCleanSummary && fields['Scanned files'] === '0') {
-        outcome = 'not_applicable';
-        message = 'No files were scanned';
-      } else if (hasCleanSummary && Number(fields['Scanned files']) > 0 && (fields.Time || fields['End Date'])) {
-        outcome = 'ok';
-        message = 'No findings identified';
-      }
-      const evidence = { line: lines.join('\n'), message, outcome };
-      findings.push({ ...this.groupFinding(ClamAvResults.scannerId, [evidence]), title: 'ClamAV scan metadata' });
-    }
+    const scanSummary = this.readSummary(lines);
+    const { fields, unverifiedSummary } = scanSummary;
+    const { namedTargets, records } = this.recognizeScan(lines, scanSummary);
+    const { auxiliaryData, findings } = this.assignEvidence(records, namedTargets, scanSummary);
     return {
       auxiliaryData,
-      ...conditionallyProvideAttribute('duration', duration, duration !== undefined && duration >= 0 && Number.isFinite(duration)),
+      ...conditionallyProvideAttribute('duration', Number(fields.Time?.split(' ', 1)[0]), fields.Time !== undefined),
       findings,
       raw,
       summary: fields,
+      unverifiedSummary,
     };
   }
 
@@ -1021,7 +1165,7 @@ export class ClamAvResults {
       if (line === '.' + CLAMDSCAN_LOG_SEPARATOR && current.at(-1) === 'STDIN: noreply from clamd') {
         current.push('.');
         reports.push([CLAMDSCAN_LOG_SEPARATOR]);
-      } else if (CLAMAV_LOG_SEPARATORS.includes(normalizeClamAvLine(line).trim())) {
+      } else if (CLAMAV_LOG_SEPARATORS.includes(normalizeClamAvLine(line).trim()) && current.some(previous => previous.trim())) {
         reports.push([line]);
       } else {
         current.push(line);

@@ -513,3 +513,23 @@ End Date:   2026:12:17 04:04:33
 STDIN: noreply from clamd
 .--------------------------------------
 /tmp/README: OK
+
+-------------------------------------------------------------------------------
+
+LibClamAV debug: cli_test: notes.txt: Heuristics.Limits.Exceeded.MaxFileSize FOUND
+LibClamAV debug: cli_test: notes.txt: Virus(es) detected ERROR
+
+Unexpected summary diagnostic
+----------- SCAN SUMMARY -----------
+Known viruses: 1
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 1
+Infected files: 0
+Infected files: 1
+Total errors: 1
+Data scanned: 20 B
+Data read: 5.19 KiB (ratio 0.00:1)
+Time: 1e2 sec
+Start Date: 2026:02:31 00:00:00
+End Da

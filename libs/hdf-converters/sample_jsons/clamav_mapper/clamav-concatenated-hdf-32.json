@@ -45,11 +45,36 @@
             ]
           },
           "title": "FOUND - detection reported"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 \"NOTICE\" │ NOTICE: Local.ImportMarker.UNOFFICIAL FOUND\n004 scanner │ "
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan 32",
-      "sha256": "fba2599d90ca950dcaf3c767f57636196213d2977cc602f039021f928069b956",
+      "sha256": "dd72dde6f5b5af23af692c17f59d0b372515e6ad4729dbe01d040d58eb862f4c",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan"

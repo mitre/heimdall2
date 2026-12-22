@@ -194,11 +194,36 @@
             ]
           },
           "title": "ERROR - scan encountered a problem"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "2026-12-01T21:49:24",
+              "status": "skipped",
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 scanner │ Loading:     0s, ETA:   0s [=======&gt;                 ]        1/3 sigs    \n004 scanner │ Loading:     0s, ETA:   0s [========================&gt;]        1/1 sigs    \n005 scanner │ Compiling:   0s, ETA:   0s [&gt;                        ]        1/40 tasks \n006 scanner │ Compiling:   0s, ETA:   0s [========================&gt;]       40/40 tasks \n007 scanner │  *** Memory Scan: using ToolHelp ***\n008 scanner │ \n009 scanner │  *** Scanning Programs in Computer Memory ***\n010 scanner │ \n011 \"\\\\\\\\server\\\\share\\\\a.dll\" │ WARNING: Warning scanning files on non-ansi network paths is not supported\n012 \"\\\\\\\\server\\\\share\\\\a.dll\" │ WARNING: File: \\\\server\\share\\a.dll\n013 \"C:\\\\scan folder\\\\sample.dll\" │ WARNING: Can't open file C:\\scan folder\\sample.dll, Permission denied\n014 \"C:\\\\scan folder\\\\clean.txt\" │ WARNING: Can't open file C:\\scan folder\\clean.txt for safe quarantine action: Can't open file or directory\n015 \"C:\\\\scan folder\\\\clean.txt\" │ C:\\scan folder\\clean.txt: OK    \n016 \"C:\\\\scan folder\\\\policy.txt\" │ C:\\scan folder\\policy.txt: Heuristics.Structured.CreditCardNumber FOUND\n017 scanner │ win32_openat: Failed to open file 'policy.txt'.\n018 scanner │ Error: 0xc0000035\n019 scanner │ ioStatusBlock: 0x0\n020 scanner │ win32_openat: Opened file \"policy.txt.001\"\n021 \"C:\\\\scan folder\\\\policy.txt\" │ C:\\scan folder\\policy.txt: copied to 'C:\\quarantine\\policy.txt.001'\n022 \"C:\\\\scan folder\\\\pua.txt\" │ WARNING: Can't resolve module path C:\\scan folder\\pua.txt for safe quarantine action: Can't open file or directory\n023 \"C:\\\\scan folder\\\\pua.txt\" │ C:\\scan folder\\pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND\n024 scanner │ \n025 scanner │ Unloading program C:\\scan folder\\pua.txt from memory\n026 scanner │ WARNING: Unable to unload process from memory\n027 scanner │ The module may trying to trick us, killing the process, please rescan\n028 scanner │ ---Please login as an Administrator to scan System processes loaded in computer memory---\n029 scanner │ win32_openat: Failed to open file 'pua.txt'.\n030 scanner │ Error: 0xc0000022\n031 scanner │ ioStatusBlock: 0x0\n032 \"C:\\\\scan folder\\\\pua.txt\" │ ERROR: Can't apply quarantine action for scan target 'C:\\scan folder\\pua.txt': safe source 'C:\\scan folder\\sample.dll' is unavailable: Can't open file or directory\n033 scanner │ WARNING: File: \\\\server\\share\\a.dll\n034 scanner │  *** Computer Memory Scan Completed ***\n035 scanner │ \n036 scanner │ ----------- SCAN SUMMARY -----------\n037 scanner │ Known viruses: 1\n038 scanner │ Engine version: 1.5.5\n039 scanner │ Scanned directories: 0\n040 scanner │ Scanned files: 2\n041 scanner │ Infected files: 1\n042 scanner │ Not copied: 1\n043 scanner │ Data scanned: 190 B\n044 scanner │ Data read: 95 B (ratio 2.00:1)\n045 scanner │ Time: 0.089 sec (0 m 0 s)\n046 scanner │ Start Date: 2026:12:01 21:49:24\n047 scanner │ End Date:   2026:12:01 21:49:24\n048 scanner │ "
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan 18 (2026:12:01 21:49:24)",
-      "sha256": "216d07d6e44e83434fc4b90cf04866d2590473b98c07e6384934369057a41865",
+      "sha256": "2f47c24b3067cca9f281116f03716419dea696fa9cf0514a49117d1a34322424",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:01 21:49:24)",

@@ -45,11 +45,36 @@
             ]
           },
           "title": "ERROR - scan encountered a problem"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "001 scanner │ --------------------------------------\n002 scanner │ ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory\n003 scanner │ Could not connect, will try again in 1 second\n004 scanner │ "
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan 28",
-      "sha256": "fbf74b583c078be43021c7a88198906350e84d5d6c2c3abfffcccf8968bd794a",
+      "sha256": "247817cb29256a59223cb98f4c28f8b8277f212e2e7f2de83c9e70b46bd7d08e",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan"

@@ -43,11 +43,36 @@
             ]
           },
           "title": "ERROR - scan encountered a problem"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "001 scanner │ --------------------------------------\n002 \"STDIN\" │ STDIN: noreply from clamd\n003 \"STDIN\" │ ."
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan 37",
-      "sha256": "e7ae6709061f5b9a094f91d6f0d1ec1afa621b631c102418eabab27bdd835bea",
+      "sha256": "c28e41741c470fd653c832c8f2e17157cce4a8580958eea5c677b0a64c890539",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan"

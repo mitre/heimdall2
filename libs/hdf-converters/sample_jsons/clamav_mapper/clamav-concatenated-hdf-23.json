@@ -21,16 +21,17 @@
       "attributes": [],
       "controls": [
         {
-          "code": "--------------------------------------",
-          "id": "ClamAV scanner (diagnostics)",
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
           "impact": 0.5,
           "refs": [],
           "results": [
             {
-              "code_desc": "",
+              "code_desc": "Annotated transcript",
               "start_time": "",
-              "status": "passed",
-              "message": "No findings reported in this log entry"
+              "status": "skipped",
+              "skip_message": "001 scanner │ --------------------------------------"
             }
           ],
           "source_location": {},
@@ -42,12 +43,12 @@
               "SI-3"
             ]
           },
-          "title": "ClamAV scan metadata"
+          "title": "ClamAV scan transcript and mapping notes"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan 23",
-      "sha256": "c2e972f0f9c96ddc23e10f300a8e8412ac1d391c4f1a9a48ba95462f1044107e",
+      "sha256": "840fa25bc66294694d805f5ffaf6a82f6595a8f02db982ce023bbfab1478d020",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan"

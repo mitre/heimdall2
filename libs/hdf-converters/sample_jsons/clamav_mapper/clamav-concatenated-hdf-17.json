@@ -50,11 +50,36 @@
             ]
           },
           "title": "ERROR - scan encountered a problem"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "2026-12-01T21:57:30",
+              "status": "skipped",
+              "skip_message": "001 scanner │ --------------------------------------\n002 scanner │ \n003 \"STDIN\" │ STDIN: noreply from clamd\n004 \"STDIN\" │ .\n005 scanner │ ----------- SCAN SUMMARY -----------\n006 scanner │ Infected files: 0\n007 scanner │ Time: 0.003 sec (0 m 0 s)\n008 scanner │ Start Date: 2026:12:01 21:57:30\n009 scanner │ End Date:   2026:12:01 21:57:30"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan 17 (2026:12:01 21:57:30)",
-      "sha256": "9b72feac2c88362ced07590a27e339cd437e34ee69994185258397592c2a724b",
+      "sha256": "283bfb310d3ba4a1d33d12bbc05381e89911728a201397422b2dd7b201b0788c",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:01 21:57:30)"

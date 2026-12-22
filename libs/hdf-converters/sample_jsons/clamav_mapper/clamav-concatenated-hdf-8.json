@@ -57,11 +57,36 @@
             ]
           },
           "title": "SKIPPED - file was not scanned"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "2026-11-11T06:23:42",
+              "status": "skipped",
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 \"empty.txt\" │ empty.txt: Empty file\n004 scanner │ \n005 scanner │ ----------- SCAN SUMMARY -----------\n006 scanner │ Known viruses: 3628258\n007 scanner │ Engine version: 1.5.4\n008 scanner │ Scanned directories: 0\n009 scanner │ Scanned files: 0\n010 scanner │ Infected files: 0\n011 scanner │ Data scanned: 0 B\n012 scanner │ Data read: 0 B (ratio 0.00:1)\n013 scanner │ Time: 5.321 sec (0 m 5 s)\n014 scanner │ Start Date: 2026:11:11 06:23:42\n015 scanner │ End Date:   2026:11:11 06:23:47"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan 8 (2026:11:11 06:23:42)",
-      "sha256": "511dd6bd9a2e84d294eedae64229bc22fb41edfe1c606dbde67d21a2607b147a",
+      "sha256": "e29c0212caa24da2520e253836c6091d63f0a10a1e7e7dce75e1f26a26211700",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:42)",

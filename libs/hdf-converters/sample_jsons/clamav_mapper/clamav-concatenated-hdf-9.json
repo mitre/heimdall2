@@ -35,16 +35,17 @@
       "attributes": [],
       "controls": [
         {
-          "code": "-------------------------------------------------------------------------------\n\n\n----------- SCAN SUMMARY -----------\nKnown viruses: 3628258\nEngine version: 1.5.4\nScanned directories: 1\nScanned files: 0\nInfected files: 0\nData scanned: 0 B\nData read: 0 B (ratio 0.00:1)\nTime: 5.418 sec (0 m 5 s)\nStart Date: 2026:11:11 06:23:48\nEnd Date:   2026:11:11 06:23:53",
-          "id": "ClamAV scanner (diagnostics)",
-          "impact": 0,
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
           "refs": [],
           "results": [
             {
-              "code_desc": "",
+              "code_desc": "Annotated transcript",
               "start_time": "2026-11-11T06:23:48",
               "status": "skipped",
-              "skip_message": "No files were scanned"
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 scanner │ \n004 scanner │ ----------- SCAN SUMMARY -----------\n005 scanner │ Known viruses: 3628258\n006 scanner │ Engine version: 1.5.4\n007 scanner │ Scanned directories: 1\n008 scanner │ Scanned files: 0\n009 scanner │ Infected files: 0\n010 scanner │ Data scanned: 0 B\n011 scanner │ Data read: 0 B (ratio 0.00:1)\n012 scanner │ Time: 5.418 sec (0 m 5 s)\n013 scanner │ Start Date: 2026:11:11 06:23:48\n014 scanner │ End Date:   2026:11:11 06:23:53"
             }
           ],
           "source_location": {},
@@ -56,12 +57,12 @@
               "SI-3"
             ]
           },
-          "title": "ClamAV scan metadata"
+          "title": "ClamAV scan transcript and mapping notes"
         }
       ],
       "groups": [],
       "name": "ClamAV Scan 9 (2026:11:11 06:23:48)",
-      "sha256": "f12f5fcb4cfe48509864be0890cd236affde7416b18b5c4ffa676bc435355793",
+      "sha256": "6f5c4d5e8f2479ac7034eb5681e3d062032be2f79ac96933a4bd6917cda69600",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:48)",
