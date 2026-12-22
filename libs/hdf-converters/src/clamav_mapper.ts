@@ -400,7 +400,7 @@ export class ClamAvResults {
     ]);
     for (const [number, field] of summary.positions) {
       const count = counts.get(field);
-      if (!count || summary.invalid.has(number)) {
+      if (count === undefined || summary.invalid.has(number)) {
         continue;
       }
       counts.delete(field);
@@ -419,7 +419,8 @@ export class ClamAvResults {
           }
         }
       }
-      if (count <= explained) {
+      // One error can produce multiple diagnostics, but each infected file counts once.
+      if (count === explained || (field === 'Total errors' && count < explained)) {
         continue;
       }
       discrepancies.push(number);

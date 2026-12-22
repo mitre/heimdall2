@@ -593,3 +593,21 @@ stdin: Test.LocalText2.UNOFFICIAL FOUND
 -------------------------------------------------------------------------------
 
 Scanning minutes.txt: Example FOUND
+
+-------------------------------------------------------------------------------
+
+Scanning inventory
+unexpected.txt: Example FOUND
+remaining.txt
+
+----------- SCAN SUMMARY -----------
+Known viruses: 1
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 1
+Infected files: 0
+Data scanned: 94 B
+Data read: 47 B (ratio 2.00:1)
+Time: 0.006 sec (0 m 0 s)
+Start Date: 2026:12:21 20:40:52
+End Date:   2026:12:21 20:40:52

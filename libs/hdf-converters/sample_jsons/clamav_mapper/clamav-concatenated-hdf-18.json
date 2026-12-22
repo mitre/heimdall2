@@ -203,6 +203,12 @@
           "refs": [],
           "results": [
             {
+              "code_desc": "Summary discrepancy",
+              "start_time": "2026-12-01T21:49:24",
+              "status": "skipped",
+              "skip_message": "ClamAV reported 1 for \"Infected files\". The findings account for 2. Check 1 transcript line (041)."
+            },
+            {
               "code_desc": "Annotated transcript",
               "start_time": "2026-12-01T21:49:24",
               "status": "skipped",
@@ -223,7 +229,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 18 (2026:12:01 21:49:24)",
-      "sha256": "2f47c24b3067cca9f281116f03716419dea696fa9cf0514a49117d1a34322424",
+      "sha256": "d8f652a107ccea6d2edb6c663ca3b6c13b853015a0fa21e736cec985ba0ba70f",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:01 21:49:24)",

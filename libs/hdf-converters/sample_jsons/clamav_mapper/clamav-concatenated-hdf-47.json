@@ -5,6 +5,7 @@
         "data": {
           "output": [
             "-------------------------------------------------------------------------------",
+            "",
             ""
           ],
           "summary": {}
@@ -62,7 +63,7 @@
               "code_desc": "Annotated transcript",
               "start_time": "",
               "status": "skipped",
-              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 uncertain │ Scanning minutes.txt: Example FOUND"
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 uncertain │ Scanning minutes.txt: Example FOUND\n004 scanner │ "
             }
           ],
           "source_location": {},
@@ -79,7 +80,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 47",
-      "sha256": "05ea7b016cdaa08d9ff0fe672faf6f375dad3a2e435336b408cb3e6be3c621cc",
+      "sha256": "751d99ab013618014c5550bd2e34108586b039ee5bb0b04f0c12c99cefe85e0a",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan"
