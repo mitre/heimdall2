@@ -1029,7 +1029,20 @@ export class ClamAvResults {
     const transcript: string[] = [];
     const auxiliaryData: string[] = [];
     const groups = new Map<string | undefined, Evidence[]>();
+    // Most files have no members. Index earlier signatures only when a member needs them.
+    const signatures = new Map<string, Set<string>>();
+    function hasSignature(archive: string, message: string): boolean {
+      let seen = signatures.get(archive);
+      if (!seen) {
+        seen = new Set(groups.get(archive)?.filter(item => isClamAvDetection(item.message)).map(item => item.message));
+        signatures.set(archive, seen);
+      }
+      return seen.has(message);
+    }
     function addEvidence(owner: string | undefined, evidence: Evidence) {
+      if (owner && signatures.has(owner) && isClamAvDetection(evidence.message)) {
+        signatures.get(owner)?.add(evidence.message);
+      }
       const group = groups.get(owner);
       if (group) {
         group.push(evidence);
@@ -1086,7 +1099,7 @@ export class ClamAvResults {
       } else if (owner !== undefined && owner !== explicitScan && isMember && isClamAvDetection(evidence.message)) {
         // Without an explicit scan, a member-shaped filename with the same signature belongs to the archive.
         const archive = this.archiveOwner(owner, files, lengths, currentFile);
-        if (archive && groups.get(archive)?.some(item => item.message === evidence.message)) {
+        if (archive && hasSignature(archive, evidence.message)) {
           const text = normalizeClamAvLine(raw);
           evidence = { ...evidence, message: owner.startsWith(`${archive}!`) ? text.slice(archive.length) : text };
           owner = archive;
