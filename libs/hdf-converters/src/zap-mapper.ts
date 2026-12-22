@@ -252,30 +252,34 @@ export class ZapMapper extends ZapReportMapper {
 export class ZapResults {
   constructor(readonly zapJson: string, readonly name?: string, readonly withRaw = false) {}
 
-  async toHdf(): Promise<ExecJSON.Execution> {
-    const data: ZapReport = JSON.parse(this.zapJson);
-    const prepared = prepareZapReport(data, filterSite(data.site, this.name));
-    return new ZapReportMapper(prepared, this.withRaw).toHdf();
+  toHdf(): Promise<ExecJSON.Execution> {
+    return Promise.resolve().then(() => {
+      const data: ZapReport = JSON.parse(this.zapJson);
+      const prepared = prepareZapReport(data, filterSite(data.site, this.name));
+      return new ZapReportMapper(prepared, this.withRaw).toHdf();
+    });
   }
 
-  async toHdfs(): Promise<ExecJSON.Execution[]> {
-    const data: ZapReport = JSON.parse(this.zapJson);
-    let sites = data.site;
-    if (this.name) {
-      const site = filterSite(sites, this.name);
-      if (!site) {
-        throw new Error(`ZAP report does not contain site "${this.name}".`);
+  toHdfs(): Promise<ExecJSON.Execution[]> {
+    return Promise.resolve().then(() => {
+      const data: ZapReport = JSON.parse(this.zapJson);
+      let sites = data.site;
+      if (this.name) {
+        const site = filterSite(sites, this.name);
+        if (!site) {
+          throw new Error(`ZAP report does not contain site "${this.name}".`);
+        }
+        sites = [site];
       }
-      sites = [site];
-    }
 
-    return sites.map((site) => {
-      const mapper = new ZapReportMapper(
-        prepareZapReport(data, site),
-        this.withRaw,
-      );
-      mapper.mappings.platform.target_id = site['@name'];
-      return mapper.toHdf();
+      return sites.map((site) => {
+        const mapper = new ZapReportMapper(
+          prepareZapReport(data, site),
+          this.withRaw,
+        );
+        mapper.mappings.platform.target_id = site['@name'];
+        return mapper.toHdf();
+      });
     });
   }
 }

@@ -69,6 +69,7 @@ export default defineConfig([
           allowDefaultProject: [
             'apps/frontend/vue.config.js',
             'eslint.config.mjs',
+            'libs/hdf-converters/schemas/zap/generate_types.cjs',
             'libs/password-complexity/index.js',
             'vitest.config.ts',
           ]
@@ -118,6 +119,14 @@ export default defineConfig([
       'unicorn/no-process-exit': 'off',
       'unicorn/prefer-node-protocol': 'off',
       'unicorn/prevent-abbreviations': 'off',
+    },
+  },
+  {
+    files: ['libs/hdf-converters/schemas/zap/generate_types.cjs'],
+    languageOptions: { sourceType: 'commonjs' },
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off',
+      'unicorn/filename-case': ['error', { case: 'snakeCase', checkDirectories: false }],
     },
   },
   {

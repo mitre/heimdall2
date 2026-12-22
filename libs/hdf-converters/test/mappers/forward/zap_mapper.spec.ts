@@ -231,6 +231,15 @@ describe.sequential('zap_mapper API compatibility', () => {
     expect(await new ZapResults(input).toHdf()).toEqual(expected);
   });
 
+  it.each(['toHdf', 'toHdfs'] as const)(
+    'Returns a rejected Promise for invalid JSON through %s',
+    async (method) => {
+      const result = new ZapResults('invalid JSON')[method]();
+      expect(result).toBeInstanceOf(Promise);
+      await expect(result).rejects.toBeInstanceOf(SyntaxError);
+    },
+  );
+
   it.each(['unexpected', 1, undefined])(
     'Keeps the impact fallback and warning for risk code %s',
     async (riskcode) => {

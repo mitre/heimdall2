@@ -1,6 +1,6 @@
-const {execFileSync} = require('child_process');
-const fs = require('fs');
-const path = require('path');
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const packageRoot = path.resolve(__dirname, '../..');
 const target = path.join(packageRoot, 'types/zap-report.ts');
@@ -12,8 +12,8 @@ const generated = execFileSync(process.execPath, [
   '--top-level', 'ZapReport',
   '--just-types',
   '--no-date-times',
-  '--prefer-unions'
-], {encoding: 'utf8'});
+  '--prefer-unions',
+], { encoding: 'utf8' });
 const output = '// Generated from schemas/zap/zap-report.schema.json.\n'
   + '// Run npm run generate:zap-types. Do not edit manually.\n\n'
   + generated;
