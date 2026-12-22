@@ -5,6 +5,7 @@
         "data": {
           "output": [
             "-------------------------------------------------------------------------------",
+            "",
             ""
           ],
           "summary": {}
@@ -80,7 +81,7 @@
               "code_desc": "Annotated transcript",
               "start_time": "",
               "status": "skipped",
-              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 \"stdin\" │ Scanning stdin\n004 \"stdin (stream)\" │ Scanning /tmp/clamav-bccc54468b8fce2ce603a558f1fd9c14.tmp\n005 \"stdin (stream)\" │ stdin: Test.LocalText.UNOFFICIAL FOUND\n006 \"stdin (stream)\" │ stdin: Test.LocalText2.UNOFFICIAL FOUND\n007 \"stdin (stream)\" │ stdin: Test.LocalText2.UNOFFICIAL FOUND"
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 \"stdin\" │ Scanning stdin\n004 \"stdin (stream)\" │ Scanning /tmp/clamav-bccc54468b8fce2ce603a558f1fd9c14.tmp\n005 \"stdin (stream)\" │ stdin: Test.LocalText.UNOFFICIAL FOUND\n006 \"stdin (stream)\" │ stdin: Test.LocalText2.UNOFFICIAL FOUND\n007 \"stdin (stream)\" │ stdin: Test.LocalText2.UNOFFICIAL FOUND\n008 scanner │ "
             }
           ],
           "source_location": {},
@@ -97,7 +98,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 46",
-      "sha256": "881adf55e14f11a7427672961111d07ee780a81e2a596d770df82992159dcfa5",
+      "sha256": "7a99e75897f5da8afd8cd37b459005c468db7733dcaafd107be481f12c475616",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan"

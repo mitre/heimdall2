@@ -589,3 +589,7 @@ Scanning /tmp/clamav-bccc54468b8fce2ce603a558f1fd9c14.tmp
 stdin: Test.LocalText.UNOFFICIAL FOUND
 stdin: Test.LocalText2.UNOFFICIAL FOUND
 stdin: Test.LocalText2.UNOFFICIAL FOUND
+
+-------------------------------------------------------------------------------
+
+Scanning minutes.txt: Example FOUND

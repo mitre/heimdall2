@@ -1091,6 +1091,7 @@ export class ClamAvResults {
         }
       }
       const isMember = owner !== undefined && ClamAvResults.memberNumber.test(owner);
+      let isAmbiguous = reading.ambiguous;
       let traversal: string | undefined;
       if (scan !== undefined && (owner === undefined || owner !== explicitScan)) {
         const parent = files.has(scan) ? scan : this.archiveOwner(scan, files, lengths, currentFile) ?? memberOwners.get(scan);
@@ -1099,6 +1100,12 @@ export class ClamAvResults {
           && (hasTraversal || (raw.endsWith(' FOUND') && summary.fields['Infected files'] === '0'));
         if (parent !== undefined || isTraversal || owner === undefined || evidence.outcome === 'unknown') {
           traversal = parent ?? scan;
+        } else if (!namedTargets.has(owner) && (evidence.outcome === 'ok' || isClamAvDetection(evidence.message))) {
+          // A lone "Scanning ..." line can be a filename or a verdict. Retain potential alerts.
+          isAmbiguous = true;
+          if (evidence.outcome === 'ok') {
+            traversal = scan;
+          }
         }
       }
       if (traversal !== undefined) {
@@ -1128,7 +1135,7 @@ export class ClamAvResults {
       if (evidence.outcome === 'unknown') {
         unknown.push(number);
         label = 'uncertain';
-      } else if (reading.ambiguous) {
+      } else if (isAmbiguous) {
         ambiguous.push(number);
         label = 'uncertain';
       } else if (file !== undefined) {
