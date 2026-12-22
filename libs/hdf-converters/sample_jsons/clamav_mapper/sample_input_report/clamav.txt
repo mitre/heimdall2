@@ -544,6 +544,9 @@ scoutsuite_results.js: OK
 veracode-detailedreport.xml: OK
 Policy Job Name Check ID.txt: OK
 
+ERROR: Incorrect argument format for option --structured-cc-mode
+ERROR: Can't parse command line options
+
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258
 Engine version: 1.5.4

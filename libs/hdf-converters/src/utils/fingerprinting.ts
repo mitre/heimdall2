@@ -156,7 +156,9 @@ function isClamAvReport(raw: string): boolean {
       hasMemoryScan = true;
     }
     const isLogRecord = hasLogSeparator && (text === "ERROR: Can't open file or directory" || text.startsWith("ERROR: Can't access file ")
-      || text === 'ERROR: Clamd did not reload the database'
+      || text === 'ERROR: Clamd did not reload the database' || text === 'ERROR: Broken or not a CVD file'
+      || text === 'WARNING: System limit for file size is lower than engine->maxfilesize'
+      || text.startsWith("ERROR: Can't access database directory/file: ")
       || text === 'WARNING: Only scanning files from --file-list (files passed at cmdline are ignored)'
       || text === "ERROR: Can't get file status" || text === 'ERROR: Invalid argument for --structured-ssn-format'
       || text === 'ERROR: --follow-file-symlinks: Invalid argument' || text === 'ERROR: --follow-dir-symlinks: Invalid argument'
@@ -166,6 +168,7 @@ function isClamAvReport(raw: string): boolean {
       || (separator > 0 && (isVerdict || verdict === 'Symbolic link' || isClamAvExclusion(verdict)
         || CLAMAV_FILE_FAILURES.has(isError ? verdict.slice(0, -6) : verdict) || (isFile && isError))));
     if (clamAvLibraryDiagnosticPrefix(text) || isClamAvConnectionError(text) || text === CLAMAV_WAIT_TIMEOUT
+      || text === 'ERROR: --exclude-pua and --include-pua cannot be used at the same time'
       || text === 'ERROR: Failed to read from STDIN.' || text === "ERROR: Can't write to temporary directory"
       || text === 'ERROR: Scanning from standard input requires "-" to be the only file argument'
       || text.startsWith('action_setup: Failed ')
@@ -176,6 +179,7 @@ function isClamAvReport(raw: string): boolean {
       || text.startsWith("ERROR: Can't parse clamd configuration file ")
       || (hasMemoryScan && text.trimStart() === '*** Computer Memory Scan Completed ***')
       || (isClamAvOptionError(text) && next.value?.trimEnd() === 'ERROR: Unknown option passed')
+      || (text.startsWith('ERROR: Incorrect argument format for option --') && next.value?.trimEnd() === "ERROR: Can't parse command line options")
       || (verdict === 'No such file or directory' && separator > 0 && next.value?.trimEnd() === `WARNING: ${file}: Can't access file`)
       || isLogRecord
       || (separator > 0 && (verdict === 'Empty file' || (isFile && isVerdict)

@@ -47,6 +47,7 @@ describe('ClamAV report intake', () => {
     excerpt('veracode-detailedreport.xml: OK'),
     excerpt('Policy Job Name Check ID.txt: OK'),
     excerpt('scoutsuite_results.js: OK'),
+    excerpt('ERROR: --exclude-pua'),
     excerpt("ERROR: Can't parse clamd configuration file "),
     excerpt('INSTREAM size limit exceeded. ERROR', 0, 1),
     excerpt('STDIN: noreply from clamd', 0, 1),
@@ -91,6 +92,8 @@ describe('ClamAV report intake', () => {
     'ERROR: max-recursion set to ',
     'ERROR: ClamAV CA certificates directory is missing:',
     "ERROR: Can't get file status",
+    'ERROR: Broken or not a CVD file',
+    'WARNING: System limit for file size',
   ])(
     'recognizes the native log frame around %s',
     (prefix) => {
@@ -103,6 +106,7 @@ describe('ClamAV report intake', () => {
     [excerpt('NOTICE: Local.ImportMarker', 2), ['NOTICE: Local.ImportMarker.UNOFFICIAL FOUND', `${logSeparator}\n\nNOTICE:   FOUND`]],
     [excerpt('missing: Q2.txt:', 0, 1), [excerpt('missing: Q2.txt:'), "missing: No such file or directory\nWARNING: other: Can't access file"]],
     [excerpt('/private/tmp/clamav-fix-', 0, 2), ["tool: unrecognized option '--bad-option'\nERROR: Unknown option passed"]],
+    [excerpt('ERROR: Incorrect argument format', 0, 1), [excerpt('ERROR: Incorrect argument format')]],
     [[excerpt(' *** Memory Scan: using ToolHelp'), excerpt(' *** Computer Memory Scan Completed')].join('\n'), [excerpt(' *** Memory Scan: using ToolHelp')]],
     [excerpt('README FileHash:', 1), ['README: OK', `other: OK\n${excerpt('README FileHash:')}`]],
     [excerpt('README FileType:', 1), [excerpt('README FileType:')]],

@@ -645,3 +645,11 @@ Data read: 85 B (ratio 1.00:1)
 Time: 0.005 sec (0 m 0 s)
 Start Date: 2026:12:21 20:40:58
 End Date:   2026:12:21 20:40:58
+
+-------------------------------------------------------------------------------
+
+ERROR: Broken or not a CVD file
+
+-------------------------------------------------------------------------------
+
+ERROR: --exclude-pua and --include-pua cannot be used at the same time
