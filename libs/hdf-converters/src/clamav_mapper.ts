@@ -2,7 +2,7 @@ import { ExecJSON } from 'inspecjs';
 import { version as HeimdallToolsVersion } from '../package.json';
 import type { ILookupPath, MappedTransform } from './base-converter';
 import { BaseConverter } from './base-converter';
-import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, CLAMDSCAN_LOG_SEPARATOR, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvOptionError, normalizeClamAvLine, parseClamAvLine } from './utils/clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvLines, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvLogSeparator, isClamAvOptionError, normalizeClamAvLine, parseClamAvLine } from './utils/clamav';
 import { conditionallyProvideAttribute, DEFAULT_ANTIVIRUS_CCI_TAGS, DEFAULT_ANTIVIRUS_NIST_TAGS } from './utils/global';
 
 type MappingNote = { label: string; message: string };
@@ -373,7 +373,7 @@ export class ClamAvResults {
   }
 
   private* linesWithProgress(text: string): Generator<string> {
-    for (let line of text.split('\n')) {
+    for (let line of clamAvLines(text)) {
       // Windows updates a progress bar with CR, without the terminal wrap sequences.
       let cr = line.indexOf('\r');
       while (cr >= 0 && cr < line.length - 1 && this.isProgress(line.slice(0, cr).trimEnd())) {
@@ -466,13 +466,13 @@ export class ClamAvResults {
         continue;
       }
       if (text) {
-        yield* this.linesWithProgress(text.endsWith('\n') ? text.slice(0, -1) : text);
+        yield* this.linesWithProgress(text);
       }
       yield disableWrap + chunk.slice(0, end + restoreWrap.length);
       text = chunk.slice(end + restoreWrap.length);
     }
     if (text || chunks.length === 0) {
-      yield* this.linesWithProgress(text.endsWith('\n') ? text.slice(0, -1) : text);
+      yield* this.linesWithProgress(text);
     }
   }
 
@@ -743,7 +743,7 @@ export class ClamAvResults {
       'win32_openat: Opened file "',
       'win32_openat: tagInfo.',
     ];
-    if (!text || line === 'PING failed...' || text === CLAMAV_SUMMARY_HEADER || CLAMAV_LOG_SEPARATORS.includes(text)
+    if (!text || line === 'PING failed...' || text === CLAMAV_SUMMARY_HEADER || isClamAvLogSeparator(text)
       || this.isProgress(text) || ClamAvResults.waitRetry.test(line)
       || hint?.kind === 'fallback'
       || (text.startsWith("traverse_to: Handle opened for '") && text.endsWith("' directory."))
@@ -1025,7 +1025,7 @@ export class ClamAvResults {
     }
     let currentFile = '';
     let explicitScan: string | undefined;
-    const isLog = records.some(record => CLAMAV_LOG_SEPARATORS.includes(record.raw.trim()));
+    const isLog = records.some(record => isClamAvLogSeparator(record.raw));
     const hasTraversal = records.some((record) => {
       if (record.scan === undefined || !record.raw.startsWith('Scanning ')) {
         return false;
@@ -1145,22 +1145,17 @@ export class ClamAvResults {
 
   private parseReports(raw: string): ClamAvReport[] {
     // Native logs frame each invocation with a separator, even when it has no summary.
-    const reports: string[][] = [[]];
-    for (const rawLine of this.outputLines(raw)) {
-      const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine;
-      // The no-reply diagnostic ends in a period without a newline before the next log entry.
-      const current = reports[reports.length - 1];
-      if (line === '.' + CLAMDSCAN_LOG_SEPARATOR && current.at(-1) === 'STDIN: noreply from clamd') {
-        current.push('.');
-        reports.push([CLAMDSCAN_LOG_SEPARATOR]);
-      } else if (CLAMAV_LOG_SEPARATORS.includes(normalizeClamAvLine(line).trim()) && current.some(previous => previous.trim())) {
-        reports.push([line]);
-      } else {
-        current.push(line);
+    const reports: ClamAvReport[] = [];
+    let lines: string[] = [];
+    for (const line of this.outputLines(raw)) {
+      if (isClamAvLogSeparator(normalizeClamAvLine(line)) && lines.some(previous => previous.trim())) {
+        reports.push(this.parseReport(lines, raw));
+        lines = [];
       }
+      lines.push(line);
     }
-    const scans = reports.filter(lines => lines.some(line => line.trim()));
-    return (scans.length > 0 ? scans : reports).map(lines => this.parseReport(lines, raw));
+    reports.push(this.parseReport(lines, raw));
+    return reports;
   }
 
   constructor(report: string, withRaw = false) {

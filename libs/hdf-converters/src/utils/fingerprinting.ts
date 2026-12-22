@@ -1,5 +1,5 @@
 import * as _ from 'lodash';
-import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, CLAMDSCAN_LOG_SEPARATOR, CLAMSCAN_LOG_SEPARATOR, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvOptionError, normalizeClamAvLine, parseClamAvLine } from './clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvLines, CLAMDSCAN_LOG_SEPARATOR, CLAMSCAN_LOG_SEPARATOR, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvLogSeparator, isClamAvOptionError, normalizeClamAvLine, parseClamAvLine } from './clamav';
 
 export enum INPUT_TYPES {
   ASFF = 'asff',
@@ -113,21 +113,26 @@ const fileTypeFingerprints: Record<INPUT_TYPES, string[]> = {
 const clamdDescriptor = /^fd\[\d+\]$/v;
 
 function isClamAvReport(raw: string): boolean {
-  const lines = raw.split('\n');
+  const lines = clamAvLines(raw);
+  let next = lines.next();
   const hashes = new Set<string>();
   const types = new Set<string>();
   let hasLogSeparator = false;
   let hasMemoryScan = false;
   let scanTarget: string | undefined;
-  for (const [index, line] of lines.entries()) {
-    const normalized = normalizeClamAvLine(line.endsWith('\r') ? line.slice(0, -1) : line, scanTarget);
+  while (!next.done) {
+    const normalized = normalizeClamAvLine(next.value, scanTarget);
     const text = normalized.trimEnd();
+    next = lines.next();
     if (text.trimStart() === CLAMAV_SUMMARY_HEADER) {
       return true;
     }
-    if (CLAMAV_LOG_SEPARATORS.includes(text.trimStart())) {
+    if (isClamAvLogSeparator(text)) {
+      hasMemoryScan = false;
+      hashes.clear();
+      types.clear();
       scanTarget = undefined;
-      hasLogSeparator = text === CLAMDSCAN_LOG_SEPARATOR || (text === CLAMSCAN_LOG_SEPARATOR && lines[index + 1]?.trimEnd() === '');
+      hasLogSeparator = text === CLAMDSCAN_LOG_SEPARATOR || (text === CLAMSCAN_LOG_SEPARATOR && next.value?.trimEnd() === '');
       continue;
     }
     const { file, message: verdict, metadata, scan, separator } = parseClamAvLine(normalized.startsWith('Scanning ') ? normalized : text);
@@ -140,8 +145,8 @@ function isClamAvReport(raw: string): boolean {
     const isVerdict = verdict === 'OK' || isClamAvDetection(verdict);
     const isError = verdict.endsWith(' ERROR') && verdict.length > 6;
     // A bare name like README needs independent evidence for the same file.
-    if (file && !isFile && isVerdict && lines[index + 1]) {
-      const companion = parseClamAvLine(lines[index + 1].trimEnd());
+    if (file && !isFile && isVerdict && next.value) {
+      const companion = parseClamAvLine(next.value.trimEnd());
       if (companion.metadata?.file === file || (verdict.startsWith('Heuristics.Limits.Exceeded.')
         && companion.file === file && companion.message === 'Virus(es) detected ERROR')) {
         return true;
@@ -166,12 +171,12 @@ function isClamAvReport(raw: string): boolean {
       || text.startsWith('action_setup: Failed ')
       || text === 'INSTREAM size limit exceeded. ERROR' || text.startsWith("ERROR: --file-list: Can't open file ")
       || (separator > 0 && (verdict === 'no reply from clamd' || verdict === 'noreply from clamd'))
-      || (text.startsWith('ERROR: Failed to open log file ') && lines[index + 1]?.trimEnd() === 'ERROR: Problem with internal logger.')
+      || (text.startsWith('ERROR: Failed to open log file ') && next.value?.trimEnd() === 'ERROR: Problem with internal logger.')
       || (text.startsWith('ERROR: ') && text.endsWith(CLAMAV_STREAM_REFUSAL))
       || text.startsWith("ERROR: Can't parse clamd configuration file ")
       || (hasMemoryScan && text.trimStart() === '*** Computer Memory Scan Completed ***')
-      || (isClamAvOptionError(text) && lines[index + 1]?.trimEnd() === 'ERROR: Unknown option passed')
-      || (verdict === 'No such file or directory' && separator > 0 && lines[index + 1]?.trimEnd() === `WARNING: ${file}: Can't access file`)
+      || (isClamAvOptionError(text) && next.value?.trimEnd() === 'ERROR: Unknown option passed')
+      || (verdict === 'No such file or directory' && separator > 0 && next.value?.trimEnd() === `WARNING: ${file}: Can't access file`)
       || isLogRecord
       || (separator > 0 && (verdict === 'Empty file' || (isFile && isVerdict)
         || (isTransport && isError)))) {

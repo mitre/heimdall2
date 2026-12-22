@@ -3,7 +3,6 @@ import { ASCII_BELL } from './global';
 // Output strings were derived from analysis of the ClamAV source: https://github.com/Cisco-Talos/clamav
 export const CLAMDSCAN_LOG_SEPARATOR = '-'.repeat(38);
 export const CLAMSCAN_LOG_SEPARATOR = '-'.repeat(79);
-export const CLAMAV_LOG_SEPARATORS = [CLAMDSCAN_LOG_SEPARATOR, CLAMSCAN_LOG_SEPARATOR];
 export const CLAMAV_SUMMARY_HEADER = '----------- SCAN SUMMARY -----------';
 export const CLAMAV_STREAM_REFUSAL = ': File size exceeds StreamMaxLength; refusing to send a truncated quarantine stream. ERROR';
 export const CLAMAV_WAIT_TIMEOUT = 'Wait timeout exceeded; Could not connect to clamd';
@@ -26,6 +25,24 @@ export function clamAvLibraryDiagnosticPrefix(line: string): string | undefined 
   return ['LibClamAV Error:', 'LibClamAV Warning:', 'LibClamAV debug:', 'LibClamAV info:'].find(prefix => line.startsWith(prefix));
 }
 
+// A no-reply message ends with a period and no newline before the next native log entry.
+export function* clamAvLines(raw: string): Generator<string, undefined> {
+  let hasNoReply = false;
+  for (let start = 0; start < raw.length;) {
+    const newline = raw.indexOf('\n', start);
+    const end = newline === -1 ? raw.length : newline;
+    const line = raw.slice(start, end > start && raw[end - 1] === '\r' ? end - 1 : end);
+    if (hasNoReply && line === '.' + CLAMDSCAN_LOG_SEPARATOR) {
+      yield '.';
+      yield CLAMDSCAN_LOG_SEPARATOR;
+    } else {
+      yield line;
+    }
+    hasNoReply = line === 'STDIN: noreply from clamd';
+    start = end + 1;
+  }
+}
+
 export function isClamAvConnectionError(line: string): boolean {
   return line.startsWith("ERROR: Can't create the socket: ") || line.startsWith("ERROR: Can't lookup clamd hostname: ")
     || line.startsWith("ERROR: Can't send to clamd: ") || line.startsWith('ERROR: Could not connect to clamd ')
@@ -38,6 +55,11 @@ export function isClamAvDetection(message: string): boolean {
 
 export function isClamAvExclusion(message: string): boolean {
   return message === 'Excluded' || (message.startsWith('Excluded (') && message.endsWith(')'));
+}
+
+export function isClamAvLogSeparator(line: string): boolean {
+  const separator = line.trim();
+  return separator === CLAMDSCAN_LOG_SEPARATOR || separator === CLAMSCAN_LOG_SEPARATOR;
 }
 
 export function isClamAvOptionError(line: string): boolean {
