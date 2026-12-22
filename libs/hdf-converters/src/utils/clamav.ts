@@ -73,16 +73,23 @@ export function isClamAvOptionError(line: string): boolean {
 }
 
 export function normalizeClamAvLine(line: string, scannedFile?: string): string {
-  // --bell prefixes the next line; bells within filenames are literal.
+  // Only one alignment can match a literal filename after the leading --bell characters.
   let start = 0;
   while (line.startsWith(ASCII_BELL, start)) {
-    if (scannedFile?.startsWith(ASCII_BELL) && line.startsWith(scannedFile, start)) {
-      const suffix = line.slice(start + scannedFile.length);
+    start++;
+  }
+  if (start && scannedFile?.startsWith(ASCII_BELL)) {
+    let literal = 0;
+    while (literal < start && scannedFile.startsWith(ASCII_BELL, literal)) {
+      literal++;
+    }
+    const offset = start - literal;
+    if (line.startsWith(scannedFile, offset)) {
+      const suffix = line.slice(offset + scannedFile.length);
       if (suffix.startsWith(': ') || suffix.startsWith(' FileHash: ') || suffix.startsWith(' FileType: ')) {
-        break;
+        return line.slice(offset);
       }
     }
-    start++;
   }
   return line.slice(start);
 }
