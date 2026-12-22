@@ -341,9 +341,17 @@ export class ClamAvResults {
 
   private groupFinding(file: string, evidence: Evidence[]): ClamAvFinding {
     const hasLimit = evidence.some(item => item.outcome === 'limit');
-    const normalizedEvidence = evidence.map(item => hasLimit && item.message === 'Virus(es) detected ERROR'
-      ? { ...item, outcome: 'info' as const }
-      : item);
+    const hasVerdict = evidence.some(item => item.outcome === 'ok' || isClamAvDetection(item.message));
+    const normalizedEvidence = evidence.map((item): Evidence => {
+      if (hasLimit && item.message === 'Virus(es) detected ERROR') {
+        return { ...item, outcome: 'info' };
+      }
+      // A Windows memory scan may still obtain a verdict through a fallback handle.
+      if (!hasVerdict && item.outcome === 'info' && item.message.startsWith("WARNING: Can't ") && item.message.includes(' for safe quarantine action')) {
+        return { ...item, outcome: 'not_reviewed' };
+      }
+      return item;
+    });
     // A confirmed failure/error takes precedence; incomplete scans cannot pass.
     const priority: Outcome[] = ['error', 'found', 'limit', 'not_reviewed', 'unknown', 'ok', 'not_applicable'];
     const overallOutcome = priority.find(candidate => normalizedEvidence.some(item => item.outcome === candidate)) ?? 'unknown';
@@ -413,7 +421,7 @@ export class ClamAvResults {
           }
         } else {
           for (const { message, outcome } of evidence) {
-            if (outcome === 'error' || (outcome === 'not_reviewed' && (this.isFileFailure(message) || message.startsWith('ERROR:')))) {
+            if (outcome === 'error' || (outcome === 'not_reviewed' && (this.isFileFailure(message) || message.startsWith('ERROR:') || message.startsWith("WARNING: Can't open file ")))) {
               explained++;
             }
           }
@@ -452,7 +460,6 @@ export class ClamAvResults {
     const target = message.slice(prefix.length);
     const safeAction = target.lastIndexOf(' for safe quarantine action');
     if (safeAction > 0 && (target.endsWith(' for safe quarantine action.') || target.startsWith(' for safe quarantine action: ', safeAction))) {
-      // A Windows scan can still produce a verdict using a fallback handle.
       return { file: target.slice(0, safeAction), outcome: 'info' };
     }
     const reason = Math.max(target.lastIndexOf(': '), target.lastIndexOf(', '));

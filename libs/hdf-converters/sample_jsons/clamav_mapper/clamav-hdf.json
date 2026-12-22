@@ -3763,6 +3763,12 @@
           "refs": [],
           "results": [
             {
+              "code_desc": "Summary discrepancy",
+              "start_time": "2026-11-11T06:23:36",
+              "status": "skipped",
+              "skip_message": "ClamAV reported 2 for \"Infected files\". The findings account for 68. Check 1 transcript line (534)."
+            },
+            {
               "code_desc": "Ambiguous evidence",
               "start_time": "2026-11-11T06:23:36",
               "status": "skipped",
@@ -3795,7 +3801,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan",
-      "sha256": "07e9b696ee8e84cf1c5215163127c0a438bd9d35663440163be20f59a25796b4",
+      "sha256": "50141a43096d354543cf1c39562e323cc2ae661a2434067a5bcf3035a400b185",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:11:11 06:23:36)",
