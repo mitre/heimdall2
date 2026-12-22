@@ -39,6 +39,10 @@ describe('ClamAV report intake', () => {
     excerpt("ERROR: Can't write to temporary directory"),
     excerpt('ERROR: Scanning from standard input requires '),
     excerpt('Scanning bare', 0, 4),
+    excerpt('known issues burpVersion.txt: OK'),
+    excerpt('veracode-detailedreport.xml: OK'),
+    excerpt('Policy Job Name Check ID.txt: OK'),
+    excerpt('scoutsuite_results.js: OK'),
     excerpt("ERROR: Can't parse clamd configuration file "),
     excerpt('INSTREAM size limit exceeded. ERROR', 0, 1),
     excerpt('STDIN: noreply from clamd', 0, 1),
@@ -149,5 +153,16 @@ describe('ClamAV report intake', () => {
     const report = burp.replace('<issueDetail><![CDATA[', () => quoted);
     expect(report).toContain(quoted);
     expect(identify(report)).toBe(INPUT_TYPES.BURP);
+  });
+
+  it.each([
+    [INPUT_TYPES.DB_PROTECT, fs.readFileSync('sample_jsons/dbprotect_mapper/sample_input_report/DbProtect-Findings-Detail-XML-Sample.xml', 'utf8'), '<value>'],
+    [INPUT_TYPES.PRISMA, fs.readFileSync('sample_jsons/prisma_mapper/sample_input_report/prismacloud_sample.csv', 'utf8'), '"File ownership'],
+    [INPUT_TYPES.VERACODE, fs.readFileSync('sample_jsons/veracode_mapper/sample_input_report/veracode.xml', 'utf8'), '<note>'],
+  ])('recognizes a %s report quoting a ClamAV verdict', (type, input, field) => {
+    const verdict = excerpt('/tmp/ordinary.txt: OK');
+    const quoted = input.replace(field, () => `${field}\n${verdict}\n`);
+    expect(quoted).toContain(verdict);
+    expect(identify(quoted)).toBe(type);
   });
 });

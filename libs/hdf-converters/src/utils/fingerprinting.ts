@@ -239,7 +239,7 @@ export function fingerprint(guessOptions: {
     // If we don't have valid json, look for known strings inside the file text
     if (guessOptions.filename.toLowerCase().endsWith('.nessus')) {
       return INPUT_TYPES.NESSUS;
-    } else if (guessOptions.data.indexOf('issues burpVersion') !== -1) {
+    } else if (guessOptions.data.includes('<issues burpVersion=')) {
       return INPUT_TYPES.BURP;
     } else if (
       guessOptions.data.indexOf('<CHECKLIST>') !== -1 &&
@@ -259,20 +259,11 @@ export function fingerprint(guessOptions: {
       return INPUT_TYPES.NETSPARKER;
     } else if (guessOptions.filename.toLowerCase().endsWith('.fvdl')) {
       return INPUT_TYPES.FORTIFY;
-    } else if (isClamAvReport(guessOptions.data)) {
-      return INPUT_TYPES.CLAMAV;
     } else if (
-      guessOptions.data.indexOf('"AwsAccountId"') !== -1 &&
-      guessOptions.data.indexOf('"SchemaVersion"') !== -1
-    ) {
-      return INPUT_TYPES.ASFF;
-    } else if (guessOptions.data.indexOf('scoutsuite_results') !== -1) {
-      return INPUT_TYPES.SCOUTSUITE;
-    } else if (
-      guessOptions.data.indexOf('Policy') !== -1 &&
-      guessOptions.data.indexOf('Job Name') !== -1 &&
-      guessOptions.data.indexOf('Check ID') !== -1 &&
-      guessOptions.data.indexOf('Result Status')
+      guessOptions.data.includes('<dataset') &&
+      guessOptions.data.includes('Policy') &&
+      guessOptions.data.includes('Job Name') &&
+      guessOptions.data.includes('Check ID')
     ) {
       return INPUT_TYPES.DB_PROTECT;
     } else if (
@@ -292,10 +283,19 @@ export function fingerprint(guessOptions: {
     ) {
       return INPUT_TYPES.TRUFFLEHOG;
     } else if (
-      guessOptions.data.indexOf('veracode') !== -1 &&
-      guessOptions.data.indexOf('detailedreport') !== -1
+      guessOptions.data.includes('<detailedreport') &&
+      guessOptions.data.includes('veracode')
     ) {
       return INPUT_TYPES.VERACODE;
+    } else if (isClamAvReport(guessOptions.data)) {
+      return INPUT_TYPES.CLAMAV;
+    } else if (
+      guessOptions.data.indexOf('"AwsAccountId"') !== -1 &&
+      guessOptions.data.indexOf('"SchemaVersion"') !== -1
+    ) {
+      return INPUT_TYPES.ASFF;
+    } else if (guessOptions.data.indexOf('scoutsuite_results') !== -1) {
+      return INPUT_TYPES.SCOUTSUITE;
     }
   }
   return INPUT_TYPES.NOT_FOUND;

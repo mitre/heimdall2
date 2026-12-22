@@ -524,6 +524,13 @@ stdin: OK
 /private/tmp/clamav-filenames-with-metadata.TrjjyH6I/captures/short' to 'long: Test.LocalMarker.UNOFFICIAL FOUND
 ERROR: Can't copy file '/private/tmp/clamav-filenames-with-metadata.TrjjyH6I/captures/short' to 'long': quarantine destination '/private/tmp/clamav-filenames-with-metadata.TrjjyH6I/captures/quarantine' is unavailable
 
+known issues burpVersion.txt: OK
+
+scoutsuite_results.js: OK
+
+veracode-detailedreport.xml: OK
+Policy Job Name Check ID.txt: OK
+
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258
 Engine version: 1.5.4
