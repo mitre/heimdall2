@@ -43,6 +43,11 @@ jobs:
       - name: Check that every dependency is used and listed in the right place
         run: bash .github/scripts/check-dependencies.sh
 
+      - name: Check that every package has the version in VERSION
+        run: |
+          node --test .github/scripts/test-set-version.mjs
+          npm run version:check
+
       - name: Check that every tool version comes from its one source
         run: |
           bash .github/scripts/test-check-toolchain-pins.sh

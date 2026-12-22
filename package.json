@@ -27,7 +27,9 @@
     "test:frontend": "npm run test:ci --workspace @mitre/heimdall-lite",
     "test:mutation": "npm run test:mutation --workspaces --if-present",
     "test:ui": "cypress run",
-    "test:ui:open": "cypress open"
+    "test:ui:open": "cypress open",
+    "version:check": "node .github/scripts/set-version.mjs --check",
+    "version:set": "node .github/scripts/set-version.mjs"
   },
   "devDependencies": {
     "@e18e/eslint-plugin": "^0.8.0",

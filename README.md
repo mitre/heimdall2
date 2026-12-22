@@ -566,6 +566,14 @@ See the [wiki](https://github.com/mitre/heimdall2/wiki/Docker-Bake).
 
 The steps to create a release are now on the [wiki](https://github.com/mitre/heimdall2/wiki/How-to-create-a-Heimdall2-release).
 
+Every package has the same version, the one in `VERSION`. One command sets it everywhere (`VERSION`, the packages, the ranges between them and `package-lock.json`); it does not commit, tag or publish:
+
+    npm run version:set -- X.Y.Z
+
+To check that every place agrees, as the pipeline does:
+
+    npm run version:check
+
 ## Versioning and State of Development
 
 This project uses the [Semantic Versioning Policy](https://semver.org/)
