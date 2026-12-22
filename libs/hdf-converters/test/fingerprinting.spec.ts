@@ -115,6 +115,7 @@ describe('ClamAV report intake', () => {
     [excerpt('/private/tmp/clamav-fix-', 0, 2), ["tool: unrecognized option '--bad-option'\nERROR: Unknown option passed"]],
     [excerpt('ERROR: Incorrect argument format', 0, 1), [excerpt('ERROR: Incorrect argument format')]],
     [[excerpt(' *** Memory Scan: using ToolHelp'), excerpt(' *** Computer Memory Scan Completed')].join('\n'), [excerpt(' *** Memory Scan: using ToolHelp')]],
+    [excerpt('LICENSE: OK', 1), ['README: OK\nREADME: OK', 'README: OK\n\nLICENSE: OK', 'README: OK\nOK']],
     [excerpt('README FileHash:', 1), ['README: OK', `other: OK\n${excerpt('README FileHash:')}`]],
     [excerpt('README FileType:', 1), [excerpt('README FileType:')]],
     [excerpt('plain: Heuristics.Limits.Exceeded.', 0, 1), ['plain: Example FOUND\nother: Virus(es) detected ERROR']],

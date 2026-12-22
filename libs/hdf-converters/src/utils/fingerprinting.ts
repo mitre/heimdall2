@@ -112,6 +112,10 @@ const fileTypeFingerprints: Record<INPUT_TYPES, string[]> = {
 
 const clamdDescriptor = /^fd\[\d+\]$/v;
 
+function isClamAvFileVerdict(message: string): boolean {
+  return message === 'OK' || isClamAvDetection(message);
+}
+
 function isClamAvReport(raw: string): boolean {
   const lines = clamAvLines(raw);
   let next = lines.next();
@@ -141,11 +145,14 @@ function isClamAvReport(raw: string): boolean {
     scanTarget = scan;
     const isTransport = file === 'stream' || file.toLowerCase() === 'stdin' || clamdDescriptor.test(file);
     const isFile = isTransport || file.includes('/') || file.includes('\\') || file.includes('.') || isScannedFile;
-    const isVerdict = verdict === 'OK' || isClamAvDetection(verdict);
+    const isVerdict = isClamAvFileVerdict(verdict);
     const isError = verdict.endsWith(' ERROR') && verdict.length > 6;
-    // A bare name like README needs independent evidence for the same file.
+    // A bare name like README needs a verdict for another file or evidence for the same file.
     if (file && !isFile && isVerdict && next.value) {
       const companion = parseClamAvLine(next.value.trimEnd());
+      if (companion.file && companion.file !== file && isClamAvFileVerdict(companion.message)) {
+        return true;
+      }
       const isSameFile = companion.file === file || (companion.file.startsWith(file + " (real path: '") && companion.file.endsWith("')"));
       if (companion.metadata?.file === file || (isSameFile && isClamAvRemediation(companion.message))
         || (verdict.startsWith('Heuristics.Limits.Exceeded.') && companion.file === file && companion.message === 'Virus(es) detected ERROR')) {
