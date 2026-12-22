@@ -489,6 +489,22 @@ README FileHash: f5af35690e5a111948cda62cbdd33c89ed25722fb5f268fb9e63a8efa1d0475
 README: OK
 README FileType: CL_TYPE_TEXT_ASCII
 
+ERROR: Can't read label.txt: Test.LocalMarker.UNOFFICIAL FOUND
+ERROR: Can't read label.txt FileHash: a2fbba65505e12eb4a80523fb79730d4c1286bd76a9eeea864ddfb637183e0c7 (sha2-256)
+ERROR: Can't read label.txt FileType: CL_TYPE_TEXT_ASCII
+ledger: File path check failure: entry.txt: OK
+ledger: File path check failure: entry.txt FileHash: 76207a3cdc424d56f3b5b0ec5426e29afa4d3a50ae03b25c8e387939e063363c (sha2-256)
+ledger: File path check failure: entry.txt FileType: CL_TYPE_TEXT_ASCII
+LibClamAV debug: cli_test: harmless.txt: Test.LocalMarker.UNOFFICIAL FOUND
+LibClamAV debug: cli_test: harmless.txt FileHash: a2fbba65505e12eb4a80523fb79730d4c1286bd76a9eeea864ddfb637183e0c7 (sha2-256)
+LibClamAV debug: cli_test: harmless.txt FileType: CL_TYPE_TEXT_ASCII
+
+ERROR: Can't open file report.txt: Test.LocalMarker.UNOFFICIAL FOUND
+ERROR: Can't open file report.txt FileHash: a2fbba65505e12eb4a80523fb79730d4c1286bd76a9eeea864ddfb637183e0c7 (sha2-256)
+
+LibClamAV debug: cli_read: regular.txt: OK
+LibClamAV debug: cli_read: regular.txt FileType: CL_TYPE_TEXT_ASCII
+
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258
 Engine version: 1.5.4

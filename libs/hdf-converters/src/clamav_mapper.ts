@@ -865,7 +865,11 @@ export class ClamAvResults {
       const hint = this.recognizePathHint(text);
       const previous = lines[index - 1];
       const parts = parseClamAvLine(text);
-      const { scan } = parts;
+      const { metadata, scan } = parts;
+      // Without --verbose, file metadata can still confirm a name that resembles a diagnostic.
+      if (metadata) {
+        namedTargets.add(metadata.file);
+      }
       const reading = this.recognizeLine(text, previous, next, hint, parts);
       // A leading bell can be terminal formatting or part of a literal filename.
       const literal = raw === text ? undefined : this.recognizeLine(raw, previous, next, undefined);
