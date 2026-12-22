@@ -10,7 +10,8 @@ describe('ClamAV report intake', () => {
     fs.readFileSync('sample_jsons/clamav_mapper/sample_input_report/clamav.txt', 'utf8'),
   ].flatMap(input => input.split('\n'));
   function excerpt(prefix: string, before = 0, after = 0): string {
-    const index = lines.findIndex(line => line.startsWith(prefix));
+    const exact = lines.indexOf(prefix);
+    const index = exact === -1 ? lines.findIndex(line => line.startsWith(prefix)) : exact;
     if (index < before) {
       throw new Error(`Missing ClamAV fixture excerpt for ${prefix}`);
     }

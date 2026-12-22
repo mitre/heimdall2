@@ -44,15 +44,13 @@ type Reading = {
   sourceEnds?: number[];
 };
 
-type ReadingOptions = Reading & { namedVerdict?: Reading };
-
 type ScanLine = {
   hint?: PathHint;
   isScannerBlock?: boolean;
   isSummaryField?: boolean;
   literal?: Reading;
   raw: string;
-  reading: ReadingOptions;
+  reading: Reading;
   scan?: string;
 };
 
@@ -312,6 +310,23 @@ export class ClamAvResults {
     return owners;
   }
 
+  private declaredReading(line: string, targets: ReadonlySet<string>): Reading | undefined {
+    const separator = line.lastIndexOf(': ');
+    if (separator <= 0 || line === 'LibClamAV debug: screnc_decode: OK') {
+      return undefined;
+    }
+    const file = line.slice(0, separator);
+    if (targets.has(file)) {
+      const message = line.slice(separator + 2);
+      const outcome = this.classifyMessage(message);
+      if (outcome !== 'unknown') {
+        return { evidence: { line, message, outcome }, file };
+      }
+    }
+    const metadata = this.fileMetadata(line, separator);
+    return metadata?.file && targets.has(metadata.file) ? metadata : undefined;
+  }
+
   private escapeControls(text: string): string {
     return text.replaceAll(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gv, char => String.raw`\u{${char.codePointAt(0)?.toString(16)}}`);
   }
@@ -467,7 +482,7 @@ export class ClamAvResults {
     }
   }
 
-  private parseFileEvidence(line: string): ReadingOptions | undefined {
+  private parseFileEvidence(line: string): Reading | undefined {
     const annotation = " (real path: '";
     const firstMarker = line.indexOf(annotation);
     const actionSeparator = line.lastIndexOf("'): ");
@@ -537,17 +552,7 @@ export class ClamAvResults {
     }
     const file = line.slice(0, separator);
     const message = line.slice(separator + 2);
-    const reading = { evidence: { line, message, outcome: this.classifyMessage(message) }, file };
-    if (hasFinalVerdict && pathFailure > 0 && lastSeparator > pathFailure) {
-      return {
-        ...reading,
-        namedVerdict: {
-          evidence: { line, message: lastMessage, outcome: this.classifyMessage(lastMessage) },
-          file: line.slice(0, lastSeparator),
-        },
-      };
-    }
-    return reading;
+    return { evidence: { line, message, outcome: this.classifyMessage(message) }, file };
   }
 
   private quarantineErrorSource(line: string): QuarantineSource | undefined {
@@ -675,7 +680,7 @@ export class ClamAvResults {
     return { fields: Object.fromEntries(values), invalid, positions, unverifiedSummary };
   }
 
-  private recognizeLine(line: string, previous: string | undefined, next: string | undefined, hint: PathHint | undefined): ReadingOptions {
+  private recognizeLine(line: string, previous: string | undefined, next: string | undefined, hint: PathHint | undefined): Reading {
     const record = (outcome: Outcome, file?: string, message = line): Reading => ({ evidence: { line, message, outcome }, file });
     if (next === 'ERROR: Unknown option passed' && isClamAvOptionError(line)) {
       return record('error');
@@ -711,22 +716,20 @@ export class ClamAvResults {
       || libraryFunction.test(diagnosticMessage);
     // Filenames can contain diagnostic prefixes and metadata labels.
     const separator = line.lastIndexOf(': ');
-    const message = line.slice(separator + 2);
+    const file = separator > 0 ? line.slice(0, separator) : '';
+    const message = separator > 0 ? line.slice(separator + 2) : line;
     const isOk = message.trimEnd() === 'OK';
-    const hasFileVerdict = isOk || message.endsWith(' FOUND') || message === 'Empty file'
+    const hasFileVerdict = isOk || isClamAvDetection(message) || message === 'Empty file'
       || message === 'Symbolic link' || isClamAvExclusion(message);
-    const verdict = separator > 0 && (diagnostic || hasFileVerdict)
-      ? record(isOk ? 'ok' : this.classifyMessage(message), line.slice(0, separator), message)
-      : undefined;
-    if (verdict && hasFileVerdict && !isScannerMessage && hint?.kind !== 'checked') {
-      return verdict;
+    if (file && hasFileVerdict && !isScannerMessage && hint?.kind !== 'checked') {
+      return record(isOk ? 'ok' : this.classifyMessage(message), file, message);
     }
     if (diagnostic) {
       const reading = hint?.kind === 'checked' ? record('info') : this.readDiagnostic(line, diagnostic, diagnosticMessage, isScannerMessage);
-      if (verdict && !hint && reading.evidence.outcome === 'info' && (isOk || message.endsWith(' ERROR') || isClamAvDetection(message))) {
+      if (file && !hint && reading.evidence.outcome === 'info' && (isOk || message.endsWith(' ERROR') || isClamAvDetection(message))) {
         reading.ambiguous = true;
       }
-      return verdict && verdict.evidence.outcome !== 'unknown' ? { ...reading, namedVerdict: verdict } : reading;
+      return reading;
     }
     const text = line.trim();
     const informationalMessages = [
@@ -888,10 +891,7 @@ export class ClamAvResults {
     return { namedTargets, records };
   }
 
-  private selectReading(match: ReadingOptions, namedTargets: ReadonlySet<string>, files: ReadonlySet<string>, start: number): Reading {
-    if (match.namedVerdict?.file !== undefined && namedTargets.has(match.namedVerdict.file)) {
-      return match.namedVerdict;
-    }
+  private selectReading(match: Reading, namedTargets: ReadonlySet<string>, files: ReadonlySet<string>, start: number): Reading {
     const { evidence, file, sourceEnds } = match;
     if (file === undefined) {
       return match;
@@ -931,9 +931,8 @@ export class ClamAvResults {
         namedTargets.add(scanTarget);
       }
       const isLiteral = literal !== undefined && spelling !== text;
-      record.reading = isLiteral
-        ? this.selectReading(literal, namedTargets, files, raw.length - spelling.length)
-        : this.selectReading(reading, namedTargets, files, 0);
+      record.reading = this.declaredReading(spelling, namedTargets)
+        ?? this.selectReading(isLiteral ? literal : reading, namedTargets, files, isLiteral ? raw.length - spelling.length : 0);
       const { evidence, file } = record.reading;
       if (file !== undefined && evidence.outcome !== 'unknown') {
         files.add(file);
@@ -1059,7 +1058,7 @@ export class ClamAvResults {
       if (evidence.line !== raw) {
         evidence = { ...evidence, line: raw };
       }
-      if (hint && evidence.outcome === 'info') {
+      if (hint && owner === undefined && evidence.outcome === 'info') {
         if (files.has(hint.file) || (hint.kind === 'checked' && namedTargets.has(hint.file))) {
           owner = hint.file;
         } else if (hint.kind === 'fallback') {
