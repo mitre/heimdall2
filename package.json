@@ -21,6 +21,7 @@
     "inspecjs": "yarn workspace inspecjs",
     "lint": "eslint --fix",
     "lint:ci": "eslint --max-warnings 0 || true",
+    "lint:zap": "eslint --max-warnings 0 libs/hdf-converters/src/zap-mapper.ts libs/hdf-converters/types/zap-report.ts libs/hdf-converters/schemas/zap/generate_types.cjs libs/hdf-converters/test/mappers/forward/zap_mapper.spec.ts libs/hdf-converters/test/mappers/forward/zap_mapper_direct.spec.ts libs/hdf-converters/test/mappers/forward/zap_schema.spec.ts apps/frontend/tests/unit/report_intake.spec.ts",
     "pack:all": "lerna exec yarn pack --scope inspecjs --scope @mitre/heimdall-lite --scope @mitre/hdf-converters --parallel",
     "start": "yarn backend start",
     "start:dev": "./node_modules/.bin/dotenv -e ./apps/backend/.env -- lerna exec yarn run start:dev --ignore @heimdall/common --ignore @mitre/hdf-converters  --ignore @heimdall/password-complexity --ignore @heimdall/cypress-tests --ignore inspecjs",

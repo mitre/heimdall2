@@ -33,5 +33,11 @@ jobs:
       - name: Install project dependencies
         run: yarn install --frozen-lockfile
 
+      - name: Run strict ZAP lint
+        run: yarn run lint:zap
+
+      - name: Check generated ZAP types
+        run: yarn hdf-converters check:zap-types
+
       - name: Run lint
         run: yarn run lint:ci

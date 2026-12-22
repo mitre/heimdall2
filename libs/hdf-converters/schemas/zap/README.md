@@ -48,7 +48,14 @@ npm run generate:zap-types
 npm run check:zap-types
 ```
 
-Quicktype generates `types/zap-report.ts` directly from the schema. The check
-command compares generated output with the checked-in file without rewriting it.
+Quicktype generates `types/zap-report.ts` from the schema, and ESLint formats the
+output using the repository configuration. The check command compares that output
+with the checked-in file without rewriting it.
 Update the schema and regenerate types together; do not edit generated types by
 hand. Existing Quicktype and Ajv versions from the workspace lockfile are reused.
+
+From the repository root, `npm run lint:zap` runs strict lint on the ZAP source,
+generator, generated types, and regression tests. It returns a failing exit status
+when lint finds errors or warnings.
+The lint workflow runs this strict check and verifies that generated types are up
+to date before running the repository-wide lint command.

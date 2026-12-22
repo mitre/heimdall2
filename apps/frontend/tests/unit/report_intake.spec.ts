@@ -1,8 +1,8 @@
 import { readFileSync } from 'fs';
 import { describe, expect, it } from 'vitest';
-import { InspecDataModule } from '@/store/data_store';
-import { InspecIntakeModule } from '@/store/report_intake';
 import type { ZapReport } from '../../../../libs/hdf-converters/types/zap-report';
+import { InspecDataModule } from '../../src/store/data_store';
+import { InspecIntakeModule } from '../../src/store/report_intake';
 
 describe.sequential('ZAP report intake', () => {
   it.each(['webgoat.json', 'zero.webappsecurity.json'])('Loads every site from %s as an evaluation', async (filename) => {
@@ -11,7 +11,7 @@ describe.sequential('ZAP report intake', () => {
       'utf8',
     );
     const report: ZapReport = JSON.parse(data);
-    const ids = await InspecIntakeModule.loadFile({ filename, data });
+    const ids = await InspecIntakeModule.loadFile({ data, filename });
     const files = InspecDataModule.executionFiles.filter(file => ids.includes(file.uniqueId));
 
     try {
