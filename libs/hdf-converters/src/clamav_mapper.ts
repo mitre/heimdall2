@@ -313,27 +313,19 @@ export class ClamAvResults {
   }
 
   private declaredReading(line: string, targets: ReadonlySet<string>): Reading | undefined {
-    const parts = parseClamAvLine(line);
-    const { file, message } = parts;
-    if (!file || line === 'LibClamAV debug: screnc_decode: OK') {
+    if (line === 'LibClamAV debug: screnc_decode: OK' || targets.size === 0) {
       return undefined;
     }
-    if (targets.has(file)) {
-      const outcome = this.classifyMessage(message);
-      if (outcome !== 'unknown') {
-        return { evidence: { line, message, outcome }, file };
-      }
+    const { file, message } = parseClamAvLine(line);
+    if (!file || !targets.has(file)) {
+      return undefined;
     }
-    const metadata = this.fileMetadata(line, parts);
-    return metadata?.file && targets.has(metadata.file) ? metadata : undefined;
+    const outcome = this.classifyMessage(message);
+    return outcome === 'unknown' ? undefined : { evidence: { line, message, outcome }, file };
   }
 
   private escapeControls(text: string): string {
     return text.replaceAll(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gv, char => String.raw`\u{${char.codePointAt(0)?.toString(16)}}`);
-  }
-
-  private fileMetadata(line: string, { metadata } = parseClamAvLine(line)): Reading | undefined {
-    return metadata ? { evidence: { line, message: metadata.message, outcome: 'info' }, file: metadata.file } : undefined;
   }
 
   private groupFinding(file: string, evidence: Evidence[]): ClamAvFinding {
@@ -522,26 +514,20 @@ export class ClamAvResults {
     ];
     const hasFinalVerdict = CLAMAV_FILE_FAILURES.has(lastMessage) || simpleOutcomes.includes(lastMessage)
       || lastMessage.endsWith(' FOUND') || lastMessage.endsWith(' ERROR') || isClamAvExclusion(lastMessage);
-    if (pathFailure === -1 && !hasFinalVerdict) {
-      const metadata = this.fileMetadata(line, parts);
-      if (metadata) {
-        return metadata;
+    if (pathFailure === -1 && !hasFinalVerdict && line.endsWith("'")) {
+      const sourceEnds: number[] = [];
+      for (let end = lastSeparator; end > 0; end = line.lastIndexOf(': ', end - 1)) {
+        if (line.startsWith(": copied to '", end) || line.startsWith(": moved to '", end)) {
+          sourceEnds.push(end);
+        }
       }
-      if (line.endsWith("'")) {
-        const sourceEnds: number[] = [];
-        for (let end = lastSeparator; end > 0; end = line.lastIndexOf(': ', end - 1)) {
-          if (line.startsWith(": copied to '", end) || line.startsWith(": moved to '", end)) {
-            sourceEnds.push(end);
-          }
-        }
-        const longest = sourceEnds[0];
-        if (longest !== undefined) {
-          return {
-            evidence: { line, message: line.slice(longest + 2), outcome: 'info' },
-            file: line.slice(0, longest),
-            sourceEnds,
-          };
-        }
+      const longest = sourceEnds[0];
+      if (longest !== undefined) {
+        return {
+          evidence: { line, message: line.slice(longest + 2), outcome: 'info' },
+          file: line.slice(0, longest),
+          sourceEnds,
+        };
       }
     }
     const firstSeparator = line.indexOf(': ');
@@ -578,10 +564,10 @@ export class ClamAvResults {
     return undefined;
   }
 
-  private readDiagnostic(line: string, diagnostic: string, message: string, isScannerMessage: boolean): Reading {
+  private readDiagnostic(line: string, diagnostic: string, message: string, isScannerMessage: boolean, parts: ReturnType<typeof parseClamAvLine>): Reading {
     const record = (outcome: Outcome, file?: string): Reading => ({ evidence: { line, message: line, outcome }, file });
     if (!isScannerMessage) {
-      const fileResult = this.parseFileEvidence(line);
+      const fileResult = this.parseFileEvidence(line, parts);
       if (fileResult?.evidence.outcome === 'info') {
         return fileResult;
       }
@@ -685,6 +671,9 @@ export class ClamAvResults {
 
   private recognizeLine(line: string, previous: string | undefined, next: string | undefined, hint: PathHint | undefined, parts = parseClamAvLine(line)): Reading {
     const record = (outcome: Outcome, file?: string, message = line): Reading => ({ evidence: { line, message, outcome }, file });
+    if (parts.metadata) {
+      return record('info', parts.metadata.file, parts.metadata.message);
+    }
     if (next === 'ERROR: Unknown option passed' && isClamAvOptionError(line)) {
       return record('error');
     }
@@ -726,7 +715,7 @@ export class ClamAvResults {
       return record(isOk ? 'ok' : this.classifyMessage(message), file, message);
     }
     if (diagnostic) {
-      const reading = hint?.kind === 'checked' ? record('info') : this.readDiagnostic(line, diagnostic, diagnosticMessage, isScannerMessage);
+      const reading = hint?.kind === 'checked' ? record('info') : this.readDiagnostic(line, diagnostic, diagnosticMessage, isScannerMessage, parts);
       if (file && !hint && (isClamAvDetection(message) || (reading.evidence.outcome === 'info' && (isOk || message.endsWith(' ERROR'))))) {
         reading.ambiguous = true;
       }
@@ -1081,13 +1070,6 @@ export class ClamAvResults {
       const { hint, raw, reading, scan } = record;
       let owner = reading.file;
       let evidence = reading.evidence;
-      if (owner === undefined && (evidence.outcome === 'info' || evidence.outcome === 'unknown') && !record.isScannerBlock) {
-        const metadata = this.fileMetadata(evidence.line);
-        if (metadata?.file && (files.has(metadata.file) || namedTargets.has(metadata.file))) {
-          owner = metadata.file;
-          evidence = metadata.evidence;
-        }
-      }
       if (evidence.line !== raw) {
         evidence = { ...evidence, line: raw };
       }
