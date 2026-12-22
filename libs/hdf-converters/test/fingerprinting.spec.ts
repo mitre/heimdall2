@@ -69,6 +69,8 @@ describe('ClamAV report intake', () => {
     expect(identify(logSeparator)).toBe(INPUT_TYPES.NOT_FOUND);
   });
   it.each([
+    'clean.zip FileHash:',
+    'clean.zip FileType:',
     'link.txt: Symbolic link',
     'excluded.txt: Excluded',
     '/proc/version: Excluded',

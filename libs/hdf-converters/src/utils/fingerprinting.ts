@@ -170,6 +170,9 @@ function isClamAvReport(raw: string): boolean {
     if (!label || file.length <= label.length + 1) {
       continue;
     }
+    if (hasLogSeparator) {
+      return true;
+    }
     const target = file.slice(0, -label.length - 1);
     const [seen, other] = label === 'FileHash' ? [hashes, types] : [types, hashes];
     if (other.has(target)) {
