@@ -6,6 +6,7 @@ export const CLAMSCAN_LOG_SEPARATOR = '-'.repeat(79);
 export const CLAMAV_LOG_SEPARATORS = [CLAMDSCAN_LOG_SEPARATOR, CLAMSCAN_LOG_SEPARATOR];
 export const CLAMAV_SUMMARY_HEADER = '----------- SCAN SUMMARY -----------';
 export const CLAMAV_STREAM_REFUSAL = ': File size exceeds StreamMaxLength; refusing to send a truncated quarantine stream. ERROR';
+export const CLAMAV_WAIT_TIMEOUT = 'Wait timeout exceeded; Could not connect to clamd';
 export const CLAMAV_FILE_FAILURES = new Set([
   'Access denied',
   'Access denied.',
@@ -33,6 +34,12 @@ export function clamAvMetadataLabel(prefix: string, value: string): 'FileHash' |
     return 'FileType';
   }
   return undefined;
+}
+
+export function isClamAvConnectionError(line: string): boolean {
+  return line.startsWith("ERROR: Can't create the socket: ") || line.startsWith("ERROR: Can't lookup clamd hostname: ")
+    || line.startsWith("ERROR: Can't send to clamd: ") || line.startsWith('ERROR: Could not connect to clamd ')
+    || line.startsWith('ERROR: Could not lookup ');
 }
 
 export function isClamAvDetection(message: string): boolean {

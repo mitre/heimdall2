@@ -31,8 +31,8 @@
             {
               "code_desc": "",
               "start_time": "",
-              "status": "error",
-              "message": "ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory"
+              "status": "skipped",
+              "skip_message": "ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory"
             }
           ],
           "source_location": {},
@@ -44,7 +44,7 @@
               "SI-3"
             ]
           },
-          "title": "ERROR - scan encountered a problem"
+          "title": "WARNING - review scan details"
         },
         {
           "code": "",
@@ -74,7 +74,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 28",
-      "sha256": "247817cb29256a59223cb98f4c28f8b8277f212e2e7f2de83c9e70b46bd7d08e",
+      "sha256": "c10797a581cd56affa075aa6a53b1c9bba9ad574cb64773522e238e06b77bab5",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan"

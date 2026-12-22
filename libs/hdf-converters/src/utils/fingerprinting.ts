@@ -1,5 +1,5 @@
 import * as _ from 'lodash';
-import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvLibraryDiagnosticPrefix, clamAvMetadataLabel, CLAMDSCAN_LOG_SEPARATOR, CLAMSCAN_LOG_SEPARATOR, isClamAvDetection, isClamAvExclusion, isClamAvOptionError, normalizeClamAvLine } from './clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvMetadataLabel, CLAMDSCAN_LOG_SEPARATOR, CLAMSCAN_LOG_SEPARATOR, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvOptionError, normalizeClamAvLine } from './clamav';
 
 export enum INPUT_TYPES {
   ASFF = 'asff',
@@ -148,7 +148,8 @@ function isClamAvReport(raw: string): boolean {
       || text.startsWith('Scanning ') || (text.startsWith('WARNING: ') && text.endsWith(": Can't access file"))
       || (separator > 0 && (isVerdict || verdict === 'Symbolic link' || isClamAvExclusion(verdict)
         || CLAMAV_FILE_FAILURES.has(isError ? verdict.slice(0, -6) : verdict) || (isFile && isError))));
-    if (clamAvLibraryDiagnosticPrefix(text) || text.startsWith('ERROR: Could not connect to clamd ') || text.startsWith('action_setup: Failed ')
+    if (clamAvLibraryDiagnosticPrefix(text) || isClamAvConnectionError(text) || text === CLAMAV_WAIT_TIMEOUT
+      || text.startsWith('action_setup: Failed ')
       || text === 'INSTREAM size limit exceeded. ERROR' || text.startsWith("ERROR: --file-list: Can't open file ")
       || (separator > 0 && (verdict === 'no reply from clamd' || verdict === 'noreply from clamd'))
       || (text.startsWith('ERROR: Failed to open log file ') && lines[index + 1]?.trimEnd() === 'ERROR: Problem with internal logger.')

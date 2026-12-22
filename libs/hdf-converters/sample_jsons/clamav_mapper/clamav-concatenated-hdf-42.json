@@ -4,25 +4,10 @@
       {
         "data": {
           "output": [
-            "-------------------------------------------------------------------------------",
-            "",
-            "LibClamAV debug: cli_test: notes.txt: Heuristics.Limits.Exceeded.MaxFileSize FOUND",
-            "LibClamAV debug: cli_test: notes.txt: Virus(es) detected ERROR",
-            "",
-            "----------- SCAN SUMMARY -----------"
+            "--------------------------------------",
+            "ERROR: Can't lookup clamd hostname: Try again"
           ],
-          "summary": {
-            "Known viruses": "1",
-            "Engine version": "1.5.5",
-            "Scanned directories": "0",
-            "Scanned files": "1",
-            "Infected files": "1",
-            "Total errors": "1",
-            "Data scanned": "20 B",
-            "Data read": "5.19 KiB (ratio 0.00:1)",
-            "Time": "1e2 sec",
-            "Start Date": "2026:02:31 00:00:00"
-          }
+          "summary": {}
         },
         "name": "ClamAV"
       }
@@ -37,16 +22,16 @@
       "attributes": [],
       "controls": [
         {
-          "code": "Unexpected summary diagnostic",
-          "id": "ClamAV scanner (diagnostics)",
+          "code": "/tmp/notes.txt: OK",
+          "id": "/tmp/notes.txt",
           "impact": 0.5,
           "refs": [],
           "results": [
             {
               "code_desc": "",
               "start_time": "",
-              "status": "skipped",
-              "skip_message": "Unexpected summary diagnostic"
+              "status": "passed",
+              "message": "OK"
             }
           ],
           "source_location": {},
@@ -58,7 +43,7 @@
               "SI-3"
             ]
           },
-          "title": "WARNING - review scan details"
+          "title": "OK - no viruses found"
         },
         {
           "code": "",
@@ -68,34 +53,10 @@
           "refs": [],
           "results": [
             {
-              "code_desc": "Summary discrepancy",
-              "start_time": "",
-              "status": "skipped",
-              "skip_message": "ClamAV reported 1 for \"Total errors\". The findings account for 0. Check 1 transcript line (014)."
-            },
-            {
-              "code_desc": "Unreliable summary",
-              "start_time": "",
-              "status": "skipped",
-              "skip_message": "Some summary values are incomplete, invalid or conflicting. Check 5 transcript lines (012, 013, 017, 018, 019)."
-            },
-            {
-              "code_desc": "Ambiguous evidence",
-              "start_time": "",
-              "status": "skipped",
-              "skip_message": "The file or meaning of some output is uncertain. Check 2 transcript lines (003, 004)."
-            },
-            {
-              "code_desc": "Unrecognized output",
-              "start_time": "",
-              "status": "skipped",
-              "skip_message": "Some output could not be interpreted. Check 1 transcript line (006)."
-            },
-            {
               "code_desc": "Annotated transcript",
               "start_time": "",
               "status": "skipped",
-              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 uncertain │ LibClamAV debug: cli_test: notes.txt: Heuristics.Limits.Exceeded.MaxFileSize FOUND\n004 uncertain │ LibClamAV debug: cli_test: notes.txt: Virus(es) detected ERROR\n005 scanner │ \n006 uncertain │ Unexpected summary diagnostic\n007 scanner │ ----------- SCAN SUMMARY -----------\n008 scanner │ Known viruses: 1\n009 scanner │ Engine version: 1.5.5\n010 scanner │ Scanned directories: 0\n011 scanner │ Scanned files: 1\n012 scanner │ Infected files: 0\n013 scanner │ Infected files: 1\n014 scanner │ Total errors: 1\n015 scanner │ Data scanned: 20 B\n016 scanner │ Data read: 5.19 KiB (ratio 0.00:1)\n017 scanner │ Time: 1e2 sec\n018 scanner │ Start Date: 2026:02:31 00:00:00\n019 scanner │ End Da"
+              "skip_message": "001 scanner │ --------------------------------------\n002 scanner │ ERROR: Can't lookup clamd hostname: Try again\n003 \"/tmp/notes.txt\" │ /tmp/notes.txt: OK"
             }
           ],
           "source_location": {},
@@ -112,11 +73,10 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 42",
-      "sha256": "0e5681e01ec5c8d3db90c7d8a8b7b79d5bfbb6b702fb535bb53249db33ea8805",
+      "sha256": "f237028e8e2d1eaecc813cd31831636be6c12d427a92774c8349170ad60321c9",
       "status": "loaded",
       "supports": [],
-      "title": "ClamAV Scan",
-      "version": "1.5.5"
+      "title": "ClamAV Scan"
     }
   ],
   "statistics": {},

@@ -2,7 +2,7 @@ import { ExecJSON } from 'inspecjs';
 import { version as HeimdallToolsVersion } from '../package.json';
 import type { ILookupPath, MappedTransform } from './base-converter';
 import { BaseConverter } from './base-converter';
-import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvLibraryDiagnosticPrefix, clamAvMetadataLabel, CLAMDSCAN_LOG_SEPARATOR, isClamAvDetection, isClamAvExclusion, isClamAvOptionError, normalizeClamAvLine } from './utils/clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvMetadataLabel, CLAMDSCAN_LOG_SEPARATOR, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvOptionError, normalizeClamAvLine } from './utils/clamav';
 import { conditionallyProvideAttribute, DEFAULT_ANTIVIRUS_CCI_TAGS, DEFAULT_ANTIVIRUS_NIST_TAGS } from './utils/global';
 
 type MappingNote = { label: string; message: string };
@@ -711,7 +711,7 @@ export class ClamAvResults {
     const diagnostic = ['ERROR:', 'WARNING:'].find(prefix => line.startsWith(prefix)) ?? clamAvLibraryDiagnosticPrefix(line);
     const diagnosticMessage = diagnostic ? line.slice(diagnostic.length).trimStart() : '';
     const libraryFunction = /^cli?_\w+: /v;
-    const isScannerMessage = diagnosticMessage.startsWith("Can't ") || diagnosticMessage.startsWith('Could not connect to clamd ')
+    const isScannerMessage = diagnosticMessage.startsWith("Can't ") || isClamAvConnectionError(line)
       || diagnosticMessage.startsWith("--file-list: Can't open file ") || diagnosticMessage.startsWith('Failed to open log file ')
       || libraryFunction.test(diagnosticMessage);
     // Filenames can contain diagnostic prefixes and metadata labels.
@@ -783,7 +783,7 @@ export class ClamAvResults {
       'Unable to allocate memory for db directory...',
       'win32_openat: failed to allocate memory for next directory name UTF16LE string',
       'win32_openat: failed to allocate buffer for unicode version of intermediate directory name.',
-      'Wait timeout exceeded; Could not connect to clamd',
+      CLAMAV_WAIT_TIMEOUT,
     ];
     const internalFailurePrefixes = [
       'action_setup: Failed ',
@@ -947,12 +947,6 @@ export class ClamAvResults {
   }
 
   private settleRetries(records: ScanLine[], summary: Record<string, string>): void {
-    const connectionErrors = [
-      "ERROR: Can't create the socket: ",
-      "ERROR: Can't send to clamd: ",
-      'ERROR: Could not connect to clamd ',
-      'ERROR: Could not lookup ',
-    ];
     const attempts: Evidence[] = [];
     let isRetryPending = false;
     const hasReportedErrors = (summary['Total errors'] ?? '0') !== '0';
@@ -975,7 +969,7 @@ export class ClamAvResults {
         attempts.length = 0;
         isRetryPending = false;
       }
-      if (file === undefined && evidence.outcome === 'error' && connectionErrors.some(prefix => evidence.message.startsWith(prefix))) {
+      if (file === undefined && evidence.outcome === 'error' && isClamAvConnectionError(evidence.message)) {
         attempts.push(evidence);
         continue;
       }
@@ -984,6 +978,11 @@ export class ClamAvResults {
       }
       attempts.length = 0;
       isRetryPending = false;
+    }
+    if (isRetryPending) {
+      for (const attempt of attempts) {
+        attempt.outcome = 'not_reviewed';
+      }
     }
   }
 

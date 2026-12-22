@@ -549,6 +549,13 @@ LibClamAV debug: cli_test: notes2.txt FileType: CL_TYPE_TEXT_ASCII
 
 Scanning report: Can't read note.txt
 report: Can't read note.txt: Invalid argument passed to function ERROR
+--------------------------------------
+ERROR: Can't lookup clamd hostname: Try again
+/tmp/notes.txt: OK
+--------------------------------------
+ERROR: Can't lookup clamd hostname: Try again
+ERROR: Could not lookup bad::ip::address: Try again
+Wait timeout exceeded; Could not connect to clamd
 
 -------------------------------------------------------------------------------
 

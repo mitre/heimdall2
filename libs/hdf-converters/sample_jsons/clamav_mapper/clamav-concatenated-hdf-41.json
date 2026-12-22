@@ -5,7 +5,6 @@
         "data": {
           "output": [
             "-------------------------------------------------------------------------------",
-            "",
             ""
           ],
           "summary": {}
@@ -57,7 +56,7 @@
               "code_desc": "Annotated transcript",
               "start_time": "",
               "status": "skipped",
-              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 \"report: Can't read note.txt\" │ Scanning report: Can't read note.txt\n004 \"report: Can't read note.txt\" │ report: Can't read note.txt: Invalid argument passed to function ERROR\n005 scanner │ "
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 \"report: Can't read note.txt\" │ Scanning report: Can't read note.txt\n004 \"report: Can't read note.txt\" │ report: Can't read note.txt: Invalid argument passed to function ERROR"
             }
           ],
           "source_location": {},
@@ -74,7 +73,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 41",
-      "sha256": "e6b9bb2236a9a59cc3ca9db7b12a3dc97db003b57886378acdf5c7e66e545510",
+      "sha256": "801cce4403575b11a4e6923de779619abb0952f66bbced6eb56b773715bc0b61",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan"
