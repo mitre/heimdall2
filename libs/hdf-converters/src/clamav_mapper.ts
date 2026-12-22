@@ -212,11 +212,14 @@ export class ClamAvResults {
   data: ClamAvReport[];
   withRaw: boolean;
 
-  private archiveOwner(path: string, files: ReadonlySet<string>, currentFile: string): string | undefined {
+  private archiveOwner(path: string, files: ReadonlySet<string>, lengths: ReadonlySet<number>, currentFile: string): string | undefined {
     const isAbbreviated = path.startsWith('...!');
     for (let end = path.lastIndexOf('!'); end > 0; end = path.lastIndexOf('!', end - 1)) {
       if (isAbbreviated && end <= currentFile.length) {
         break;
+      }
+      if (end !== currentFile.length && !lengths.has(end)) {
+        continue;
       }
       const parent = path.slice(0, end);
       if ((parent === currentFile || files.has(parent)) && ClamAvResults.memberPrefix.test(path.slice(end))) {
@@ -874,7 +877,7 @@ export class ClamAvResults {
     return { namedTargets, records };
   }
 
-  private selectReading(match: Reading, namedTargets: ReadonlySet<string>, files: ReadonlySet<string>, start: number): Reading {
+  private selectReading(match: Reading, namedTargets: ReadonlySet<string>, files: ReadonlySet<string>, lengths: ReadonlySet<number>, start: number): Reading {
     const { evidence, file, sourceEnds } = match;
     if (file === undefined) {
       return match;
@@ -884,7 +887,11 @@ export class ClamAvResults {
       // Prefer the longest corroborated name; otherwise use the source before the first annotation.
       for (const candidate of sourceEnds) {
         end = candidate;
-        if (files.has(file.slice(start, end)) || namedTargets.has(file.slice(start, end))) {
+        if (!lengths.has(end - start)) {
+          continue;
+        }
+        const candidateName = file.slice(start, end);
+        if (files.has(candidateName) || namedTargets.has(candidateName)) {
           break;
         }
       }
@@ -900,8 +907,13 @@ export class ClamAvResults {
 
   // Resolve readings in place using declared targets and earlier file mentions. Add corroborated
   // paths to namedTargets and return all recognized file paths for scan-wide ownership checks.
-  private selectScanReadingsInPlace(records: ScanLine[], namedTargets: Set<string>): Set<string> {
+  private selectScanReadingsInPlace(records: ScanLine[], namedTargets: Set<string>) {
     const files = new Set<string>();
+    // Skip hashing every possible prefix of long archive paths and quarantine messages.
+    const lengths = new Set<number>();
+    for (const name of namedTargets) {
+      lengths.add(name.length);
+    }
     let scanTarget: string | undefined;
     for (const record of records) {
       if (record.isScannerBlock || record.isSummaryField) {
@@ -912,13 +924,15 @@ export class ClamAvResults {
       const spelling = literal ? normalizeClamAvLine(raw, scanTarget) : text;
       if (scanTarget && spelling.startsWith(`${scanTarget}: `)) {
         namedTargets.add(scanTarget);
+        lengths.add(scanTarget.length);
       }
       const isLiteral = literal !== undefined && spelling !== text;
       record.reading = this.declaredReading(spelling, namedTargets)
-        ?? this.selectReading(isLiteral ? literal : reading, namedTargets, files, isLiteral ? raw.length - spelling.length : 0);
+        ?? this.selectReading(isLiteral ? literal : reading, namedTargets, files, lengths, isLiteral ? raw.length - spelling.length : 0);
       const { evidence, file } = record.reading;
       if (file !== undefined && evidence.outcome !== 'unknown') {
         files.add(file);
+        lengths.add(file.length);
       }
       if (!isLiteral && scan !== undefined) {
         scanTarget = scan;
@@ -926,7 +940,7 @@ export class ClamAvResults {
         scanTarget = hint.file;
       }
     }
-    return files;
+    return { files, lengths };
   }
 
   private settleRetries(records: ScanLine[], summary: Record<string, string>): void {
@@ -1006,7 +1020,7 @@ export class ClamAvResults {
   }
 
   private assignEvidence(records: ScanLine[], namedTargets: Set<string>, summary: ScanSummary) {
-    const files = this.selectScanReadingsInPlace(records, namedTargets);
+    const { files, lengths } = this.selectScanReadingsInPlace(records, namedTargets);
     const { stdinFiles, streamId, streamVerdicts } = this.stdinAliases(records, files, namedTargets);
     const memberOwners = this.corroboratedMembers(records, namedTargets);
     this.settleRetries(records, summary.fields);
@@ -1057,7 +1071,7 @@ export class ClamAvResults {
       const isMember = owner !== undefined && ClamAvResults.memberNumber.test(owner);
       let traversal: string | undefined;
       if (scan !== undefined && (owner === undefined || owner !== explicitScan)) {
-        const parent = files.has(scan) ? scan : this.archiveOwner(scan, files, currentFile) ?? memberOwners.get(scan);
+        const parent = files.has(scan) ? scan : this.archiveOwner(scan, files, lengths, currentFile) ?? memberOwners.get(scan);
         // Both verbose logs and infected-only console scans can omit a clean file's verdict.
         const isTraversal = (owner === undefined || !namedTargets.has(owner)) && !isMember
           && (hasTraversal || (raw.endsWith(' FOUND') && summary.fields['Infected files'] === '0'));
@@ -1071,7 +1085,7 @@ export class ClamAvResults {
         evidence = { line: raw, message: normalizeClamAvLine(raw), outcome: 'info' };
       } else if (owner !== undefined && owner !== explicitScan && isMember && isClamAvDetection(evidence.message)) {
         // Without an explicit scan, a member-shaped filename with the same signature belongs to the archive.
-        const archive = this.archiveOwner(owner, files, currentFile);
+        const archive = this.archiveOwner(owner, files, lengths, currentFile);
         if (archive && groups.get(archive)?.some(item => item.message === evidence.message)) {
           const text = normalizeClamAvLine(raw);
           evidence = { ...evidence, message: owner.startsWith(`${archive}!`) ? text.slice(archive.length) : text };
