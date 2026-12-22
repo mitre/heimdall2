@@ -1,6 +1,7 @@
 import * as dotenv from 'dotenv';
 import mock from 'mock-fs';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
+import AppConfig from '../../config/app_config';
 import {
   DATABASE_URL_MOCK_ENV,
   ENV_MOCK_FILE,
@@ -227,6 +228,65 @@ describe('Config Service', () => {
       const configService = new ConfigService();
       configService.set('test', 'value');
       expect(configService.get('test')).toBe('value');
+    });
+  });
+
+  describe('Registration policy', () => {
+    it.each([
+      [undefined, true, true],
+      ['', true, true],
+      ['FaLsE', true, true],
+      ['TRUE', false, false],
+      ['LoCaL', false, true],
+      ['SSO', true, false],
+      ['local,sso', false, false],
+      ['sSo,LOCAL', false, false],
+      ['local,local', false, true],
+    ] as const)(
+      'handles REGISTRATION_DISABLED=%s',
+      (value, localAllowed, ssoAllowed) => {
+        vi.stubEnv('REGISTRATION_DISABLED', undefined);
+        const setting = value === undefined ? '' : `REGISTRATION_DISABLED=${value}`;
+        mock({ '.env': setting });
+        const configService = new ConfigService();
+
+        expect(configService.isRegistrationAllowed()).toBe(localAllowed);
+        expect(configService.isRegistrationAllowed('local')).toBe(localAllowed);
+        expect(configService.isRegistrationAllowed('sso')).toBe(ssoAllowed);
+      },
+    );
+
+    it.each([
+      ['', false],
+      ['local', true],
+    ] as const)(
+      'applies the environment override %j to .env',
+      (value, ssoAllowed) => {
+        mock({ '.env': 'REGISTRATION_DISABLED=true' });
+        vi.stubEnv('REGISTRATION_DISABLED', value);
+        const configService = new ConfigService();
+
+        expect(configService.isRegistrationAllowed('local')).toBe(false);
+        expect(configService.isRegistrationAllowed('sso')).toBe(ssoAllowed);
+      },
+    );
+
+    it.each([
+      ' ',
+      'local ',
+      'local, sso',
+      'locel',
+      'local,',
+      'local,,sso',
+      'false,sso',
+      'true,local',
+    ])('rejects REGISTRATION_DISABLED=%j when loading .env', (value) => {
+      vi.stubEnv('REGISTRATION_DISABLED', undefined);
+      mock({ '.env': `REGISTRATION_DISABLED="${value}"` });
+
+      expect(() => new AppConfig()).toThrow(
+        'Invalid REGISTRATION_DISABLED value',
+      );
     });
   });
 });
