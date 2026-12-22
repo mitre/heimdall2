@@ -986,10 +986,12 @@ export class ClamAvResults {
     }
   }
 
-  private stdinAliases(records: ScanLine[]): Set<string> {
+  private stdinAliases(records: ScanLine[], files: Set<string>, namedTargets: Set<string>) {
     const stdinFiles = new Set<string>();
+    const streamVerdicts = new Set<Reading>();
     let stdinSource: string | undefined;
-    for (const { reading: { evidence, file }, scan } of records) {
+    for (const { reading, scan } of records) {
+      const { evidence, file } = reading;
       if (scan !== undefined) {
         stdinSource = ClamAvResults.stdinTemporaryFile.test(scan) ? scan : undefined;
       }
@@ -1008,16 +1010,21 @@ export class ClamAvResults {
       } else {
         if (file === 'stdin' && stdinSource && stdinSource !== 'stdin') {
           stdinFiles.add(stdinSource);
+          streamVerdicts.add(reading);
         }
         stdinSource = file === 'stdin' ? 'stdin' : undefined;
       }
     }
-    return stdinFiles;
+    // A verbose scan can include both a literal file named stdin and a piped stream.
+    const streamId = namedTargets.has('stdin') && stdinFiles.size > 0
+      ? this.availableId('stdin (stream)', id => files.has(id) || namedTargets.has(id))
+      : 'stdin';
+    return { stdinFiles, streamId, streamVerdicts };
   }
 
   private assignEvidence(records: ScanLine[], namedTargets: Set<string>, summary: ScanSummary) {
     const files = this.selectScanReadingsInPlace(records, namedTargets);
-    const stdinFiles = this.stdinAliases(records);
+    const { stdinFiles, streamId, streamVerdicts } = this.stdinAliases(records, files, namedTargets);
     const memberOwners = this.corroboratedMembers(records, namedTargets);
     this.settleRetries(records, summary.fields);
     const ambiguous: number[] = [];
@@ -1089,8 +1096,8 @@ export class ClamAvResults {
         }
       }
       if (owner !== undefined) {
-        if (evidence.outcome === 'info' && stdinFiles.has(owner)) {
-          owner = 'stdin';
+        if (streamVerdicts.has(reading) || (evidence.outcome === 'info' && stdinFiles.has(owner))) {
+          owner = streamId;
         }
         currentFile = owner;
       }

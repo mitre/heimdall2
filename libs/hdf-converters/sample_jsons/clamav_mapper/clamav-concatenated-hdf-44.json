@@ -6,23 +6,9 @@
           "output": [
             "-------------------------------------------------------------------------------",
             "",
-            "LibClamAV debug: cli_test: notes.txt: Heuristics.Limits.Exceeded.MaxFileSize FOUND",
-            "LibClamAV debug: cli_test: notes.txt: Virus(es) detected ERROR",
-            "",
-            "----------- SCAN SUMMARY -----------"
+            ""
           ],
-          "summary": {
-            "Known viruses": "1",
-            "Engine version": "1.5.5",
-            "Scanned directories": "0",
-            "Scanned files": "1",
-            "Infected files": "1",
-            "Total errors": "1",
-            "Data scanned": "20 B",
-            "Data read": "5.19 KiB (ratio 0.00:1)",
-            "Time": "1e2 sec",
-            "Start Date": "2026:02:31 00:00:00"
-          }
+          "summary": {}
         },
         "name": "ClamAV"
       }
@@ -37,8 +23,8 @@
       "attributes": [],
       "controls": [
         {
-          "code": "Unexpected summary diagnostic",
-          "id": "ClamAV scanner (diagnostics)",
+          "code": "Scanning stdin",
+          "id": "stdin",
           "impact": 0.5,
           "refs": [],
           "results": [
@@ -46,7 +32,31 @@
               "code_desc": "",
               "start_time": "",
               "status": "skipped",
-              "skip_message": "Unexpected summary diagnostic"
+              "skip_message": "Scanning stdin"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "Scanning /tmp/clamav-77ba17bde991cd5a1ed83ae87e541e52.tmp\nstdin: Heuristics.Limits.Exceeded.MaxFiles FOUND",
+          "id": "stdin (stream)",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "Scanning /tmp/clamav-77ba17bde991cd5a1ed83ae87e541e52.tmp\nHeuristics.Limits.Exceeded.MaxFiles FOUND"
             }
           ],
           "source_location": {},
@@ -68,34 +78,10 @@
           "refs": [],
           "results": [
             {
-              "code_desc": "Summary discrepancy",
-              "start_time": "",
-              "status": "skipped",
-              "skip_message": "ClamAV reported 1 for \"Total errors\". The findings account for 0. Check 1 transcript line (014)."
-            },
-            {
-              "code_desc": "Unreliable summary",
-              "start_time": "",
-              "status": "skipped",
-              "skip_message": "Some summary values are incomplete, invalid or conflicting. Check 5 transcript lines (012, 013, 017, 018, 019)."
-            },
-            {
-              "code_desc": "Ambiguous evidence",
-              "start_time": "",
-              "status": "skipped",
-              "skip_message": "The file or meaning of some output is uncertain. Check 2 transcript lines (003, 004)."
-            },
-            {
-              "code_desc": "Unrecognized output",
-              "start_time": "",
-              "status": "skipped",
-              "skip_message": "Some output could not be interpreted. Check 1 transcript line (006)."
-            },
-            {
               "code_desc": "Annotated transcript",
               "start_time": "",
               "status": "skipped",
-              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 uncertain │ LibClamAV debug: cli_test: notes.txt: Heuristics.Limits.Exceeded.MaxFileSize FOUND\n004 uncertain │ LibClamAV debug: cli_test: notes.txt: Virus(es) detected ERROR\n005 scanner │ \n006 uncertain │ Unexpected summary diagnostic\n007 scanner │ ----------- SCAN SUMMARY -----------\n008 scanner │ Known viruses: 1\n009 scanner │ Engine version: 1.5.5\n010 scanner │ Scanned directories: 0\n011 scanner │ Scanned files: 1\n012 scanner │ Infected files: 0\n013 scanner │ Infected files: 1\n014 scanner │ Total errors: 1\n015 scanner │ Data scanned: 20 B\n016 scanner │ Data read: 5.19 KiB (ratio 0.00:1)\n017 scanner │ Time: 1e2 sec\n018 scanner │ Start Date: 2026:02:31 00:00:00\n019 scanner │ End Da"
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 \"stdin\" │ Scanning stdin\n004 \"stdin (stream)\" │ Scanning /tmp/clamav-77ba17bde991cd5a1ed83ae87e541e52.tmp\n005 \"stdin (stream)\" │ stdin: Heuristics.Limits.Exceeded.MaxFiles FOUND\n006 scanner │ "
             }
           ],
           "source_location": {},
@@ -112,11 +98,10 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 44",
-      "sha256": "c30e9d30dab8ba59565da24f456fe879690b5129c5d5c4b7a71bd0b713cf37fb",
+      "sha256": "c50e57fb73c19161db2565729fcd6bb8eb4bdc875db1babd88419b039fc486b5",
       "status": "loaded",
       "supports": [],
-      "title": "ClamAV Scan",
-      "version": "1.5.5"
+      "title": "ClamAV Scan"
     }
   ],
   "statistics": {},

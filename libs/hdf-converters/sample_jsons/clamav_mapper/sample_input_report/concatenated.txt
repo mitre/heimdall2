@@ -559,6 +559,12 @@ Wait timeout exceeded; Could not connect to clamd
 
 -------------------------------------------------------------------------------
 
+Scanning stdin
+Scanning /tmp/clamav-77ba17bde991cd5a1ed83ae87e541e52.tmp
+stdin: Heuristics.Limits.Exceeded.MaxFiles FOUND
+
+-------------------------------------------------------------------------------
+
 LibClamAV debug: cli_test: notes.txt: Heuristics.Limits.Exceeded.MaxFileSize FOUND
 LibClamAV debug: cli_test: notes.txt: Virus(es) detected ERROR
 

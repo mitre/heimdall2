@@ -452,6 +452,20 @@ untyped.archive!(1)note.txt: Test.LocalMarker.UNOFFICIAL FOUND
 
 Unrecognized diagnostic detail 012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789
 
+Scanning stdin
+stdin: OK
+Scanning /tmp/clamav-77ba17bde991cd5a1ed83ae87e541e52.tmp
+stdin: Heuristics.Limits.Exceeded.MaxFiles FOUND
+
+Scanning /tmp/clamav-da2730f3d28c3edd1ec98cb31c17ec1a.tmp
+stdin: OK
+/tmp/clamav-da2730f3d28c3edd1ec98cb31c17ec1a.tmp FileHash: c668f037084eac9ea28c5db06ba23b7403564989cc1726859e879a85f39c4b33 (sha2-256)
+/tmp/clamav-da2730f3d28c3edd1ec98cb31c17ec1a.tmp FileType: CL_TYPE_POSIX_TAR
+Scanning stdin
+stdin: OK
+stdin FileHash: f20e6241198466f0eb13ebe9c705fe167657cb8ec52002166c9f5699906dbfec (sha2-256)
+stdin FileType: CL_TYPE_TEXT_ASCII
+
 ClamAV scan transcript: OK
 ClamAV scan transcript (2): OK
 scanner: OK
