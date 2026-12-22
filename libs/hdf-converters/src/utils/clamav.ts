@@ -20,6 +20,7 @@ export const CLAMAV_FILE_FAILURES = new Set([
 ]);
 
 const clamAvHash = /^[\da-f]+ \([\w\-]+\)$/iv;
+export const CLAMAV_MEMBER_PREFIX = /^!(?:\.\.\.!)*(?:\(\d+\)|[A-Z][\dA-Z_]*:)/v;
 
 export function clamAvLibraryDiagnosticPrefix(line: string): string | undefined {
   return ['LibClamAV Error:', 'LibClamAV Warning:', 'LibClamAV debug:', 'LibClamAV info:'].find(prefix => line.startsWith(prefix));

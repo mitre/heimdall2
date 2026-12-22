@@ -1,5 +1,5 @@
 import * as _ from 'lodash';
-import { CLAMAV_FILE_FAILURES, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvLines, CLAMDSCAN_LOG_SEPARATOR, CLAMSCAN_LOG_SEPARATOR, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvLogSeparator, isClamAvOptionError, normalizeClamAvLine, parseClamAvLine } from './clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_MEMBER_PREFIX, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvLines, CLAMDSCAN_LOG_SEPARATOR, CLAMSCAN_LOG_SEPARATOR, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvLogSeparator, isClamAvOptionError, normalizeClamAvLine, parseClamAvLine } from './clamav';
 
 export enum INPUT_TYPES {
   ASFF = 'asff',
@@ -115,8 +115,7 @@ const clamdDescriptor = /^fd\[\d+\]$/v;
 function isClamAvReport(raw: string): boolean {
   const lines = clamAvLines(raw);
   let next = lines.next();
-  const hashes = new Set<string>();
-  const types = new Set<string>();
+  const metadataLabels = new Map<string, string>();
   let hasLogSeparator = false;
   let hasMemoryScan = false;
   let scanTarget: string | undefined;
@@ -129,17 +128,17 @@ function isClamAvReport(raw: string): boolean {
     }
     if (isClamAvLogSeparator(text)) {
       hasMemoryScan = false;
-      hashes.clear();
-      types.clear();
+      metadataLabels.clear();
       scanTarget = undefined;
       hasLogSeparator = text === CLAMDSCAN_LOG_SEPARATOR || (text === CLAMSCAN_LOG_SEPARATOR && next.value?.trimEnd() === '');
       continue;
     }
     const { file, message: verdict, metadata, scan, separator } = parseClamAvLine(normalized.startsWith('Scanning ') ? normalized : text);
     const isScannedFile = scanTarget === file;
-    if (!scanTarget || !scan?.startsWith(scanTarget + '!')) {
-      scanTarget = scan;
+    if (scanTarget && (metadata?.file === scanTarget || (scan?.startsWith(scanTarget + '!') && CLAMAV_MEMBER_PREFIX.test(scan.slice(scanTarget.length))))) {
+      return true;
     }
+    scanTarget = scan;
     const isTransport = file === 'stream' || file.toLowerCase() === 'stdin' || clamdDescriptor.test(file);
     const isFile = isTransport || file.includes('/') || file.includes('\\') || file.includes('.') || isScannedFile;
     const isVerdict = verdict === 'OK' || isClamAvDetection(verdict);
@@ -185,15 +184,11 @@ function isClamAvReport(raw: string): boolean {
     if (!metadata) {
       continue;
     }
-    if (hasLogSeparator) {
+    const previous = metadataLabels.get(metadata.file);
+    if (hasLogSeparator || (previous !== undefined && previous !== metadata.label)) {
       return true;
     }
-    const target = metadata.file;
-    const [seen, other] = metadata.label === 'FileHash' ? [hashes, types] : [types, hashes];
-    if (other.has(target)) {
-      return true;
-    }
-    seen.add(target);
+    metadataLabels.set(metadata.file, metadata.label);
   }
   // Successful summary-free invocations can append only their native framing.
   if (!hasLogSeparator) {

@@ -524,6 +524,16 @@ stdin: OK
 /private/tmp/clamav-filenames-with-metadata.TrjjyH6I/captures/short' to 'long: Test.LocalMarker.UNOFFICIAL FOUND
 ERROR: Can't copy file '/private/tmp/clamav-filenames-with-metadata.TrjjyH6I/captures/short' to 'long': quarantine destination '/private/tmp/clamav-filenames-with-metadata.TrjjyH6I/captures/quarantine' is unavailable
 
+Scanning ReadMeHash
+ReadMeHash FileHash: 76207a3cdc424d56f3b5b0ec5426e29afa4d3a50ae03b25c8e387939e063363c (sha2-256)
+
+Scanning ReadMeType
+ReadMeType FileType: CL_TYPE_TEXT_ASCII
+
+Scanning index.zip
+Scanning index.zip!ZIP:member.txt
+Scanning index.zip!ZIP:member.txt
+
 known issues burpVersion.txt: OK
 
 scoutsuite_results.js: OK

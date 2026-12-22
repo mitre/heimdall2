@@ -2,7 +2,7 @@ import { ExecJSON } from 'inspecjs';
 import { version as HeimdallToolsVersion } from '../package.json';
 import type { ILookupPath, MappedTransform } from './base-converter';
 import { BaseConverter } from './base-converter';
-import { CLAMAV_FILE_FAILURES, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvLines, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvLogSeparator, isClamAvOptionError, normalizeClamAvLine, parseClamAvLine } from './utils/clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_MEMBER_PREFIX, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvLines, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvLogSeparator, isClamAvOptionError, normalizeClamAvLine, parseClamAvLine } from './utils/clamav';
 import { conditionallyProvideAttribute, DEFAULT_ANTIVIRUS_CCI_TAGS, DEFAULT_ANTIVIRUS_NIST_TAGS } from './utils/global';
 
 type MappingNote = { label: string; message: string };
@@ -199,8 +199,6 @@ export class ClamAvResults {
 
   private static readonly memberNumber = /!\(\d+\)/v;
 
-  private static readonly memberPrefix = /^!(?:\.\.\.!)*(?:\(\d+\)|[A-Z][\dA-Z_]*:)/v;
-
   private static readonly restoreWrap = '\u{1B}[?7h';
 
   private static readonly scannerId = 'ClamAV scanner (diagnostics)';
@@ -222,7 +220,7 @@ export class ClamAvResults {
         continue;
       }
       const parent = path.slice(0, end);
-      if ((parent === currentFile || files.has(parent)) && ClamAvResults.memberPrefix.test(path.slice(end))) {
+      if ((parent === currentFile || files.has(parent)) && CLAMAV_MEMBER_PREFIX.test(path.slice(end))) {
         return parent;
       }
     }
@@ -302,7 +300,7 @@ export class ClamAvResults {
       const archive = file.slice(0, marker.index);
       const suffix = '!' + file.slice(marker.index + marker[0].length);
       const member = archive + suffix;
-      if (!namedTargets.has(member) || ClamAvResults.memberPrefix.test(suffix)) {
+      if (!namedTargets.has(member) || CLAMAV_MEMBER_PREFIX.test(suffix)) {
         continue;
       }
       // An untyped traversal needs the same detection on both the numbered member and its archive.

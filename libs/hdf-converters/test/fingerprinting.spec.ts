@@ -39,6 +39,9 @@ describe('ClamAV report intake', () => {
     excerpt("ERROR: Can't write to temporary directory"),
     excerpt('ERROR: Scanning from standard input requires '),
     excerpt('Scanning bare', 0, 4),
+    excerpt('Scanning ReadMeHash', 0, 1),
+    excerpt('Scanning ReadMeType', 0, 1),
+    excerpt('Scanning index.zip', 0, 2),
     excerpt('known issues burpVersion.txt: OK'),
     excerpt('veracode-detailedreport.xml: OK'),
     excerpt('Policy Job Name Check ID.txt: OK'),
@@ -126,6 +129,10 @@ describe('ClamAV report intake', () => {
     `${'-'.repeat(38)}\nERROR: unrelated failure`,
     'service.log: permission ERROR',
     'fd[x]: OK',
+    `Scanning other\n${excerpt('ReadMeHash FileHash:')}`,
+    `Scanning other\n${excerpt('ReadMeType FileType:')}`,
+    'Scanning index.zip\nScanning other.zip!ZIP:member.txt',
+    'Scanning index.zip\nScanning index.zip!draft.txt',
   ])('rejects unrelated text %s', (report) => {
     expect(identify(report)).toBe(INPUT_TYPES.NOT_FOUND);
   });
