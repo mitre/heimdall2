@@ -455,6 +455,10 @@ stdin: OK
 stdin FileHash: f20e6241198466f0eb13ebe9c705fe167657cb8ec52002166c9f5699906dbfec (sha2-256)
 stdin FileType: CL_TYPE_TEXT_ASCII
 
+ERROR: Can't write to temporary directory
+
+ERROR: Scanning from standard input requires "-" to be the only file argument
+
 ClamAV scan transcript: OK
 ClamAV scan transcript (2): OK
 scanner: OK
