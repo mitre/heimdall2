@@ -563,9 +563,10 @@ export class ClamAvResults {
       .find(action => line.startsWith(action));
     if (prefix) {
       const candidates: string[] = [];
-      for (const suffix of ["' (real path: '", "' to '", "': quarantine destination '", "' after ", "'"]) {
-        const end = suffix === "'" ? line.lastIndexOf(suffix) : line.indexOf(suffix, prefix.length);
-        if (end > prefix.length) {
+      // A filename can itself contain a delimiter such as "' to '". Try longer sources first.
+      const suffixes = ["' (real path: '", "' to '", "': quarantine destination '", "' after "];
+      for (let end = line.lastIndexOf("'"); end > prefix.length; end = line.lastIndexOf("'", end - 1)) {
+        if (end === line.length - 1 || suffixes.some(suffix => line.startsWith(suffix, end))) {
           candidates.push(line.slice(prefix.length, end));
         }
       }
@@ -1120,7 +1121,7 @@ export class ClamAvResults {
         currentFile = owner;
       }
       const error = reading.quarantineError;
-      const target = error && ('explicit' in error ? error.explicit : error.candidates.find(file => files.has(file)));
+      const target = error && ('explicit' in error ? error.explicit : error.candidates.find(file => lengths.has(file.length) && files.has(file)));
       const number = transcript.length + 1;
       const file = target ?? owner;
       let label = 'scanner';

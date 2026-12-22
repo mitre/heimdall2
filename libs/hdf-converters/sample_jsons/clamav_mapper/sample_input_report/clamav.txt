@@ -519,6 +519,11 @@ Scanning bell.zip!ZIP:entry.txt
 bell.zip FileHash: 1313f07855a2cdc6d0b7aef3bd6465ab472560966e5ecb04ad24143dc785237c (sha2-256)
 bell.zip FileType: CL_TYPE_ZIP
 
+stdin: OK
+/private/tmp/clamav-filenames-with-metadata.TrjjyH6I/captures/short: OK
+/private/tmp/clamav-filenames-with-metadata.TrjjyH6I/captures/short' to 'long: Test.LocalMarker.UNOFFICIAL FOUND
+ERROR: Can't copy file '/private/tmp/clamav-filenames-with-metadata.TrjjyH6I/captures/short' to 'long': quarantine destination '/private/tmp/clamav-filenames-with-metadata.TrjjyH6I/captures/quarantine' is unavailable
+
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258
 Engine version: 1.5.4
