@@ -6,8 +6,7 @@
           "output": [
             "--------------------------------------",
             "",
-            "----------- SCAN SUMMARY -----------",
-            ""
+            "----------- SCAN SUMMARY -----------"
           ],
           "summary": {
             "Infected files": "0",
@@ -29,7 +28,7 @@
       "attributes": [],
       "controls": [
         {
-          "code": "--------------------------------------\n\n----------- SCAN SUMMARY -----------\nInfected files: 0\nTime: 0.002 sec (0 m 0 s)\nStart Date: 2026:12:17 04:04:33\nEnd Date:   2026:12:17 04:04:33\n",
+          "code": "--------------------------------------\n\n----------- SCAN SUMMARY -----------\nInfected files: 0\nTime: 0.002 sec (0 m 0 s)\nStart Date: 2026:12:17 04:04:33\nEnd Date:   2026:12:17 04:04:33",
           "id": "ClamAV scanner (diagnostics)",
           "impact": 0.5,
           "refs": [],
@@ -55,7 +54,7 @@
       ],
       "groups": [],
       "name": "ClamAV Scan 36 (2026:12:17 04:04:33)",
-      "sha256": "49ceb8bfb5b86bc5444784d912d010e036b7ee2f48f1a7f8593f40ad640c82f9",
+      "sha256": "8224b472f56c84c5599083283a5c149bf1739b5690d69472df5ea2533c304c39",
       "status": "loaded",
       "supports": [],
       "title": "ClamAV Scan (2026:12:17 04:04:33)"

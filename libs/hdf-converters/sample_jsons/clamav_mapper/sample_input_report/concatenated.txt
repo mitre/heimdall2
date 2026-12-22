@@ -509,3 +509,7 @@ Infected files: 0
 Time: 0.002 sec (0 m 0 s)
 Start Date: 2026:12:17 04:04:33
 End Date:   2026:12:17 04:04:33
+--------------------------------------
+STDIN: noreply from clamd
+.--------------------------------------
+/tmp/README: OK

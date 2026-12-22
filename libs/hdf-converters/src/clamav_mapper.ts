@@ -2,7 +2,7 @@ import { ExecJSON } from 'inspecjs';
 import { version as HeimdallToolsVersion } from '../package.json';
 import type { ILookupPath, MappedTransform } from './base-converter';
 import { BaseConverter } from './base-converter';
-import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvLibraryDiagnosticPrefix, clamAvMetadataLabel, isClamAvDetection, isClamAvExclusion, isClamAvOptionError, normalizeClamAvLine } from './utils/clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, clamAvLibraryDiagnosticPrefix, clamAvMetadataLabel, CLAMDSCAN_LOG_SEPARATOR, isClamAvDetection, isClamAvExclusion, isClamAvOptionError, normalizeClamAvLine } from './utils/clamav';
 import { conditionallyProvideAttribute, DEFAULT_ANTIVIRUS_CCI_TAGS, DEFAULT_ANTIVIRUS_NIST_TAGS } from './utils/global';
 
 type Outcome = 'error' | 'found' | 'info' | 'limit' | 'not_applicable' | 'not_reviewed' | 'ok' | 'unknown';
@@ -1016,10 +1016,15 @@ export class ClamAvResults {
     const reports: string[][] = [[]];
     for (const rawLine of this.outputLines(raw)) {
       const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine;
-      if (CLAMAV_LOG_SEPARATORS.includes(normalizeClamAvLine(line).trim())) {
+      // The no-reply diagnostic ends in a period without a newline before the next log entry.
+      const current = reports[reports.length - 1];
+      if (line === '.' + CLAMDSCAN_LOG_SEPARATOR && current.at(-1) === 'STDIN: noreply from clamd') {
+        current.push('.');
+        reports.push([CLAMDSCAN_LOG_SEPARATOR]);
+      } else if (CLAMAV_LOG_SEPARATORS.includes(normalizeClamAvLine(line).trim())) {
         reports.push([line]);
       } else {
-        reports.at(-1)?.push(line);
+        current.push(line);
       }
     }
     const scans = reports.filter(lines => lines.some(line => line.trim()));
