@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Fails when Yarn comes back into the repository.
+# Fails when Yarn or Lerna comes back into the repository.
 #
 # npm is the package manager (docs/adrs/adr-011-rpm-packaging-on-distribution-runtimes.md,
-# D4). The check bans Yarn's files and the word yarn in the places that run
-# commands; it does not parse shell, so a comment that names yarn fails too.
+# D4), and npm's workspaces run the root scripts. The check bans the files of
+# both tools and their names in the places that run commands; it does not parse
+# shell, so a comment that names one fails too.
 # It reads the files git tracks or would add, so a new workspace is checked
 # before its first commit.
 # Tests: .github/scripts/test-check-package-manager.sh
@@ -26,6 +27,9 @@ while IFS= read -r file; do
     */yarn.lock | */.yarnrc | */.yarnrc.yml | */.pnp.* | */.yarn/*)
       [[ -e $file ]] && fail "$file exists; npm is the only package manager"
       ;;
+    */lerna.json)
+      [[ -e $file ]] && fail "$file exists; npm's workspaces run the root scripts"
+      ;;
   esac
 done <<<"$files"
 
@@ -36,11 +40,15 @@ commands=$(grep -E '^(Procfile|cmd\.sh|\.github/workflows/[^/]+\.ya?ml|\.github/
 findings=$(
   MANIFESTS=$manifests COMMANDS=$commands node - <<'NODE'
 const fs = require("node:fs");
-const yarn = /(^|[^a-z0-9_])yarn(pkg)?([^a-z0-9_]|$)/i;
+const banned = [["yarn", /(^|[^a-z0-9_])yarn(pkg)?([^a-z0-9_]|$)/i], ["lerna", /(^|[^a-z0-9_])lerna([^a-z0-9_]|$)/i]];
+const named = (text) => banned.filter(([, pattern]) => pattern.test(text)).map(([name]) => name);
 for (const file of process.env.MANIFESTS.split("\n").filter((name) => fs.existsSync(name))) {
   const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
   for (const [name, command] of Object.entries(manifest.scripts ?? {})) {
-    if (yarn.test(command)) console.log(`${file}: script "${name}" names yarn`);
+    for (const tool of named(command)) console.log(`${file}: script "${name}" names ${tool}`);
+  }
+  for (const list of ["dependencies", "devDependencies", "optionalDependencies"]) {
+    if (manifest[list]?.lerna !== undefined) console.log(`${file}: depends on lerna; npm's workspaces run the root scripts`);
   }
   if (manifest.resolutions !== undefined) console.log(`${file}: has a Yarn "resolutions" field; npm reads "overrides"`);
   if (manifest.workspaces?.nohoist !== undefined) console.log(`${file}: has a Yarn "workspaces.nohoist" field; npm ignores it`);
@@ -50,11 +58,9 @@ for (const file of process.env.MANIFESTS.split("\n").filter((name) => fs.existsS
 }
 for (const file of process.env.COMMANDS.split("\n").filter((name) => fs.existsSync(name))) {
   fs.readFileSync(file, "utf8").split("\n").forEach((line, index) => {
-    if (yarn.test(line)) console.log(`${file}: line ${index + 1} names yarn (${line.trim()})`);
+    for (const tool of named(line)) console.log(`${file}: line ${index + 1} names ${tool} (${line.trim()})`);
   });
 }
-const client = fs.existsSync("lerna.json") ? JSON.parse(fs.readFileSync("lerna.json", "utf8")).npmClient : undefined;
-if (client !== undefined && client !== "npm") console.log(`lerna.json: npmClient is "${client}", not npm`);
 NODE
 )
 while IFS= read -r finding; do

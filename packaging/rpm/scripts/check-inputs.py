@@ -53,7 +53,7 @@ if mode in ('head', 'release'):
             ['git', '-C', str(repo)] + list(args),
             stderr=subprocess.PIPE, universal_newlines=True).strip()
 
-    paths = ['VERSION', 'package.json', 'yarn.lock', 'lerna.json', 'tsconfig.json',
+    paths = ['VERSION', 'package.json', 'yarn.lock', 'tsconfig.json',
              'postcss.config.js', 'apps', 'libs', 'test', 'packaging/rpm']
     try:
         if git('status', '--porcelain', '--untracked-files=all', '--', *paths):

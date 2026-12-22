@@ -19,7 +19,7 @@ WORKDIR /src
 # python3/make/compiler is a requirement for node-gyp
 RUN microdnf install -y python3 make gcc-c++ && microdnf clean all && rm -rf /mnt/rootfs/var/cache/* /mnt/rootfs/var/log/dnf* /mnt/rootfs/var/log/yum.*
 
-COPY package.json package-lock.json lerna.json tsconfig.json postcss.config.js ./
+COPY package.json package-lock.json tsconfig.json postcss.config.js ./
 COPY apps/backend/package.json apps/backend/tsconfig.* ./apps/backend/
 COPY apps/frontend/package.json apps/frontend/tsconfig.* ./apps/frontend/
 COPY libs/hdf-converters/package.json libs/hdf-converters/tsconfig.* ./libs/hdf-converters/

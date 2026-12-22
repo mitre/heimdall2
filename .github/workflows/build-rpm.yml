@@ -6,7 +6,6 @@ on:
       - "packaging/rpm/**"
       - "**/package.json"
       - package-lock.json
-      - lerna.json
       - "**/tsconfig*.json"
       - postcss.config.js
       - apps/frontend/vue.config.js

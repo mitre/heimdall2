@@ -23,7 +23,6 @@ new_repo() {
   printf '{"name": "root", "workspaces": ["apps/*"]}\n' >"$repo/package.json"
   printf '{"name": "web", "scripts": {"build": "tsc"}}\n' >"$repo/apps/web/package.json"
   printf '{"lockfileVersion": 3}\n' >"$repo/package-lock.json"
-  printf '{"npmClient": "npm"}\n' >"$repo/lerna.json"
   printf 'web: npm run start\n' >"$repo/Procfile"
   printf '#!/bin/sh\nnpm run start\n' >"$repo/cmd.sh"
   printf '%s\n' "$repo"
@@ -99,9 +98,22 @@ repo=$(new_repo package-manager)
 printf '{"name": "root", "workspaces": ["apps/*"], "packageManager": "yarn@1.22.22"}\n' >"$repo/package.json"
 expect_fail 'packageManager set to yarn fails' "$repo" 'packageManager is yarn@1.22.22'
 
-repo=$(new_repo lerna-yarn)
-printf '{"npmClient": "yarn"}\n' >"$repo/lerna.json"
-expect_fail 'lerna driving yarn fails' "$repo" 'npmClient is "yarn"'
+repo=$(new_repo lerna-file)
+printf '{"npmClient": "npm"}\n' >"$repo/lerna.json"
+expect_fail 'a lerna.json fails' "$repo" 'lerna.json exists'
+
+repo=$(new_repo lerna-dependency)
+printf '{"name": "root", "workspaces": ["apps/*"], "devDependencies": {"lerna": "^10.0.0"}}\n' >"$repo/package.json"
+expect_fail 'a dependency on lerna fails' "$repo" 'package.json: depends on lerna'
+
+repo=$(new_repo lerna-script)
+printf '{"name": "web", "scripts": {"build": "lerna run build"}}\n' >"$repo/apps/web/package.json"
+expect_fail 'a package script that runs lerna fails' "$repo" 'script "build" names lerna'
+
+repo=$(new_repo lerna-workflow)
+mkdir -p "$repo/.github/workflows"
+printf 'jobs:\n  build:\n    steps:\n      - run: npx lerna run build\n' >"$repo/.github/workflows/ci.yml"
+expect_fail 'a workflow that runs lerna fails' "$repo" '.github/workflows/ci.yml: line 4 names lerna'
 
 repo=$(new_repo workflow-yarn)
 mkdir -p "$repo/.github/workflows"

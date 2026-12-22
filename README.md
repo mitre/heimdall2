@@ -473,7 +473,7 @@ If you would like to change Heimdall to your needs, you can use Heimdall's 'Deve
      npm run start:dev
      ```
 
-This will start both the frontend and backend in development mode, meaning any changes you make to the source code will take effect immediately. Please note we already have a Visual Studio Code workspace file you can use to organize your workspace.
+This will start both the frontend and backend in development mode (`npm run start:frontend` or `npm run start:backend` starts one of them), meaning any changes you make to the source code will take effect immediately. Please note we already have a Visual Studio Code workspace file you can use to organize your workspace.
 
 ### Debugging Heimdall Server
 
@@ -489,7 +489,7 @@ Visual Studio Code will then automatically attach a debugger and stop and any br
 
 If you only want to make changes to the frontend (heimdall-lite) use the following command:
 
-    npm run start:dev --workspace @mitre/heimdall-lite
+    npm run start:frontend
 
 ### Lint and fix files
 
@@ -501,17 +501,23 @@ To validate and lint your code run:
 
     npm run build
 
+To build one of them, run `npm run build:frontend` or `npm run build:backend`.
+
 ### Run tests
 
 To test your code to make sure everything still works:
 
     # Run Frontend Vue Tests
-    npm run test --workspace @mitre/heimdall-lite
+    npm run test:frontend
     # Create and migrate the test database once (the tests use heimdall-server-test)
     NODE_ENV=test npm exec --no --workspace heimdall-server -- sequelize db:create
     NODE_ENV=test npm exec --no --workspace heimdall-server -- sequelize db:migrate
     # Run Backend Nest Tests (see note)
-    npm run test:ci --workspace heimdall-server
+    npm run test:backend
+    # Run the tests of every workspace: needs the test database above, and the mock
+    # SonarQube server, which runs until you stop it (start it in a second terminal)
+    npm run mock-json --workspace @heimdall/cypress-tests
+    npm test
 
 <span style="color:red">**NOTE:**</span> The `Backend Nest Tests` will remove (BULKDELETE) all entries in the configured PostgreSQL server for the following tables:
  - EvaluationTags
@@ -520,6 +526,8 @@ To test your code to make sure everything still works:
  - GroupEvaluations
  - Groups
  - GroupUsers
+
+One test empties every table. The backend tests therefore refuse to start unless the name of their database contains `test`. By default it is `heimdall-server-test`; `DATABASE_NAME` or `DATABASE_URL`, in `apps/backend/.env` or the environment, changes it.
 
 
 #### Run Cypress End to End Tests
