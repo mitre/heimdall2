@@ -1,5 +1,5 @@
 import * as _ from 'lodash';
-import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvMetadataLabel, CLAMDSCAN_LOG_SEPARATOR, CLAMSCAN_LOG_SEPARATOR, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvOptionError, normalizeClamAvLine } from './clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_LOG_SEPARATORS, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, CLAMDSCAN_LOG_SEPARATOR, CLAMSCAN_LOG_SEPARATOR, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvOptionError, normalizeClamAvLine, parseClamAvLine } from './clamav';
 
 export enum INPUT_TYPES {
   ASFF = 'asff',
@@ -118,24 +118,35 @@ function isClamAvReport(raw: string): boolean {
   const types = new Set<string>();
   let hasLogSeparator = false;
   let hasMemoryScan = false;
+  let scanTarget: string | undefined;
   for (const [index, line] of lines.entries()) {
-    const previous = lines[index - 1];
-    const scannedFile = previous?.startsWith('Scanning ') ? previous.slice(9, previous.endsWith('\r') ? -1 : undefined) : undefined;
-    const text = normalizeClamAvLine(line, scannedFile).trimEnd();
+    const normalized = normalizeClamAvLine(line.endsWith('\r') ? line.slice(0, -1) : line, scanTarget);
+    const text = normalized.trimEnd();
     if (text.trimStart() === CLAMAV_SUMMARY_HEADER) {
       return true;
     }
     if (CLAMAV_LOG_SEPARATORS.includes(text.trimStart())) {
+      scanTarget = undefined;
       hasLogSeparator = text === CLAMDSCAN_LOG_SEPARATOR || (text === CLAMSCAN_LOG_SEPARATOR && lines[index + 1]?.trimEnd() === '');
       continue;
     }
-    const separator = text.lastIndexOf(': ');
-    const file = text.slice(0, separator);
-    const verdict = text.slice(separator + 2);
+    const { file, message: verdict, metadata, scan, separator } = parseClamAvLine(normalized.startsWith('Scanning ') ? normalized : text);
+    const isScannedFile = scanTarget === file;
+    if (!scanTarget || !scan?.startsWith(scanTarget + '!')) {
+      scanTarget = scan;
+    }
     const isTransport = file === 'stream' || file.toLowerCase() === 'stdin' || clamdDescriptor.test(file);
-    const isFile = isTransport || file.includes('/') || file.includes('\\') || file.includes('.') || scannedFile === file;
+    const isFile = isTransport || file.includes('/') || file.includes('\\') || file.includes('.') || isScannedFile;
     const isVerdict = verdict === 'OK' || isClamAvDetection(verdict);
     const isError = verdict.endsWith(' ERROR') && verdict.length > 6;
+    // A bare name like README needs independent evidence for the same file.
+    if (file && !isFile && isVerdict && lines[index + 1]) {
+      const companion = parseClamAvLine(lines[index + 1].trimEnd());
+      if (companion.metadata?.file === file || (verdict.startsWith('Heuristics.Limits.Exceeded.')
+        && companion.file === file && companion.message === 'Virus(es) detected ERROR')) {
+        return true;
+      }
+    }
     if (text.trimStart() === '*** Memory Scan: using ToolHelp ***' || text.trimStart() === '*** Memory Scan: using PsApi ***') {
       hasMemoryScan = true;
     }
@@ -166,15 +177,14 @@ function isClamAvReport(raw: string): boolean {
         || (isTransport && isError)))) {
       return true;
     }
-    const label = clamAvMetadataLabel(file, verdict);
-    if (!label || file.length <= label.length + 1) {
+    if (!metadata) {
       continue;
     }
     if (hasLogSeparator) {
       return true;
     }
-    const target = file.slice(0, -label.length - 1);
-    const [seen, other] = label === 'FileHash' ? [hashes, types] : [types, hashes];
+    const target = metadata.file;
+    const [seen, other] = metadata.label === 'FileHash' ? [hashes, types] : [types, hashes];
     if (other.has(target)) {
       return true;
     }

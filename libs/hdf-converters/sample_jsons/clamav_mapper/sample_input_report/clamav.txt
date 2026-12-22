@@ -455,6 +455,12 @@ stdin: OK
 stdin FileHash: f20e6241198466f0eb13ebe9c705fe167657cb8ec52002166c9f5699906dbfec (sha2-256)
 stdin FileType: CL_TYPE_TEXT_ASCII
 
+Scanning bare
+Scanning bare!POSIX_TAR:README
+Scanning bare!POSIX_TAR:second
+Scanning bare!POSIX_TAR:second!POSIX_TAR:third
+bare: OK
+
 ERROR: Can't write to temporary directory
 
 ERROR: Scanning from standard input requires "-" to be the only file argument
@@ -473,6 +479,15 @@ display: Example FOUND: OK
 
 LibClamAV debug: Checking realpath of display: OK
 display: OK: OK
+
+plain: Heuristics.Limits.Exceeded.MaxFileSize FOUND
+plain: Virus(es) detected ERROR
+
+README: OK
+README FileHash: f5af35690e5a111948cda62cbdd33c89ed25722fb5f268fb9e63a8efa1d0475b (sha2-256)
+
+README: OK
+README FileType: CL_TYPE_TEXT_ASCII
 
 ----------- SCAN SUMMARY -----------
 Known viruses: 3628258

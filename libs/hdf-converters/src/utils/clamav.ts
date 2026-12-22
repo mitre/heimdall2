@@ -74,3 +74,16 @@ export function normalizeClamAvLine(line: string, scannedFile?: string): string 
   }
   return line.slice(start);
 }
+
+// This is a possible file/message split. Only the mapper knows which file owns the line.
+export function parseClamAvLine(line: string) {
+  const separator = line.lastIndexOf(': ');
+  const file = separator > 0 ? line.slice(0, separator) : '';
+  const message = separator > 0 ? line.slice(separator + 2) : line;
+  const label = clamAvMetadataLabel(file, message);
+  const metadata = label && file.length > label.length + 1
+    ? { file: file.slice(0, -label.length - 1), label, message: line.slice(separator - label.length) }
+    : undefined;
+  const scan = line.startsWith('Scanning ') ? line.slice(9) : undefined;
+  return { file, message, metadata, scan, separator };
+}
