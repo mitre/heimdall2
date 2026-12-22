@@ -197,13 +197,21 @@ class ClamAvMapper extends BaseConverter<ClamAvReport> {
 export class ClamAvResults {
   private static readonly disableWrap = '\u{1B}[?7l';
 
+  private static readonly libraryFunction = /^cli?_\w+: /v;
+
   private static readonly memberNumber = /!\(\d+\)/v;
+
+  private static readonly progress = /^(?:Compiling|Loading):\s+\d.*(?:sigs|tasks)$/v;
 
   private static readonly restoreWrap = '\u{1B}[?7h';
 
   private static readonly scannerId = 'ClamAV scanner (diagnostics)';
 
+  private static readonly signatureParseError = /":\d+: Error parsing signature: /v;
+
   private static readonly stdinTemporaryFile = /(?:^|\/|\\)clamav-[\da-f]{32}\.tmp$/iv;
+
+  private static readonly unlinkError = /^\tError: -?\d+$/v;
 
   private static readonly waitRetry = /^Could not connect, will try again in \d+ seconds?$/v;
 
@@ -355,7 +363,7 @@ export class ClamAvResults {
     const { disableWrap, restoreWrap } = ClamAvResults;
     const body = text.startsWith(disableWrap) && text.endsWith(restoreWrap) ? text.slice(disableWrap.length, -restoreWrap.length).trimEnd() : text;
     return !body.includes('\r') && !body.includes('\n')
-      && (/^(?:Compiling|Loading):\s+\d.*(?:sigs|tasks)$/v.test(body) || (body.startsWith('Unloading') && body.endsWith(' tasks')));
+      && (ClamAvResults.progress.test(body) || (body.startsWith('Unloading') && body.endsWith(' tasks')));
   }
 
   private isValidSummaryValue(field: string, value: string): boolean {
@@ -702,10 +710,9 @@ export class ClamAvResults {
     }
     const diagnostic = ['ERROR:', 'WARNING:'].find(prefix => line.startsWith(prefix)) ?? clamAvLibraryDiagnosticPrefix(line);
     const diagnosticMessage = diagnostic ? line.slice(diagnostic.length).trimStart() : '';
-    const libraryFunction = /^cli?_\w+: /v;
     const isScannerMessage = diagnosticMessage.startsWith("Can't ") || isClamAvConnectionError(line)
       || diagnosticMessage.startsWith("--file-list: Can't open file ") || diagnosticMessage.startsWith('Failed to open log file ')
-      || libraryFunction.test(diagnosticMessage);
+      || ClamAvResults.libraryFunction.test(diagnosticMessage);
     // Filenames can contain diagnostic prefixes and metadata labels.
     const { file, message } = parts;
     const isOk = message.trimEnd() === 'OK';
@@ -791,7 +798,7 @@ export class ClamAvResults {
       'Error verifying signature signed by ',
     ];
     if (internalFailures.includes(line) || internalFailurePrefixes.some(prefix => line.startsWith(prefix))
-      || (line.startsWith('"') && /":\d+: Error parsing signature: /v.test(line))) {
+      || (line.startsWith('"') && ClamAvResults.signatureParseError.test(line))) {
       return record('error');
     }
     if (line.startsWith('LibClamAV ')) {
@@ -842,7 +849,7 @@ export class ClamAvResults {
         continue;
       }
       const next = lines[index + 1];
-      if (next && raw.startsWith('traverse_unlink: Failed to get basename of target path: ') && /^\tError: -?\d+$/v.test(next)) {
+      if (next && raw.startsWith('traverse_unlink: Failed to get basename of target path: ') && ClamAvResults.unlinkError.test(next)) {
         addScannerLine(raw, 'error');
         addScannerLine(next, 'error');
         continue;
