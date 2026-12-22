@@ -534,6 +534,9 @@ Scanning index.zip
 Scanning index.zip!ZIP:member.txt
 Scanning index.zip!ZIP:member.txt
 
+Receipt: Test.LocalMarker.UNOFFICIAL FOUND
+Receipt (real path: '/private/tmp/clamav-filenames-with-metadata.TrjjyH6I/captures/Receipt'): copied to '/private/tmp/clamav-filenames-with-metadata.TrjjyH6I/captures/quarantine/Receipt'
+
 known issues burpVersion.txt: OK
 
 scoutsuite_results.js: OK

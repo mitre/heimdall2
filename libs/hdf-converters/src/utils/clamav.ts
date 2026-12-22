@@ -73,6 +73,10 @@ export function isClamAvOptionError(line: string): boolean {
   return ['clamdscan', 'clamdscan.exe', 'clamscan', 'clamscan.exe'].includes(name);
 }
 
+export function isClamAvRemediation(message: string): boolean {
+  return message === 'Removed.' || ["copied to '", "moved to '"].some(prefix => message.startsWith(prefix) && message.endsWith("'") && message.length > prefix.length + 1);
+}
+
 export function normalizeClamAvLine(line: string, scannedFile?: string): string {
   // Only one alignment can match a literal filename after the leading --bell characters.
   let start = 0;

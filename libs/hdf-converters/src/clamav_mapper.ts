@@ -2,7 +2,7 @@ import { ExecJSON } from 'inspecjs';
 import { version as HeimdallToolsVersion } from '../package.json';
 import type { ILookupPath, MappedTransform } from './base-converter';
 import { BaseConverter } from './base-converter';
-import { CLAMAV_FILE_FAILURES, CLAMAV_MEMBER_PREFIX, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvLines, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvLogSeparator, isClamAvOptionError, normalizeClamAvLine, parseClamAvLine } from './utils/clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_MEMBER_PREFIX, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvLines, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvLogSeparator, isClamAvOptionError, isClamAvRemediation, normalizeClamAvLine, parseClamAvLine } from './utils/clamav';
 import { conditionallyProvideAttribute, DEFAULT_ANTIVIRUS_CCI_TAGS, DEFAULT_ANTIVIRUS_NIST_TAGS } from './utils/global';
 
 type MappingNote = { label: string; message: string };
@@ -282,8 +282,7 @@ export class ClamAvResults {
     if (message === 'Empty file' || message === 'Symbolic link' || isClamAvExclusion(message)) {
       return 'not_applicable';
     }
-    const isRemediation = message === 'Removed.' || ["copied to '", "moved to '"].some(prefix => message.startsWith(prefix) && message.endsWith("'") && message.length > prefix.length + 1);
-    return isRemediation ? 'info' : 'unknown';
+    return isClamAvRemediation(message) ? 'info' : 'unknown';
   }
 
   private corroboratedMembers(records: ScanLine[], namedTargets: ReadonlySet<string>): Map<string, string> {
@@ -492,14 +491,14 @@ export class ClamAvResults {
     const firstMarker = line.indexOf(annotation);
     const actionSeparator = line.lastIndexOf("'): ");
     const action = line.slice(actionSeparator + 4);
-    if (firstMarker > 0 && actionSeparator > firstMarker && this.classifyMessage(action) === 'info') {
+    if (firstMarker > 0 && actionSeparator > firstMarker && isClamAvRemediation(action)) {
       const file = line.slice(0, actionSeparator + 2);
       const sourceEnds = [file.length];
       for (let end = file.lastIndexOf(annotation); end > 0; end = file.lastIndexOf(annotation, end - 1)) {
         sourceEnds.push(end);
       }
       return {
-        evidence: { line, message: action, outcome: this.classifyMessage(action) },
+        evidence: { line, message: action, outcome: 'info' },
         file,
         sourceEnds,
       };

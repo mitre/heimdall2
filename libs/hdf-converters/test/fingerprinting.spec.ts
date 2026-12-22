@@ -42,6 +42,7 @@ describe('ClamAV report intake', () => {
     excerpt('Scanning ReadMeHash', 0, 1),
     excerpt('Scanning ReadMeType', 0, 1),
     excerpt('Scanning index.zip', 0, 2),
+    excerpt('Receipt: Test.LocalMarker', 0, 1),
     excerpt('known issues burpVersion.txt: OK'),
     excerpt('veracode-detailedreport.xml: OK'),
     excerpt('Policy Job Name Check ID.txt: OK'),
@@ -133,6 +134,7 @@ describe('ClamAV report intake', () => {
     `Scanning other\n${excerpt('ReadMeType FileType:')}`,
     'Scanning index.zip\nScanning other.zip!ZIP:member.txt',
     'Scanning index.zip\nScanning index.zip!draft.txt',
+    `other: Test.LocalMarker.UNOFFICIAL FOUND\n${excerpt('Receipt (real path:')}`,
   ])('rejects unrelated text %s', (report) => {
     expect(identify(report)).toBe(INPUT_TYPES.NOT_FOUND);
   });

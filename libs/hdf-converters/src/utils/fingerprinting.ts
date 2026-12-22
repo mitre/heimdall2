@@ -1,5 +1,5 @@
 import * as _ from 'lodash';
-import { CLAMAV_FILE_FAILURES, CLAMAV_MEMBER_PREFIX, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvLines, CLAMDSCAN_LOG_SEPARATOR, CLAMSCAN_LOG_SEPARATOR, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvLogSeparator, isClamAvOptionError, normalizeClamAvLine, parseClamAvLine } from './clamav';
+import { CLAMAV_FILE_FAILURES, CLAMAV_MEMBER_PREFIX, CLAMAV_STREAM_REFUSAL, CLAMAV_SUMMARY_HEADER, CLAMAV_WAIT_TIMEOUT, clamAvLibraryDiagnosticPrefix, clamAvLines, CLAMDSCAN_LOG_SEPARATOR, CLAMSCAN_LOG_SEPARATOR, isClamAvConnectionError, isClamAvDetection, isClamAvExclusion, isClamAvLogSeparator, isClamAvOptionError, isClamAvRemediation, normalizeClamAvLine, parseClamAvLine } from './clamav';
 
 export enum INPUT_TYPES {
   ASFF = 'asff',
@@ -146,8 +146,9 @@ function isClamAvReport(raw: string): boolean {
     // A bare name like README needs independent evidence for the same file.
     if (file && !isFile && isVerdict && next.value) {
       const companion = parseClamAvLine(next.value.trimEnd());
-      if (companion.metadata?.file === file || (verdict.startsWith('Heuristics.Limits.Exceeded.')
-        && companion.file === file && companion.message === 'Virus(es) detected ERROR')) {
+      const isSameFile = companion.file === file || (companion.file.startsWith(file + " (real path: '") && companion.file.endsWith("')"));
+      if (companion.metadata?.file === file || (isSameFile && isClamAvRemediation(companion.message))
+        || (verdict.startsWith('Heuristics.Limits.Exceeded.') && companion.file === file && companion.message === 'Virus(es) detected ERROR')) {
         return true;
       }
     }
