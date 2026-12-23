@@ -1,0 +1,118 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "--------------------------------------",
+            "",
+            "",
+            "----------- SCAN SUMMARY -----------"
+          ],
+          "summary": {
+            "Infected files": "0",
+            "Total errors": "1",
+            "Time": "0.003 sec (0 m 0 s)",
+            "Start Date": "2026:12:01 21:57:30",
+            "End Date": "2026:12:01 21:57:30"
+          }
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "client.c: fstat failed for file name \"-\", with Bad file descriptor\nstdin: Bad format or broken data ERROR",
+          "id": "stdin",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-01T21:57:30",
+              "status": "error",
+              "message": "client.c: fstat failed for file name \"-\", with Bad file descriptor\nBad format or broken data ERROR"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
+        },
+        {
+          "code": "/tmp/ordinary.txt: no reply from clamd",
+          "id": "/tmp/ordinary.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-01T21:57:30",
+              "status": "error",
+              "message": "no reply from clamd"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "2026-12-01T21:57:30",
+              "status": "skipped",
+              "skip_message": "001 scanner │ --------------------------------------\n002 scanner │ \n003 \"stdin\" │ client.c: fstat failed for file name \"-\", with Bad file descriptor\n004 \"stdin\" │ stdin: Bad format or broken data ERROR\n005 \"/tmp/ordinary.txt\" │ /tmp/ordinary.txt: no reply from clamd\n006 scanner │ \n007 scanner │ ----------- SCAN SUMMARY -----------\n008 scanner │ Infected files: 0\n009 scanner │ Total errors: 1\n010 scanner │ Time: 0.003 sec (0 m 0 s)\n011 scanner │ Start Date: 2026:12:01 21:57:30\n012 scanner │ End Date:   2026:12:01 21:57:30"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 16 (2026:12:01 21:57:30)",
+      "sha256": "8cb3205d79eda3bbd21d54634f9e6abf6d4d3d1d86e2b5da13e29faa34d259d3",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:12:01 21:57:30)"
+    }
+  ],
+  "statistics": {
+    "duration": 0.003
+  },
+  "version": "2.15.0"
+}

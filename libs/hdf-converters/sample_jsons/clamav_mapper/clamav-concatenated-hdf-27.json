@@ -1,0 +1,93 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "--------------------------------------",
+            "",
+            "----------- SCAN SUMMARY -----------",
+            ""
+          ],
+          "summary": {
+            "Infected files": "0",
+            "Time": "0.002 sec (0 m 0 s)",
+            "Start Date": "2026:12:15 03:22:31",
+            "End Date": "2026:12:15 03:22:31"
+          }
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "ERROR: Could not connect to clamd on LocalSocket /private/tmp/clamav-regression-oxl3skwf/missing.sock: No such file or directory",
+          "id": "ClamAV scanner (diagnostics)",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-15T03:22:31",
+              "status": "skipped",
+              "skip_message": "ERROR: Could not connect to clamd on LocalSocket /private/tmp/clamav-regression-oxl3skwf/missing.sock: No such file or directory"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "2026-12-15T03:22:31",
+              "status": "skipped",
+              "skip_message": "001 scanner │ --------------------------------------\n002 scanner │ ERROR: Could not connect to clamd on LocalSocket /private/tmp/clamav-regression-oxl3skwf/missing.sock: No such file or directory\n003 scanner │ \n004 scanner │ ----------- SCAN SUMMARY -----------\n005 scanner │ Infected files: 0\n006 scanner │ Time: 0.002 sec (0 m 0 s)\n007 scanner │ Start Date: 2026:12:15 03:22:31\n008 scanner │ End Date:   2026:12:15 03:22:31\n009 scanner │ "
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 27 (2026:12:15 03:22:31)",
+      "sha256": "a60f80d2263f6ed125c16d92b75e34001791e3ba2d458c23e8d97df781f63a64",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:12:15 03:22:31)"
+    }
+  ],
+  "statistics": {
+    "duration": 0.002
+  },
+  "version": "2.15.0"
+}

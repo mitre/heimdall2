@@ -1,0 +1,253 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "-------------------------------------------------------------------------------",
+            "",
+            ""
+          ],
+          "summary": {}
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "Scanning LibClamAV notes.txt\nLibClamAV notes.txt: Invalid argument passed to function ERROR",
+          "id": "LibClamAV notes.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "error",
+              "message": "Scanning LibClamAV notes.txt\nInvalid argument passed to function ERROR"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
+        },
+        {
+          "code": "Scanning Unloading program annual.txt\nUnloading program annual.txt: Invalid argument passed to function ERROR",
+          "id": "Unloading program annual.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "error",
+              "message": "Scanning Unloading program annual.txt\nInvalid argument passed to function ERROR"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
+        },
+        {
+          "code": "Scanning Scanning README\nScanning README: Invalid argument passed to function ERROR",
+          "id": "Scanning README",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "error",
+              "message": "Scanning Scanning README\nInvalid argument passed to function ERROR"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
+        },
+        {
+          "code": "Scanning x: Q2.txt\nx: Q2.txt: Invalid argument passed to function ERROR",
+          "id": "x: Q2.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "error",
+              "message": "Scanning x: Q2.txt\nInvalid argument passed to function ERROR"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
+        },
+        {
+          "code": "Scanning ERROR: example.txt\nERROR: example.txt: Invalid argument passed to function ERROR",
+          "id": "ERROR: example.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "error",
+              "message": "Scanning ERROR: example.txt\nInvalid argument passed to function ERROR"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
+        },
+        {
+          "code": "Scanning WARNING: example.txt\nWARNING: example.txt: Invalid argument passed to function ERROR",
+          "id": "WARNING: example.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "error",
+              "message": "Scanning WARNING: example.txt\nInvalid argument passed to function ERROR"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
+        },
+        {
+          "code": "Scanning budget: File path check failure: notes.txt\nbudget: File path check failure: notes.txt: Invalid argument passed to function ERROR",
+          "id": "budget: File path check failure: notes.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "error",
+              "message": "Scanning budget: File path check failure: notes.txt\nInvalid argument passed to function ERROR"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
+        },
+        {
+          "code": "Scanning LibClamAV debug: message.txt\nLibClamAV debug: message.txt: Invalid argument passed to function ERROR",
+          "id": "LibClamAV debug: message.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "error",
+              "message": "Scanning LibClamAV debug: message.txt\nInvalid argument passed to function ERROR"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 \"LibClamAV notes.txt\" │ Scanning LibClamAV notes.txt\n004 \"LibClamAV notes.txt\" │ LibClamAV notes.txt: Invalid argument passed to function ERROR\n005 \"Unloading program annual.txt\" │ Scanning Unloading program annual.txt\n006 \"Unloading program annual.txt\" │ Unloading program annual.txt: Invalid argument passed to function ERROR\n007 \"Scanning README\" │ Scanning Scanning README\n008 \"Scanning README\" │ Scanning README: Invalid argument passed to function ERROR\n009 \"x: Q2.txt\" │ Scanning x: Q2.txt\n010 \"x: Q2.txt\" │ x: Q2.txt: Invalid argument passed to function ERROR\n011 \"ERROR: example.txt\" │ Scanning ERROR: example.txt\n012 \"ERROR: example.txt\" │ ERROR: example.txt: Invalid argument passed to function ERROR\n013 \"WARNING: example.txt\" │ Scanning WARNING: example.txt\n014 \"WARNING: example.txt\" │ WARNING: example.txt: Invalid argument passed to function ERROR\n015 \"budget: File path check failure: notes.txt\" │ Scanning budget: File path check failure: notes.txt\n016 \"budget: File path check failure: notes.txt\" │ budget: File path check failure: notes.txt: Invalid argument passed to function ERROR\n017 \"LibClamAV debug: message.txt\" │ Scanning LibClamAV debug: message.txt\n018 \"LibClamAV debug: message.txt\" │ LibClamAV debug: message.txt: Invalid argument passed to function ERROR\n019 scanner │ "
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 39",
+      "sha256": "95719e509eeae26482b4e56c5ed5fcfab5ce22f49f3e4b24e648495694a1d231",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan"
+    }
+  ],
+  "statistics": {},
+  "version": "2.15.0"
+}

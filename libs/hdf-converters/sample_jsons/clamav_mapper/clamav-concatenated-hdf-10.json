@@ -1,0 +1,185 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "-------------------------------------------------------------------------------",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "----------- SCAN SUMMARY -----------"
+          ],
+          "summary": {
+            "Known viruses": "0",
+            "Engine version": "1.5.4",
+            "Scanned directories": "0",
+            "Scanned files": "0",
+            "Infected files": "0",
+            "Data scanned": "0 B",
+            "Data read": "0 B (ratio 0.00:1)",
+            "Time": "0.060 sec (0 m 0 s)",
+            "Start Date": "2026:11:17 06:32:32",
+            "End Date": "2026:11:17 06:32:32"
+          }
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "ERROR: Failed to open log file /tmp/triage/absent/report.log: No such file or directory\nERROR: Problem with internal logger.\nERROR: Invalid argument for --structured-ssn-format\nERROR: --follow-file-symlinks: Invalid argument\nERROR: max-recursion set to 0, but  cannot be larger than 100, and cannot be 0.\nERROR: ClamAV CA certificates directory is missing: /private/tmp/clamav-families-dec.cXH1rnHa/missingcerts - It should have been provided as a part of installation.\nERROR: Can't get file status\nERROR: --file-list: Can't open file nonexistent.txt\nUnable to allocate memory in scanfile()\nWideCharToMultiByte() failed with 1\nError creating C:\\scan folder\\sample.dll\nclamd replied \"UNKNOWN COMMAND\". Command was INSTREAM\nmalloc_problem: Cannot allocate memory\nLibClamAV Error: cli_max_malloc(): Can't allocate memory (4096 bytes).\nLibClamAV Error: Failed to load fuzzy hash logical subsignature 'fuzzy_img#00#1': Invalid hamming distance: 1\nExpected format: algorithm#hash[#hammingdistance]\n  where\n   - algorithm:       Must be 'fuzzy_img'\n   - hash:            Must be an 8-byte hex string\n   - hammingdistance: (optional) Must be an unsigned integer\nLibClamAV Error: Phishcheck: Error in compiling regex:example\nDisabling phishing checks\n\"/tmp/scan: cert.crt\":0: Error parsing signature: invalid signature\nError verifying signature signed by [\"Test signer\"]: invalid signature\ntraverse_unlink: Failed to create private unlink directory for '/private/tmp/clamav-regression-oxl3skwf/readonly/document.txt': Permission denied\nERROR: Can't remove file 'readonly/document.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/readonly/document.txt')\nERROR: Can't copy file 'copy's policy.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/copy's policy.txt'): quarantine destination '/private/tmp/clamav-regression-oxl3skwf/quarantine' is unavailable\nERROR: Can't move file 'move policy.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/move policy.txt'): quarantine destination '/private/tmp/clamav-regression-oxl3skwf/quarantine' is unavailable\naction_setup: Failed to get realpath of /tmp/heimdall-no-quarantine-dir\nLibClamAV Error: cli_loaddbdir: No supported database files found in /tmp/empty-db\nERROR: Can't open file or directory\nLibClamAV Error: cl_load: No such file or directory: OK\nERROR: Can't get file status\nERROR: Can't parse clamd configuration file missing: OK",
+          "id": "ClamAV scanner (diagnostics)",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-17T06:32:32",
+              "status": "error",
+              "message": "ERROR: Failed to open log file /tmp/triage/absent/report.log: No such file or directory\nERROR: Problem with internal logger.\nERROR: Invalid argument for --structured-ssn-format\nERROR: --follow-file-symlinks: Invalid argument\nERROR: max-recursion set to 0, but  cannot be larger than 100, and cannot be 0.\nERROR: ClamAV CA certificates directory is missing: /private/tmp/clamav-families-dec.cXH1rnHa/missingcerts - It should have been provided as a part of installation.\nERROR: Can't get file status\nERROR: --file-list: Can't open file nonexistent.txt\nUnable to allocate memory in scanfile()\nWideCharToMultiByte() failed with 1\nError creating C:\\scan folder\\sample.dll\nclamd replied \"UNKNOWN COMMAND\". Command was INSTREAM\nmalloc_problem: Cannot allocate memory\nLibClamAV Error: cli_max_malloc(): Can't allocate memory (4096 bytes).\nLibClamAV Error: Failed to load fuzzy hash logical subsignature 'fuzzy_img#00#1': Invalid hamming distance: 1\nExpected format: algorithm#hash[#hammingdistance]\n  where\n   - algorithm:       Must be 'fuzzy_img'\n   - hash:            Must be an 8-byte hex string\n   - hammingdistance: (optional) Must be an unsigned integer\nLibClamAV Error: Phishcheck: Error in compiling regex:example\nDisabling phishing checks\n\"/tmp/scan: cert.crt\":0: Error parsing signature: invalid signature\nError verifying signature signed by [\"Test signer\"]: invalid signature\ntraverse_unlink: Failed to create private unlink directory for '/private/tmp/clamav-regression-oxl3skwf/readonly/document.txt': Permission denied\nERROR: Can't remove file 'readonly/document.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/readonly/document.txt')\nERROR: Can't copy file 'copy's policy.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/copy's policy.txt'): quarantine destination '/private/tmp/clamav-regression-oxl3skwf/quarantine' is unavailable\nERROR: Can't move file 'move policy.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/move policy.txt'): quarantine destination '/private/tmp/clamav-regression-oxl3skwf/quarantine' is unavailable\naction_setup: Failed to get realpath of /tmp/heimdall-no-quarantine-dir\nLibClamAV Error: cli_loaddbdir: No supported database files found in /tmp/empty-db\nERROR: Can't open file or directory\nLibClamAV Error: cl_load: No such file or directory: OK\nERROR: Can't get file status\nERROR: Can't parse clamd configuration file missing: OK"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
+        },
+        {
+          "code": "readonly/document.txt: Heuristics.Structured.CreditCardNumber FOUND\nERROR: Can't remove file 'readonly/document.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/readonly/document.txt')",
+          "id": "readonly/document.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-17T06:32:32",
+              "status": "skipped",
+              "skip_message": "Heuristics.Structured.CreditCardNumber FOUND\nERROR: Can't remove file 'readonly/document.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/readonly/document.txt')"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "copy's policy.txt: Heuristics.Structured.CreditCardNumber FOUND\nERROR: Can't copy file 'copy's policy.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/copy's policy.txt'): quarantine destination '/private/tmp/clamav-regression-oxl3skwf/quarantine' is unavailable",
+          "id": "copy's policy.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-17T06:32:32",
+              "status": "skipped",
+              "skip_message": "Heuristics.Structured.CreditCardNumber FOUND\nERROR: Can't copy file 'copy's policy.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/copy's policy.txt'): quarantine destination '/private/tmp/clamav-regression-oxl3skwf/quarantine' is unavailable"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "ERROR: Can't move file 'move policy.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/move policy.txt'): quarantine destination '/private/tmp/clamav-regression-oxl3skwf/quarantine' is unavailable\nmove policy.txt: Heuristics.Structured.CreditCardNumber FOUND",
+          "id": "move policy.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-11-17T06:32:32",
+              "status": "skipped",
+              "skip_message": "ERROR: Can't move file 'move policy.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/move policy.txt'): quarantine destination '/private/tmp/clamav-regression-oxl3skwf/quarantine' is unavailable\nHeuristics.Structured.CreditCardNumber FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Summary discrepancy",
+              "start_time": "2026-11-17T06:32:32",
+              "status": "skipped",
+              "skip_message": "ClamAV reported 0 for \"Infected files\". The findings account for 3. Check 1 transcript line (053)."
+            },
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "2026-11-17T06:32:32",
+              "status": "skipped",
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 scanner │ ERROR: Failed to open log file /tmp/triage/absent/report.log: No such file or directory\n004 scanner │ ERROR: Problem with internal logger.\n005 scanner │ ERROR: Invalid argument for --structured-ssn-format\n006 scanner │ ERROR: --follow-file-symlinks: Invalid argument\n007 scanner │ ERROR: max-recursion set to 0, but  cannot be larger than 100, and cannot be 0.\n008 scanner │ ERROR: ClamAV CA certificates directory is missing: /private/tmp/clamav-families-dec.cXH1rnHa/missingcerts - It should have been provided as a part of installation.\n009 scanner │ ERROR: Can't get file status\n010 scanner │ ERROR: --file-list: Can't open file nonexistent.txt\n011 scanner │ Unable to allocate memory in scanfile()\n012 scanner │ WideCharToMultiByte() failed with 1\n013 scanner │ Error creating C:\\scan folder\\sample.dll\n014 scanner │ clamd replied \"UNKNOWN COMMAND\". Command was INSTREAM\n015 scanner │ malloc_problem: Cannot allocate memory\n016 scanner │ LibClamAV Error: cli_max_malloc(): Can't allocate memory (4096 bytes).\n017 scanner │ LibClamAV Error: Failed to load fuzzy hash logical subsignature 'fuzzy_img#00#1': Invalid hamming distance: 1\n018 scanner │ Expected format: algorithm#hash[#hammingdistance]\n019 scanner │   where\n020 scanner │    - algorithm:       Must be 'fuzzy_img'\n021 scanner │    - hash:            Must be an 8-byte hex string\n022 scanner │    - hammingdistance: (optional) Must be an unsigned integer\n023 scanner │ LibClamAV Error: Phishcheck: Error in compiling regex:example\n024 scanner │ Disabling phishing checks\n025 scanner │ \"/tmp/scan: cert.crt\":0: Error parsing signature: invalid signature\n026 scanner │ Error verifying signature signed by [\"Test signer\"]: invalid signature\n027 scanner │ \n028 \"readonly/document.txt\" │ readonly/document.txt: Heuristics.Structured.CreditCardNumber FOUND\n029 scanner │ traverse_unlink: Failed to create private unlink directory for '/private/tmp/clamav-regression-oxl3skwf/readonly/document.txt': Permission denied\n030 \"readonly/document.txt\" │ ERROR: Can't remove file 'readonly/document.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/readonly/document.txt')\n031 scanner │ \n032 \"copy's policy.txt\" │ copy's policy.txt: Heuristics.Structured.CreditCardNumber FOUND\n033 \"copy's policy.txt\" │ ERROR: Can't copy file 'copy's policy.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/copy's policy.txt'): quarantine destination '/private/tmp/clamav-regression-oxl3skwf/quarantine' is unavailable\n034 scanner │ \n035 \"move policy.txt\" │ ERROR: Can't move file 'move policy.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/move policy.txt'): quarantine destination '/private/tmp/clamav-regression-oxl3skwf/quarantine' is unavailable\n036 \"move policy.txt\" │ move policy.txt: Heuristics.Structured.CreditCardNumber FOUND\n037 scanner │ \n038 scanner │ action_setup: Failed to get realpath of /tmp/heimdall-no-quarantine-dir\n039 scanner │ \n040 scanner │ LibClamAV Error: cli_loaddbdir: No supported database files found in /tmp/empty-db\n041 scanner │ ERROR: Can't open file or directory\n042 scanner │ \n043 scanner │ LibClamAV Error: cl_load: No such file or directory: OK\n044 scanner │ ERROR: Can't get file status\n045 scanner │ \n046 scanner │ ERROR: Can't parse clamd configuration file missing: OK\n047 scanner │ \n048 scanner │ ----------- SCAN SUMMARY -----------\n049 scanner │ Known viruses: 0\n050 scanner │ Engine version: 1.5.4\n051 scanner │ Scanned directories: 0\n052 scanner │ Scanned files: 0\n053 scanner │ Infected files: 0\n054 scanner │ Data scanned: 0 B\n055 scanner │ Data read: 0 B (ratio 0.00:1)\n056 scanner │ Time: 0.060 sec (0 m 0 s)\n057 scanner │ Start Date: 2026:11:17 06:32:32\n058 scanner │ End Date:   2026:11:17 06:32:32"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 10 (2026:11:17 06:32:32)",
+      "sha256": "1aedf1e1898e61805a95047de32a33f68f422bba18dd7215fbb32ce203860fda",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:11:17 06:32:32)",
+      "version": "1.5.4"
+    }
+  ],
+  "statistics": {
+    "duration": 0.06
+  },
+  "version": "2.15.0"
+}

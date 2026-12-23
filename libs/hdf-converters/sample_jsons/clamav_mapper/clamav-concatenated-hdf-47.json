@@ -1,0 +1,91 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "-------------------------------------------------------------------------------",
+            "",
+            ""
+          ],
+          "summary": {}
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "Scanning minutes.txt: Example FOUND",
+          "id": "Scanning minutes.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "failed",
+              "message": "Example FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Ambiguous evidence",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "The file or meaning of some output is uncertain. Check 1 transcript line (003)."
+            },
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 uncertain │ Scanning minutes.txt: Example FOUND\n004 scanner │ "
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 47",
+      "sha256": "751d99ab013618014c5550bd2e34108586b039ee5bb0b04f0c12c99cefe85e0a",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan"
+    }
+  ],
+  "statistics": {},
+  "version": "2.15.0"
+}

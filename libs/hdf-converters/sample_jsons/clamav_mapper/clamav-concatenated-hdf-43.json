@@ -1,0 +1,84 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "--------------------------------------",
+            ""
+          ],
+          "summary": {}
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "ERROR: Can't lookup clamd hostname: Try again\nERROR: Could not lookup bad::ip::address: Try again\nWait timeout exceeded; Could not connect to clamd",
+          "id": "ClamAV scanner (diagnostics)",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "error",
+              "message": "ERROR: Can't lookup clamd hostname: Try again\nERROR: Could not lookup bad::ip::address: Try again\nWait timeout exceeded; Could not connect to clamd"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "001 scanner │ --------------------------------------\n002 scanner │ ERROR: Can't lookup clamd hostname: Try again\n003 scanner │ ERROR: Could not lookup bad::ip::address: Try again\n004 scanner │ Wait timeout exceeded; Could not connect to clamd\n005 scanner │ "
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 43",
+      "sha256": "713736392c7a627440699af40c7278b82a73fcf0b82f666534ab6d83cac7d9c9",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan"
+    }
+  ],
+  "statistics": {},
+  "version": "2.15.0"
+}

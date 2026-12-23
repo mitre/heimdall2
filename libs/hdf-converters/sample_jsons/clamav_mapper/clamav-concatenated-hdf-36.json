@@ -1,0 +1,68 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "--------------------------------------",
+            "",
+            "----------- SCAN SUMMARY -----------"
+          ],
+          "summary": {
+            "Infected files": "0",
+            "Time": "0.002 sec (0 m 0 s)",
+            "Start Date": "2026:12:17 04:04:33",
+            "End Date": "2026:12:17 04:04:33"
+          }
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "2026-12-17T04:04:33",
+              "status": "skipped",
+              "skip_message": "001 scanner │ --------------------------------------\n002 scanner │ \n003 scanner │ ----------- SCAN SUMMARY -----------\n004 scanner │ Infected files: 0\n005 scanner │ Time: 0.002 sec (0 m 0 s)\n006 scanner │ Start Date: 2026:12:17 04:04:33\n007 scanner │ End Date:   2026:12:17 04:04:33"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 36 (2026:12:17 04:04:33)",
+      "sha256": "f0297cb6ff24f32b7afb7f93371076f9fab3f12d5efe1b6e5ce2bd215d0ebf2f",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:12:17 04:04:33)"
+    }
+  ],
+  "statistics": {
+    "duration": 0.002
+  },
+  "version": "2.15.0"
+}

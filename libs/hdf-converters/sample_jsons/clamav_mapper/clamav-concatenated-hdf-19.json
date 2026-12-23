@@ -1,0 +1,101 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "-------------------------------------------------------------------------------",
+            "",
+            "",
+            "----------- SCAN SUMMARY -----------",
+            ""
+          ],
+          "summary": {
+            "Known viruses": "1",
+            "Engine version": "1.5.5",
+            "Scanned directories": "0",
+            "Scanned files": "1",
+            "Infected files": "0",
+            "Data scanned": "106 B",
+            "Data read": "53 B (ratio 2.00:1)",
+            "Time": "0.091 sec (0 m 0 s)",
+            "Start Date": "2026:12:02 04:22:04",
+            "End Date": "2026:12:02 04:22:05"
+          }
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "/tmp/metadata.txt FileHash: 3af7c380e0635f1bacc3d846683266f6dbc21d5d8273404066f9e0006575b908 (sha2-256)\n/tmp/metadata.txt FileType: CL_TYPE_TEXT_ASCII",
+          "id": "/tmp/metadata.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-02T04:22:04",
+              "status": "skipped",
+              "skip_message": "FileHash: 3af7c380e0635f1bacc3d846683266f6dbc21d5d8273404066f9e0006575b908 (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "2026-12-02T04:22:04",
+              "status": "skipped",
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 \"/tmp/metadata.txt\" │ /tmp/metadata.txt FileHash: 3af7c380e0635f1bacc3d846683266f6dbc21d5d8273404066f9e0006575b908 (sha2-256)\n004 \"/tmp/metadata.txt\" │ /tmp/metadata.txt FileType: CL_TYPE_TEXT_ASCII\n005 scanner │ \n006 scanner │ ----------- SCAN SUMMARY -----------\n007 scanner │ Known viruses: 1\n008 scanner │ Engine version: 1.5.5\n009 scanner │ Scanned directories: 0\n010 scanner │ Scanned files: 1\n011 scanner │ Infected files: 0\n012 scanner │ Data scanned: 106 B\n013 scanner │ Data read: 53 B (ratio 2.00:1)\n014 scanner │ Time: 0.091 sec (0 m 0 s)\n015 scanner │ Start Date: 2026:12:02 04:22:04\n016 scanner │ End Date:   2026:12:02 04:22:05\n017 scanner │ "
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 19 (2026:12:02 04:22:04)",
+      "sha256": "5aa22164eb0ac2cc78694cb4820d90e509a3b2a5f0e57b94524860ed6f03caa6",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:12:02 04:22:04)",
+      "version": "1.5.5"
+    }
+  ],
+  "statistics": {
+    "duration": 0.091
+  },
+  "version": "2.15.0"
+}

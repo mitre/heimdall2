@@ -1,0 +1,113 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "-------------------------------------------------------------------------------",
+            "",
+            "",
+            "----------- SCAN SUMMARY -----------",
+            ""
+          ],
+          "summary": {
+            "Known viruses": "1",
+            "Engine version": "1.5.5",
+            "Scanned directories": "0",
+            "Scanned files": "1",
+            "Infected files": "1",
+            "Data scanned": "85 B",
+            "Data read": "85 B (ratio 1.00:1)",
+            "Time": "0.005 sec (0 m 0 s)",
+            "Start Date": "2026:12:21 20:40:58",
+            "End Date": "2026:12:21 20:40:58"
+          }
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "ERROR: Can't read notice.txt: Test.LocalMarker.UNOFFICIAL FOUND",
+          "id": "ClamAV scanner (diagnostics)",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-21T20:40:58",
+              "status": "error",
+              "message": "ERROR: Can't read notice.txt: Test.LocalMarker.UNOFFICIAL FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ERROR - scan encountered a problem"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Summary discrepancy",
+              "start_time": "2026-12-21T20:40:58",
+              "status": "skipped",
+              "skip_message": "ClamAV reported 1 for \"Infected files\". The findings account for 0. Check 1 transcript line (010)."
+            },
+            {
+              "code_desc": "Ambiguous evidence",
+              "start_time": "2026-12-21T20:40:58",
+              "status": "skipped",
+              "skip_message": "The file or meaning of some output is uncertain. Check 1 transcript line (003)."
+            },
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "2026-12-21T20:40:58",
+              "status": "skipped",
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 uncertain │ ERROR: Can't read notice.txt: Test.LocalMarker.UNOFFICIAL FOUND\n004 scanner │ \n005 scanner │ ----------- SCAN SUMMARY -----------\n006 scanner │ Known viruses: 1\n007 scanner │ Engine version: 1.5.5\n008 scanner │ Scanned directories: 0\n009 scanner │ Scanned files: 1\n010 scanner │ Infected files: 1\n011 scanner │ Data scanned: 85 B\n012 scanner │ Data read: 85 B (ratio 1.00:1)\n013 scanner │ Time: 0.005 sec (0 m 0 s)\n014 scanner │ Start Date: 2026:12:21 20:40:58\n015 scanner │ End Date:   2026:12:21 20:40:58\n016 scanner │ "
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 50 (2026:12:21 20:40:58)",
+      "sha256": "a5e63b880757dc1669e2ce546a9ea48f21647a63ba5936230209e4a14160140a",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:12:21 20:40:58)",
+      "version": "1.5.5"
+    }
+  ],
+  "statistics": {
+    "duration": 0.005
+  },
+  "version": "2.15.0"
+}

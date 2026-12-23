@@ -374,7 +374,9 @@ export class BaseConverter<D = Record<string, unknown>> {
             if (key !== undefined) {
               v = collapseDuplicates(v, key, this.collapseResults);
             }
-            resultingData.push(...v);
+            for (const item of v) {
+              resultingData.push(item);
+            }
           } else {
             if (transformer !== undefined) {
               pathVal = transformer(pathVal);

@@ -40,7 +40,7 @@ describe('ASFF Mapper', () => {
     //   )
     // );
 
-    expect(_.mapValues(mapper.toHdf(), omitVersions)).toEqual({
+    expect(_.mapValues(mapper.toHdf(), (execution) => omitVersions(execution))).toEqual({
       'CIS AWS Foundations Benchmark v1.2.0.json': omitVersions(
         JSON.parse(
           fs.readFileSync(

@@ -1,0 +1,107 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "-------------------------------------------------------------------------------",
+            "",
+            "",
+            "----------- SCAN SUMMARY -----------"
+          ],
+          "summary": {
+            "Known viruses": "1",
+            "Engine version": "1.5.5",
+            "Scanned directories": "0",
+            "Scanned files": "0",
+            "Infected files": "0",
+            "Total errors": "1",
+            "Data scanned": "0 B",
+            "Data read": "258 B (ratio 0.00:1)",
+            "Time": "0.093 sec (0 m 0 s)",
+            "Start Date": "2026:12:01 23:04:29",
+            "End Date": "2026:12:01 23:04:30"
+          }
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "clean.zip FileHash: 506ee8d9a4af41453bf6ebb6dcd2a7eaa1931658df399e8262e660312c682969 (sha2-256)\nclean.zip FileType: CL_TYPE_ZIP",
+          "id": "clean.zip",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-01T23:04:29",
+              "status": "skipped",
+              "skip_message": "FileHash: 506ee8d9a4af41453bf6ebb6dcd2a7eaa1931658df399e8262e660312c682969 (sha2-256)\nFileType: CL_TYPE_ZIP"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Summary discrepancy",
+              "start_time": "2026-12-01T23:04:29",
+              "status": "skipped",
+              "skip_message": "ClamAV reported 1 for \"Total errors\". The findings account for 0. Check 1 transcript line (012)."
+            },
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "2026-12-01T23:04:29",
+              "status": "skipped",
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 \"clean.zip\" │ clean.zip FileHash: 506ee8d9a4af41453bf6ebb6dcd2a7eaa1931658df399e8262e660312c682969 (sha2-256)\n004 \"clean.zip\" │ clean.zip FileType: CL_TYPE_ZIP\n005 scanner │ \n006 scanner │ ----------- SCAN SUMMARY -----------\n007 scanner │ Known viruses: 1\n008 scanner │ Engine version: 1.5.5\n009 scanner │ Scanned directories: 0\n010 scanner │ Scanned files: 0\n011 scanner │ Infected files: 0\n012 scanner │ Total errors: 1\n013 scanner │ Data scanned: 0 B\n014 scanner │ Data read: 258 B (ratio 0.00:1)\n015 scanner │ Time: 0.093 sec (0 m 0 s)\n016 scanner │ Start Date: 2026:12:01 23:04:29\n017 scanner │ End Date:   2026:12:01 23:04:30"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 7 (2026:12:01 23:04:29)",
+      "sha256": "15875666e7abb85ddd424738d537b08ba6b0dbff59d6af0ae001864ca222db0e",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:12:01 23:04:29)",
+      "version": "1.5.5"
+    }
+  ],
+  "statistics": {
+    "duration": 0.093
+  },
+  "version": "2.15.0"
+}

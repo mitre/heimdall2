@@ -1,0 +1,161 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "-------------------------------------------------------------------------------",
+            "",
+            "",
+            "----------- SCAN SUMMARY -----------",
+            ""
+          ],
+          "summary": {
+            "Known viruses": "1",
+            "Engine version": "1.5.5",
+            "Scanned directories": "0",
+            "Scanned files": "1",
+            "Infected files": "0",
+            "Data scanned": "94 B",
+            "Data read": "47 B (ratio 2.00:1)",
+            "Time": "0.006 sec (0 m 0 s)",
+            "Start Date": "2026:12:21 20:40:52",
+            "End Date": "2026:12:21 20:40:52"
+          }
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "Scanning inventory",
+          "id": "inventory",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-21T20:40:52",
+              "status": "skipped",
+              "skip_message": "Scanning inventory"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "unexpected.txt: Example FOUND",
+          "id": "unexpected.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-21T20:40:52",
+              "status": "failed",
+              "message": "Example FOUND"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "FOUND - detection reported"
+        },
+        {
+          "code": "remaining.txt",
+          "id": "ClamAV scanner (diagnostics)",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "2026-12-21T20:40:52",
+              "status": "skipped",
+              "skip_message": "remaining.txt"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Summary discrepancy",
+              "start_time": "2026-12-21T20:40:52",
+              "status": "skipped",
+              "skip_message": "ClamAV reported 0 for \"Infected files\". The findings account for 1. Check 1 transcript line (012)."
+            },
+            {
+              "code_desc": "Unrecognized output",
+              "start_time": "2026-12-21T20:40:52",
+              "status": "skipped",
+              "skip_message": "Some output could not be interpreted. Check 1 transcript line (005)."
+            },
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "2026-12-21T20:40:52",
+              "status": "skipped",
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 \"inventory\" │ Scanning inventory\n004 \"unexpected.txt\" │ unexpected.txt: Example FOUND\n005 uncertain │ remaining.txt\n006 scanner │ \n007 scanner │ ----------- SCAN SUMMARY -----------\n008 scanner │ Known viruses: 1\n009 scanner │ Engine version: 1.5.5\n010 scanner │ Scanned directories: 0\n011 scanner │ Scanned files: 1\n012 scanner │ Infected files: 0\n013 scanner │ Data scanned: 94 B\n014 scanner │ Data read: 47 B (ratio 2.00:1)\n015 scanner │ Time: 0.006 sec (0 m 0 s)\n016 scanner │ Start Date: 2026:12:21 20:40:52\n017 scanner │ End Date:   2026:12:21 20:40:52\n018 scanner │ "
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 48 (2026:12:21 20:40:52)",
+      "sha256": "714a2dfd229fb0f4eb52e7e2db4a622b1d1440b395cfcbd5eedb55b7b38ab5cb",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:12:21 20:40:52)",
+      "version": "1.5.5"
+    }
+  ],
+  "statistics": {
+    "duration": 0.006
+  },
+  "version": "2.15.0"
+}

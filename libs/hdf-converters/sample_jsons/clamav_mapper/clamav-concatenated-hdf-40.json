@@ -1,0 +1,133 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "-------------------------------------------------------------------------------",
+            "",
+            ""
+          ],
+          "summary": {}
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "Scanning ERROR: Can't read notes.txt\nERROR: Can't read notes.txt FileHash: f5af35690e5a111948cda62cbdd33c89ed25722fb5f268fb9e63a8efa1d0475b (sha2-256)\nERROR: Can't read notes.txt FileType: CL_TYPE_TEXT_ASCII",
+          "id": "ERROR: Can't read notes.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "Scanning ERROR: Can't read notes.txt\nFileHash: f5af35690e5a111948cda62cbdd33c89ed25722fb5f268fb9e63a8efa1d0475b (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "Scanning budget: File path check failure: notes.txt\nbudget: File path check failure: notes.txt FileHash: f5af35690e5a111948cda62cbdd33c89ed25722fb5f268fb9e63a8efa1d0475b (sha2-256)\nbudget: File path check failure: notes.txt FileType: CL_TYPE_TEXT_ASCII",
+          "id": "budget: File path check failure: notes.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "Scanning budget: File path check failure: notes.txt\nFileHash: f5af35690e5a111948cda62cbdd33c89ed25722fb5f268fb9e63a8efa1d0475b (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "Scanning LibClamAV debug: cli_test: notes2.txt\nLibClamAV debug: cli_test: notes2.txt FileHash: f5af35690e5a111948cda62cbdd33c89ed25722fb5f268fb9e63a8efa1d0475b (sha2-256)\nLibClamAV debug: cli_test: notes2.txt FileType: CL_TYPE_TEXT_ASCII",
+          "id": "LibClamAV debug: cli_test: notes2.txt",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "Scanning LibClamAV debug: cli_test: notes2.txt\nFileHash: f5af35690e5a111948cda62cbdd33c89ed25722fb5f268fb9e63a8efa1d0475b (sha2-256)\nFileType: CL_TYPE_TEXT_ASCII"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "WARNING - review scan details"
+        },
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "",
+              "status": "skipped",
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 \"ERROR: Can't read notes.txt\" │ Scanning ERROR: Can't read notes.txt\n004 \"ERROR: Can't read notes.txt\" │ ERROR: Can't read notes.txt FileHash: f5af35690e5a111948cda62cbdd33c89ed25722fb5f268fb9e63a8efa1d0475b (sha2-256)\n005 \"ERROR: Can't read notes.txt\" │ ERROR: Can't read notes.txt FileType: CL_TYPE_TEXT_ASCII\n006 \"budget: File path check failure: notes.txt\" │ Scanning budget: File path check failure: notes.txt\n007 \"budget: File path check failure: notes.txt\" │ budget: File path check failure: notes.txt FileHash: f5af35690e5a111948cda62cbdd33c89ed25722fb5f268fb9e63a8efa1d0475b (sha2-256)\n008 \"budget: File path check failure: notes.txt\" │ budget: File path check failure: notes.txt FileType: CL_TYPE_TEXT_ASCII\n009 \"LibClamAV debug: cli_test: notes2.txt\" │ Scanning LibClamAV debug: cli_test: notes2.txt\n010 \"LibClamAV debug: cli_test: notes2.txt\" │ LibClamAV debug: cli_test: notes2.txt FileHash: f5af35690e5a111948cda62cbdd33c89ed25722fb5f268fb9e63a8efa1d0475b (sha2-256)\n011 \"LibClamAV debug: cli_test: notes2.txt\" │ LibClamAV debug: cli_test: notes2.txt FileType: CL_TYPE_TEXT_ASCII\n012 scanner │ "
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 40",
+      "sha256": "cfacf80e698ef4d28b894979a1e181c772c1245c69e5ac480f930d9c6392bf6a",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan"
+    }
+  ],
+  "statistics": {},
+  "version": "2.15.0"
+}

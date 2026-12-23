@@ -1,0 +1,76 @@
+{
+  "passthrough": {
+    "auxiliary_data": [
+      {
+        "data": {
+          "output": [
+            "-------------------------------------------------------------------------------",
+            "",
+            "",
+            "----------- SCAN SUMMARY -----------"
+          ],
+          "summary": {
+            "Known viruses": "3628258",
+            "Engine version": "1.5.4",
+            "Scanned directories": "1",
+            "Scanned files": "0",
+            "Infected files": "0",
+            "Data scanned": "0 B",
+            "Data read": "0 B (ratio 0.00:1)",
+            "Time": "5.418 sec (0 m 5 s)",
+            "Start Date": "2026:11:11 06:23:48",
+            "End Date": "2026:11:11 06:23:53"
+          }
+        },
+        "name": "ClamAV"
+      }
+    ]
+  },
+  "platform": {
+    "name": "Heimdall Tools",
+    "release": "2.15.0"
+  },
+  "profiles": [
+    {
+      "attributes": [],
+      "controls": [
+        {
+          "code": "",
+          "desc": "ClamAV reports are human-readable text. Check the transcript for possible misinterpretations of filenames, results and diagnostics. Lines marked uncertain could not be attributed or interpreted reliably.",
+          "id": "ClamAV scan transcript",
+          "impact": 0.5,
+          "refs": [],
+          "results": [
+            {
+              "code_desc": "Annotated transcript",
+              "start_time": "2026-11-11T06:23:48",
+              "status": "skipped",
+              "skip_message": "001 scanner │ -------------------------------------------------------------------------------\n002 scanner │ \n003 scanner │ \n004 scanner │ ----------- SCAN SUMMARY -----------\n005 scanner │ Known viruses: 3628258\n006 scanner │ Engine version: 1.5.4\n007 scanner │ Scanned directories: 1\n008 scanner │ Scanned files: 0\n009 scanner │ Infected files: 0\n010 scanner │ Data scanned: 0 B\n011 scanner │ Data read: 0 B (ratio 0.00:1)\n012 scanner │ Time: 5.418 sec (0 m 5 s)\n013 scanner │ Start Date: 2026:11:11 06:23:48\n014 scanner │ End Date:   2026:11:11 06:23:53"
+            }
+          ],
+          "source_location": {},
+          "tags": {
+            "cci": [
+              "CCI-001241"
+            ],
+            "nist": [
+              "SI-3"
+            ]
+          },
+          "title": "ClamAV scan transcript and mapping notes"
+        }
+      ],
+      "groups": [],
+      "name": "ClamAV Scan 9 (2026:11:11 06:23:48)",
+      "sha256": "6f5c4d5e8f2479ac7034eb5681e3d062032be2f79ac96933a4bd6917cda69600",
+      "status": "loaded",
+      "supports": [],
+      "title": "ClamAV Scan (2026:11:11 06:23:48)",
+      "version": "1.5.4"
+    }
+  ],
+  "statistics": {
+    "duration": 5.418
+  },
+  "version": "2.15.0"
+}

@@ -1,0 +1,14 @@
+small.txt: OK
+LibClamAV debug: cli_test: notes.txt: Heuristics.Limits.Exceeded.MaxFiles FOUND
+
+----------- SCAN SUMMARY -----------
+Known viruses: 1
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 2
+Infected files: 1
+Data scanned: 3.58 KiB
+Data read: 3.51 KiB (ratio 1.02:1)
+Time: 0.092 sec (0 m 0 s)
+Start Date: 2026:12:18 08:21:57
+End Date:   2026:12:18 08:21:57

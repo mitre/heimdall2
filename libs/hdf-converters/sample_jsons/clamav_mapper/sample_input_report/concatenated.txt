@@ -1,0 +1,668 @@
+
+-------------------------------------------------------------------------------
+
+empty.txt: Empty file
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628258
+Engine version: 1.5.4
+Scanned directories: 0
+Scanned files: 0
+Infected files: 0
+Data scanned: 0 B
+Data read: 0 B (ratio 0.00:1)
+Time: 6.223 sec (0 m 6 s)
+Start Date: 2026:11:12 21:39:33
+End Date:   2026:11:12 21:39:39
+
+-------------------------------------------------------------------------------
+
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628258
+Engine version: 1.5.4
+Scanned directories: 0
+Scanned files: 1
+Infected files: 0
+Data scanned: 100 B
+Data read: 50 B (ratio 2.00:1)
+Time: 5.869 sec (0 m 5 s)
+Start Date: 2026:11:12 21:39:39
+End Date:   2026:11:12 21:39:45
+
+-------------------------------------------------------------------------------
+
+empty.txt: Access denied
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628258
+Engine version: 1.5.4
+Scanned directories: 0
+Scanned files: 0
+Infected files: 0
+Total errors: 1
+Data scanned: 0 B
+Data read: 50 B (ratio 0.00:1)
+Time: 5.709 sec (0 m 5 s)
+Start Date: 2026:11:12 21:39:45
+End Date:   2026:11:12 21:39:51
+
+-------------------------------------------------------------------------------
+
+ERROR: Can't open file or directory
+
+-------------------------------------------------------------------------------
+
+ERROR: Can't open file or directory
+
+----------- SCAN SUMMARY -----------
+Known viruses: 0
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 0
+Infected files: 0
+Data scanned: 0 B
+Data read: 0 B (ratio 0.00:1)
+Time: 0.055 sec (0 m 0 s)
+Start Date: 2026:12:01 21:52:06
+End Date:   2026:12:01 21:52:06
+
+-------------------------------------------------------------------------------
+
+traverse_to: Handle opened for 'input' directory.
+traverse_to: Handle opened for 'input' directory.
+traverse_to: Handle opened for 'archive name: part.zip' directory.
+Scanning archive name: part.zip
+Scanning archive name: part.zip!ZIP:empty.txt
+Scanning archive name: part.zip!ZIP:empty.txt
+Scanning archive name: part.zip!ZIP:clean.txt
+Scanning archive name: part.zip!ZIP:clean.txt
+Scanning archive name: part.zip!ZIP:pua-one.txt
+Scanning archive name: part.zip!ZIP:pua-one.txt
+archive name: part.zip: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+archive name: part.zip!(1)ZIP:pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+archive name: part.zip FileHash: e452349f5649e3b5914f8b0c9ae5486a1213abb763557099709dce258b94f34c (sha2-256)
+archive name: part.zip FileType: CL_TYPE_ZIP
+archive name: part.zip (real path: '/input/archive name: part.zip'): copied to '/input/quarantine/archive name: part.zip'
+traverse_to: Handle opened for 'input' directory.
+traverse_to: Handle opened for 'pua-one.txt' directory.
+Scanning pua-one.txt
+pua-one.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+pua-one.txt!(0): PUA.Test.HarmlessText.UNOFFICIAL FOUND
+pua-one.txt FileHash: 97bae84b8512eafaff69545073546e33aa94f4abc9ae749b1105130cb49ea599 (sha2-256)
+pua-one.txt FileType: CL_TYPE_TEXT_ASCII
+pua-one.txt (real path: '/input/pua-one.txt'): copied to '/input/quarantine/pua-one.txt'
+traverse_to: Handle opened for 'input' directory.
+traverse_to: Handle opened for 'empty.txt' directory.
+empty.txt: Empty file
+traverse_to: Handle opened for 'input' directory.
+traverse_to: Handle opened for 'clean.txt' directory.
+Scanning clean.txt
+clean.txt FileHash: 79554a6c066ab5b5500a4a788022d5f6d0a2d048dbcee7ef1cf490716c34271d (sha2-256)
+clean.txt FileType: CL_TYPE_TEXT_ASCII
+
+----------- SCAN SUMMARY -----------
+Known viruses: 2
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 3
+Infected files: 2
+Not removed: 1
+Data scanned: 665 B
+Data read: 490 B (ratio 1.36:1)
+Time: 0.101 sec (0 m 0 s)
+Start Date: 2026:12:01 22:54:43
+End Date:   2026:12:01 22:54:43
+
+-------------------------------------------------------------------------------
+
+clean.zip FileHash: 506ee8d9a4af41453bf6ebb6dcd2a7eaa1931658df399e8262e660312c682969 (sha2-256)
+clean.zip FileType: CL_TYPE_ZIP
+
+----------- SCAN SUMMARY -----------
+Known viruses: 1
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 0
+Infected files: 0
+Total errors: 1
+Data scanned: 0 B
+Data read: 258 B (ratio 0.00:1)
+Time: 0.093 sec (0 m 0 s)
+Start Date: 2026:12:01 23:04:29
+End Date:   2026:12:01 23:04:30
+-------------------------------------------------------------------------------
+
+empty.txt: Empty file
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628258
+Engine version: 1.5.4
+Scanned directories: 0
+Scanned files: 0
+Infected files: 0
+Data scanned: 0 B
+Data read: 0 B (ratio 0.00:1)
+Time: 5.321 sec (0 m 5 s)
+Start Date: 2026:11:11 06:23:42
+End Date:   2026:11:11 06:23:47
+-------------------------------------------------------------------------------
+
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628258
+Engine version: 1.5.4
+Scanned directories: 1
+Scanned files: 0
+Infected files: 0
+Data scanned: 0 B
+Data read: 0 B (ratio 0.00:1)
+Time: 5.418 sec (0 m 5 s)
+Start Date: 2026:11:11 06:23:48
+End Date:   2026:11:11 06:23:53
+-------------------------------------------------------------------------------
+
+ERROR: Failed to open log file /tmp/triage/absent/report.log: No such file or directory
+ERROR: Problem with internal logger.
+ERROR: Invalid argument for --structured-ssn-format
+ERROR: --follow-file-symlinks: Invalid argument
+ERROR: max-recursion set to 0, but  cannot be larger than 100, and cannot be 0.
+ERROR: ClamAV CA certificates directory is missing: /private/tmp/clamav-families-dec.cXH1rnHa/missingcerts - It should have been provided as a part of installation.
+ERROR: Can't get file status
+ERROR: --file-list: Can't open file nonexistent.txt
+Unable to allocate memory in scanfile()
+WideCharToMultiByte() failed with 1
+Error creating C:\scan folder\sample.dll
+clamd replied "UNKNOWN COMMAND". Command was INSTREAM
+malloc_problem: Cannot allocate memory
+LibClamAV Error: cli_max_malloc(): Can't allocate memory (4096 bytes).
+LibClamAV Error: Failed to load fuzzy hash logical subsignature 'fuzzy_img#00#1': Invalid hamming distance: 1
+Expected format: algorithm#hash[#hammingdistance]
+  where
+   - algorithm:       Must be 'fuzzy_img'
+   - hash:            Must be an 8-byte hex string
+   - hammingdistance: (optional) Must be an unsigned integer
+LibClamAV Error: Phishcheck: Error in compiling regex:example
+Disabling phishing checks
+"/tmp/scan: cert.crt":0: Error parsing signature: invalid signature
+Error verifying signature signed by ["Test signer"]: invalid signature
+
+readonly/document.txt: Heuristics.Structured.CreditCardNumber FOUND
+traverse_unlink: Failed to create private unlink directory for '/private/tmp/clamav-regression-oxl3skwf/readonly/document.txt': Permission denied
+ERROR: Can't remove file 'readonly/document.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/readonly/document.txt')
+
+copy's policy.txt: Heuristics.Structured.CreditCardNumber FOUND
+ERROR: Can't copy file 'copy's policy.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/copy's policy.txt'): quarantine destination '/private/tmp/clamav-regression-oxl3skwf/quarantine' is unavailable
+
+ERROR: Can't move file 'move policy.txt' (real path: '/private/tmp/clamav-regression-oxl3skwf/move policy.txt'): quarantine destination '/private/tmp/clamav-regression-oxl3skwf/quarantine' is unavailable
+move policy.txt: Heuristics.Structured.CreditCardNumber FOUND
+
+action_setup: Failed to get realpath of /tmp/heimdall-no-quarantine-dir
+
+LibClamAV Error: cli_loaddbdir: No supported database files found in /tmp/empty-db
+ERROR: Can't open file or directory
+
+LibClamAV Error: cl_load: No such file or directory: OK
+ERROR: Can't get file status
+
+ERROR: Can't parse clamd configuration file missing: OK
+
+----------- SCAN SUMMARY -----------
+Known viruses: 0
+Engine version: 1.5.4
+Scanned directories: 0
+Scanned files: 0
+Infected files: 0
+Data scanned: 0 B
+Data read: 0 B (ratio 0.00:1)
+Time: 0.060 sec (0 m 0 s)
+Start Date: 2026:11:17 06:32:32
+End Date:   2026:11:17 06:32:32
+--------------------------------------
+
+ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory
+Could not connect, will try again in 1 second
+ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory
+Wait timeout exceeded; Could not connect to clamd
+ERROR: Could not connect to clamd on LocalSocket /tmp/heimdall-no-daemon.sock: No such file or directory
+/tmp/ordinary.txt: OK
+
+----------- SCAN SUMMARY -----------
+Infected files: 0
+Total errors: 1
+Time: 0.001 sec (0 m 0 s)
+Start Date: 2026:12:01 21:13:36
+End Date:   2026:12:01 21:13:36
+-------------------------------------------------------------------------------
+
+LibClamAV Warning: load_oneyara: yara rule contains no supported strings, skipping YARA.HarmlessNoStrings
+stream: OK
+/tmp/ordinary.txt: OK
+
+----------- SCAN SUMMARY -----------
+Known viruses: 1
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 1
+Infected files: 0
+Data scanned: 184 B
+Data read: 92 B (ratio 2.00:1)
+Time: 0.091 sec (0 m 0 s)
+Start Date: 2026:12:01 21:57:29
+End Date:   2026:12:01 21:57:29
+--------------------------------------
+
+ERROR: /tmp/template-scan/plain.txt: File size exceeds StreamMaxLength; refusing to send a truncated quarantine stream. ERROR
+Failed to parse reply: "INSTREAM size limit exceeded. ERROR"
+
+----------- SCAN SUMMARY -----------
+Infected files: 0
+Total errors: 1
+Time: 0.017 sec (0 m 0 s)
+Start Date: 2026:12:01 21:57:29
+End Date:   2026:12:01 21:57:29
+--------------------------------------
+
+INSTREAM size limit exceeded. ERROR
+Failed to parse reply: "INSTREAM size limit exceeded. ERROR"
+
+----------- SCAN SUMMARY -----------
+Infected files: 0
+Time: 0.001 sec (0 m 0 s)
+Start Date: 2026:12:01 21:58:28
+End Date:   2026:12:01 21:58:28
+--------------------------------------
+
+ERROR: Failed to read from STDIN.
+ERROR: Can't access file /tmp/path-does-not-exist
+
+----------- SCAN SUMMARY -----------
+Infected files: 0
+Total errors: 1
+Time: 0.001 sec (0 m 0 s)
+Start Date: 2026:12:01 21:58:28
+End Date:   2026:12:01 21:58:28
+--------------------------------------
+
+client.c: fstat failed for file name "-", with Bad file descriptor
+stdin: Bad format or broken data ERROR
+/tmp/ordinary.txt: no reply from clamd
+
+----------- SCAN SUMMARY -----------
+Infected files: 0
+Total errors: 1
+Time: 0.003 sec (0 m 0 s)
+Start Date: 2026:12:01 21:57:30
+End Date:   2026:12:01 21:57:30
+--------------------------------------
+
+STDIN: noreply from clamd
+.
+----------- SCAN SUMMARY -----------
+Infected files: 0
+Time: 0.003 sec (0 m 0 s)
+Start Date: 2026:12:01 21:57:30
+End Date:   2026:12:01 21:57:30
+-------------------------------------------------------------------------------
+
+Loading:     0s, ETA:   0s [=======>                 ]        1/3 sigs    Loading:     0s, ETA:   0s [========================>]        1/1 sigs    
+Compiling:   0s, ETA:   0s [>                        ]        1/40 tasks Compiling:   0s, ETA:   0s [========================>]       40/40 tasks 
+ *** Memory Scan: using ToolHelp ***
+
+ *** Scanning Programs in Computer Memory ***
+
+WARNING: Warning scanning files on non-ansi network paths is not supported
+WARNING: File: \\server\share\a.dll
+WARNING: Can't open file C:\scan folder\sample.dll, Permission denied
+WARNING: Can't open file C:\scan folder\clean.txt for safe quarantine action: Can't open file or directory
+C:\scan folder\clean.txt: OK    
+C:\scan folder\policy.txt: Heuristics.Structured.CreditCardNumber FOUND
+win32_openat: Failed to open file 'policy.txt'.
+Error: 0xc0000035
+ioStatusBlock: 0x0
+win32_openat: Opened file "policy.txt.001"
+C:\scan folder\policy.txt: copied to 'C:\quarantine\policy.txt.001'
+WARNING: Can't resolve module path C:\scan folder\pua.txt for safe quarantine action: Can't open file or directory
+C:\scan folder\pua.txt: PUA.Test.HarmlessText.UNOFFICIAL FOUND
+
+Unloading program C:\scan folder\pua.txt from memory
+WARNING: Unable to unload process from memory
+The module may trying to trick us, killing the process, please rescan
+---Please login as an Administrator to scan System processes loaded in computer memory---
+win32_openat: Failed to open file 'pua.txt'.
+Error: 0xc0000022
+ioStatusBlock: 0x0
+ERROR: Can't apply quarantine action for scan target 'C:\scan folder\pua.txt': safe source 'C:\scan folder\sample.dll' is unavailable: Can't open file or directory
+WARNING: File: \\server\share\a.dll
+ *** Computer Memory Scan Completed ***
+
+----------- SCAN SUMMARY -----------
+Known viruses: 1
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 2
+Infected files: 1
+Not copied: 1
+Data scanned: 190 B
+Data read: 95 B (ratio 2.00:1)
+Time: 0.089 sec (0 m 0 s)
+Start Date: 2026:12:01 21:49:24
+End Date:   2026:12:01 21:49:24
+
+-------------------------------------------------------------------------------
+
+/tmp/metadata.txt FileHash: 3af7c380e0635f1bacc3d846683266f6dbc21d5d8273404066f9e0006575b908 (sha2-256)
+/tmp/metadata.txt FileType: CL_TYPE_TEXT_ASCII
+
+----------- SCAN SUMMARY -----------
+Known viruses: 1
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 1
+Infected files: 0
+Data scanned: 106 B
+Data read: 53 B (ratio 2.00:1)
+Time: 0.091 sec (0 m 0 s)
+Start Date: 2026:12:02 04:22:04
+End Date:   2026:12:02 04:22:05
+
+-------------------------------------------------------------------------------
+
+/tmp/metadata.txt FileHash: 3af7c380e0635f1bacc3d846683266f6dbc21d5d8273404066f9e0006575b908 (sha2-256)
+/tmp/metadata.txt FileType: CL_TYPE_TEXT_ASCII
+
+Scanning report: Example FOUND
+Scanning Scanning policy.txt
+Scanning policy.txt: Heuristics.Structured.CreditCardNumber FOUND
+
+-------------------------------------------------------------------------------
+
+stdin: Empty file
+metadata-only.txt FileHash: 1ea7d38cb0f33912a28fa650e5e76116fb7acf6dcfd63f23f8e56f0904e246eb (sha2-256)
+metadata-only.txt FileType: CL_TYPE_TEXT_ASCII
+
+WARNING: interval_str would go past end of buffer
+WARNING: attempt_str would go past end of buffer
+action_setup: Failed to get realpath of /tmp/nonexistent-quarantine
+action_setup: Failed to create quarantine lock file in /tmp/quarantine-readonly: Permission denied
+
+--------------------------------------
+isremote: socket() returning: Too many open files.
+ERROR: Could not lookup scanner.local: Name or service not known
+ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory
+Could not connect, will try again in 1 second
+ERROR: Can't send to clamd: Broken pipe
+PING failed...
+Could not connect, will try again in 2 seconds
+Failed to determine real filename of /tmp/input.
+Failed to determine real filename of /tmp/input/clean.txt.
+/tmp/input/clean.txt: OK
+ERROR: Could not connect to clamd on LocalSocket /private/tmp/clamav-regression-oxl3skwf/missing.sock: No such file or directory
+/private/tmp/clamav-regression-oxl3skwf/README: OK
+--------------------------------------
+--------------------------------------
+/tmp/unreadable.txt: Failed to open file. ERROR
+
+-------------------------------------------------------------------------------
+
+Scanning /tmp/clamav-28af82f8d44d71918bfb2d9b5402189e.tmp
+stdin: OK
+/tmp/clamav-28af82f8d44d71918bfb2d9b5402189e.tmp FileHash: d69e3e80146c95ca5db708e94e0e51991f77301135ef4437ea36c7bfba04888d (sha2-256)
+/tmp/clamav-28af82f8d44d71918bfb2d9b5402189e.tmp FileType: CL_TYPE_TEXT_ASCII
+
+-------------------------------------------------------------------------------
+
+Scanning report: Example FOUND
+Scanning another Example FOUND
+Scanning report: OK
+Scanning report: Empty file
+
+----------- SCAN SUMMARY -----------
+Known viruses: 1
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 4
+Infected files: 0
+Data scanned: 86 B
+Data read: 172 B (ratio 0.50:1)
+Time: 0.007 sec (0 m 0 s)
+Start Date: 2026:12:15 04:27:40
+End Date:   2026:12:15 04:27:40
+--------------------------------------
+ERROR: Could not connect to clamd on LocalSocket /private/tmp/clamav-regression-oxl3skwf/missing.sock: No such file or directory
+
+----------- SCAN SUMMARY -----------
+Infected files: 0
+Time: 0.002 sec (0 m 0 s)
+Start Date: 2026:12:15 03:22:31
+End Date:   2026:12:15 03:22:31
+
+--------------------------------------
+ERROR: Could not connect to clamd on LocalSocket /tmp/triage/unused.sock: No such file or directory
+Could not connect, will try again in 1 second
+
+--------------------------------------
+ERROR: Could not connect to clamd on LocalSocket /tmp/heimdall-no-daemon.sock: No such file or directory
+
+----------- SCAN SUMMARY -----------
+Infected files: 0
+--------------------------------------
+ERROR: Clamd did not reload the database
+
+--------------------------------------
+ERROR: Could not connect to clamd on LocalSocket /private/tmp/heimdall-clam-ownership-review.20xqVeoQ/nonexistent.sock: No such file or directory
+
+----------- SCAN SUMMARY -----------
+Infected files: 0
+Time: 0.000 sec (0 m 0 s)
+Start Date: 2026:12:17 03:06:59
+End Date:   2026:12:17 03:06:59
+
+-------------------------------------------------------------------------------
+
+NOTICE: Local.ImportMarker.UNOFFICIAL FOUND
+
+-------------------------------------------------------------------------------
+
+
+-------------------------------------------------------------------------------
+
+Scanning alpha.txt
+Scanning alpha.txt!draft.txt
+
+----------- SCAN SUMMARY -----------
+Known viruses: 1
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 2
+Infected files: 0
+Data scanned: 140 B
+Data read: 140 B (ratio 1.00:1)
+Time: 0.005 sec (0 m 0 s)
+Start Date: 2026:12:17 03:05:08
+End Date:   2026:12:17 03:05:08
+
+-------------------------------------------------------------------------------
+
+stdin: Test.LocalMarker.UNOFFICIAL FOUND
+stdin FileHash: a2fbba65505e12eb4a80523fb79730d4c1286bd76a9eeea864ddfb637183e0c7 (sha2-256)
+stdin FileType: CL_TYPE_TEXT_ASCII
+clamav-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.tmp FileHash: f094a74c1003b478ec64fe738faba748a08909da46146905604b3c3e3c750804 (sha2-256)
+clamav-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.tmp FileType: CL_TYPE_TEXT_ASCII
+
+----------- SCAN SUMMARY -----------
+Known viruses: 1
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 2
+Infected files: 1
+Data scanned: 173 B
+Data read: 129 B (ratio 1.34:1)
+Time: 0.005 sec (0 m 0 s)
+Start Date: 2026:12:17 03:06:24
+End Date:   2026:12:17 03:06:24
+
+--------------------------------------
+
+----------- SCAN SUMMARY -----------
+Infected files: 0
+Time: 0.002 sec (0 m 0 s)
+Start Date: 2026:12:17 04:04:33
+End Date:   2026:12:17 04:04:33
+--------------------------------------
+STDIN: noreply from clamd
+.--------------------------------------
+/tmp/README: OK
+
+-------------------------------------------------------------------------------
+
+Scanning LibClamAV notes.txt
+LibClamAV notes.txt: Invalid argument passed to function ERROR
+Scanning Unloading program annual.txt
+Unloading program annual.txt: Invalid argument passed to function ERROR
+Scanning Scanning README
+Scanning README: Invalid argument passed to function ERROR
+Scanning x: Q2.txt
+x: Q2.txt: Invalid argument passed to function ERROR
+Scanning ERROR: example.txt
+ERROR: example.txt: Invalid argument passed to function ERROR
+Scanning WARNING: example.txt
+WARNING: example.txt: Invalid argument passed to function ERROR
+Scanning budget: File path check failure: notes.txt
+budget: File path check failure: notes.txt: Invalid argument passed to function ERROR
+Scanning LibClamAV debug: message.txt
+LibClamAV debug: message.txt: Invalid argument passed to function ERROR
+
+-------------------------------------------------------------------------------
+
+Scanning ERROR: Can't read notes.txt
+ERROR: Can't read notes.txt FileHash: f5af35690e5a111948cda62cbdd33c89ed25722fb5f268fb9e63a8efa1d0475b (sha2-256)
+ERROR: Can't read notes.txt FileType: CL_TYPE_TEXT_ASCII
+Scanning budget: File path check failure: notes.txt
+budget: File path check failure: notes.txt FileHash: f5af35690e5a111948cda62cbdd33c89ed25722fb5f268fb9e63a8efa1d0475b (sha2-256)
+budget: File path check failure: notes.txt FileType: CL_TYPE_TEXT_ASCII
+Scanning LibClamAV debug: cli_test: notes2.txt
+LibClamAV debug: cli_test: notes2.txt FileHash: f5af35690e5a111948cda62cbdd33c89ed25722fb5f268fb9e63a8efa1d0475b (sha2-256)
+LibClamAV debug: cli_test: notes2.txt FileType: CL_TYPE_TEXT_ASCII
+
+-------------------------------------------------------------------------------
+
+Scanning report: Can't read note.txt
+report: Can't read note.txt: Invalid argument passed to function ERROR
+--------------------------------------
+ERROR: Can't lookup clamd hostname: Try again
+/tmp/notes.txt: OK
+--------------------------------------
+ERROR: Can't lookup clamd hostname: Try again
+ERROR: Could not lookup bad::ip::address: Try again
+Wait timeout exceeded; Could not connect to clamd
+
+-------------------------------------------------------------------------------
+
+Scanning stdin
+Scanning /tmp/clamav-77ba17bde991cd5a1ed83ae87e541e52.tmp
+stdin: Heuristics.Limits.Exceeded.MaxFiles FOUND
+
+-------------------------------------------------------------------------------
+
+LibClamAV debug: cli_test: notes.txt: Heuristics.Limits.Exceeded.MaxFileSize FOUND
+LibClamAV debug: cli_test: notes.txt: Virus(es) detected ERROR
+
+Unexpected summary diagnostic
+----------- SCAN SUMMARY -----------
+Known viruses: 1
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 1
+Infected files: 0
+Infected files: 1
+Total errors: 1
+Data scanned: 20 B
+Data read: 5.19 KiB (ratio 0.00:1)
+Time: 1e2 sec
+Start Date: 2026:02:31 00:00:00
+End Da
+-------------------------------------------------------------------------------
+
+Scanning stdin
+Scanning /tmp/clamav-bccc54468b8fce2ce603a558f1fd9c14.tmp
+stdin: Test.LocalText.UNOFFICIAL FOUND
+stdin: Test.LocalText2.UNOFFICIAL FOUND
+stdin: Test.LocalText2.UNOFFICIAL FOUND
+
+-------------------------------------------------------------------------------
+
+Scanning minutes.txt: Example FOUND
+
+-------------------------------------------------------------------------------
+
+Scanning inventory
+unexpected.txt: Example FOUND
+remaining.txt
+
+----------- SCAN SUMMARY -----------
+Known viruses: 1
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 1
+Infected files: 0
+Data scanned: 94 B
+Data read: 47 B (ratio 2.00:1)
+Time: 0.006 sec (0 m 0 s)
+Start Date: 2026:12:21 20:40:52
+End Date:   2026:12:21 20:40:52
+
+-------------------------------------------------------------------------------
+
+traverse_to: Failed open unreadable.txt
+WARNING: Can't open file unreadable.txt for safe quarantine action: Can't open file or directory
+
+----------- SCAN SUMMARY -----------
+Known viruses: 1
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 0
+Infected files: 0
+Total errors: 1
+Data scanned: 0 B
+Data read: 0 B (ratio 0.00:1)
+Time: 0.004 sec (0 m 0 s)
+Start Date: 2026:12:21 20:39:43
+End Date:   2026:12:21 20:39:43
+
+-------------------------------------------------------------------------------
+
+ERROR: Can't read notice.txt: Test.LocalMarker.UNOFFICIAL FOUND
+
+----------- SCAN SUMMARY -----------
+Known viruses: 1
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 1
+Infected files: 1
+Data scanned: 85 B
+Data read: 85 B (ratio 1.00:1)
+Time: 0.005 sec (0 m 0 s)
+Start Date: 2026:12:21 20:40:58
+End Date:   2026:12:21 20:40:58
+
+-------------------------------------------------------------------------------
+
+ERROR: Broken or not a CVD file
+
+-------------------------------------------------------------------------------
+
+ERROR: --exclude-pua and --include-pua cannot be used at the same time
+--------------------------------------
+WARNING: --allmatch is ignored when quarantine actions are enabled.
+--------------------------------------
+ERROR: Clamd closed the connection before scanning all files.
+
+-------------------------------------------------------------------------------
+
+ : Test.LocalMarker.UNOFFICIAL FOUND
+ : Test.LocalMarker.UNOFFICIAL FOUND
+: Empty file
+ : Empty file
+	: Test.LocalMarker.UNOFFICIAL FOUND
+	: Empty file
