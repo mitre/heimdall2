@@ -38,3 +38,7 @@ OHDF Converters supplies several methods to convert various types of security to
 30. [**veracode-mapper**] - Veracode Scan Results XML file
 31. [**xccdf-results-mapper**] - SCAP client XCCDF-Results XML report
 32. [**zap-mapper**] - OWASP ZAP results JSON
+
+For OWASP ZAP reports, `await new ZapResults(report).toHdfs()` returns one HDF per site, including sites without alerts. Pass a site name as the second constructor argument to select one site; an unknown name raises an error. Each result identifies its site in `platform.target_id`.
+
+The existing `ZapResults.toHdf()` method still returns a single HDF, selecting the named site or the site with the most alerts when no name is provided.

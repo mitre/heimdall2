@@ -1,11 +1,12 @@
+import * as htmlparser from 'htmlparser2';
 import {ExecJSON} from 'inspecjs';
 import * as _ from 'lodash';
 import {version as HeimdallToolsVersion} from '../package.json';
+import type { ZapAlert, ZapReport, ZapSite } from '../types/zap-report';
 import {
   BaseConverter,
   ILookupPath,
   MappedTransform,
-  buildParseHtmlFunc,
 } from './base-converter';
 import {CweNistMapping} from './mappings/CweNistMapping';
 import {
@@ -13,9 +14,14 @@ import {
   getCCIsForNISTTags
 } from './utils/global';
 
-const CWE_NIST_MAPPING = new CweNistMapping();
+type PreparedZapReport = {
+  controlIds: Map<ZapAlert, string>;
+  data: ZapSiteReport;
+};
 
-let parseHtml: (input: unknown) => string;
+type ZapSiteReport = Omit<ZapReport, 'site'> & { site: undefined | ZapSite };
+
+const CWE_NIST_MAPPING = new CweNistMapping();
 
 function filterSite<T>(input: Array<T>, name?: string) {
   // Choose passed site if provided
@@ -34,80 +40,49 @@ function filterSite<T>(input: Array<T>, name?: string) {
     );
   }
 }
-function impactMapping(input: unknown): number {
-  if (typeof input === 'string') {
-    const impact = parseInt(input);
-    if (0 <= impact && impact <= 1) {
-      return 0.3;
-    } else if (impact === 2) {
-      return 0.5;
-    } else if (impact >= 3) {
-      return 0.7;
-    } else {
-      return 0;
-    }
-  } else {
-    return 0;
-  }
-}
+
 function nistTag(cweid: string): string[] {
   return CWE_NIST_MAPPING.nistFilter(
     [cweid],
     DEFAULT_STATIC_CODE_ANALYSIS_NIST_TAGS
   );
 }
-function checkText(input: Record<string, unknown>): string {
-  const text = [];
-  text.push(_.get(input, 'solution'));
-  text.push(_.get(input, 'otherinfo'));
-  text.push(_.get(input, 'otherinfo'));
-  return text.join('\n');
+
+function parseHtml(input: unknown): string {
+  return typeof input === 'string'
+    ? htmlparser.DomUtils.textContent(htmlparser.parseDocument(input))
+    : '';
 }
-function formatCodeDesc(input: unknown): string {
-  const text: string[] = [];
-  if (input instanceof Object) {
-    Object.keys(input).forEach((key) => {
-      text.push(
-        `${key.charAt(0).toUpperCase() + key.slice(1)}: ${_.get(input, key)}`
-      );
-    });
-  }
-  return text.join('\n') + '\n';
-}
-function deduplicateId(input: unknown[]): ExecJSON.Control[] {
-  const controlId = input.map((element) => {
-    return _.get(element, 'id');
-  });
-  const dupId = _.chain(controlId)
+
+function prepareZapReport(
+  data: ZapReport,
+  site: undefined | ZapSite,
+): PreparedZapReport {
+  const alerts = site?.alerts ?? [];
+  const controlIds = new Map<ZapAlert, string>(
+    alerts.map(alert => [alert, _.get(alert, 'pluginid') ?? '']),
+  );
+  const duplicateIds = _.chain(controlIds.values())
+    .toArray()
     .groupBy()
     .pickBy((value) => value.length > 1)
     .keys()
     .value();
-  dupId.forEach((id) => {
+  duplicateIds.forEach((id) => {
     let index = 1;
-    input
-      .filter((element) => _.get(element, 'id') === id)
-      .forEach((element) => {
-        if (element instanceof Object) {
-          _.set(element, 'id', `${id}.${index.toString()}`);
-        }
-        index++;
-      });
+    // Snapshot matching alerts before changing their IDs.
+    const matchingAlerts = alerts.filter(
+      alert => controlIds.get(alert) === id,
+    );
+    matchingAlerts.forEach((alert) => {
+      controlIds.set(alert, `${id}.${index.toString()}`);
+      index++;
+    });
   });
-  return input as ExecJSON.Control[];
+  return { controlIds, data: { ...data, site } };
 }
 
-export class ZapResults {
-  constructor(readonly zapJson: string, readonly name?: string, readonly withRaw = false) {}
-
-  async toHdf(): Promise<ExecJSON.Execution> {
-    parseHtml = await buildParseHtmlFunc();
-
-    return (new ZapMapper(this.zapJson, this.name, this.withRaw)).toHdf();
-  }
-}
-
-export class ZapMapper extends BaseConverter {
+class ZapReportMapper extends BaseConverter {
   withRaw: boolean;
 
   mappings: MappedTransform<
@@ -143,7 +118,6 @@ export class ZapMapper extends BaseConverter {
         controls: [
           {
             path: 'site.alerts',
-            arrayTransformer: deduplicateId,
             tags: {
               cci: {
                 path: 'cweid',
@@ -154,20 +128,62 @@ export class ZapMapper extends BaseConverter {
               wascid: {path: 'wascid'},
               sourceid: {path: 'sourceid'},
               confidence: {path: 'confidence'},
-              riskdesc: {path: 'riskdesc'}
+              riskdesc: {path: 'riskdesc'},
+              riskcode: {path: 'riskcode'}
             },
-            refs: [],
+            refs: {
+              path: 'reference',
+              transformer: (reference: unknown): ExecJSON.Reference[] => {
+                if (typeof reference !== 'string') {
+                  return [];
+                }
+
+                const document = htmlparser.parseDocument(reference);
+
+                return htmlparser.DomUtils.getElementsByTagName(
+                  'p',
+                  document.children,
+                  true,
+                )
+                  .map(paragraph => htmlparser.DomUtils.textContent(paragraph).trim())
+                  .filter(Boolean)
+                  .map(url => ({ url }));
+              },
+            } as unknown as ExecJSON.Reference[],
             source_location: {},
             title: {path: 'name'},
             id: {path: 'pluginid'},
             desc: {path: 'desc', transformer: parseHtml},
             descriptions: [
               {
-                data: {transformer: checkText},
-                label: 'check'
+                data: { path: 'solution', transformer: parseHtml },
+                label: 'fix',
+              },
+              {
+                data: { path: 'otherinfo', transformer: parseHtml },
+                label: 'additional_information',
               }
             ],
-            impact: {path: 'riskcode', transformer: impactMapping},
+            impact: {
+              path: 'riskcode',
+              transformer: (input: unknown): number => {
+                switch (input) {
+                  case '0':
+                    return 0;
+                  case '1':
+                    return 0.3;
+                  case '2':
+                    return 0.5;
+                  case '3':
+                    return 0.7;
+                  default:
+                    console.error(
+                      `Warning: Unrecognized ZAP risk code "${String(input)}"; defaulting to impact 0.5.`,
+                    );
+                    return 0.5;
+                }
+              },
+            },
             code: {
               transformer: (vulnerability: Record<string, unknown>): string =>
                 JSON.stringify(vulnerability, null, 2)
@@ -176,7 +192,23 @@ export class ZapMapper extends BaseConverter {
               {
                 path: 'instances',
                 status: ExecJSON.ControlResultStatus.Failed,
-                code_desc: {transformer: formatCodeDesc},
+                code_desc: {
+                  transformer: (input: unknown): string => {
+                    const text: string[] = [];
+                    if (
+                      typeof input === 'object'
+                      && input !== null
+                      && !Array.isArray(input)
+                    ) {
+                      Object.keys(input).forEach((key) => {
+                        text.push(
+                          `${key.charAt(0).toUpperCase() + key.slice(1)}: ${_.get(input, key)}`,
+                        );
+                      });
+                    }
+                    return text.join('\n') + '\n';
+                  },
+                },
                 start_time: {path: '$.@generated'}
               }
             ]
@@ -191,7 +223,7 @@ export class ZapMapper extends BaseConverter {
           auxiliary_data: [
             {
               name: 'OWASP ZAP',
-              data: _.pick(data, ['site.@port', 'site.@ssl'])
+              data: _.pick(data, ['site.@port', 'site.@ssl', 'insights'])
             }
           ],
           ...(this.withRaw && {raw: data})
@@ -199,35 +231,55 @@ export class ZapMapper extends BaseConverter {
       }
     }
   };
+
+  constructor({ controlIds, data }: PreparedZapReport, shouldIncludeRaw = false) {
+    super(data, false);
+    this.withRaw = shouldIncludeRaw;
+    // Keep generated HDF IDs separate from the source alert data.
+    this.mappings.profiles[0].controls[0].id = { transformer: (alert: ZapAlert) => controlIds.get(alert) };
+  }
+}
+
+// Preserve the JSON-string constructor for direct mapper callers.
+export class ZapMapper extends ZapReportMapper {
   constructor(zapJson: string, name?: string, withRaw = false) {
-    super(
-      _.set(
-        JSON.parse(zapJson),
-        'site',
-        filterSite(_.get(JSON.parse(zapJson), 'site'), name)
-      ),
-      false
-    );
-    this.withRaw = withRaw;
+    const data: ZapReport = JSON.parse(zapJson);
+    super(prepareZapReport(data, filterSite(data.site, name)), withRaw);
+  }
+}
+
+export class ZapResults {
+  constructor(readonly zapJson: string, readonly name?: string, readonly withRaw = false) {}
+
+  toHdf(): Promise<ExecJSON.Execution> {
+    return new Promise((resolve) => {
+      const data: ZapReport = JSON.parse(this.zapJson);
+      const prepared = prepareZapReport(data, filterSite(data.site, this.name));
+      resolve(new ZapReportMapper(prepared, this.withRaw).toHdf());
+    });
   }
 
-  toHdf(): ExecJSON.Execution {
-    const original = super.toHdf();
-    _.get(original, 'profiles').forEach((profile) => {
-      _.get(profile, 'controls').forEach((control) => {
-        _.set(
-          control,
-          'results',
-          _.get(control, 'results').filter(function (
-            element: ExecJSON.ControlResult,
-            index: number,
-            self: ExecJSON.ControlResult[]
-          ) {
-            return index === self.indexOf(element);
-          })
+  toHdfs(): Promise<ExecJSON.Execution[]> {
+    return new Promise((resolve) => {
+      const data: ZapReport = JSON.parse(this.zapJson);
+      let sites = data.site;
+      if (this.name) {
+        const site = filterSite(sites, this.name);
+        if (!site) {
+          throw new Error(`ZAP report does not contain site "${this.name}".`);
+        }
+        sites = [site];
+      }
+
+      const results = sites.map((site) => {
+        const mapper = new ZapReportMapper(
+          prepareZapReport(data, site),
+          this.withRaw,
         );
+        mapper.mappings.platform.target_id = site['@name'];
+        return mapper.toHdf();
       });
+      resolve(results);
     });
-    return original;
   }
 }

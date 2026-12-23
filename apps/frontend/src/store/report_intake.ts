@@ -242,7 +242,7 @@ export class InspecIntake extends VuexModule {
           new ConveyorResultsMapper(convertOptions.data).toHdf()
         );
       case INPUT_TYPES.ZAP:
-        return new ZapResults(convertOptions.data).toHdf();
+        return new ZapResults(convertOptions.data).toHdfs();
       case INPUT_TYPES.NIKTO:
         return new NiktoMapper(convertOptions.data).toHdf();
       case INPUT_TYPES.SARIF:
