@@ -143,7 +143,12 @@ export class EvaluationsController {
     @UploadedFiles() data: Express.Multer.File[],
     @Request() request: {user: User | Group}
   ): Promise<EvaluationDto | EvaluationDto[]> {
-    const uploadedFiles = data.map(async (file) => {
+    // One shared value, or a comma-separated list with one entry per file (empty segment if unavailable)
+    const lastModifiedValues = createEvaluationDto.lastModified?.split(',');
+    const uploadedFiles = data.map(async (file, index) => {
+      const rawLastModified = lastModifiedValues?.[index];
+      const lastModified = rawLastModified ? new Date(rawLastModified) : undefined;
+
       let serializedDta: Record<string, unknown>;
       try {
         serializedDta = JSON.parse(file.buffer.toString('utf8'));
@@ -163,7 +168,8 @@ export class EvaluationsController {
             evaluationTags: createEvaluationDto.evaluationTags || [],
             public: createEvaluationDto.public,
             data: serializedDta,
-            groupId: request.user.id
+            groupId: request.user.id,
+            lastModified
           })
           .then(async (evaluation) => {
             const group = await this.groupsService.findByPkBang(
@@ -198,7 +204,8 @@ export class EvaluationsController {
             evaluationTags: createEvaluationDto.evaluationTags || [],
             public: createEvaluationDto.public,
             data: serializedDta,
-            userId: request.user.id // Do not include userId on the DTO so we can set it automatically to the uploader's id.
+            userId: request.user.id, // Do not include userId on the DTO so we can set it automatically to the uploader's id.
+            lastModified
           })
           .then((createdEvaluation) => {
             groups.forEach((group) =>
