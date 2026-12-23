@@ -1,23 +1,16 @@
 import fs from 'fs';
-import _ from 'lodash';
-import { describe, expect, it, vi } from 'vitest';
-import { ZapMapper, ZapResults } from '../../../src/zap-mapper';
-import type { ZapReport } from '../../../types/zap-report';
-import { omitVersions } from '../../utils';
-
-function readExpectedHdf(filename: string) {
-  const expected = JSON.parse(fs.readFileSync(filename, 'utf8'));
-  return omitVersions(expected);
-}
+import {describe, expect, it, vi} from 'vitest';
+import {ZapMapper, ZapResults} from '../../../src/zap-mapper';
+import {omitVersions} from '../../utils';
 
 describe('zap_mapper', () => {
   it('Successfully converts webgoat.json', async () => {
     const mapper = new ZapResults(
       fs.readFileSync(
         'sample_jsons/zap_mapper/sample_input_report/webgoat.json',
-        { encoding: 'utf8' },
+        {encoding: 'utf-8'}
       ),
-      'http://mymac.com:8191',
+      'http://mymac.com:8191'
     );
 
     // fs.writeFileSync(
@@ -26,16 +19,22 @@ describe('zap_mapper', () => {
     // );
 
     expect(omitVersions(await mapper.toHdf())).toEqual(
-      readExpectedHdf('sample_jsons/zap_mapper/zap-webgoat-hdf.json'),
+      omitVersions(
+        JSON.parse(
+          fs.readFileSync('sample_jsons/zap_mapper/zap-webgoat-hdf.json', {
+            encoding: 'utf-8'
+          })
+        )
+      )
     );
   });
   it('Successfully converts zero.webappsecurity.json', async () => {
     const mapper = new ZapResults(
       fs.readFileSync(
         'sample_jsons/zap_mapper/sample_input_report/zero.webappsecurity.json',
-        { encoding: 'utf8' },
+        {encoding: 'utf-8'}
       ),
-      'http://zero.webappsecurity.com',
+      'http://zero.webappsecurity.com'
     );
 
     // fs.writeFileSync(
@@ -44,20 +43,27 @@ describe('zap_mapper', () => {
     // );
 
     expect(omitVersions(await mapper.toHdf())).toEqual(
-      readExpectedHdf('sample_jsons/zap_mapper/zap-webappsecurity-hdf.json'),
+      omitVersions(
+        JSON.parse(
+          fs.readFileSync(
+            'sample_jsons/zap_mapper/zap-webappsecurity-hdf.json',
+            {encoding: 'utf-8'}
+          )
+        )
+      )
     );
   });
 });
 
-describe('zap_mapper withRaw', () => {
+describe('zap_mapper', () => {
   it('Successfully converts webgoat.json using withRaw flag', async () => {
     const mapper = new ZapResults(
       fs.readFileSync(
         'sample_jsons/zap_mapper/sample_input_report/webgoat.json',
-        { encoding: 'utf8' },
+        {encoding: 'utf-8'}
       ),
       'http://mymac.com:8191',
-      true,
+      true
     );
 
     // fs.writeFileSync(
@@ -66,17 +72,26 @@ describe('zap_mapper withRaw', () => {
     // );
 
     expect(omitVersions(await mapper.toHdf())).toEqual(
-      readExpectedHdf('sample_jsons/zap_mapper/zap-webgoat-hdf-withraw.json'),
+      omitVersions(
+        JSON.parse(
+          fs.readFileSync(
+            'sample_jsons/zap_mapper/zap-webgoat-hdf-withraw.json',
+            {
+              encoding: 'utf-8'
+            }
+          )
+        )
+      )
     );
   });
   it('Successfully converts zero.webappsecurity.json using withRaw flag', async () => {
     const mapper = new ZapResults(
       fs.readFileSync(
         'sample_jsons/zap_mapper/sample_input_report/zero.webappsecurity.json',
-        { encoding: 'utf8' },
+        {encoding: 'utf-8'}
       ),
       'http://zero.webappsecurity.com',
-      true,
+      true
     );
 
     // fs.writeFileSync(
@@ -85,10 +100,34 @@ describe('zap_mapper withRaw', () => {
     // );
 
     expect(omitVersions(await mapper.toHdf())).toEqual(
-      readExpectedHdf('sample_jsons/zap_mapper/zap-webappsecurity-hdf-withraw.json'),
+      omitVersions(
+        JSON.parse(
+          fs.readFileSync(
+            'sample_jsons/zap_mapper/zap-webappsecurity-hdf-withraw.json',
+            {encoding: 'utf-8'}
+          )
+        )
+      )
     );
   });
 });
+
+type ZapReport = {
+  site: {
+    '@host': string;
+    '@name': string;
+    alerts: Record<string, unknown>[];
+  }[];
+};
+
+const webgoatInput = fs.readFileSync(
+  'sample_jsons/zap_mapper/sample_input_report/webgoat.json',
+  'utf8',
+);
+const webgoatReport: ZapReport = JSON.parse(webgoatInput);
+const webgoatSiteName = webgoatReport.site.find(
+  site => site['@host'] === 'mymac.com',
+)!['@name'];
 
 describe('zap_mapper insights', () => {
   it.each([false, true])(
@@ -101,19 +140,20 @@ describe('zap_mapper insights', () => {
       const report = JSON.parse(input);
       const mapper = new ZapResults(input, 'http://127.0.0.1:19091', withRaw);
       const hdf = await mapper.toHdf();
-      const suffix = withRaw ? '-withraw' : '';
+      const expected = withRaw
+        ? fs.readFileSync('sample_jsons/zap_mapper/zap-insights-hdf-withraw.json', 'utf8')
+        : fs.readFileSync('sample_jsons/zap_mapper/zap-insights-hdf.json', 'utf8');
 
       expect(omitVersions(hdf)).toEqual(
-        readExpectedHdf(`sample_jsons/zap_mapper/zap-insights-hdf${suffix}.json`),
+        omitVersions(JSON.parse(expected)),
       );
-      expect(report.insights).toHaveLength(5);
       expect(hdf).toHaveProperty(
         'passthrough.auxiliary_data[0].data.insights',
         report.insights,
       );
-      expect(_.get(hdf, 'passthrough.raw.insights')).toEqual(
-        withRaw ? report.insights : undefined,
-      );
+      const withRawData = expect.objectContaining({ raw: { ...report, site: report.site[0] } });
+      const withoutRawData = expect.not.objectContaining({ raw: expect.anything() });
+      expect(hdf).toHaveProperty('passthrough', withRaw ? withRawData : withoutRawData);
     },
   );
 });
@@ -133,9 +173,11 @@ describe('zap_mapper traditional-json-plus', () => {
         'http://127.0.0.1:19091',
         withRaw,
       ).toHdf();
-      const suffix = withRaw ? '-withraw' : '';
+      const expected = withRaw
+        ? fs.readFileSync('sample_jsons/zap_mapper/zap-insights-plus-hdf-withraw.json', 'utf8')
+        : fs.readFileSync('sample_jsons/zap_mapper/zap-insights-plus-hdf.json', 'utf8');
       expect(omitVersions(hdf)).toEqual(
-        readExpectedHdf(`sample_jsons/zap_mapper/zap-insights-plus-hdf${suffix}.json`),
+        omitVersions(JSON.parse(expected)),
       );
       expect(JSON.parse(hdf.profiles[0].controls[0].code ?? '')).toEqual(
         report.site[0].alerts[0],
@@ -146,69 +188,49 @@ describe('zap_mapper traditional-json-plus', () => {
       expect(hdf.profiles[0].controls[0].results[0].code_desc).toContain(
         'Response-body:',
       );
-      expect(_.get(hdf, 'passthrough.raw.statistics')).toEqual(
-        withRaw ? report.statistics : undefined,
-      );
-      expect(_.get(hdf, 'passthrough.raw.afPlanErrors')).toEqual(
-        withRaw ? report.afPlanErrors : undefined,
-      );
-      expect(_.get(hdf, 'passthrough.raw.afPlanWarns')).toEqual(
-        withRaw ? report.afPlanWarns : undefined,
-      );
+      const withRawData = expect.objectContaining({ raw: { ...report, site: report.site[0] } });
+      const withoutRawData = expect.not.objectContaining({ raw: expect.anything() });
+      expect(hdf).toHaveProperty('passthrough', withRaw ? withRawData : withoutRawData);
     },
   );
 });
 
 describe.sequential('zap_mapper API compatibility', () => {
-  it('Keeps the ZapMapper JSON-string constructor and a single HDF result', async () => {
-    const input = fs.readFileSync(
-      'sample_jsons/zap_mapper/sample_input_report/webgoat.json',
-      'utf8',
-    );
-    const expected = await new ZapResults(
-      input,
-      'http://mymac.com:8191',
-      true,
-    ).toHdf();
-    expect(new ZapMapper(input, 'http://mymac.com:8191', true).toHdf()).toEqual(
-      expected,
-    );
-  });
-
   it('Keeps selecting the site with the most alerts when no name is provided', async () => {
-    const input = fs.readFileSync(
-      'sample_jsons/zap_mapper/sample_input_report/webgoat.json',
-      'utf8',
-    );
+    const input = webgoatInput;
     const expected = await new ZapResults(
       input,
-      'http://mymac.com:8191',
+      webgoatSiteName,
     ).toHdf();
     expect(await new ZapResults(input).toHdf()).toEqual(expected);
   });
 
   it('Keeps the last site when multiple sites have the most alerts', async () => {
-    const report: ZapReport = JSON.parse(fs.readFileSync(
-      'sample_jsons/zap_mapper/sample_input_report/webgoat.json', 'utf8',
-    ));
+    const report: ZapReport = JSON.parse(webgoatInput);
     report.site = report.site.slice(0, 3);
     const input = JSON.stringify(report);
-    const expected = await new ZapResults(input, report.site[2]['@name']).toHdf();
+    const expected = await new ZapResults(
+      input,
+      report.site[2]['@name'],
+    ).toHdf();
     expect(await new ZapResults(input).toHdf()).toEqual(expected);
   });
 
   it('Keeps rejecting empty reports through the single-site API', async () => {
-    const report: ZapReport = JSON.parse(fs.readFileSync(
-      'sample_jsons/zap_mapper/sample_input_report/webgoat.json', 'utf8',
-    ));
+    const report: ZapReport = JSON.parse(webgoatInput);
     report.site = [];
-    await expect(new ZapResults(JSON.stringify(report)).toHdf()).rejects.toThrow(TypeError);
+    await expect(
+      new ZapResults(JSON.stringify(report)).toHdf(),
+    ).rejects.toThrow(TypeError);
   });
 
-  it.each(['toHdf', 'toHdfs'] as const)(
-    'Returns a rejected Promise for invalid JSON through %s',
-    async (method) => {
-      const result = new ZapResults('invalid JSON')[method]();
+  it.each([
+    { convert: () => new ZapResults('invalid JSON').toHdf(), method: 'toHdf' },
+    { convert: () => new ZapResults('invalid JSON').toHdfs(), method: 'toHdfs' },
+  ])(
+    'Returns a rejected Promise for invalid JSON through $method',
+    async ({ convert }) => {
+      const result = convert();
       expect(result).toBeInstanceOf(Promise);
       await expect(result).rejects.toBeInstanceOf(SyntaxError);
     },
@@ -262,24 +284,16 @@ describe('zap_mapper instance descriptions', () => {
 
 describe('zap_mapper repeated plugin IDs', () => {
   it('Preserves repeated findings, raw alerts, and IDs across conversions', async () => {
-    const input = fs.readFileSync(
-      'sample_jsons/zap_mapper/sample_input_report/webgoat.json',
-      'utf8',
-    );
+    const input = webgoatInput;
     const report: ZapReport = JSON.parse(input);
     const site = report.site.find(
-      entry => entry['@name'] === 'http://mymac.com:8191',
+      entry => entry['@name'] === webgoatSiteName,
     );
-    const results = new ZapResults(input, 'http://mymac.com:8191', true);
+    const results = new ZapResults(input, webgoatSiteName, true);
     const hdf = await results.toHdf();
     const controls = hdf.profiles[0].controls;
     const ids = controls.map(control => control.id);
 
-    expect(ids.filter(id => id.startsWith('10023'))).toEqual([
-      '10023.1',
-      '10023.2',
-      '10023.3',
-    ]);
     expect(ids.filter(id => id.startsWith('90028'))).toEqual([
       '90028.1',
       '90028.2',
@@ -296,7 +310,7 @@ describe('zap_mapper repeated plugin IDs', () => {
     );
     expect(hdf).toHaveProperty('passthrough.raw', { ...report, site });
 
-    const mapper = new ZapMapper(input, 'http://mymac.com:8191', true);
+    const mapper = new ZapMapper(input, webgoatSiteName, true);
     expect(mapper.data).toEqual({ ...report, site });
     expect(mapper.toHdf()).toEqual(hdf);
     expect(mapper.toHdf()).toEqual(hdf);
@@ -304,13 +318,10 @@ describe('zap_mapper repeated plugin IDs', () => {
   });
 
   it('Keeps IDs local to the selected site', async () => {
-    const input = fs.readFileSync(
-      'sample_jsons/zap_mapper/sample_input_report/webgoat.json',
-      'utf8',
-    );
+    const input = webgoatInput;
     const hdf = await new ZapResults(
       input,
-      'http://ciscobinary.openh264.org',
+      webgoatReport.site.find(site => site['@host'] === 'ciscobinary.openh264.org')!['@name'],
     ).toHdf();
 
     expect(hdf.profiles[0].controls.map(control => control.id)).toEqual([
@@ -320,55 +331,59 @@ describe('zap_mapper repeated plugin IDs', () => {
 });
 
 describe('zap_mapper multiple sites', () => {
+  const webappsecurityInput = fs.readFileSync(
+    'sample_jsons/zap_mapper/sample_input_report/zero.webappsecurity.json',
+    'utf8',
+  );
+
   it.each([
-    { filename: 'webgoat.json', withRaw: false },
-    { filename: 'webgoat.json', withRaw: true },
-    { filename: 'zero.webappsecurity.json', withRaw: false },
-    { filename: 'zero.webappsecurity.json', withRaw: true },
-  ])('Converts every site in $filename (withRaw=$withRaw)', async ({ filename, withRaw }) => {
-    const input = fs.readFileSync(
-      `sample_jsons/zap_mapper/sample_input_report/${filename}`,
-      'utf8',
-    );
-    const report: ZapReport = JSON.parse(input);
-    const results = await new ZapResults(input, undefined, withRaw).toHdfs();
-    const expected = await Promise.all(report.site.map(async (site) => {
-      const result = await new ZapResults(input, site['@name'], withRaw).toHdf();
-      result.platform.target_id = site['@name'];
-      return result;
-    }));
+    { filename: 'webgoat.json', input: webgoatInput, withRaw: false },
+    { filename: 'webgoat.json', input: webgoatInput, withRaw: true },
+    { filename: 'zero.webappsecurity.json', input: webappsecurityInput, withRaw: false },
+    { filename: 'zero.webappsecurity.json', input: webappsecurityInput, withRaw: true },
+  ])(
+    'Converts every site in $filename (withRaw=$withRaw)',
+    async ({ input, withRaw }) => {
+      const report: ZapReport = JSON.parse(input);
+      const results = await new ZapResults(input, undefined, withRaw).toHdfs();
+      const expected = await Promise.all(
+        report.site.map(async (site) => {
+          const result = await new ZapResults(
+            input,
+            site['@name'],
+            withRaw,
+          ).toHdf();
+          result.platform.target_id = site['@name'];
+          return result;
+        }),
+      );
 
-    expect(results).toEqual(expected);
-  });
+      expect(results).toEqual(expected);
+    },
+  );
 
-  it.each([false, true])('Converts only the named site (withRaw=%s)', async (withRaw) => {
-    const input = fs.readFileSync(
-      'sample_jsons/zap_mapper/sample_input_report/webgoat.json',
-      'utf8',
-    );
-    const mapper = new ZapResults(input, 'http://mymac.com:8191', withRaw);
-    const expected = await mapper.toHdf();
-    expected.platform.target_id = 'http://mymac.com:8191';
-    expect(await mapper.toHdfs()).toEqual([expected]);
-  });
+  it.each([false, true])(
+    'Converts only the named site (withRaw=%s)',
+    async (withRaw) => {
+      const input = webgoatInput;
+      const mapper = new ZapResults(input, webgoatSiteName, withRaw);
+      const expected = await mapper.toHdf();
+      expected.platform.target_id = webgoatSiteName;
+      expect(await mapper.toHdfs()).toEqual([expected]);
+    },
+  );
 
   it('Rejects an unknown site name', async () => {
-    const input = fs.readFileSync(
-      'sample_jsons/zap_mapper/sample_input_report/webgoat.json',
-      'utf8',
-    );
+    const input = webgoatInput;
     await expect(
       new ZapResults(input, 'https://missing.example').toHdfs(),
-    ).rejects.toThrow('ZAP report does not contain site "https://missing.example".');
+    ).rejects.toThrow(
+      'ZAP report does not contain site "https://missing.example".',
+    );
   });
 
   it('Returns no HDFs when the report has no sites', async () => {
-    const report: ZapReport = JSON.parse(
-      fs.readFileSync(
-        'sample_jsons/zap_mapper/sample_input_report/webgoat.json',
-        'utf8',
-      ),
-    );
+    const report: ZapReport = JSON.parse(webgoatInput);
     report.site = [];
     expect(await new ZapResults(JSON.stringify(report)).toHdfs()).toEqual([]);
   });

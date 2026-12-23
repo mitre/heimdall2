@@ -69,7 +69,6 @@ export default defineConfig([
           allowDefaultProject: [
             'apps/frontend/vue.config.js',
             'eslint.config.mjs',
-            'libs/hdf-converters/schemas/zap/generate_types.cjs',
             'libs/password-complexity/index.js',
             'vitest.config.ts',
           ]
@@ -119,53 +118,6 @@ export default defineConfig([
       'unicorn/no-process-exit': 'off',
       'unicorn/prefer-node-protocol': 'off',
       'unicorn/prevent-abbreviations': 'off',
-    },
-  },
-  {
-    files: ['libs/hdf-converters/schemas/zap/generate_types.cjs'],
-    languageOptions: { sourceType: 'commonjs' },
-    rules: {
-      '@typescript-eslint/no-require-imports': 'off',
-      'unicorn/prefer-await': 'off',
-      'unicorn/filename-case': ['error', { case: 'snakeCase', checkDirectories: false }],
-    },
-  },
-  {
-    files: [
-      'libs/hdf-converters/src/zap-mapper.ts',
-      'libs/hdf-converters/types/zap-report.ts',
-      'libs/hdf-converters/test/mappers/forward/zap*.spec.ts',
-    ],
-    rules: {
-      'unicorn/filename-case': ['error', {
-        cases: { kebabCase: true, snakeCase: true },
-        checkDirectories: false,
-      }],
-    },
-  },
-  {
-    files: ['libs/hdf-converters/src/zap-mapper.ts'],
-    rules: {
-      // Mapping field order affects HDF hashes; keep callers below callees.
-      'perfectionist/sort-objects': 'off',
-      'perfectionist/sort-modules': 'off',
-      // Preserve the existing public constructor/property name.
-      'unicorn/consistent-boolean-name': ['error', { ignore: ['^withRaw$'] }],
-      // Node 22 lacks Promise.try; these boundaries must reject conversion errors.
-      'unicorn/prefer-promise-try': 'off',
-      'unicorn/prefer-await': 'off',
-    },
-  },
-  {
-    files: [
-      'libs/hdf-converters/test/mappers/forward/zap*.spec.ts',
-      'apps/frontend/tests/unit/report_intake.spec.ts',
-    ],
-    rules: {
-      // Fixture tables contain fixed repository paths, HTTP URLs, and API names.
-      'security/detect-non-literal-fs-filename': 'off',
-      'security/detect-object-injection': 'off',
-      'unicorn/prefer-https': 'off',
     },
   },
   {
