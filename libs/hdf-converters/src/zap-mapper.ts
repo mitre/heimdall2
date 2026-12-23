@@ -2,6 +2,7 @@ import * as htmlparser from 'htmlparser2';
 import {ExecJSON} from 'inspecjs';
 import * as _ from 'lodash';
 import {version as HeimdallToolsVersion} from '../package.json';
+import type { ZapAlert, ZapReport, ZapSite } from '../types/zap-report';
 import {
   BaseConverter,
   ILookupPath,
@@ -16,16 +17,6 @@ import {
 type PreparedZapReport = {
   controlIds: Map<ZapAlert, string>;
   data: ZapSiteReport;
-};
-
-type ZapAlert = Record<string, unknown> & { pluginid?: string };
-
-type ZapReport = Record<string, unknown> & { site: ZapSite[] };
-
-type ZapSite = Record<string, unknown> & {
-  '@host': string;
-  '@name': string;
-  alerts: ZapAlert[];
 };
 
 type ZapSiteReport = Omit<ZapReport, 'site'> & { site: undefined | ZapSite };

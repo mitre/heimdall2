@@ -121,6 +121,20 @@ export default defineConfig([
     },
   },
   {
+    files: [
+      'libs/hdf-converters/schemas/zap/generate_types.ts',
+      'libs/hdf-converters/test/mappers/forward/zap_schema.spec.ts',
+      'libs/hdf-converters/types/zap-report.ts',
+      'libs/hdf-converters/types/zap_report.temporary.ts',
+    ],
+    rules: {
+      'unicorn/filename-case': ['error', {
+        cases: { kebabCase: true, snakeCase: true },
+        checkDirectories: false,
+      }],
+    },
+  },
+  {
     extends: [json.configs.recommended],
     files: ['**/*.json'],
     ignores: ['package-lock.json', 'parse_testbed/**', 'schemas/**'],
