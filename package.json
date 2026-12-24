@@ -17,6 +17,7 @@
     "build:frontend": "npm run build --workspace @mitre/heimdall-lite",
     "lint": "eslint --fix",
     "lint:ci": "eslint --max-warnings 0 || exit 0",
+    "lint:promises": "eslint --quiet --config eslint.promises.config.mjs apps/frontend/src",
     "pack:all": "npm exec --workspace inspecjs --workspace @mitre/hdf-converters --workspace @mitre/heimdall-lite --call \"npm pack\"",
     "start": "npm run --workspace heimdall-server start",
     "start:backend": "npm run start:dev --workspace heimdall-server",

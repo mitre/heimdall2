@@ -82,6 +82,7 @@ export default defineConfig([
           allowDefaultProject: [
             'apps/frontend/vue.config.js',
             'eslint.config.mjs',
+            'eslint.promises.config.mjs',
             'libs/password-complexity/index.js',
             'vitest.config.ts',
           ]
