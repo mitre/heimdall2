@@ -48,7 +48,8 @@ new Vue({
         } else {
           SnackbarModule.HTTPFailure(error);
         }
-        // The caller gets the error too; the user has already been told.
+        // The caller gets the error too. It has been dealt with here: the user
+        // was logged out or has seen the message.
         markAsShown(error);
         return Promise.reject(error); // reject the Promise with the error as the reason
       }
