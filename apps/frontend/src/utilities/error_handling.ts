@@ -24,7 +24,8 @@ export function handleError(error: unknown, vm: null | Vue, info: string): void 
   SnackbarModule.HTTPFailure(error);
 }
 
-// Records that the user has been told of this failure.
+// Records that this failure needs no message: the user has seen one, or was
+// logged out.
 export function markAsShown(error: unknown): void {
   if (typeof error === 'object' && error !== null) {
     alreadyShown.add(error);
