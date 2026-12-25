@@ -163,7 +163,7 @@ function fetchOnlyFrom(api: string): typeof fetch {
       // Stryker disable next-line StringLiteral: equivalent mutant. GitHub's client puts its own error in place of this one, and failureOf ends the login with a fixed text.
       throw new Error('A request to an address outside the configured GitHub API was stopped.');
     }
-    return fetch(input, init);
+    return await fetch(input, init);
   };
 }
 
