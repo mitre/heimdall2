@@ -533,6 +533,12 @@ The first command will start an instance of Heimdall Server and exposes addition
 
 See the [wiki](https://github.com/mitre/heimdall2/wiki/Docker-Bake).
 
+The build argument `NPM_REGISTRY` sets the registry that npm installs from during the build. The default is `https://registry.npmjs.org`. Give it the address of your own registry or proxy when the build has no access to the public one:
+
+    docker build --build-arg NPM_REGISTRY=https://registry.example.org/npm .
+
+**Note:** `YARNREPO_MIRROR` is the old name of this argument. In this release it still works when `NPM_REGISTRY` is not given. The next release removes `YARNREPO_MIRROR`: change your builds to `NPM_REGISTRY` now.
+
 ### Creating a Release
 
 **Note:** This action requires appropriate privileges on the repository to perform.

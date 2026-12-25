@@ -27,8 +27,16 @@ variable "NODE_ENV" {
   default = "production"
 }
 
+# The registry that npm installs from during the build. Empty: the Dockerfile
+# takes the public registry.
+variable "NPM_REGISTRY" {
+  default = ""
+}
+
+# The old name of NPM_REGISTRY. It still works when NPM_REGISTRY is empty; the
+# release after this one removes it.
 variable "YARNREPO_MIRROR" {
-  default = "https://registry.npmjs.org"
+  default = ""
 }
 
 
@@ -39,6 +47,7 @@ target "_common" {
   args = {
     BASE_CONTAINER = "${BASE_CONTAINER}"
     NODE_ENV = "${NODE_ENV}"
+    NPM_REGISTRY = "${NPM_REGISTRY}"
     YARNREPO_MIRROR = "${YARNREPO_MIRROR}"
   }
   labels = {
@@ -57,6 +66,7 @@ target "_common_lite" {
     BUILD_CONTAINER = "${BASE_CONTAINER}"
     BASE_CONTAINER = "nginx:alpine"
     NODE_ENV = "${NODE_ENV}"
+    NPM_REGISTRY = "${NPM_REGISTRY}"
     YARNREPO_MIRROR = "${YARNREPO_MIRROR}"
   }
   labels = {

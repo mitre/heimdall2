@@ -70,6 +70,8 @@ jobs:
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
+      - name: Test the build argument for the npm registry
+        run: bash .github/scripts/test-registry-build-argument.sh
       # Note: We build single-platform images only (server-amd64 or server-arm64) because
       # the Docker exporter (type=docker) does not support exporting multi-platform manifest lists.
       # Multi-platform builds would require type=oci export, but OCI archives cannot be loaded

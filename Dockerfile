@@ -8,8 +8,11 @@ ENV NODE_ENV=$NODE_ENV
 
 # The registry npm installs from. npm also fetches the lock file's
 # registry.npmjs.org addresses from it (npm's replace-registry-host default).
-ARG YARNREPO_MIRROR=https://registry.npmjs.org
-ENV npm_config_registry=$YARNREPO_MIRROR
+# YARNREPO_MIRROR is the old name of NPM_REGISTRY. It still works when
+# NPM_REGISTRY is not given; the release after this one removes it.
+ARG NPM_REGISTRY
+ARG YARNREPO_MIRROR
+ENV npm_config_registry=${NPM_REGISTRY:-${YARNREPO_MIRROR:-https://registry.npmjs.org}}
 # Cypress is a development dependency that the image never runs.
 ENV CYPRESS_INSTALL_BINARY=0
 
@@ -31,7 +34,7 @@ COPY libs/password-complexity/package.json ./libs/password-complexity/
 
 # The build tools are development dependencies: install all, build, then
 # remove the development dependencies.
-RUN npm ci --include=dev --strict-allow-scripts
+RUN npm ci --include=dev --strict-allow-scripts --engine-strict
 
 COPY apps ./apps
 COPY libs ./libs
