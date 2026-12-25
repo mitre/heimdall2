@@ -28,9 +28,22 @@ export class GitlabStrategy extends PassportStrategy(LoginStrategy) {
   }
 
   async validate(tokens: TokenEndpointResponse): Promise<User> {
-    const { email, name } = await this.login.readProfile(tokens);
+    const { confirmed_at: confirmedAt, email, name } = await this.login.readProfile(tokens);
     if (typeof email !== 'string' || email === '') {
       throw new UnauthorizedException('The account of the gitlab login has no email address that Heimdall can read.');
+    }
+    // GitLab gives the time at which it marked the email address of the
+    // account as confirmed (GitLab 9.0 and later), and null when it did not.
+    // This refuses an account that signs in before it confirmed its address:
+    // GitLab allows that for a period when its email confirmation is "soft".
+    // It is no proof that the person owns the address. GitLab marks an
+    // account as confirmed with no email to the address when its email
+    // confirmation is "off", when an administrator makes the account, and
+    // when the account comes from an external login of GitLab. Heimdall
+    // knows a user by the address, so this login is only as safe as the
+    // sign-up rules of the configured GitLab.
+    if (typeof confirmedAt !== 'string' || confirmedAt.trim() === '') {
+      throw new UnauthorizedException('GitLab has not confirmed the email address of this account. Confirm the address in GitLab, then log in to Heimdall again.');
     }
     const { firstName, lastName } = this.authnService.splitName(typeof name === 'string' ? name : '');
     return this.authnService.validateOrCreateUser(email, firstName, lastName, 'gitlab');

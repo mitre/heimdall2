@@ -37,9 +37,10 @@ type Login = {
   // Build the strategy for a login server at this address. passport gets it
   // under its name when it is built.
   build: (origin: string, services: { authnService: AuthnService; groupsService: GroupsService }) => object;
-  // The strategy keeps a state in the session between two requests.
-  hasState: boolean;
   name: string;
+  // The login library reads an ID token and the profile of the account
+  // (Okta, OIDC). The library of the others only exchanges the code.
+  readsIdToken: boolean;
 };
 
 const USER_STORE_FAULT = new Error('The user store of this spec has a fault.');
@@ -86,6 +87,15 @@ function userStoreWithAFault() {
   return { authnService, validateOrCreateUser };
 }
 
+// The time at which a GitLab account confirmed its email address, as GitLab
+// gives it in the profile.
+const CONFIRMED_AT = '2026-01-05T08:00:58.000Z';
+
+// The state of these four logins is 24 characters: letters and digits from
+// passport-oauth2, and base64 text, which has "+" and "/" too, from
+// passport-openidconnect.
+const PASSPORT_STATE = /^[+\/0-9A-Za-z]{24}$/v;
+
 const LOGINS: Login[] = [
   {
     build: (origin, { authnService }) => new GithubStrategy(authnService, configWith({
@@ -94,8 +104,8 @@ const LOGINS: Login[] = [
       GITHUB_ENTERPRISE_INSTANCE_API_URL: origin,
       GITHUB_ENTERPRISE_INSTANCE_BASE_URL: origin,
     })),
-    hasState: false,
     name: 'github',
+    readsIdToken: false,
   },
   {
     // The Google strategy has no setting for the token address: the library
@@ -114,8 +124,8 @@ const LOGINS: Login[] = [
       Reflect.set(client, '_accessTokenUrl', `${origin}/token`);
       return strategy;
     },
-    hasState: false,
     name: 'google',
+    readsIdToken: false,
   },
   {
     build: (origin, { authnService }) => new OktaStrategy(authnService, configWith({
@@ -126,8 +136,8 @@ const LOGINS: Login[] = [
       OKTA_TOKEN_URL: `${origin}/token`,
       OKTA_USER_INFO_URL: `${origin}/userinfo`,
     })),
-    hasState: true,
     name: 'okta',
+    readsIdToken: true,
   },
   {
     build: (origin, { authnService, groupsService }) => new OidcStrategy(authnService, configWith({
@@ -138,8 +148,8 @@ const LOGINS: Login[] = [
       OIDC_TOKEN_URL: `${origin}/token`,
       OIDC_USER_INFO_URL: `${origin}/userinfo`,
     }), groupsService),
-    hasState: true,
     name: 'oidc',
+    readsIdToken: true,
   },
 ];
 
@@ -152,17 +162,12 @@ describe.each(LOGINS)('The token request of the $name login', (login) => {
   let tokenRequests = 0;
   let written: string[] = [];
 
-  // One login with a code. A strategy that keeps a state gets the state from
-  // a first request, as a browser does.
+  // One login with a code. Each of these strategies keeps a state in the
+  // session, and gets it from a first request, as a browser does.
   async function loginWithACode() {
     const groupsService: GroupsService = Object.create(GroupsService.prototype);
     login.build(loginServer.origin, { authnService: userStore.authnService, groupsService });
-    if (!login.hasState) {
-      return heimdall.visit({ code: CODE });
-    }
-    const sentToLoginServer = await heimdall.visit({});
-    const state = new URL(sentToLoginServer.headers.get('location') ?? '').searchParams.get('state') ?? '';
-    return heimdall.visit({ code: CODE, state });
+    return heimdall.comeBackWith(CODE);
   }
 
   beforeEach(async () => {
@@ -181,7 +186,7 @@ describe.each(LOGINS)('The token request of the $name login', (login) => {
       }
       response.writeHead(404, JSON_HEADERS).end(JSON.stringify({ message: 'Not Found' }));
     });
-    heimdall = await startHeimdall(login.name, { withSession: login.hasState });
+    heimdall = await startHeimdall(login.name, { withSession: true });
     written = watchOutput();
   });
 
@@ -210,7 +215,7 @@ describe.each(LOGINS)('The token request of the $name login', (login) => {
   // The login library of Okta and OIDC writes the body of a failed token
   // answer to the console. The strategies of that library pass the failure
   // on with no body, and write one line of their own.
-  it.runIf(login.hasState).each<[string, Answer, number]>([
+  it.runIf(login.readsIdToken).each<[string, Answer, number]>([
     ['status 400 and a JSON error', json({ error: 'invalid_grant', error_description: SERVER_TEXT }, 400), 400],
     ['status 500 and text', serverFault, 500],
   ])('writes nothing that the login server sent when the token address answers with %s', async (_label, answer, statusCode) => {
@@ -234,7 +239,7 @@ describe.each(LOGINS)('The token request of the $name login', (login) => {
   // These two strategies give the login library an async function. Its
   // failure must reach passport as a login error. With no catch, the failure
   // is a rejected promise that nothing handles, and Node ends the process.
-  it.runIf(login.hasState)('ends as a login error, not as the end of the process, when the user store has a fault', async () => {
+  it.runIf(login.readsIdToken)('ends as a login error, not as the end of the process, when the user store has a fault', async () => {
     tokenAnswer = goodToken(loginServer.origin);
     profileAnswer = json({
       email: 'ada@example.com',
@@ -253,7 +258,7 @@ describe.each(LOGINS)('The token request of the $name login', (login) => {
   });
 
   // An account of the login server can have no email and no name.
-  it.runIf(login.hasState)('refuses a login whose profile has no email and no name, and does not ask the user store', async () => {
+  it.runIf(login.readsIdToken)('refuses a login whose profile has no email and no name, and does not ask the user store', async () => {
     tokenAnswer = goodToken(loginServer.origin);
     profileAnswer = json({ sub: 'the-subject' });
 
@@ -284,7 +289,7 @@ describe.each(LOGINS)('The token request of the $name login', (login) => {
 
   // The library of these two reads the ID token of the answer with no check
   // of what it is, inside a network callback.
-  it.runIf(login.hasState).each<[string, unknown]>([
+  it.runIf(login.readsIdToken).each<[string, unknown]>([
     ['a number', 42],
     ['a token whose middle part is the JSON value null', `header.${Buffer.from('null').toString('base64url')}.signature`],
   ])('ends as a login error, not as the end of the process, when the ID token is %s', async (_label, idToken) => {
@@ -301,7 +306,7 @@ describe.each(LOGINS)('The token request of the $name login', (login) => {
 
   // The login libraries of the others write nothing, and read the
   // error description of the answer.
-  it.skipIf(login.hasState)('keeps the error description of a refused code', async () => {
+  it.skipIf(login.readsIdToken)('keeps the error description of a refused code', async () => {
     tokenAnswer = json({ error: 'invalid_grant', error_description: SERVER_TEXT }, 400);
 
     await loginWithACode();
@@ -311,7 +316,7 @@ describe.each(LOGINS)('The token request of the $name login', (login) => {
     expect(heimdall.errors.at(0)).toMatchObject({ code: 'invalid_grant', message: SERVER_TEXT, name: 'TokenError' });
   });
 
-  it.skipIf(login.hasState)('keeps the status and the body of a failed token answer that is text', async () => {
+  it.skipIf(login.readsIdToken)('keeps the status and the body of a failed token answer that is text', async () => {
     tokenAnswer = serverFault;
 
     await loginWithACode();
@@ -323,6 +328,40 @@ describe.each(LOGINS)('The token request of the $name login', (login) => {
       name: 'InternalOAuthError',
       oauthError: { data: SERVER_TEXT, statusCode: 500 },
     });
+  });
+
+  // The state of a login. The strategy gives the login server a value that
+  // it keeps in the session of the browser, and takes a code only together
+  // with that value. A callback that another site makes the browser send
+  // has no such value, so its code is not used.
+  it('sends the browser to the login server with a state', async () => {
+    const groupsService: GroupsService = Object.create(GroupsService.prototype);
+    login.build(loginServer.origin, { authnService: userStore.authnService, groupsService });
+
+    const sentToLoginServer = await heimdall.visit({});
+
+    expect(sentToLoginServer.status).toBe(302);
+    expect(new URL(sentToLoginServer.headers.get('location') ?? '').searchParams.get('state')).toMatch(PASSPORT_STATE);
+  });
+
+  it.each<[string, boolean, Record<string, string>]>([
+    ['no state, after the login was started', true, { code: CODE }],
+    ['a state that the strategy did not give, after the login was started', true, { code: CODE, state: 'the-state-of-another-login' }],
+    ['a state, in a browser that started no login', false, { code: CODE, state: 'the-state-of-another-login' }],
+  ])('refuses a code that comes with %s, and makes no token request', async (_label, started, query) => {
+    const groupsService: GroupsService = Object.create(GroupsService.prototype);
+    login.build(loginServer.origin, { authnService: userStore.authnService, groupsService });
+    if (started) {
+      // The first request gives the browser its session and the state.
+      await heimdall.visit({});
+    }
+
+    const answer = await heimdall.visit(query);
+
+    expect(tokenRequests).toBe(0);
+    expect(answer.status).toBeGreaterThanOrEqual(400);
+    expect(heimdall.users).toEqual([]);
+    expect(userStore.validateOrCreateUser).not.toHaveBeenCalled();
   });
 });
 
@@ -342,6 +381,8 @@ type ClientLogin = {
   // A profile answer of a correct account, and the user that it gives.
   goodProfile: Record<string, unknown>;
   name: string;
+  // The refusal of an account whose email address the login server did not confirm.
+  notConfirmed: string;
   profilePath: string;
   scope: string;
   // The settings of a login server at this address.
@@ -355,8 +396,9 @@ const CLIENT_LOGINS: ClientLogin[] = [
     authorizePath: '/oauth/authorize',
     build: (settings, { authnService }) => new GitlabStrategy(authnService, configWith(settings)),
     callbackURL: 'http://heimdall.test/authn/gitlab/callback',
-    goodProfile: { email: 'ada@example.com', id: 7, name: 'Ada King Lovelace', username: 'ada' },
+    goodProfile: { confirmed_at: CONFIRMED_AT, email: 'ada@example.com', id: 7, name: 'Ada King Lovelace', username: 'ada' },
     name: 'gitlab',
+    notConfirmed: 'GitLab has not confirmed the email address of this account. Confirm the address in GitLab, then log in to Heimdall again.',
     profilePath: '/api/v4/user',
     scope: 'read_user',
     settings: origin => ({ GITLAB_BASEURL: `${origin}/`, GITLAB_CLIENTID: CLIENT_ID, GITLAB_CLIENTSECRET: CLIENT_SECRET }),
@@ -786,6 +828,27 @@ describe.each(CLIENT_LOGINS)('The $name login on openid-client', (login) => {
     expect(heimdall.users).toEqual([]);
   });
 
+  // The login server gives the time at which the account confirmed its
+  // email address, and nothing for an account that did not. An installation
+  // can let such an account sign in, so the address in its profile can be
+  // one that the person does not own.
+  it.each<[string, Record<string, unknown>]>([
+    ['no confirmation time', { ...login.goodProfile, confirmed_at: undefined }],
+    ['a confirmation time of null', { ...login.goodProfile, confirmed_at: null }],
+    ['a confirmation time that is empty', { ...login.goodProfile, confirmed_at: '' }],
+    ['a confirmation time of spaces', { ...login.goodProfile, confirmed_at: ' '.repeat(3) }],
+    ['a confirmation time that is not text', { ...login.goodProfile, confirmed_at: true }],
+  ])('refuses a login whose profile has %s, and does not ask the user store', async (_label, profile) => {
+    profileAnswer = json(profile);
+
+    const answer = await loginWithACode();
+
+    expect(answer.status).toBe(500);
+    expect(heimdall.errors).toEqual([new UnauthorizedException(login.notConfirmed)]);
+    expect(validateOrCreateUser).not.toHaveBeenCalled();
+    expect(heimdall.users).toEqual([]);
+  });
+
   it('ends as a login error, and the backend stays up, when the user store has a fault', async () => {
     validateOrCreateUser.mockRejectedValue(USER_STORE_FAULT);
 
@@ -875,7 +938,7 @@ describe('The callback address of the gitlab login', () => {
       if (request.method === 'POST') {
         tokenRequests.push(request.body);
       }
-      const body = request.method === 'POST' ? GOOD_PLAIN_TOKEN : { email: 'ada@example.com', name: 'Ada Lovelace' };
+      const body = request.method === 'POST' ? GOOD_PLAIN_TOKEN : { confirmed_at: CONFIRMED_AT, email: 'ada@example.com', name: 'Ada Lovelace' };
       response.writeHead(200, JSON_HEADERS).end(JSON.stringify(body));
     });
     const authnService: AuthnService = Object.create(AuthnService.prototype);
@@ -942,7 +1005,7 @@ describe('The settings of the gitlab login', () => {
   ])('gives a user with empty names when the profile has %s', async (_label, name) => {
     const validateOrCreateUser = vi.spyOn(AuthnService.prototype, 'validateOrCreateUser').mockResolvedValue(Object.create(null));
     const loginServer = await startLoginServer((request, response) => {
-      const body = request.method === 'POST' ? GOOD_PLAIN_TOKEN : { email: 'ada@example.com', name };
+      const body = request.method === 'POST' ? GOOD_PLAIN_TOKEN : { confirmed_at: CONFIRMED_AT, email: 'ada@example.com', name };
       response.writeHead(200, JSON_HEADERS).end(JSON.stringify(body));
     });
     const address = await sentTo({ GITLAB_BASEURL: loginServer.origin, GITLAB_CLIENTID: CLIENT_ID });
@@ -962,7 +1025,7 @@ describe('The settings of the gitlab login', () => {
     const paths: string[] = [];
     const loginServer = await startLoginServer((request, response) => {
       paths.push(`${request.method} ${request.path}`);
-      const body = request.method === 'POST' ? GOOD_PLAIN_TOKEN : { email: 'ada@example.com', name: 'Ada Lovelace' };
+      const body = request.method === 'POST' ? GOOD_PLAIN_TOKEN : { confirmed_at: CONFIRMED_AT, email: 'ada@example.com', name: 'Ada Lovelace' };
       response.writeHead(200, JSON_HEADERS).end(JSON.stringify(body));
     });
     const address = await sentTo({ GITLAB_BASEURL: `${loginServer.origin}${ending}`, GITLAB_CLIENTID: CLIENT_ID });
