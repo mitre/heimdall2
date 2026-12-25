@@ -4,6 +4,7 @@ import {OAuth2Strategy} from 'passport-google-oauth';
 import {ConfigService} from '../config/config.service';
 import {User} from '../users/user.model';
 import {AuthnService} from './authn.service';
+import { guardTokenRequestsOf } from './oauth_token_answer';
 
 interface UserEmail {
   value: string;
@@ -29,8 +30,13 @@ export class GoogleStrategy extends PassportStrategy(OAuth2Strategy, 'google') {
       clientSecret: configService.get('GOOGLE_CLIENTSECRET') || 'disabled',
       callbackURL:
         `${configService.getExternalUrl()}/authn/google/callback` || 'disabled',
-      scope: ['email', 'profile']
+      scope: ['email', 'profile'],
+      // The strategy keeps a random value in the session and takes a code
+      // only with that value, so that another site cannot make a browser
+      // finish a login that it did not start.
+      state: true,
     });
+    guardTokenRequestsOf(this);
   }
 
   async validate(

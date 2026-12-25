@@ -42,6 +42,12 @@ expect_fail() { # expect_fail NAME REPO TEXT: the check exits non-zero and says 
   fi
 }
 
+expect_true() { # expect_true NAME COMMAND...: the command gives status 0; what it printed is shown when it does not
+  local name=$1
+  shift
+  if "$@" >"$work/out.txt" 2>&1; then report ok "$name"; else report bad "$name"; fi
+}
+
 finish() { # prints the totals; the status is 0 when every case behaved as expected
   printf '%d passed, %d failed (fixtures in %s)\n' "$passed" "$failed" "$work"
   ((failed == 0))

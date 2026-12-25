@@ -1,6 +1,7 @@
 import {
   ForbiddenException,
   Injectable,
+  NotFoundException,
   UnauthorizedException
 } from '@nestjs/common';
 import {JwtService} from '@nestjs/jwt';
@@ -51,7 +52,7 @@ export class AuthnService {
       throw new UnauthorizedException('Incorrect Username or Password');
     }
     if (user && (await compare(password, user.encryptedPassword))) {
-      this.usersService.updateLoginMetadata(user);
+      await this.usersService.updateLoginMetadata(user);
       return user;
     } else {
       return null;
@@ -105,7 +106,12 @@ export class AuthnService {
     let user: User;
     try {
       user = await this.usersService.findByEmail(email);
-    } catch {
+    } catch (error) {
+      // Only "no such user" starts a new account. A lookup that fails for
+      // another reason (the database, for example) ends the login.
+      if (!(error instanceof NotFoundException)) {
+        throw error;
+      }
       const randomPass = crypto.randomBytes(128).toString('hex');
       const createUser: CreateUserDto = {
         email: email,
@@ -122,16 +128,15 @@ export class AuthnService {
       user = await this.usersService.findByEmail(email);
     }
 
-    if (user) {
-      // If the users info has changed since they last logged in it will be reflected here.
-      // Because we find the user by their email, we can't detect a change in email.
-      if (user.firstName !== firstName || user.lastName !== lastName) {
-        user.firstName = firstName;
-        user.lastName = lastName;
-        user.save();
-      }
-      this.usersService.updateLoginMetadata(user);
+    // The user store gives a user or ends with an error, so there is a user here.
+    // If the users info has changed since they last logged in it will be reflected here.
+    // Because we find the user by their email, we can't detect a change in email.
+    if (user.firstName !== firstName || user.lastName !== lastName) {
+      user.firstName = firstName;
+      user.lastName = lastName;
+      await user.save();
     }
+    await this.usersService.updateLoginMetadata(user);
 
     return user;
   }
@@ -154,7 +159,7 @@ export class AuthnService {
       !loginUser.jwtSecret ||
       this.configService.get('ONE_SESSION_PER_USER')?.toLowerCase() === 'true'
     ) {
-      this.usersService.updateUserSecret(loginUser);
+      await this.usersService.updateUserSecret(loginUser);
     }
     if (payload.forcePasswordChange || user.role === 'admin') {
       // Admin sessions are only valid for 10 minutes, for regular users give them 10 minutes to (hopefully) change their password.
@@ -203,16 +208,16 @@ export class AuthnService {
     updateUserDto: {currentPassword?: string},
     user: User
   ): Promise<void> {
+    let isCurrentPassword = false;
     try {
-      if (
-        !(await compare(
-          updateUserDto.currentPassword || '',
-          user.encryptedPassword
-        ))
-      ) {
-        throw new ForbiddenException('Current password is incorrect');
-      }
+      isCurrentPassword = await compare(
+        updateUserDto.currentPassword || '',
+        user.encryptedPassword,
+      );
     } catch {
+      // A stored password that cannot be compared is refused below.
+    }
+    if (!isCurrentPassword) {
       throw new ForbiddenException('Current password is incorrect');
     }
   }

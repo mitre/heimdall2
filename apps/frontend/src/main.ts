@@ -11,8 +11,10 @@ import router from '@/router';
 import {ServerModule} from '@/store/server';
 import {SnackbarModule} from '@/store/snackbar';
 import store from '@/store/store';
+import { handleError, markAsShown } from './utilities/error_handling';
 
 Vue.config.productionTip = false;
+Vue.config.errorHandler = handleError;
 
 Vue.use(VueCookies);
 Vue.use(Vuetify, {
@@ -40,10 +42,15 @@ new Vue({
           error?.response?.status === 401
         ) {
           // if we catch a 401 error
-          ServerModule.Logout();
+          ServerModule.Logout().catch((logoutError) => {
+            handleError(logoutError, null, 'logout');
+          });
         } else {
           SnackbarModule.HTTPFailure(error);
         }
+        // The caller gets the error too. It has been dealt with here: the user
+        // was logged out or has seen the message.
+        markAsShown(error);
         return Promise.reject(error); // reject the Promise with the error as the reason
       }
     );

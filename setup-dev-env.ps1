@@ -20,8 +20,16 @@
   the apps/backend root directory.
 #>
 
-# Disable output buffering for better prompt behavior
-$Host.UI.RawUI.BufferSize = $Host.UI.RawUI.BufferSize
+# Disable output buffering for better prompt behavior. Only a Windows
+# console can set its buffer size. Elsewhere, and with redirected output, the
+# setting is an error, and the script runs without it.
+if ($IsWindows -or $PSVersionTable.PSEdition -eq 'Desktop') {
+    try {
+        $Host.UI.RawUI.BufferSize = $Host.UI.RawUI.BufferSize
+    } catch {
+        Write-Verbose "The console buffer size is not changed: $_"
+    }
+}
 
 # Define file and path variables
 $envFilePath = "apps/backend/.env"
@@ -40,9 +48,9 @@ function Write-IfMissing {
         [string]$Key,
         [string]$Value
     )
-    if (-not (Select-String -Path $File -Pattern "^$Key=" -Quiet)) {
+    if (-not (Test-Key -File $File -Key $Key)) {
         Write-Host "`"$Key`" was not found within the .env file!"
-        Add-Content -Path $File -Value "$Key=$Value"
+        Add-EnvLine -File $File -Line "$Key=$Value"
     }
 }
 
@@ -66,8 +74,100 @@ function New-RandomHex {
     )
     # Generate random bytes and convert to hex string
     $bytes = New-Object byte[] ($Length / 2)
-    [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+    # An error of the generator ends the script: without the try, PowerShell
+    # goes on to the next line and gives a value of zeros.
+    try {
+        [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+    } catch {
+        throw "No random value could be generated, so no secret was written: $_"
+    }
     return ($bytes | ForEach-Object { $_.ToString("x2") }) -join ''
+}
+
+# The assignment lines of exactly this key. A comment that names the key, a
+# longer key name that contains it, and the same name in small letters are
+# not the key. A line can start with spaces or with "export".
+function Get-KeyLine {
+    param (
+        [string]$File,
+        [string]$Key
+    )
+    return @(Select-String -Path $File -Pattern "^\s*(?:export\s+)?$Key=(.*)$" -CaseSensitive)
+}
+
+# True when the file has an assignment line of the key.
+function Test-Key {
+    param (
+        [string]$File,
+        [string]$Key
+    )
+    return @(Get-KeyLine -File $File -Key $Key).Count -gt 0
+}
+
+# True when a secret must be generated for the key: the key is not in the
+# file, or it has no value. The last line of a key is the one that counts, as
+# for the application. No value is: nothing, spaces, or quotes with nothing or
+# spaces in them. A comment after it (from a number sign to the end of the
+# line) is not a value.
+function Test-NeedsSecret {
+    param (
+        [string]$File,
+        [string]$Key
+    )
+    $lines = @(Get-KeyLine -File $File -Key $Key)
+    if ($lines.Count -eq 0) {
+        return $true
+    }
+    return $lines[-1].Matches[0].Groups[1].Value -cmatch '^\s*(?:"\s*"|''\s*'')?\s*(?:#.*)?$'
+}
+
+# Puts the lines in the file. The file is not changed in place: a copy is
+# made beside it (with its permissions) under a name that is not in use,
+# written, and put in its place when it is complete. An error ends the
+# script, the file is as it was, and the copy is removed: it has the secrets
+# of the file in it.
+function Write-EnvFile {
+    param (
+        [string]$File,
+        [string[]]$Lines
+    )
+    $newFile = "$File.$([System.IO.Path]::GetRandomFileName())"
+    try {
+        Copy-Item -LiteralPath $File -Destination $newFile -ErrorAction Stop
+        Set-Content -LiteralPath $newFile -Value $Lines -ErrorAction Stop
+        Move-Item -LiteralPath $newFile -Destination $File -Force -ErrorAction Stop
+    } catch {
+        Remove-Item -LiteralPath $newFile -Force -ErrorAction SilentlyContinue
+        throw "The file $File could not be written: $_"
+    }
+}
+
+# Adds a line at the end of the file, on a line of its own.
+function Add-EnvLine {
+    param (
+        [string]$File,
+        [string]$Line
+    )
+    $all = @(Get-Content -LiteralPath $File -ErrorAction Stop)
+    Write-EnvFile -File $File -Lines ($all + $Line)
+}
+
+# Writes a generated secret for the key: as a new line, or in place of the
+# last line of the key when the key is in the file with no value.
+function Set-Secret {
+    param (
+        [string]$File,
+        [string]$Key,
+        [string]$Value
+    )
+    $lines = @(Get-KeyLine -File $File -Key $Key)
+    if ($lines.Count -eq 0) {
+        Add-EnvLine -File $File -Line "$Key=$Value"
+        return
+    }
+    $all = @(Get-Content -LiteralPath $File -ErrorAction Stop)
+    $all[$lines[-1].LineNumber - 1] = "$Key=$Value"
+    Write-EnvFile -File $File -Lines $all
 }
 
 # ---------------------- Begin main execution ----------------------
@@ -89,48 +189,54 @@ Write-IfMissing -File $envFilePath -Key "NODE_ENV" -Value "development"
 
 # Prompt for DATABASE_USERNAME if not set
 $dbusername = "postgres"
-if (-not (Select-String -Path $envFilePath -Pattern "^DATABASE_USERNAME=" -Quiet)) {
+if (-not (Test-Key -File $envFilePath -Key "DATABASE_USERNAME")) {
     Write-Host '"DATABASE_USERNAME" was not found within the .env file!'
     $dbusername = Read-ForValue -Prompt "Enter DATABASE_USERNAME" -DefaultValue $dbusername
-    Add-Content -Path $envFilePath -Value "DATABASE_USERNAME=$dbusername"
+    Add-EnvLine -File $envFilePath -Line "DATABASE_USERNAME=$dbusername"
 }
 
 # Prompt for DATABASE_PASSWORD if not set
-if (-not (Select-String -Path $envFilePath -Pattern "^DATABASE_PASSWORD=" -Quiet)) {
+if (-not (Test-Key -File $envFilePath -Key "DATABASE_PASSWORD")) {
     Write-Host '"DATABASE_PASSWORD" was not found within the .env file!'
     $dbpassword = Read-Host "Enter DATABASE_PASSWORD (leave blank to not set a password)"
-    Add-Content -Path $envFilePath -Value "DATABASE_PASSWORD=$dbpassword"
+    Add-EnvLine -File $envFilePath -Line "DATABASE_PASSWORD=$dbpassword"
 }
 
 # Prompt for JWT_EXPIRE_TIME or use default
 $jwtexpiretime = "1d"
-if (-not (Select-String -Path $envFilePath -Pattern "^JWT_EXPIRE_TIME=" -Quiet)) {
+if (-not (Test-Key -File $envFilePath -Key "JWT_EXPIRE_TIME")) {
     Write-Host '"JWT_EXPIRE_TIME" was not found within the .env file!'
     $jwtexpiretime = Read-ForValue -Prompt "Enter JWT_EXPIRE_TIME ex. 1d or 25m" -DefaultValue $jwtexpiretime
-    Add-Content -Path $envFilePath -Value "JWT_EXPIRE_TIME=$jwtexpiretime"
+    Add-EnvLine -File $envFilePath -Line "JWT_EXPIRE_TIME=$jwtexpiretime"
 }
 
-# Generate JWT_SECRET if not set
-if (-not (Select-String -Path $envFilePath -Pattern "^JWT_SECRET=" -Quiet)) {
-    Write-Host '"JWT_SECRET" was not found within the .env file!'
-    $jwtsecret = New-RandomHex -Length 64
-    Add-Content -Path $envFilePath -Value "JWT_SECRET=$jwtsecret"
+# Generate JWT_SECRET if not set, or set with no value
+if (Test-NeedsSecret -File $envFilePath -Key "JWT_SECRET") {
+    Write-Host '"JWT_SECRET" has no value within the .env file!'
+    Set-Secret -File $envFilePath -Key "JWT_SECRET" -Value (New-RandomHex -Length 64)
+}
+
+# Generate SESSION_SECRET if not set, or set with no value: 64 random bytes in hex
+if (Test-NeedsSecret -File $envFilePath -Key "SESSION_SECRET") {
+    Write-Host '"SESSION_SECRET" has no value within the .env file!'
+    Set-Secret -File $envFilePath -Key "SESSION_SECRET" -Value (New-RandomHex -Length 128)
 }
 
 # Optional: Enable API keys
-if (-not (Select-String -Path $envFilePath -Pattern "^API_KEY_SECRET=" -Quiet)) {
+if (-not (Test-Key -File $envFilePath -Key "API_KEY_SECRET")) {
     $enableApiKeys = Read-Host "Enable API keys (API_KEY_SECRET) [Y/n]"
-    if ($enableApiKeys.ToUpper() -eq "Y" -or [string]::IsNullOrWhiteSpace($enableApiKeys)) {
+    # An empty answer, no answer at all, or spaces, takes the default: yes.
+    if ([string]::IsNullOrWhiteSpace($enableApiKeys) -or $enableApiKeys.Trim() -match "^[Yy]$") {
         $apikey = New-RandomHex -Length 33
-        Add-Content -Path $envFilePath -Value "API_KEY_SECRET=$apikey"
+        Add-EnvLine -File $envFilePath -Line "API_KEY_SECRET=$apikey"
     }
 }
 
 # Prompt for NGINX_HOST if not set
-if (-not (Select-String -Path $envFilePath -Pattern "^NGINX_HOST=" -Quiet)) {
+if (-not (Test-Key -File $envFilePath -Key "NGINX_HOST")) {
     Write-Host ".env does not contain NGINX_HOST..."
     $nginxhost = Read-ForValue -Prompt "Enter your FQDN/Hostname/IP Address" -DefaultValue "127.0.0.1"
-    Add-Content -Path $envFilePath -Value "NGINX_HOST=$nginxhost"
+    Add-EnvLine -File $envFilePath -Line "NGINX_HOST=$nginxhost"
 }
 
 # Generate SSL certificate if missing

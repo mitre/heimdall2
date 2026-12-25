@@ -69,15 +69,14 @@ export default class LDAPLogin extends Vue {
   username = '';
   password = '';
 
-  ldapLogin() {
+  async ldapLogin(): Promise<void> {
     const creds: LDAPLoginHash = {
       username: this.username,
       password: this.password
     };
-    ServerModule.LoginLDAP(creds).then(() => {
-      this.$router.push('/');
-      SnackbarModule.notify('You have successfully signed in.');
-    });
+    await ServerModule.LoginLDAP(creds);
+    SnackbarModule.notify('You have successfully signed in.');
+    await this.$router.push('/');
   }
 }
 </script>
