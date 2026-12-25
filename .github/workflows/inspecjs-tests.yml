@@ -22,9 +22,8 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: "24.22.1"
-          check-latest: true
-          cache: 'yarn'
+          node-version-file: .nvmrc
+          cache: npm
 
       - name: Remove frontend and backend code to ensure the proper dependencies are declared in the inspecjs package.json
         run: |
@@ -32,16 +31,16 @@ jobs:
           rm -rf apps/backend
 
       - name: Install project dependencies
-        run: yarn inspecjs install --frozen-lockfile
+        run: npm ci --workspace inspecjs --include-workspace-root
 
       - name: Run unit tests
-        run: yarn inspecjs test:ci
+        run: npm run test:ci --workspace inspecjs
 
       - name: Validate there are no changes between the inspec schemas and generated parsers
         run: |
           bundle install --gemfile libs/inspecjs/Gemfile
-          yarn inspecjs gen-types
-          yarn inspecjs validate-types
+          npm run gen-types --workspace inspecjs
+          npm run validate-types --workspace inspecjs
 
       - name: Ensure InspecJS builds cleanly
-        run: yarn inspecjs build
+        run: npm run build --workspace inspecjs

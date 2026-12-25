@@ -33,9 +33,8 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: "24.22.1"
-          check-latest: true
-          cache: 'yarn'
+          node-version-file: .nvmrc
+          cache: npm
 
       - name: Remove frontend and backend code to ensure the proper dependencies are declared in the hdf-converters package.json
         run: |
@@ -43,17 +42,15 @@ jobs:
           rm -rf apps/backend
 
       - name: Install project dependencies
-        run: |
-          yarn hdf-converters install --frozen-lockfile
-          yarn workspace @heimdall/cypress-tests install
+        run: npm ci --workspace @mitre/hdf-converters --workspace @heimdall/cypress-tests --include-workspace-root
         env:
           CYPRESS_INSTALL_BINARY: 0
 
       - name: Start Mock Sonarqube Server
-        run: yarn run cypress-test mock-json &
+        run: npm run mock-json --workspace @heimdall/cypress-tests &
 
       - name: Run unit tests
-        run: yarn hdf-converters test:ci
+        run: npm run test:ci --workspace @mitre/hdf-converters
         env:
           SPLUNK_HEC_TOKEN: ${{ secrets.SPLUNK_HEC_TOKEN }}
 
@@ -68,4 +65,4 @@ jobs:
           input: libs/hdf-converters/sample_jsons/xccdf_reverse_mapper/example-3-layer-overlay-xccdf-results.xml
 
       - name: Ensure the hdf-converters builds cleanly
-        run: yarn hdf-converters build
+        run: npm run build --workspace @mitre/hdf-converters

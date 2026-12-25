@@ -1,9 +1,0 @@
-{
-  "packages": [
-    "apps/*",
-    "libs/*",
-    "test"
-  ],
-  "version": "2.15.0",
-  "npmClient": "npx yarn"
-}

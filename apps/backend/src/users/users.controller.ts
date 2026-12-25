@@ -18,6 +18,7 @@ import {AuthzService} from '../authz/authz.service';
 import {Action} from '../casl/casl-ability.factory';
 import {ConfigService} from '../config/config.service';
 import {UniqueConstraintErrorFilter} from '../filters/unique-constraint-error.filter';
+import {Group} from '../groups/group.model';
 import {ImplicitAllowJwtAuthGuard} from '../guards/implicit-allow-jwt-auth.guard';
 import {JwtAuthGuard} from '../guards/jwt-auth.guard';
 import {TestGuard} from '../guards/test.guard';
@@ -148,9 +149,12 @@ export class UsersController {
     return this.usersService.updateUserSecret(request.user);
   }
 
+  // Used by the end-to-end suite between tests. Groups do not depend on
+  // users, so truncating users alone leaves them behind.
   @UseGuards(TestGuard)
   @Post('/clear')
   async clear(): Promise<void> {
-    User.truncate({cascade: true});
+    await User.truncate({cascade: true});
+    await Group.truncate({cascade: true});
   }
 }

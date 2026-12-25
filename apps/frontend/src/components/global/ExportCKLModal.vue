@@ -302,7 +302,6 @@ import {
   validateChecklistMetadata
 } from '@mitre/hdf-converters';
 import {ExecJSON} from 'inspecjs';
-import {Dependency} from 'inspecjs/src/generated_parsers/v_1_0/exec-json';
 import _ from 'lodash';
 import Vue from 'vue';
 import Component from 'vue-class-component';
@@ -543,7 +542,7 @@ export default class ExportCKLModal extends Vue {
       _.get(file, 'evaluation.data.profiles', [])
     );
     for (const profileStig of profileOrStigs) {
-      const depends = _.get(profileStig, 'depends') as unknown as Dependency[];
+      const depends = _.get(profileStig, 'depends') as unknown as ExecJSON.ProfileDependency[];
       if (Array.isArray(depends) && depends.length !== 0) {
         continue;
       }

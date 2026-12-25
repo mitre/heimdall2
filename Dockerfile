@@ -6,16 +6,20 @@ FROM $BASE_CONTAINER AS builder
 ARG NODE_ENV=production
 ENV NODE_ENV=$NODE_ENV
 
+# The registry npm installs from. npm also fetches the lock file's
+# registry.npmjs.org addresses from it (npm's replace-registry-host default).
 ARG YARNREPO_MIRROR=https://registry.npmjs.org
-ENV YARNREPO=$YARNREPO_MIRROR
+ENV npm_config_registry=$YARNREPO_MIRROR
+# Cypress is a development dependency that the image never runs.
+ENV CYPRESS_INSTALL_BINARY=0
 
 USER 0
 WORKDIR /src
 
 # python3/make/compiler is a requirement for node-gyp
-RUN curl -sL https://dl.yarnpkg.com/rpm/yarn.repo -o /etc/yum.repos.d/yarn.repo && microdnf install -y python3 make gcc-c++ yarn && microdnf clean all && rm -rf /mnt/rootfs/var/cache/* /mnt/rootfs/var/log/dnf* /mnt/rootfs/var/log/yum.*
+RUN microdnf install -y python3 make gcc-c++ && microdnf clean all && rm -rf /mnt/rootfs/var/cache/* /mnt/rootfs/var/log/dnf* /mnt/rootfs/var/log/yum.*
 
-COPY package.json yarn.lock lerna.json tsconfig.json postcss.config.js ./
+COPY package.json package-lock.json tsconfig.json postcss.config.js ./
 COPY apps/backend/package.json apps/backend/tsconfig.* ./apps/backend/
 COPY apps/frontend/package.json apps/frontend/tsconfig.* ./apps/frontend/
 COPY libs/hdf-converters/package.json libs/hdf-converters/tsconfig.* ./libs/hdf-converters/
@@ -23,12 +27,13 @@ COPY libs/inspecjs/package.json libs/inspecjs/tsconfig.* ./libs/inspecjs/
 COPY libs/common/package.json libs/common/tsconfig.json ./libs/common/
 COPY libs/password-complexity/package.json ./libs/password-complexity/
 
-RUN sed -i s^https://registry.yarnpkg.com^$YARNREPO^g yarn.lock
-RUN yarn install --frozen-lockfile --production --network-timeout 600000
+# The build tools are development dependencies: install all, build, then
+# remove the development dependencies.
+RUN npm ci --include=dev
 
 COPY apps ./apps
 COPY libs ./libs
-RUN yarn build
+RUN npm run build && npm prune --omit=dev
 
 FROM $BASE_CONTAINER AS app
 
@@ -40,11 +45,12 @@ ENV NODE_ENV=$NODE_ENV
 USER 0
 WORKDIR /app
 
-RUN curl -sL https://dl.yarnpkg.com/rpm/yarn.repo -o /etc/yum.repos.d/yarn.repo && microdnf install -y yarn && microdnf clean all && rm -rf /mnt/rootfs/var/cache/* /mnt/rootfs/var/log/dnf* /mnt/rootfs/var/log/yum.*
-
 COPY --from=builder --chown=1001 /src/package.json ./
 COPY --from=builder --chown=1001 /src/apps/backend/package.json apps/backend/
 
+# npm puts the backend's packages in the root node_modules; the backend's own
+# node_modules holds only the versions that differ from the root ones.
+COPY --from=builder --chown=1001 /src/node_modules node_modules
 COPY --from=builder --chown=1001 /src/apps/backend/node_modules apps/backend/node_modules
 COPY --from=builder --chown=1001 /src/apps/backend/.sequelizerc apps/backend/
 COPY --from=builder --chown=1001 /src/apps/backend/db apps/backend/db

@@ -10,9 +10,6 @@ node_modules
 logs
 *.log
 npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-lerna-debug.log*
 
 # OS
 .DS_Store
@@ -60,15 +57,6 @@ nginx/certs/ssl_certificate_key.key
 
 # Ignore certs
 certs/*.pem
-
-# Ignore yarn 2 new files
-.yarn/*
-!.yarn/patches
-!.yarn/releases
-!.yarn/plugins
-!.yarn/sdks
-!.yarn/versions
-.pnp.*
 
 # Database Content
 data/*
