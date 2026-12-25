@@ -41,6 +41,7 @@
     "@heimdall/password-complexity": "^2.15.0",
     "@mdi/font": "^7.0.96",
     "@mitre/hdf-converters": "^2.15.0",
+    "@octokit/request": "^10.0.19",
     "@types/chroma-js": "^3.1.2",
     "@types/d3-hierarchy": "^3.1.7",
     "@types/d3-scale": "^4.0.9",
