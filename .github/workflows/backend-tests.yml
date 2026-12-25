@@ -33,7 +33,7 @@ jobs:
         run: rm -rf apps/frontend
 
       - name: Install project dependencies
-        run: npm ci --workspace heimdall-server --include-workspace-root
+        run: npm ci --workspace heimdall-server --include-workspace-root --strict-allow-scripts
 
       - name: Copy .env-ci to .env
         run: cp apps/backend/test/.env-ci apps/backend/.env

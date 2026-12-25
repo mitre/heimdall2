@@ -37,6 +37,14 @@ function ourRanges(manifest) {
 }
 
 function setVersion(version) {
+  // npm writes package-lock.json. npm gives the scripts it runs the path of
+  // its own program; this Node.js starts that, with no search of PATH and no
+  // shell. Without the path, nothing is changed.
+  const npmProgram = process.env.npm_execpath;
+  if (!npmProgram || path.basename(npmProgram) !== 'npm-cli.js') {
+    console.error(`Start this command through npm: npm run version:set -- ${version}`);
+    process.exit(2);
+  }
   for (const folder of folders) {
     const manifest = readJson(`${folder}/package.json`);
     manifest.version = version;
@@ -46,9 +54,8 @@ function setVersion(version) {
     write(`${folder}/package.json`, `${JSON.stringify(manifest, null, 2)}\n`);
   }
   write('VERSION', `v${version}\n`);
-  // On Windows, npm is a command script, which needs a shell to start.
-  const npm = spawnSync('npm install --package-lock-only --ignore-scripts --no-audit --no-fund', {
-    cwd: root, shell: true, stdio: 'inherit',
+  const npm = spawnSync(process.execPath, [npmProgram, 'install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund'], {
+    cwd: root, stdio: 'inherit',
   });
   if (npm.status !== 0) {
     console.error('npm did not update package-lock.json. The other files have the new version; "git restore" brings them back.');

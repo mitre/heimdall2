@@ -62,7 +62,7 @@ jobs:
           cache: npm
 
       - name: Install project dependencies
-        run: npm ci
+        run: npm ci --strict-allow-scripts
 
       - name: Copy .env-ci to .env
         run: cp apps/backend/test/.env-ci apps/backend/.env

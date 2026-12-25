@@ -422,6 +422,10 @@ If you would like to change Heimdall to your needs, you can use Heimdall's 'Deve
      mise install --locked node actionlint shellcheck zizmor
      mise exec -- npm ci   # install the project dependencies with the pinned Node.js
      ```
+   - The pipeline and the Docker images install with `npm ci --strict-allow-scripts`. A dependency then runs its install script only when `allowScripts` in the root `package.json` approves that package at that version. When a new or updated package has an install script that is not approved, the install fails with `ESTRICTALLOWSCRIPTS`; this also happens on an update from Dependabot. Read the script of the package. Then approve the package and commit the change to `package.json`:
+     ```bash
+     npm approve-scripts <package>
+     ```
 
 5. Edit or generate the `apps/backend/.env` file using the provided `setup-dev-env.sh or setup-dev-env.bat` script.
    - Make sure that the script is executed in the root directory of the repository. Use one of the following commands:

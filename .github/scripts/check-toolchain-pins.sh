@@ -53,9 +53,11 @@ answer=$(run_mise ls --current --json)
 
 # check TOOL SOURCE: mise uses one version of TOOL, and SOURCE gave it.
 check() {
+  local tool=$1
+  local source_file=$2
   local from
-  from=$(TOOL=$1 jq -r '[.[env.TOOL][]?.source.path] | join(" ")' <<<"$answer")
-  [[ $from == "$root/$2" ]] || fail "mise takes $1 from '${from#"$root"/}', not from $2"
+  from=$(TOOL=$tool jq -r '[.[env.TOOL][]?.source.path] | join(" ")' <<<"$answer")
+  [[ $from == "$root/$source_file" ]] || fail "mise takes $tool from '${from#"$root"/}', not from $source_file"
 }
 check node .nvmrc
 for tool in "${lint_tools[@]}"; do

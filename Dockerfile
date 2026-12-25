@@ -17,7 +17,9 @@ USER 0
 WORKDIR /src
 
 # python3/make/compiler is a requirement for node-gyp
-RUN microdnf install -y python3 make gcc-c++ && microdnf clean all && rm -rf /mnt/rootfs/var/cache/* /mnt/rootfs/var/log/dnf* /mnt/rootfs/var/log/yum.*
+RUN microdnf install -y python3 make gcc-c++ && \
+    microdnf clean all && \
+    rm -rf /mnt/rootfs/var/cache/* /mnt/rootfs/var/log/dnf* /mnt/rootfs/var/log/yum.*
 
 COPY package.json package-lock.json tsconfig.json postcss.config.js ./
 COPY apps/backend/package.json apps/backend/tsconfig.* ./apps/backend/
@@ -29,7 +31,7 @@ COPY libs/password-complexity/package.json ./libs/password-complexity/
 
 # The build tools are development dependencies: install all, build, then
 # remove the development dependencies.
-RUN npm ci --include=dev
+RUN npm ci --include=dev --strict-allow-scripts
 
 COPY apps ./apps
 COPY libs ./libs

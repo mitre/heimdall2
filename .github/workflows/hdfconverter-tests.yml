@@ -42,7 +42,7 @@ jobs:
           rm -rf apps/backend
 
       - name: Install project dependencies
-        run: npm ci --workspace @mitre/hdf-converters --workspace @heimdall/cypress-tests --include-workspace-root
+        run: npm ci --workspace @mitre/hdf-converters --workspace @heimdall/cypress-tests --include-workspace-root --strict-allow-scripts
         env:
           CYPRESS_INSTALL_BINARY: 0
 

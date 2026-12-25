@@ -9,10 +9,9 @@
 set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-work=$(mktemp -d)
-
-passed=0
-failed=0
+# shellcheck source-path=SCRIPTDIR
+# shellcheck source=test-helpers.sh
+source "$here/test-helpers.sh"
 
 # new_repo NAME: a repository that the guard accepts. Prints its path.
 new_repo() {
@@ -30,33 +29,9 @@ new_repo() {
 
 # The guard runs under the same bash as this script, so a run with /bin/bash
 # (3.2 on macOS) tests the guard on that version too.
-run_guard() {
-  "$BASH" "$1/.github/scripts/check-package-manager.sh" >"$work/out.txt" 2>&1
-}
-
-report() { # report ok|bad NAME
-  if [[ $1 == ok ]]; then
-    passed=$((passed + 1))
-    printf 'ok   %s\n' "$2"
-  else
-    failed=$((failed + 1))
-    printf 'FAIL %s\n' "$2"
-    sed 's/^/       /' "$work/out.txt"
-  fi
-}
-
-expect_pass() { # expect_pass NAME REPO
-  if run_guard "$2"; then report ok "$1"; else report bad "$1"; fi
-}
-
-expect_fail() { # expect_fail NAME REPO TEXT: the guard exits non-zero and says TEXT
-  if run_guard "$2"; then
-    report bad "$1 (the guard passed)"
-  elif grep -qF -- "$3" "$work/out.txt"; then
-    report ok "$1"
-  else
-    report bad "$1 (failed, but without: $3)"
-  fi
+run_check() {
+  local repo=$1
+  "$BASH" "$repo/.github/scripts/check-package-manager.sh" >"$work/out.txt" 2>&1
 }
 
 repo=$(new_repo clean)
@@ -122,9 +97,33 @@ expect_fail 'a workflow that runs yarn fails' "$repo" '.github/workflows/ci.yml:
 
 repo=$(new_repo workflow-npm)
 mkdir -p "$repo/.github/workflows" "$repo/.github/actions/setup"
-printf 'jobs:\n  build:\n    steps:\n      - run: npm ci\n' >"$repo/.github/workflows/ci.yml"
-printf 'runs:\n  using: composite\n  steps:\n    - run: npm ci\n      shell: bash\n' >"$repo/.github/actions/setup/action.yml"
+printf 'jobs:\n  build:\n    steps:\n      - run: npm ci --strict-allow-scripts\n' >"$repo/.github/workflows/ci.yml"
+printf 'runs:\n  using: composite\n  steps:\n    - run: npm ci --strict-allow-scripts\n      shell: bash\n' >"$repo/.github/actions/setup/action.yml"
 expect_pass 'a workflow and a local action that run npm pass' "$repo"
 
-printf '%d passed, %d failed (fixtures in %s)\n' "$passed" "$failed" "$work"
-((failed == 0))
+# An install command must restrict the install scripts of the dependencies.
+repo=$(new_repo install-workflow)
+mkdir -p "$repo/.github/workflows"
+printf 'jobs:\n  build:\n    steps:\n      - run: npm ci --include=dev\n' >"$repo/.github/workflows/ci.yml"
+expect_fail 'a workflow that installs without a script restriction fails' "$repo" '.github/workflows/ci.yml: line 4 installs packages without'
+
+repo=$(new_repo install-action)
+mkdir -p "$repo/.github/actions/setup"
+printf 'runs:\n  using: composite\n  steps:\n    - run: npm ci\n      shell: bash\n' >"$repo/.github/actions/setup/action.yml"
+expect_fail 'a local action that installs without a script restriction fails' "$repo" '.github/actions/setup/action.yml: line 4 installs packages without'
+
+repo=$(new_repo install-dockerfile)
+printf 'FROM base\nRUN npm ci --include=dev\n' >"$repo/Dockerfile"
+expect_fail 'a Dockerfile that installs without a script restriction fails' "$repo" 'Dockerfile: line 2 installs packages without'
+
+repo=$(new_repo install-dockerfile-lite)
+printf 'FROM base\nRUN npm install\n' >"$repo/Dockerfile.lite"
+expect_fail 'a second Dockerfile that runs npm install without a restriction fails' "$repo" 'Dockerfile.lite: line 2 installs packages without'
+
+repo=$(new_repo install-restricted)
+mkdir -p "$repo/.github/workflows"
+printf 'FROM base\nRUN npm ci --include=dev --strict-allow-scripts\n' >"$repo/Dockerfile"
+printf 'jobs:\n  build:\n    steps:\n      - run: npm install --ignore-scripts\n' >"$repo/.github/workflows/ci.yml"
+expect_pass 'install commands with a script restriction pass' "$repo"
+
+finish

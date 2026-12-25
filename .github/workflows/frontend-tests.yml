@@ -33,7 +33,7 @@ jobs:
         run: rm -rf apps/backend
 
       - name: Install frontend dev dependencies
-        run: npm ci --workspace @mitre/heimdall-lite --include-workspace-root
+        run: npm ci --workspace @mitre/heimdall-lite --include-workspace-root --strict-allow-scripts
 
       - name: Run frontend tests
         run: npm run test:ci --workspace @mitre/heimdall-lite

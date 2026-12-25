@@ -22,7 +22,7 @@ jobs:
           cache: none
 
       - name: Install project dependencies
-        run: npm ci --include=dev --workspace @mitre/heimdall-lite --include-workspace-root
+        run: npm ci --include=dev --workspace @mitre/heimdall-lite --include-workspace-root --strict-allow-scripts
 
       - name: Build Heimdall Lite
         run: npm run build --workspace @mitre/heimdall-lite

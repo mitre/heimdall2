@@ -1,6 +1,8 @@
 // Tests for set-version.mjs. Each case builds a small npm workspace in a
 // temporary folder, copies the script into it and runs it there, offline.
-// Run: node --test .github/scripts/test-set-version.mjs
+// Run: npm run version:test
+// The tests start npm the way the script does: this Node.js runs the npm
+// program whose path npm gives to the scripts it runs. No search of PATH.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -11,12 +13,14 @@ import { test } from 'node:test';
 const script = path.join(import.meta.dirname, 'set-version.mjs');
 const files = ['VERSION', 'package.json', 'apps/web/package.json', 'libs/core/package.json', 'libs/tools/package.json', 'package-lock.json'];
 const env = { ...process.env, npm_config_audit: 'false', npm_config_fund: 'false', npm_config_offline: 'true' };
+const npmProgram = process.env.npm_execpath;
+assert.ok(npmProgram, 'start the tests through npm: npm run version:test');
 
 // A workspace at 1.4.0. The names say nothing about their folders.
 function newTemplate() {
   const repo = mkdtempSync(path.join(tmpdir(), 'set-version-'));
   const manifests = {
-    'package.json': { name: 'root', version: '0.0.0', private: true, workspaces: ['apps/*', 'libs/*'] },
+    'package.json': { name: 'root', version: '0.0.0', private: true, workspaces: ['apps/*', 'libs/*'], scripts: { 'version:set': 'node .github/scripts/set-version.mjs' } },
     'apps/web/package.json': { name: '@x/site', version: '1.4.0', dependencies: { '@x/core': '^1.4.0' }, devDependencies: { tools: '^1.4.0' } },
     'libs/core/package.json': { name: '@x/core', version: '1.4.0', description: 'was 1.4.0 once', peerDependencies: { tools: '^1.4.0' } },
     'libs/tools/package.json': { name: 'tools', version: '1.4.0' },
@@ -28,7 +32,7 @@ function newTemplate() {
   writeFileSync(path.join(repo, 'VERSION'), 'v1.4.0\n');
   mkdirSync(path.join(repo, '.github/scripts'), { recursive: true });
   cpSync(script, path.join(repo, '.github/scripts/set-version.mjs'));
-  const npm = spawnSync('npm', ['install', '--package-lock-only'], { cwd: repo, encoding: 'utf8', env });
+  const npm = spawnSync(process.execPath, [npmProgram, 'install', '--package-lock-only'], { cwd: repo, encoding: 'utf8', env });
   assert.equal(npm.status, 0, npm.stderr);
   return repo;
 }
@@ -41,7 +45,11 @@ function newRepo() {
 }
 
 function run(repo, ...args) {
-  const result = spawnSync(process.execPath, ['.github/scripts/set-version.mjs', ...args], { cwd: repo, encoding: 'utf8', env });
+  return runWith(env, repo, ...args);
+}
+
+function runWith(environment, repo, ...args) {
+  const result = spawnSync(process.execPath, ['.github/scripts/set-version.mjs', ...args], { cwd: repo, encoding: 'utf8', env: environment });
   return { status: result.status, text: result.stdout + result.stderr };
 }
 
@@ -66,7 +74,8 @@ for (const [kind, version] of [['patch', '1.4.1'], ['minor', '1.5.0'], ['major',
     for (const file of files.slice(1)) {
       assert.equal(after[file], expected(before[file]), file);
     }
-    assert.match(after['package-lock.json'], new RegExp(`"\\^${version.replaceAll('.', String.raw`\.`)}"`));
+    const escapedVersion = version.replaceAll('.', String.raw`\.`);
+    assert.match(after['package-lock.json'], new RegExp(String.raw`"\^${escapedVersion}"`));
     assert.equal(run(repo, '--check').status, 0);
   });
 }
@@ -87,6 +96,46 @@ for (const args of [[], ['1.5'], ['1.5.0-rc.1'], ['01.5.0'], ['minor'], ['1.5.0'
     assert.deepEqual(contents(repo), before);
   });
 }
+
+test('refuses to set a version when npm did not start it, and changes no file', () => {
+  const repo = newRepo();
+  const before = contents(repo);
+  const { npm_execpath: _, ...withoutNpm } = env;
+  const result = runWith(withoutNpm, repo, '1.5.0');
+  assert.equal(result.status, 2, result.text);
+  assert.match(result.text, /npm run version:set/);
+  assert.deepEqual(contents(repo), before);
+});
+
+test('refuses to set a version when the program that started it is not npm, and changes no file', () => {
+  const repo = newRepo();
+  const before = contents(repo);
+  const result = runWith({ ...env, npm_execpath: path.join(repo, 'other-manager.js') }, repo, '1.5.0');
+  assert.equal(result.status, 2, result.text);
+  assert.match(result.text, /npm run version:set/);
+  assert.deepEqual(contents(repo), before);
+});
+
+test('the command of the README, "npm run version:set -- X.Y.Z", sets the version', () => {
+  const repo = newRepo();
+  const result = spawnSync(process.execPath, [npmProgram, 'run', 'version:set', '--', '1.5.0'], { cwd: repo, encoding: 'utf8', env });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.equal(contents(repo).VERSION, 'v1.5.0\n');
+  assert.match(contents(repo)['package-lock.json'], /"version": "1\.5\.0"/);
+  assert.equal(run(repo, '--check').status, 0);
+});
+
+test('when npm fails, the command fails and says that the lock file is not updated', () => {
+  const repo = newRepo();
+  const before = contents(repo);
+  // A program with the name of npm's own, which fails.
+  const failing = path.join(mkdtempSync(path.join(tmpdir(), 'set-version-npm-')), 'npm-cli.js');
+  writeFileSync(failing, 'process.exit(3);\n');
+  const result = runWith({ ...env, npm_execpath: failing }, repo, '1.5.0');
+  assert.equal(result.status, 1, result.text);
+  assert.match(result.text, /npm did not update package-lock\.json/);
+  assert.equal(contents(repo)['package-lock.json'], before['package-lock.json']);
+});
 
 test('packages that were left behind are brought to the version', () => {
   const repo = newRepo();

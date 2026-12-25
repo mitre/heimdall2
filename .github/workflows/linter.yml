@@ -26,14 +26,17 @@ jobs:
       - name: Install Node.js from the pinned toolchain
         uses: ./.github/actions/toolchain
         with:
-          tools: node
+          tools: node shellcheck
           cache: npm
 
       - name: Install project dependencies
-        run: npm ci
+        run: npm ci --strict-allow-scripts
 
       - name: Run lint
         run: npm run lint:ci
+
+      - name: Check the shell scripts of the pipeline
+        run: shellcheck -x .github/scripts/*.sh
 
       - name: Check that npm is the only package manager
         run: |
@@ -45,8 +48,10 @@ jobs:
 
       - name: Check that every package has the version in VERSION
         run: |
-          node --test .github/scripts/test-set-version.mjs
+          npm run version:test
           npm run version:check
 
       - name: Check that every tool version comes from its one source
-        run: bash .github/scripts/check-toolchain-pins.sh
+        run: |
+          bash .github/scripts/test-check-toolchain-pins.sh
+          bash .github/scripts/check-toolchain-pins.sh

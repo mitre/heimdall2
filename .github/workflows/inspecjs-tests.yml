@@ -31,7 +31,7 @@ jobs:
           rm -rf apps/backend
 
       - name: Install project dependencies
-        run: npm ci --workspace inspecjs --include-workspace-root
+        run: npm ci --workspace inspecjs --include-workspace-root --strict-allow-scripts
 
       - name: Run unit tests
         run: npm run test:ci --workspace inspecjs

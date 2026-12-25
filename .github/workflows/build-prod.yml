@@ -40,7 +40,7 @@ jobs:
       # The build tools are development dependencies. NODE_ENV is "production"
       # in this job, so npm leaves them out unless it is told to include them.
       - name: Install project dependencies
-        run: npm ci --include=dev
+        run: npm ci --include=dev --strict-allow-scripts
 
       - name: Ensure the app builds cleanly in production mode
         run: npm run build
