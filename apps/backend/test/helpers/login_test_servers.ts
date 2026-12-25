@@ -53,6 +53,8 @@ export async function startHeimdall(strategy: string, options: { trustProxy?: bo
   const users: unknown[] = [];
   let cookie = '';
   const app = express();
+  // A test server too gives no name and version of its framework.
+  app.disable('x-powered-by');
   if (options.trustProxy === true) {
     app.set('trust proxy', true);
   }
