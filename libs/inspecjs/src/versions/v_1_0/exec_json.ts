@@ -1,4 +1,6 @@
 export {
+  AttestationData,
+  ControlAttestationStatus,
   ControlDescription,
   ControlGroup,
   ControlResult,

@@ -55,29 +55,28 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+      - name: Install Node.js from the pinned toolchain
+        uses: ./.github/actions/toolchain
         with:
-          node-version: "24.22.1"
-          check-latest: true
-          cache: 'yarn'
+          tools: node
+          cache: npm
 
       - name: Install project dependencies
-        run: yarn install --frozen-lockfile
+        run: npm ci --strict-allow-scripts
 
       - name: Copy .env-ci to .env
         run: cp apps/backend/test/.env-ci apps/backend/.env
 
       - name: Build Heimdall
-        run: yarn build
+        run: npm run build
         env:
           NODE_ENV: production # want to install dev deps like cypress but test against the prod build of Heimdall
 
       - name: Create/migrate db
         run: |
-          yarn backend sequelize db:create
-          yarn backend sequelize db:migrate
-          yarn backend sequelize db:seed:all
+          npm exec --no --workspace heimdall-server -- sequelize db:create
+          npm exec --no --workspace heimdall-server -- sequelize db:migrate
+          npm exec --no --workspace heimdall-server -- sequelize db:seed:all
 
       - name: Upload sample data for custom S3 endpoints
         env:
@@ -92,7 +91,9 @@ jobs:
       - name: Cypress run
         uses: cypress-io/github-action@v7
         with:
-          start: yarn start, yarn run cypress-test mock-json, yarn run cypress-test mock-openid
+          # The dependencies are installed and the application is built above.
+          install: false
+          start: npm start, npm run mock-json --workspace @heimdall/cypress-tests, npm run mock-openid --workspace @heimdall/cypress-tests
           wait-on: 'http://127.0.0.1:3000, http://127.0.0.1:3001'
 
       - name: Upload test screenshots and videos

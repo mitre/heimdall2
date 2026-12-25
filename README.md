@@ -314,54 +314,26 @@ curl -F "data=@<Path to first evaluation File>" -F "data=@<Path to second evalua
 
 If you would like to change Heimdall to your needs, you can use Heimdall's 'Development Mode' to ease the development process. The benefit to using this mode is that it will automatically rebuild itself and use those changes as soon as you make them. Please note that you should not run development mode when deploying Heimdall for general usage.
 
-1. Install system dependencies with your system's package manager. NodeJS is required and can be installed via your system's package manager, or an alternative method if desired. Documented below is the installation via your system's package manager.
+1. Install the prerequisites:
 
-   Oracle Linux:
+   - [git](https://git-scm.com/downloads)
+   - [PostgreSQL](https://www.postgresql.org/download/) 13 or newer. The download page gives the steps for each operating system and Linux distribution.
 
-   - For Oracle Linux production installs, follow the [Oracle Linux Production Install guide](https://github.com/mitre/heimdall2/wiki/Oracle-Linux-Production-Install)
+   Node.js and npm come from mise in step 4, at the version in `.nvmrc`; do not install them separately.
 
-   Ubuntu:
-
-   - See the [Debian and Ubuntu based distributions](https://github.com/nodesource/distributions#debian-and-ubuntu-based-distributions) provided by NodeSource for details on supported Node.js versions and additional installation information
-   - ```bash
-     # add NodeSource's Node.js distribution to /etc/apt/sources.list
-     sudo curl -sL https://deb.nodesource.com/setup_18.x -o /tmp/nodesource_setup.sh
-     sudo bash /tmp/nodesource_setup.sh
-
-     # use apt to install dependencies
-     sudo apt install postgresql nodejs git
-     sudo apt install nano # or preferred terminal-based editor
-     sudo npm install -g yarn
-     ```
-
-   OSX:
+   Instead of installing PostgreSQL, you can run it in a container with [Docker](https://docs.docker.com/get-started/get-docker/) or Podman. Replace `<password>` with a password of your choice:
 
    - ```bash
-     brew install postgresql node@18 git      
-     brew install nano # or preferred terminal-based editor
-     sudo npm install -g yarn
-     ```
-   WINDOWS:
-
-   - Use `Windows Subsystem for Linux (WSL)` - (use Ubuntu as the distro, and then follow the instructions listed for Ubuntu); alternatively you could do the following steps:
-
-   - Install Node.js via MSI Installer
-     - Download the node release 18.xx installer (msi) from the [nodejs site](https://nodejs.org/en/blog/release)
-     - Open and run (double-click) the .msi file, the installation process begins, follow the installation instructions
-     - Node.js offers you options to install tools for native modules, we recommend checking the Automatically install the necessary tools check box.
-     - Verify the Node and npm version
-     ```shell
-     node --version 
-     npm --version
+     docker run -d --name heimdall-postgres -p 5432:5432 \
+       -e POSTGRES_PASSWORD=<password> \
+       -v heimdall-pgdata:/var/lib/postgresql/data postgres:17
      ```
 
-   - Install Yarn via MSI Installer
-     - Download the Yarn installation file from [GitHub](https://github.com/yarnpkg/yarn/releases/)
-     - Open and run the installation file, follow the installation instructions
-     - Run the following command in the PowerShell to verify the installation:
-     ```shell
-     yarn --version
-     ```
+   With the container, skip step 3: in step 5, use the user `postgres` and this password.
+
+   On Windows, use the [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/en-us/windows/wsl/install) and follow these steps inside it.
+
+   For a production install on Oracle Linux, see the [Oracle Linux Production Install guide](https://github.com/mitre/heimdall2/wiki/Oracle-Linux-Production-Install).
 
 2. Clone this repository:
 
@@ -440,11 +412,19 @@ If you would like to change Heimdall to your needs, you can use Heimdall's 'Deve
        \q
        ```
 
-4. Install project dependencies:
+4. Install the toolchain and the project dependencies:
 
+   - Install [mise](https://mise.jdx.dev/installing-mise.html) and activate it in your shell. mise installs the versions of Node.js and the lint tools that this repository pins: Node.js from `.nvmrc`, the lint tools from `mise.toml`. The command names the tools of this repository, because `--locked` refuses every tool that is not in the lock file, also a tool of your own global mise configuration.
    - ```bash
      cd heimdall2
-     yarn install  # you may need to run yarn install --registry https://registry.npmjs.org
+     mise trust            # let mise read the mise.toml of this repository
+     # install the pinned versions that the lock file records
+     mise install --locked node actionlint shellcheck zizmor
+     mise exec -- npm ci   # install the project dependencies with the pinned Node.js
+     ```
+   - The pipeline and the Docker images install with `npm ci --strict-allow-scripts`. A dependency then runs its install script only when `allowScripts` in the root `package.json` approves that package at that version. When a new or updated package has an install script that is not approved, the install fails with `ESTRICTALLOWSCRIPTS`; this also happens on an update from Dependabot. Read the script of the package. Then approve the package and commit the change to `package.json`:
+     ```bash
+     npm approve-scripts <package>
      ```
 
 5. Edit or generate the `apps/backend/.env` file using the provided `setup-dev-env.sh or setup-dev-env.bat` script.
@@ -463,31 +443,31 @@ If you would like to change Heimdall to your needs, you can use Heimdall's 'Deve
 6. Build the project:
 
    - ```bash
-     yarn build
+     npm run build
      ```
 
 7. Create and seed the database:
 
    - ```bash
-     yarn backend sequelize db:create
-     yarn backend sequelize db:migrate
-     yarn backend sequelize db:seed:all
+     npm exec --no --workspace heimdall-server -- sequelize db:create
+     npm exec --no --workspace heimdall-server -- sequelize db:migrate
+     npm exec --no --workspace heimdall-server -- sequelize db:seed:all
      ```
 
 8. Start Heimdall:
 
    - ```bash
-     yarn start:dev
+     npm run start:dev
      ```
 
-This will start both the frontend and backend in development mode, meaning any changes you make to the source code will take effect immediately. Please note we already have a Visual Studio Code workspace file you can use to organize your workspace.
+This will start both the frontend and backend in development mode (`npm run start:frontend` or `npm run start:backend` starts one of them), meaning any changes you make to the source code will take effect immediately. Please note we already have a Visual Studio Code workspace file you can use to organize your workspace.
 
 ### Debugging Heimdall Server
 
 If you are using Visual Studio Code, it is very simple to debug this application locally. First open up the Visual Studio Code workspace and ensure the [Node debugger Auto Attach](https://code.visualstudio.com/docs/nodejs/nodejs-debugging#_auto-attach) feature in Visual Studio Code is enabled. Next, open the integrated Visual Studio Code terminal and run:
 
 ```
-yarn backend start:debug
+npm run start:debug --workspace heimdall-server
 ```
 
 Visual Studio Code will then automatically attach a debugger and stop and any breakpoints you place in the application.
@@ -496,26 +476,35 @@ Visual Studio Code will then automatically attach a debugger and stop and any br
 
 If you only want to make changes to the frontend (heimdall-lite) use the following command:
 
-    yarn frontend start:dev
+    npm run start:frontend
 
 ### Lint and fix files
 
 To validate and lint your code run:
 
-    yarn run lint
+    npm run lint
 
 ### Compile and minify the frontend and backend for production
 
-    yarn build
+    npm run build
+
+To build one of them, run `npm run build:frontend` or `npm run build:backend`.
 
 ### Run tests
 
 To test your code to make sure everything still works:
 
     # Run Frontend Vue Tests
-    yarn frontend test
+    npm run test:frontend
+    # Create and migrate the test database once (the tests use heimdall-server-test)
+    NODE_ENV=test npm exec --no --workspace heimdall-server -- sequelize db:create
+    NODE_ENV=test npm exec --no --workspace heimdall-server -- sequelize db:migrate
     # Run Backend Nest Tests (see note)
-    yarn backend test:ci-cov
+    npm run test:backend
+    # Run the tests of every workspace: needs the test database above, and the mock
+    # SonarQube server, which runs until you stop it (start it in a second terminal)
+    npm run mock-json --workspace @heimdall/cypress-tests
+    npm test
 
 <span style="color:red">**NOTE:**</span> The `Backend Nest Tests` will remove (BULKDELETE) all entries in the configured PostgreSQL server for the following tables:
  - EvaluationTags
@@ -525,13 +514,15 @@ To test your code to make sure everything still works:
  - Groups
  - GroupUsers
 
+One test empties every table. The backend tests therefore refuse to start unless the name of their database contains `test`. By default it is `heimdall-server-test`; `DATABASE_NAME` or `DATABASE_URL`, in `apps/backend/.env` or the environment, changes it.
+
 
 #### Run Cypress End to End Tests
 
 The application includes an End-to-End (E2E) frontend and Backend tests (built using the [cypress.io](https://www.cypress.io/) framework). The E2E tests performed is to validate  that Heimdall Server is running as intended. In order to run these tests, a running instance of the application is required.
 
-    CYPRESS_TESTING=true yarn start:dev
-    CYPRESS_BASE_URL=http://localhost:8080 yarn test:ui:open
+    CYPRESS_TESTING=true npm run start:dev
+    CYPRESS_BASE_URL=http://localhost:8080 npm run test:ui:open
 
 The first command will start an instance of Heimdall Server and exposes additional routes required to allow the tests to run. The second will open the Cypress UI which will run the tests any time code changes are made.
 
@@ -542,11 +533,25 @@ The first command will start an instance of Heimdall Server and exposes addition
 
 See the [wiki](https://github.com/mitre/heimdall2/wiki/Docker-Bake).
 
+The build argument `NPM_REGISTRY` sets the registry that npm installs from during the build. The default is `https://registry.npmjs.org`. Give it the address of your own registry or proxy when the build has no access to the public one:
+
+    docker build --build-arg NPM_REGISTRY=https://registry.example.org/npm .
+
+**Note:** `YARNREPO_MIRROR` is the old name of this argument. In this release it still works when `NPM_REGISTRY` is not given. The next release removes `YARNREPO_MIRROR`: change your builds to `NPM_REGISTRY` now.
+
 ### Creating a Release
 
 **Note:** This action requires appropriate privileges on the repository to perform.
 
 The steps to create a release are now on the [wiki](https://github.com/mitre/heimdall2/wiki/How-to-create-a-Heimdall2-release).
+
+Every package has the same version, the one in `VERSION`. One command sets it everywhere (`VERSION`, the packages, the ranges between them and `package-lock.json`); it does not commit, tag or publish:
+
+    npm run version:set -- X.Y.Z
+
+To check that every place agrees, as the pipeline does:
+
+    npm run version:check
 
 ## Versioning and State of Development
 

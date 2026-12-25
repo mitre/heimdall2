@@ -1,5 +1,5 @@
 outputs
 converted_jsons
 lib
-mitre-hdf-converters-v*.tgz
+mitre-hdf-converters-*.tgz
 sample_jsons/*/output_report/*.xml

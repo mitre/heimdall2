@@ -21,21 +21,60 @@ jobs:
           - 5432:5432
     env:
       NODE_ENV: production
+      CYPRESS_INSTALL_BINARY: 0
     steps:
       - uses: actions/checkout@v6
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+      - name: Install Node.js from the pinned toolchain
+        uses: ./.github/actions/toolchain
         with:
-          node-version: "24.22.1"
-          check-latest: true
-          cache: 'yarn'
+          tools: node
+          cache: npm
+
+      - name: Copy .env-ci to .env before the test code is removed
+        run: cp apps/backend/test/.env-ci apps/backend/.env
 
       - name: Remove all test code from the application
         run: rm -rf apps/frontend/tests apps/backend/test test
 
+      # The build tools are development dependencies. NODE_ENV is "production"
+      # in this job, so npm leaves them out unless it is told to include them.
       - name: Install project dependencies
-        run: yarn install --frozen-lockfile --production
+        run: npm ci --include=dev --strict-allow-scripts
 
-      - name: Ensure the app builds cleanly with only production dependencies
-        run: yarn build
+      - name: Ensure the app builds cleanly in production mode
+        run: npm run build
+
+      # The RPM and the server image ship the tree without development
+      # dependencies, so the app must start on the runtime packages alone.
+      - name: Remove the development dependencies
+        run: npm prune --omit=dev
+
+      - name: Create/migrate db
+        run: |
+          npm exec --no --workspace heimdall-server -- sequelize db:create
+          npm exec --no --workspace heimdall-server -- sequelize db:migrate
+
+      # PORT=3000 comes from apps/backend/test/.env-ci.
+      - name: Ensure the app starts and serves the frontend with only runtime dependencies
+        run: |
+          log="$RUNNER_TEMP/server.log"
+          npm start >"$log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 60); do
+            if ! kill -0 "$server" 2>/dev/null; then
+              echo "::error::the app stopped before it served the frontend"
+              cat "$log"
+              exit 1
+            fi
+            page=$(curl --silent --fail http://127.0.0.1:3000/ || true)
+            if [[ $page == *'<div id="app">'* ]]; then
+              echo "the app serves the frontend"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::the app did not serve the frontend within two minutes"
+          cat "$log"
+          exit 1
