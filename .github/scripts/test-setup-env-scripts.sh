@@ -19,6 +19,9 @@ source "$here/test-helpers.sh"
 dev_file=apps/backend/.env
 docker_file=.env
 
+# Enter at each of the four questions of the dev script.
+ALL_DEFAULTS=$'\n\n\n\n'
+
 HEX_64_BYTES='^[0-9a-f]{128}$'
 HEX_33_BYTES='^[0-9a-f]{66}$'
 
@@ -79,6 +82,20 @@ same() {
   fi
 }
 
+# has_lines FILE NUMBER: same, for the number of lines of FILE.
+has_lines() {
+  local file=$1
+  local number=$2
+  same 'lines in the file' "$number" "$(grep -c '' "$file")"
+}
+
+# file_is FILE TEXT: same, for the whole text of FILE.
+file_is() {
+  local file=$1
+  local text=$2
+  same 'the file' "$text" "$(<"$file")"
+}
+
 # matches WHAT PATTERN ACTUAL: status 1 when ACTUAL does not match the pattern.
 # The value is not printed: it can be a secret.
 matches() {
@@ -128,7 +145,7 @@ dev_fresh_defaults() {
   project=$(new_project dev-fresh)
   file=$project/$dev_file
   # Four empty answers: user name, password, expire time, host.
-  run_dev "$project" $'\n\n\n\n' || { echo "the script gave status $?"; cat "$project/output.txt"; return 1; }
+  run_dev "$project" "$ALL_DEFAULTS" || { echo "the script gave status $?"; cat "$project/output.txt"; return 1; }
   same 'permissions of the new file' '-rw-------' "$(mode_of "$file")" &&
     same NODE_ENV development "$(value_of "$file" NODE_ENV)" &&
     same DATABASE_USERNAME postgres "$(value_of "$file" DATABASE_USERNAME)" &&
@@ -138,14 +155,14 @@ dev_fresh_defaults() {
     matches JWT_SECRET "$HEX_64_BYTES" "$(value_of "$file" JWT_SECRET)" &&
     matches SESSION_SECRET "$HEX_64_BYTES" "$(value_of "$file" SESSION_SECRET)" &&
     matches API_KEY_SECRET "$HEX_33_BYTES" "$(value_of "$file" API_KEY_SECRET)" &&
-    same 'lines in the file' 8 "$(grep -c '' "$file")"
+    has_lines "$file" 8
 }
 
 dev_secrets_differ() {
   local project file
   project=$(new_project dev-differ)
   file=$project/$dev_file
-  run_dev "$project" $'\n\n\n\n' || return 1
+  run_dev "$project" "$ALL_DEFAULTS" || return 1
   if [[ $(value_of "$file" JWT_SECRET) == "$(value_of "$file" SESSION_SECRET)" ]]; then
     echo 'JWT_SECRET and SESSION_SECRET have the same value'
     return 1
@@ -170,7 +187,7 @@ dev_complete_file_is_kept() {
   printf 'NODE_ENV=production\nDATABASE_USERNAME=u\nDATABASE_PASSWORD=p\nJWT_EXPIRE_TIME=5m\nJWT_SECRET=j\nSESSION_SECRET=s\nAPI_KEY_SECRET=a\nNGINX_HOST=h\n' >"$file"
   before=$(<"$file")
   run_dev "$project" '' || return 1
-  same 'the file' "$before" "$(<"$file")"
+  file_is "$file" "$before"
 }
 
 dev_empty_secrets_are_filled() {
@@ -183,17 +200,17 @@ dev_empty_secrets_are_filled() {
     matches 'SESSION_SECRET, on its own line 6' "^SESSION_SECRET=[0-9a-f]{128}\$" "$(sed -n 6p "$file")" &&
     same 'DATABASE_PASSWORD with no value (no password) is kept' 'DATABASE_PASSWORD=' "$(sed -n 3p "$file")" &&
     same 'API_KEY_SECRET with no value (API keys off) is kept' 'API_KEY_SECRET=' "$(sed -n 7p "$file")" &&
-    same 'lines in the file' 8 "$(grep -c '' "$file")"
+    has_lines "$file" 8
 }
 
 dev_regenerate() {
   local project file first
   project=$(new_project dev-regenerate)
   file=$project/$dev_file
-  run_dev "$project" $'\n\n\n\n' || return 1
+  run_dev "$project" "$ALL_DEFAULTS" || return 1
   first=$(value_of "$file" JWT_SECRET)
   printf 'EXTRA=1\n' >>"$file"
-  run_dev "$project" $'\n\n\n\n' --regenerate || return 1
+  run_dev "$project" "$ALL_DEFAULTS" --regenerate || return 1
   same 'a line of the old file' 0 "$(lines_of "$file" EXTRA)" &&
     matches JWT_SECRET "$HEX_64_BYTES" "$(value_of "$file" JWT_SECRET)" || return 1
   if [[ $(value_of "$file" JWT_SECRET) == "$first" ]]; then
@@ -229,7 +246,7 @@ dev_openssl_fails() {
   project=$(new_project dev-openssl)
   file=$project/$dev_file
   fake "$project" openssl 'exit 1'
-  if run_dev "$project" $'\n\n\n\n'; then
+  if run_dev "$project" "$ALL_DEFAULTS"; then
     echo 'the script gave status 0'
     return 1
   fi
@@ -245,13 +262,13 @@ dev_file_cannot_be_written() {
   printf 'NODE_ENV=development\n' >"$file"
   before=$(<"$file")
   fake "$project" mktemp 'exit 1'
-  if run_dev "$project" $'\n\n\n\n'; then
+  if run_dev "$project" "$ALL_DEFAULTS"; then
     echo 'the script gave status 0'
     return 1
   fi
   says "$project" "The file $dev_file could not be written." &&
     says "$project" 'No secret was written for JWT_SECRET.' &&
-    same 'the file' "$before" "$(<"$file")"
+    file_is "$file" "$before"
 }
 
 dev_certificate() {
@@ -301,7 +318,7 @@ docker_fresh() {
     matches SESSION_SECRET "$HEX_64_BYTES" "$(value_of "$file" SESSION_SECRET)" &&
     matches API_KEY_SECRET "$HEX_33_BYTES" "$(value_of "$file" API_KEY_SECRET)" &&
     same NGINX_HOST heimdall.example.org "$(value_of "$file" NGINX_HOST)" &&
-    same 'lines in the file' 6 "$(grep -c '' "$file")"
+    has_lines "$file" 6
 }
 
 docker_api_keys_default_yes() {
@@ -327,7 +344,7 @@ docker_empty_choices_are_kept() {
   file=$project/$docker_file
   printf 'DATABASE_PASSWORD=\nJWT_EXPIRE_TIME=1d\nJWT_SECRET=j\nSESSION_SECRET=s\nAPI_KEY_SECRET=\nNGINX_HOST=h\n' >"$file"
   run_docker "$project" '' || return 1
-  same 'the file' $'DATABASE_PASSWORD=\nJWT_EXPIRE_TIME=1d\nJWT_SECRET=j\nSESSION_SECRET=s\nAPI_KEY_SECRET=\nNGINX_HOST=h' "$(<"$file")"
+  file_is "$file" $'DATABASE_PASSWORD=\nJWT_EXPIRE_TIME=1d\nJWT_SECRET=j\nSESSION_SECRET=s\nAPI_KEY_SECRET=\nNGINX_HOST=h'
 }
 
 # docker_key_form NAME LINE: LINE is a JWT_SECRET line with no value in one of
@@ -341,7 +358,7 @@ docker_key_form() {
   printf 'DATABASE_PASSWORD=p\nJWT_EXPIRE_TIME=1d\n%s\nSESSION_SECRET=s\nAPI_KEY_SECRET=a\nNGINX_HOST=h\n' "$line" >"$file"
   run_docker "$project" '' || return 1
   matches "line 3, which was: $line" "^JWT_SECRET=[0-9a-f]{128}\$" "$(sed -n 3p "$file")" &&
-    same 'lines in the file' 6 "$(grep -c '' "$file")"
+    has_lines "$file" 6
 }
 
 # docker_not_the_key NAME LINE: LINE names JWT_SECRET and is not its
@@ -356,7 +373,7 @@ docker_not_the_key() {
   run_docker "$project" '' || return 1
   same 'line 3' "$line" "$(sed -n 3p "$file")" &&
     matches 'the new last line' "^JWT_SECRET=[0-9a-f]{128}\$" "$(sed -n 7p "$file")" &&
-    same 'lines in the file' 7 "$(grep -c '' "$file")"
+    has_lines "$file" 7
 }
 
 docker_last_line_counts_empty() {
@@ -367,7 +384,7 @@ docker_last_line_counts_empty() {
   run_docker "$project" '' || return 1
   same 'the first JWT_SECRET line' 'JWT_SECRET=first' "$(sed -n 1p "$file")" &&
     matches 'the last JWT_SECRET line' "^JWT_SECRET=[0-9a-f]{128}\$" "$(sed -n 7p "$file")" &&
-    same 'lines in the file' 7 "$(grep -c '' "$file")"
+    has_lines "$file" 7
 }
 
 docker_last_line_counts_set() {
@@ -377,7 +394,7 @@ docker_last_line_counts_set() {
   printf 'JWT_SECRET=\nDATABASE_PASSWORD=p\nJWT_EXPIRE_TIME=1d\nSESSION_SECRET=s\nAPI_KEY_SECRET=a\nNGINX_HOST=h\nJWT_SECRET=last\n' >"$file"
   before=$(<"$file")
   run_docker "$project" '' || return 1
-  same 'the file' "$before" "$(<"$file")"
+  file_is "$file" "$before"
 }
 
 docker_no_final_line_break() {
@@ -388,7 +405,7 @@ docker_no_final_line_break() {
   run_docker "$project" '' || return 1
   same 'the line that had no line break' 'NGINX_HOST=h' "$(sed -n 5p "$file")" &&
     matches 'the new line' "^SESSION_SECRET=[0-9a-f]{128}\$" "$(sed -n 6p "$file")" &&
-    same 'lines in the file' 6 "$(grep -c '' "$file")"
+    has_lines "$file" 6
 }
 
 docker_permissions_are_kept() {
@@ -417,7 +434,7 @@ docker_openssl() {
     return 1
   fi
   says "$project" 'openssl gave no random value of 64 bytes, so no secret was written.' &&
-    same 'the file' "$before" "$(<"$file")"
+    file_is "$file" "$before"
 }
 
 docker_file_cannot_be_written() {
@@ -433,7 +450,7 @@ docker_file_cannot_be_written() {
   fi
   says "$project" "The file $docker_file could not be written." &&
     says "$project" 'No secret was written for JWT_SECRET.' &&
-    same 'the file' "$before" "$(<"$file")"
+    file_is "$file" "$before"
 }
 
 expect_true 'docker: a new file has mode 600 and the secrets of the right size' docker_fresh
