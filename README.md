@@ -318,7 +318,8 @@ If you would like to change Heimdall to your needs, you can use Heimdall's 'Deve
 
    - [git](https://git-scm.com/downloads)
    - [PostgreSQL](https://www.postgresql.org/download/) 13 or newer. The download page gives the steps for each operating system and Linux distribution.
-   - [Node.js](https://nodejs.org/en/download) at the version in `.nvmrc`. It comes with npm. If you use [nvm](https://github.com/nvm-sh/nvm), run `nvm install` in the repository after step 2; it reads that file.
+
+   Node.js and npm come from mise in step 4, at the version in `.nvmrc`; do not install them separately.
 
    Instead of installing PostgreSQL, you can run it in a container with [Docker](https://docs.docker.com/get-started/get-docker/) or Podman. Replace `<password>` with a password of your choice:
 
@@ -411,11 +412,15 @@ If you would like to change Heimdall to your needs, you can use Heimdall's 'Deve
        \q
        ```
 
-4. Install project dependencies:
+4. Install the toolchain and the project dependencies:
 
+   - Install [mise](https://mise.jdx.dev/installing-mise.html) and activate it in your shell. mise installs the versions of Node.js and the lint tools that this repository pins: Node.js from `.nvmrc`, the lint tools from `mise.toml`. The command names the tools of this repository, because `--locked` refuses every tool that is not in the lock file, also a tool of your own global mise configuration.
    - ```bash
      cd heimdall2
-     npm ci
+     mise trust            # let mise read the mise.toml of this repository
+     # install the pinned versions that the lock file records
+     mise install --locked node actionlint shellcheck zizmor
+     mise exec -- npm ci   # install the project dependencies with the pinned Node.js
      ```
 
 5. Edit or generate the `apps/backend/.env` file using the provided `setup-dev-env.sh or setup-dev-env.bat` script.
@@ -529,6 +534,14 @@ See the [wiki](https://github.com/mitre/heimdall2/wiki/Docker-Bake).
 **Note:** This action requires appropriate privileges on the repository to perform.
 
 The steps to create a release are now on the [wiki](https://github.com/mitre/heimdall2/wiki/How-to-create-a-Heimdall2-release).
+
+Every package has the same version, the one in `VERSION`. One command sets it everywhere (`VERSION`, the packages, the ranges between them and `package-lock.json`); it does not commit, tag or publish:
+
+    npm run version:set -- X.Y.Z
+
+To check that every place agrees, as the pipeline does:
+
+    npm run version:check
 
 ## Versioning and State of Development
 

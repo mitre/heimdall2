@@ -30,10 +30,10 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+      - name: Install Node.js from the pinned toolchain
+        uses: ./.github/actions/toolchain
         with:
-          node-version-file: .nvmrc
+          tools: node
           cache: npm
 
       - name: Remove frontend and backend code to ensure the proper dependencies are declared in the hdf-converters package.json

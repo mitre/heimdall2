@@ -19,10 +19,18 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Setup Node.js
+      - name: Install Node.js from the pinned toolchain
+        uses: ./.github/actions/toolchain
+        with:
+          tools: node
+          cache: none
+
+      # mise installs Node.js. setup-node is kept for one thing mise does not
+      # do: it writes the registry address and the place of the login token
+      # into npm's configuration. With no version given it installs nothing.
+      - name: Point npm at the npm registry
         uses: actions/setup-node@v6
         with:
-          node-version-file: .nvmrc
           registry-url: 'https://registry.npmjs.org'
 
       - name: Install project dependencies
