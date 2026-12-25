@@ -11,7 +11,14 @@ server.use(middlewares);
 server.use(jsonServer.bodyParser);
 server.use((req, res, next) => {
   if (req.originalUrl.startsWith('/login/oauth/authorize')) {
-    res.redirect('http://127.0.0.1:3000/authn/github/callback?code=1234');
+    // As GitHub does (RFC 6749, section 4.1.2): the state of the request
+    // comes back with the code.
+    const callback = new URL('http://127.0.0.1:3000/authn/github/callback');
+    callback.searchParams.set('code', '1234');
+    if (typeof req.query.state === 'string') {
+      callback.searchParams.set('state', req.query.state);
+    }
+    res.redirect(callback.toString());
   } else if (req.originalUrl.startsWith('/user/emails')) {
     res.send([
       {
