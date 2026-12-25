@@ -1,0 +1,10 @@
+# Netlify builds Heimdall Lite from this repository: a preview for each pull
+# request, and the site itself from master. The settings here take the place
+# of the ones in the Netlify UI for every branch that has this file, so the
+# build command changes together with the code it builds.
+#
+# Netlify installs the dependencies with npm before it runs the command, and
+# takes the version of Node.js from .nvmrc.
+[build]
+  command = "npm run build:frontend"
+  publish = "dist/frontend"
