@@ -9,12 +9,14 @@ ENV_FILE=.env
 # same name in small letters are not the key. A line can start with spaces or
 # with "export".
 key_lines() {
-	grep -nE "^[[:space:]]*(export[[:space:]]+)?$1=" "$ENV_FILE"
+	local key=$1
+	grep -nE "^[[:space:]]*(export[[:space:]]+)?$key=" "$ENV_FILE"
 }
 
 # True when the file has an assignment line of the key.
 has_key() {
-	key_lines "$1" > /dev/null
+	local key=$1
+	key_lines "$key" > /dev/null
 }
 
 # True when the key has no value. The last line of a key is the one that
@@ -22,16 +24,18 @@ has_key() {
 # value is: nothing, spaces, or quotes with nothing or spaces in them. A
 # comment after it (from a number sign to the end of the line) is not a value.
 has_no_value() {
+	local key=$1
 	local line empty
-	line=$(key_lines "$1" | tail -n 1)
-	empty="^[0-9]+:[[:space:]]*(export[[:space:]]+)?$1=[[:space:]]*(\"[[:space:]]*\"|'[[:space:]]*')?[[:space:]]*(#.*)?\$"
+	line=$(key_lines "$key" | tail -n 1)
+	empty="^[0-9]+:[[:space:]]*(export[[:space:]]+)?$key=[[:space:]]*(\"[[:space:]]*\"|'[[:space:]]*')?[[:space:]]*(#.*)?\$"
 	[[ $line =~ $empty ]]
 }
 
 # True when a secret must be generated for the key: the key is not in the
 # file, or it is there with no value.
 needs_a_secret() {
-	! has_key "$1" || has_no_value "$1"
+	local key=$1
+	! has_key "$key" || has_no_value "$key"
 }
 
 # Puts a line in the file: in place of the line with the given number, or at
@@ -44,16 +48,18 @@ needs_a_secret() {
 # the process list for every user of the machine. ">|" writes the new file
 # also when the shell of the person has noclobber on.
 put_line() { # line number or 0, line
+	local number=$1
+	local new_line=$2
 	local line count=0 content="" new_file
-	while IFS= read -r line || [ -n "$line" ]; do
+	while IFS= read -r line || [[ -n $line ]]; do
 		count=$((count + 1))
-		if [ "$count" -eq "$1" ]; then
-			line=$2
+		if [[ $count -eq $number ]]; then
+			line=$new_line
 		fi
 		content+="$line"$'\n'
 	done < "$ENV_FILE"
-	if [ "$1" -eq 0 ]; then
-		content+="$2"$'\n'
+	if [[ $number -eq 0 ]]; then
+		content+="$new_line"$'\n'
 	fi
 	if new_file=$(mktemp "$ENV_FILE.XXXXXX" 2>/dev/null); then
 		if cp -p "$ENV_FILE" "$new_file" && printf '%s' "$content" >| "$new_file" && mv -f "$new_file" "$ENV_FILE"; then
@@ -67,16 +73,18 @@ put_line() { # line number or 0, line
 
 # Adds a line at the end of the file.
 add_line() {
-	put_line 0 "$1"
+	local new_line=$1
+	put_line 0 "$new_line"
 }
 
 # A number of random bytes in hex, from openssl. Gives an error and no value
 # when openssl fails or gives another number of characters.
 random_hex() {
+	local bytes=$1
 	local value
-	value=$(openssl rand -hex "$1") || value=""
-	if [[ ! $value =~ ^[0-9a-f]+$ ]] || [ "${#value}" -ne $(($1 * 2)) ]; then
-		echo "openssl gave no random value of $1 bytes, so no secret was written. Check that this works: openssl rand -hex $1" >&2
+	value=$(openssl rand -hex "$bytes") || value=""
+	if [[ ! $value =~ ^[0-9a-f]+$ ]] || [[ ${#value} -ne $((bytes * 2)) ]]; then
+		echo "openssl gave no random value of $bytes bytes, so no secret was written. Check that this works: openssl rand -hex $bytes" >&2
 		return 1
 	fi
 	printf '%s' "$value"
@@ -88,13 +96,15 @@ random_hex() {
 # be written: the caller ends the script. The function itself does not end
 # the shell, because the dev script runs inside the shell of the person.
 write_secret() { # key, number of bytes
+	local key=$1
+	local bytes=$2
 	local value number
-	value=$(random_hex "$2") || return 1
-	number=$(key_lines "$1" | tail -n 1 | cut -d: -f1)
-	if put_line "${number:-0}" "$1=$value"; then
+	value=$(random_hex "$bytes") || return 1
+	number=$(key_lines "$key" | tail -n 1 | cut -d: -f1)
+	if put_line "${number:-0}" "$key=$value"; then
 		return 0
 	fi
-	echo "No secret was written for $1." >&2
+	echo "No secret was written for $key." >&2
 	return 1
 }
 # --- The keys of the env file: end ---
