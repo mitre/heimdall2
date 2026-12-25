@@ -57,6 +57,10 @@ export class GithubStrategy extends PassportStrategy(Strategy, 'github') {
       clientID: configService.get('GITHUB_CLIENTID') || 'disabled',
       clientSecret: configService.get('GITHUB_CLIENTSECRET') || 'disabled',
       scope: 'user:email',
+      // The strategy keeps a random value in the session and takes a code
+      // only with that value, so that another site cannot make a browser
+      // finish a login that it did not start.
+      state: true,
       tokenURL,
     });
     this.api = api;

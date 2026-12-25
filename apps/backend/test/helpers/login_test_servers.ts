@@ -83,22 +83,30 @@ export async function startHeimdall(strategy: string, options: { trustProxy?: bo
       resolve(listening);
     });
   });
+  const visit = async (query: Record<string, string>, { headers = {}, path = '/authn/login' }: { headers?: Record<string, string>; path?: string } = {}) => {
+    const answer = await fetch(
+      `${originOf(server)}${path}?${new URLSearchParams(query).toString()}`,
+      { headers: cookie === '' ? headers : { ...headers, cookie }, redirect: 'manual' },
+    );
+    const [given] = answer.headers.getSetCookie();
+    if (given !== undefined) {
+      [cookie] = given.split(';', 1);
+    }
+    return answer;
+  };
   return {
+    // A browser that comes back with a code. It was sent to the login server
+    // first, and brings the state that it got then.
+    comeBackWith: async (code: string) => {
+      const sentToLoginServer = await visit({});
+      const state = new URL(sentToLoginServer.headers.get('location') ?? '').searchParams.get('state') ?? '';
+      return visit({ code, state });
+    },
     errors,
     origin: originOf(server),
     stop: () => stopped(server),
     users,
-    visit: async (query: Record<string, string>, { headers = {}, path = '/authn/login' }: { headers?: Record<string, string>; path?: string } = {}) => {
-      const answer = await fetch(
-        `${originOf(server)}${path}?${new URLSearchParams(query).toString()}`,
-        { headers: cookie === '' ? headers : { ...headers, cookie }, redirect: 'manual' },
-      );
-      const [given] = answer.headers.getSetCookie();
-      if (given !== undefined) {
-        [cookie] = given.split(';', 1);
-      }
-      return answer;
-    },
+    visit,
   };
 }
 

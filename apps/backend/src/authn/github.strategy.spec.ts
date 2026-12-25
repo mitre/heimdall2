@@ -722,6 +722,9 @@ describe('The error that ends the GitHub login after a failed request', () => {
   });
 });
 
+// The state that passport-oauth2 gives a login: 24 letters and digits.
+const LOGIN_STATE = /^[0-9A-Za-z]{24}$/v;
+
 describe('The GitHub login through passport', () => {
   let github: Awaited<ReturnType<typeof startGithub>>;
   let heimdall: Awaited<ReturnType<typeof startHeimdall>>;
@@ -729,7 +732,7 @@ describe('The GitHub login through passport', () => {
 
   beforeEach(async () => {
     github = await startGithub();
-    heimdall = await startHeimdall('github');
+    heimdall = await startHeimdall('github', { withSession: true });
     written = watchOutput();
   });
 
@@ -749,7 +752,7 @@ describe('The GitHub login through passport', () => {
   it('exchanges the code, then reads the emails and the profile once, and asks GitHub for nothing more', async () => {
     const { validateOrCreateUser } = await strategyWith({ api: `${github.origin}/`, site: `${github.origin}/` });
 
-    const answer = await heimdall.visit({ code: 'the-code-from-github' });
+    const answer = await heimdall.comeBackWith('the-code-from-github');
 
     expect(heimdall.errors).toEqual([]);
     expect(answer.status).toBe(200);
@@ -785,7 +788,7 @@ describe('The GitHub login through passport', () => {
     github.answers.set('POST /login/oauth/access_token', tokenAnswer);
     const { validateOrCreateUser } = await strategyWith({ api: `${github.origin}/`, site: `${github.origin}/` });
 
-    const answer = await heimdall.visit({ code: 'a-code-that-was-used-before' });
+    const answer = await heimdall.comeBackWith('a-code-that-was-used-before');
 
     expect(answer.status).toBe(500);
     expect(heimdall.errors).toHaveLength(1);
@@ -806,7 +809,7 @@ describe('The GitHub login through passport', () => {
         github.answers.set(redirected, new URL(`${elsewhere.origin}${redirected.slice('GET '.length)}`));
         const { validateOrCreateUser } = await strategyWith({ api: github.origin, site: github.origin });
 
-        const answer = await heimdall.visit({ code: 'the-code-from-github' });
+        const answer = await heimdall.comeBackWith('the-code-from-github');
 
         expect(answer.status).toBe(500);
         expect(heimdall.errors).toEqual([new BadGatewayException(NO_USABLE_ANSWER)]);
@@ -830,6 +833,7 @@ describe('The GitHub login through passport', () => {
       client_id: CLIENT_ID,
       response_type: 'code',
       scope: 'user:email',
+      state: expect.stringMatching(LOGIN_STATE),
     });
     expect(github.requests).toEqual([]);
   });
@@ -839,10 +843,11 @@ describe('The GitHub login through passport', () => {
   it('is built with placeholders for the client id and the client secret when no GitHub application is configured', async () => {
     await strategyWith({ api: github.origin, site: github.origin, withoutApplication: true });
 
-    const sentToGithub = await heimdall.visit({});
-    await heimdall.visit({ code: 'a-code' });
+    const redirect = await heimdall.visit({});
+    const sentToGithub = new URL(redirect.headers.get('location') ?? '');
+    await heimdall.visit({ code: 'a-code', state: sentToGithub.searchParams.get('state') ?? '' });
 
-    expect(new URL(sentToGithub.headers.get('location') ?? '').searchParams.get('client_id')).toBe('disabled');
+    expect(sentToGithub.searchParams.get('client_id')).toBe('disabled');
     expect(github.tokenExchanges).toEqual([
       { client_id: 'disabled', client_secret: 'disabled', code: 'a-code', grant_type: 'authorization_code' },
     ]);
