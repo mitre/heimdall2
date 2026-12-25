@@ -9,7 +9,7 @@ const GOOD_SECRET = 'a'.repeat(64);
 const RANDOM_KEY = /^[0-9a-f]{128}$/v;
 const MISSING = 'SESSION_SECRET is not set. Heimdall signs the session cookie with a random key that only this process knows,'
   + ' so a login in progress fails when the backend restarts or when the login continues on another replica.'
-  + ' Run heimdall-ctl setup, or set SESSION_SECRET to 64 random bytes in hex.';
+  + ' Run a setup script (setup-dev-env or setup-docker-env), or set SESSION_SECRET to 64 random bytes in hex.';
 const TOO_SHORT = 'SESSION_SECRET is shorter than 32 bytes. Replace its value in the settings of the backend with 64 random bytes in hex (openssl rand -hex 64).';
 
 // The settings of the backend, as ConfigService gives them. The keys that the
@@ -124,8 +124,7 @@ describe('The secret that signs the session cookie', () => {
     ['one character and 31 spaces after it', `c${' '.repeat(31)}`],
     ['31 spaces and one character after them', `${' '.repeat(31)}c`],
     ['31 characters between two spaces', ` ${'c'.repeat(31)} `],
-    // A byte order mark is a space at the end of a value (heimdall-ctl counts
-    // in the same way).
+    // A byte order mark is a space at the end of a value.
     ['29 characters and a byte order mark after them', `${'c'.repeat(29)}\u{FEFF}`],
     ['30 characters between two no-break spaces', `\u{A0}${'c'.repeat(30)}\u{A0}`],
   ])('refuses a SESSION_SECRET that is shorter than 32 bytes without the spaces at its ends: %s', (_label, secret) => {

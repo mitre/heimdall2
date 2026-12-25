@@ -2,8 +2,7 @@ import { randomBytes } from 'node:crypto';
 
 // The secret that signs the session cookie of the backend. It is its own key
 // with one purpose (NIST SP 800-57 Part 1, section 5.2): it is not JWT_SECRET
-// and is not derived from it. heimdall-ctl setup and the setup scripts
-// generate it.
+// and is not derived from it. The setup scripts generate it.
 
 // HMAC-SHA256 signs the cookie. The express-session documentation asks for a
 // secret of at least 32 bytes of entropy.
@@ -12,7 +11,7 @@ export const SESSION_SECRET_MINIMUM_BYTES = 32;
 // The size of the key for one process when SESSION_SECRET is not set.
 const RANDOM_KEY_BYTES = 64;
 
-const HOW_TO_SET = 'Run heimdall-ctl setup, or set SESSION_SECRET to 64 random bytes in hex.';
+const HOW_TO_SET = 'Run a setup script (setup-dev-env or setup-docker-env), or set SESSION_SECRET to 64 random bytes in hex.';
 
 export type SessionSecret = {
   secret: string;
