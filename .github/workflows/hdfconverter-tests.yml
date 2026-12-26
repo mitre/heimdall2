@@ -49,10 +49,18 @@ jobs:
       - name: Start Mock Sonarqube Server
         run: npm run mock-json --workspace @heimdall/cypress-tests &
 
+      # The Splunk test reads the address and the login of Splunk from the
+      # SPLUNK_ variables, and is skipped without them. Here they name the
+      # service container above: its management port and its password.
       - name: Run unit tests
         run: npm run test:ci --workspace @mitre/hdf-converters
         env:
           SPLUNK_HEC_TOKEN: ${{ secrets.SPLUNK_HEC_TOKEN }}
+          SPLUNK_HOST: 127.0.0.1
+          SPLUNK_PASSWORD: Valid_password!
+          SPLUNK_PORT: "8089"
+          SPLUNK_SCHEME: http
+          SPLUNK_USERNAME: admin
 
       - name: Check RHEL7 XCCDF Results has a valid schema
         uses: mitre/xccdf-validate-action@main
