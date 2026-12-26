@@ -18927,11 +18927,11 @@ ws@^8.13.0:
   integrity sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==
 
 xml-formatter@^3.6.2:
-  version "3.7.1"
-  resolved "https://registry.yarnpkg.com/xml-formatter/-/xml-formatter-3.7.1.tgz#4c150f46cac13c16ccb682573e2e67f5a78da3e6"
-  integrity sha512-km3zE1tfiz7NE+5+h9jK2VvYsumFa6yBlTUZwnJ62IIK/wmZv2nUgu61yFsodOrRCTpjacLb7DqEabGnWlVfng==
+  version "3.8.1"
+  resolved "https://registry.yarnpkg.com/xml-formatter/-/xml-formatter-3.8.1.tgz#c9d7100d80e88ef3e74a33a949dc18c298aa4491"
+  integrity sha512-JK68IKST2AlvPLv5C7nI8scLnXeAtIOnCtuf3FRpIv9C4JykvDCO+oLoEioDupGeZvHAlHOt7IFpnbMjv3DGvw==
   dependencies:
-    xml-parser-xo "^4.1.5"
+    xml-parser-xo "4.1.8"
 
 xml-name-validator@^5.0.0:
   version "5.0.0"
@@ -18943,10 +18943,10 @@ xml-naming@^0.3.0:
   resolved "https://registry.npmjs.org/xml-naming/-/xml-naming-0.3.0.tgz#46c1e18bfe2858479982dd2accf34d16e749eda2"
   integrity sha512-ghig2TBE/H11aOVgmahA3MhimvkBr6JIYknH/Dhdk10nXwdbIqBJsbfMxpvFPG8bAw77gN29aQWvKpmVoPlvPQ==
 
-xml-parser-xo@^4.1.5:
-  version "4.1.6"
-  resolved "https://registry.npmjs.org/xml-parser-xo/-/xml-parser-xo-4.1.6.tgz#22bb2d0e1f651f92de04c7b79433a9df6f1490f2"
-  integrity sha512-mXbSNSM+rIwndoxSwmFa83bOdeP8G/cOGr7XvxA67X7ebCzoAuVez9JYDCDub3zRDNBZxIbfjuXLSsamr7NfwQ==
+xml-parser-xo@4.1.8:
+  version "4.1.8"
+  resolved "https://registry.yarnpkg.com/xml-parser-xo/-/xml-parser-xo-4.1.8.tgz#3999e4776705156191bf4159a3cada3a232b6221"
+  integrity sha512-hNMTgv5LcTWg9gVhvbQbLNN2lP6wVnKreKylaSU9T9Ga23WuNuJoSUaFKqrPMgorioaVUfChNwUSxLtwUb//4w==
 
 xml2js@^0.5.0:
   version "0.5.0"
