@@ -30,7 +30,8 @@
     "test:ui:open": "cypress open",
     "version:check": "node .github/scripts/set-version.mjs --check",
     "version:set": "node .github/scripts/set-version.mjs",
-    "version:test": "node --test .github/scripts/test-set-version.mjs"
+    "version:test": "node --test .github/scripts/test-set-version.mjs",
+    "test:mutation": "npm run test:mutation --workspaces --if-present"
   },
   "devDependencies": {
     "@e18e/eslint-plugin": "^0.8.0",
@@ -78,6 +79,9 @@
     "fsevents@2.3.3": true,
     "esbuild@0.28.2": true,
     "core-js": false,
-    "vuex-module-decorators": false
+    "vuex-module-decorators": false,
+    "cpu-features": false,
+    "protobufjs": false,
+    "ssh2": false
   }
 }

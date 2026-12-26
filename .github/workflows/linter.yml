@@ -45,6 +45,14 @@ jobs:
       - name: Check the two setup scripts
         run: bash .github/scripts/test-setup-env-scripts.sh
 
+      # The tests of the test tooling itself: the check that skips or requires
+      # the services of the end-to-end tests, and the Splunk harness. They use
+      # stand-ins, so they need no service and no container.
+      - name: Check the service check and the Splunk harness of the tests
+        run: |
+          npm run test:services --workspace @heimdall/cypress-tests
+          npm run test:siem --workspace @heimdall/cypress-tests
+
       - name: Check that npm is the only package manager
         run: |
           bash .github/scripts/test-check-package-manager.sh
