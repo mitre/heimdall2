@@ -7382,10 +7382,10 @@ cypress-wait-until@^3.0.2:
   resolved "https://registry.npmjs.org/cypress-wait-until/-/cypress-wait-until-3.0.2.tgz#c90dddfa4c46a2c422f5b91d486531c560bae46e"
   integrity sha512-iemies796dD5CgjG5kV0MnpEmKSH+s7O83ZoJLVzuVbZmm4lheMsZqAVT73hlMx4QlkwhxbyUzhOBUOZwoOe0w==
 
-cypress@16.5.1:
-  version "16.5.1"
-  resolved "https://registry.yarnpkg.com/cypress/-/cypress-16.5.1.tgz#29f5da3706176d025f6d3e74ccba2c70ba68f932"
-  integrity sha512-zKJQmgiF8ADn6i9kzgv2RaJqUr26JIEWNk/MwcPXE9Wnv1Ekq43oTvT/FGnrcEBCgez5Y+GGDzmvdUpZWiJ2xg==
+cypress@16.7.0:
+  version "16.7.0"
+  resolved "https://registry.yarnpkg.com/cypress/-/cypress-16.7.0.tgz#aa1a65b4c57a85c42fd53f5b30728a9f7df6b5a2"
+  integrity sha512-GB/Zt4xxoQgnM5ha0nKusIQe8wZavYBY/KWxpaqiqP9TR5z/QcfgyTf4Vi6JXBdxy0Awhp4rciqPIlNdI0M+Dg==
   dependencies:
     "@cypress/request" "^4.0.0"
     "@cypress/xvfb" "^1.2.4"
