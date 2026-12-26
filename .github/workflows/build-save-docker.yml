@@ -33,7 +33,7 @@ jobs:
         # note how the docker tags are considerably more restrictive
         run: |
           echo "DOCKER_TAG=$(
-            echo $GITHUB_HEAD_REF | awk '
+            echo "$GITHUB_HEAD_REF" | awk '
               {
                   c = substr($0, 1, 1)
                   if (c ~ /[A-Za-z0-9_]/) {
@@ -51,7 +51,7 @@ jobs:
                   }
                   print out
               }'
-          )" >> $GITHUB_ENV
+          )" >> "$GITHUB_ENV"
       - name: Set up QEMU (for emulated builds)
         if: github.event.inputs.use_build_cloud != 'true'
         uses: docker/setup-qemu-action@v3
