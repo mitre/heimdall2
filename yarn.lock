@@ -2546,9 +2546,9 @@
   integrity sha512-XhwJh1K9mtAVLDEJExA+3brHL+EyNRlT+LWCZFzyix+sO4oVQHfLt3VcC6t2ardmP5mUbN80gkmobrVAlALq+Q==
 
 "@nestjs/serve-static@^12.1.1":
-  version "12.1.1"
-  resolved "https://registry.npmjs.org/@nestjs/serve-static/-/serve-static-12.1.1.tgz#94085d787c0270c061210006559ee0e5ecfc8db4"
-  integrity sha512-6eY7bYx1pEyD9TPZkpniE0/nrhDHuWOCoBlJXCrO4SOqa/jJU0qweq3rj0v4VR3/w83mu/ddv8QXI/+m5d8I1w==
+  version "12.1.2"
+  resolved "https://registry.yarnpkg.com/@nestjs/serve-static/-/serve-static-12.1.2.tgz#88220a7621ffb6563f1e0f8c3803c867a51aae37"
+  integrity sha512-ADfUrxvRcA53YW/safQjh8xnDZYfQTEduRB/NJGMijQsMHSjU2/MU8qGARj/V/jmefVwr2i1HfOL6aqgSKCIDw==
   dependencies:
     path-to-regexp "8.4.2"
 
