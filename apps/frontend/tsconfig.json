@@ -14,5 +14,6 @@
     "ignoreDeprecations": "6.0"
   },
 
-  "include": ["**/*.ts", "**/*.vue"]
+  "include": ["**/*.ts", "**/*.vue"],
+  "exclude": [".stryker-tmp", "node_modules"]
 }

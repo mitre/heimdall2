@@ -38,5 +38,13 @@ jobs:
       - name: Run frontend tests
         run: npm run test:ci --workspace @mitre/heimdall-lite
 
+      # The mutation tests are run by hand (npm run test:mutation). This step
+      # runs only their first pass: the tests, one time, in the sandbox copy
+      # that the tool makes of the project. It fails when the tests do not
+      # pass there, for example when the copy is compiled with other
+      # TypeScript settings than the project.
+      - name: Check that the mutation tests can run
+        run: npm run test:mutation:dry-run --workspace @mitre/heimdall-lite
+
       - name: Ensure the app builds cleanly without backend dependencies
         run: npm run build --workspace @mitre/heimdall-lite

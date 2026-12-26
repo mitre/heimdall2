@@ -1,0 +1,31 @@
+{
+  "$schema": "../../node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "packageManager": "npm",
+  "testRunner": "vitest",
+  "vitest": {
+    "configFile": "test/vitest.mutation.config.ts",
+    "related": true
+  },
+  "mutate": [
+    "src/authn/address_text.ts",
+    "src/authn/authn.service.ts",
+    "src/authn/github.strategy.ts",
+    "src/authn/gitlab.strategy.ts",
+    "src/authn/login_client.ts",
+    "src/authn/oauth_token_answer.ts",
+    "src/config/session_secret.ts"
+  ],
+  "incremental": true,
+  "incrementalFile": "reports/stryker-incremental.json",
+  "cleanTempDir": "always",
+  "reporters": [
+    "clear-text",
+    "progress",
+    "html"
+  ],
+  "thresholds": {
+    "high": 100,
+    "low": 100,
+    "break": 100
+  }
+}

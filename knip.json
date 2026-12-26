@@ -94,10 +94,12 @@
     },
     "test": {
       "entry": [
-        "support/**/*.{js,ts}"
+        "support/**/*.{js,ts}",
+        "siem/**/*.{mjs,js,ts}",
+        "services/**/*.ts"
       ],
       "project": [
-        "**/*.{js,ts}"
+        "**/*.{js,mjs,ts}"
       ]
     }
   }
