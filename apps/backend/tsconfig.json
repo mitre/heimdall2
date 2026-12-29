@@ -7,5 +7,5 @@
   },
 
   "include": ["**/*.ts"],
-  "exclude": ["dist", "node_modules"]
+  "exclude": [".stryker-tmp", "dist", "node_modules"]
 }

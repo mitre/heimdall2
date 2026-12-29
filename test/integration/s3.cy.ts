@@ -3,6 +3,7 @@ import {
   LOGIN_AUTHENTICATION
 } from '../../apps/backend/test/constants/users-test.constant';
 import UploadModal from '../support/components/UploadModal';
+import { itNeeds, s3Endpoint } from '../support/helpers/service_helper';
 import S3Page from '../support/pages/S3Page';
 import ResultsPageVerifier from '../support/verifiers/ResultsPageVerifier';
 import S3TabVerifier from '../support/verifiers/S3TabVerifier';
@@ -24,13 +25,13 @@ context('S3', () => {
   });
 
   describe('S3 Form', () => {
-    it('lists a file from a custom S3 endpoint', () => {
+    itNeeds('s3')('lists a file from a custom S3 endpoint', () => {
       uploadModal.switchToTab('s3');
       s3TabVerifier.s3Present();
       s3Page.loginWithDirectCredentials({
         accessKey: 'myaccesskey',
+        endpoint: s3Endpoint(),
         secretKey: 'mysecretkey',
-        endpoint: 'http://127.0.0.1:7070'
       });
       s3Page.loadBucket('mybucket');
       s3TabVerifier.fileIsListed('nessus-hdf.json');
