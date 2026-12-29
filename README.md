@@ -521,7 +521,13 @@ One test empties every table. The backend tests therefore refuse to start unless
 
 The application includes an End-to-End (E2E) frontend and Backend tests (built using the [cypress.io](https://www.cypress.io/) framework). The E2E tests performed is to validate  that Heimdall Server is running as intended. In order to run these tests, a running instance of the application is required.
 
-    CYPRESS_TESTING=true npm run start:dev
+Cypress clears users, groups and evaluations before each test. **Use a disposable database.** Check `DATABASE_NAME` and `DATABASE_URL` in your shell and `apps/backend/.env`, since either can override the default.
+
+`NODE_ENV=test` selects `heimdall-server-test` by default. It does not create the database. Before your first local Cypress run, [create and migrate the test database](#run-tests). Custom database names must include `test` or `testing` as a separate word delimited by hyphens or underscores.
+
+Start Heimdall in one terminal. Once it is ready, open Cypress in another.
+
+    NODE_ENV=test CYPRESS_TESTING=true npm run start:dev
     CYPRESS_BASE_URL=http://localhost:8080 npm run test:ui:open
 
 The first command will start an instance of Heimdall Server and exposes additional routes required to allow the tests to run. The second will open the Cypress UI which will run the tests any time code changes are made.
