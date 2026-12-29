@@ -23,7 +23,7 @@ describe('requireTestDatabase', () => {
     expect(() => requireTestDatabase()).not.toThrow();
   });
 
-  it.each(['heimdall-server-development', 'heimdall-server-production'])(
+  it.each(['heimdall-server-development', 'heimdall-server-production', 'heimdall-latest'])(
     'refuses %s and names it',
     (name) => {
       vi.stubEnv('DATABASE_NAME', name);

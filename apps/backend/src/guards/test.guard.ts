@@ -1,7 +1,6 @@
 import { CanActivate, Injectable } from '@nestjs/common';
 import { Sequelize } from 'sequelize-typescript';
-
-const testDatabaseName = /(?:^|[\-_])test(?:ing)?(?:$|[\-_])/iv;
+import { testDatabaseName } from '../../config/app_config';
 
 @Injectable()
 export class TestGuard implements CanActivate {
