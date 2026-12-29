@@ -1,16 +1,11 @@
 import * as XLSX from '@e965/xlsx';
 import {ExecJSON} from 'inspecjs';
-import {
-  AttestationData,
-  ControlResultStatus,
-  ControlAttestationStatus
-} from 'inspecjs/src/generated_parsers/v_1_0/exec-json';
 import * as _ from 'lodash';
 import moment from 'moment';
 
 // Convert from using enum type to enum values
-export type Attestation = Omit<AttestationData, 'status'> & {
-  status: `${ControlAttestationStatus}`;
+export type Attestation = Omit<ExecJSON.AttestationData, 'status'> & {
+  status: `${ExecJSON.ControlAttestationStatus}`;
 };
 
 export function advanceDate(
@@ -129,7 +124,7 @@ export function convertAttestationToSegment(
   } else {
     return {
       code_desc: 'Manually verified status provided through attestation',
-      status: attestation.status as ControlResultStatus,
+      status: attestation.status as ExecJSON.ControlResultStatus,
       message: createAttestationMessage(attestation, false),
       start_time: new Date().toISOString()
     };
@@ -148,7 +143,7 @@ export function addAttestationToHDF(
           found_control = true;
           if (['passed', 'failed'].includes(attestation.status)) {
             control.attestation_data =
-              attestation as unknown as AttestationData;
+              attestation as unknown as ExecJSON.AttestationData;
             control.results.push(convertAttestationToSegment(attestation));
           } else {
             console.error(

@@ -1,0 +1,38 @@
+name: Toolchain
+description: >-
+  Installs the tools a job needs with mise, at the versions and checksums of
+  the lock file (mise.lock). This file is the one place that names
+  jdx/mise-action and the version of mise. The job must check the repository
+  out first.
+
+inputs:
+  tools:
+    description: >-
+      The tools to install, as mise names them, separated by spaces: node,
+      actionlint, shellcheck, zizmor.
+    required: true
+  cache:
+    description: >-
+      Downloads kept between runs: "npm" (keyed on package-lock.json) or "none".
+    required: false
+    default: none
+
+runs:
+  using: composite
+  steps:
+    # With a lock file present, the action installs in locked mode. Its own
+    # tool cache is off: the tools are installed from the checked downloads
+    # each run (the mise documentation's advice for locked installs in CI).
+    - name: Install the tools with mise
+      uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      with:
+        version: 2026.11.14
+        install_args: ${{ inputs.tools }}
+        cache: false
+
+    - name: Keep npm's downloads between runs
+      if: inputs.cache == 'npm'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.npm
+        key: npm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}

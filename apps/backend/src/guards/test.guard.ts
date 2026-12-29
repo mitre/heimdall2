@@ -1,13 +1,16 @@
-import {CanActivate, Injectable} from '@nestjs/common';
+import { CanActivate, Injectable } from '@nestjs/common';
+import { Sequelize } from 'sequelize-typescript';
+import { testDatabaseName } from '../../config/app_config';
 
 @Injectable()
 export class TestGuard implements CanActivate {
-  async canActivate(): Promise<boolean> {
-    const environment = process.env.NODE_ENV;
+  constructor(private readonly sequelize: Sequelize) {}
+
+  canActivate(): boolean {
     return (
-      environment !== undefined &&
-      ['development', 'test'].includes(environment) &&
-      process.env.CYPRESS_TESTING === 'true'
+      process.env.NODE_ENV === 'test'
+      && process.env.CYPRESS_TESTING === 'true'
+      && testDatabaseName.test(this.sequelize.getDatabaseName())
     );
   }
 }

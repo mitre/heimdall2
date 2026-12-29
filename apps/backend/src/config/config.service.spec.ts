@@ -199,15 +199,27 @@ describe('Config Service', () => {
   describe('Tests for thrown errors', () => {
     it('should throw an EACCES error', () => {
       expect.assertions(1);
-      mock({
-        '.env': mock.file({
-          content: 'DATABASE_NAME=heimdallts_vitest_testing_service_db',
-          mode: 0o000 // Set file system permissions to none
-        })
-      });
-      expect(() => new ConfigService()).toThrowError(
-        "EACCES, permission denied '.env'"
-      );
+      // mock-fs gives the root user every file, whatever its mode, as the
+      // kernel does, and a container runs the tests as root. So the test sets
+      // the user itself: one that is not root. The file gets that user as its
+      // owner. Windows has no process.getuid: mock-fs then makes no exception
+      // for any user, and there is nothing to set.
+      const getuid = process.getuid
+        ? vi.spyOn(process, 'getuid').mockReturnValue(1001)
+        : undefined;
+      try {
+        mock({
+          '.env': mock.file({
+            content: 'DATABASE_NAME=heimdallts_vitest_testing_service_db',
+            mode: 0o000 // Set file system permissions to none
+          })
+        });
+        expect(() => new ConfigService()).toThrowError(
+          "EACCES, permission denied '.env'"
+        );
+      } finally {
+        getuid?.mockRestore();
+      }
     });
 
     it('should throw an error in the get function', () => {

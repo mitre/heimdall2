@@ -15,18 +15,17 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: setup node
-        uses: actions/setup-node@v6
+      - name: Install Node.js from the pinned toolchain
+        uses: ./.github/actions/toolchain
         with:
-          node-version: "24.22.1"
-          check-latest: true
-          cache: 'yarn'
+          tools: node
+          cache: none
 
       - name: Install project dependencies
-        run: yarn frontend install --frozen-lockfile --production
+        run: npm ci --include=dev --workspace @mitre/heimdall-lite --include-workspace-root --strict-allow-scripts
 
       - name: Build Heimdall Lite
-        run: yarn frontend build
+        run: npm run build --workspace @mitre/heimdall-lite
 
       - name: Write Heimdall-Lite CNAME file
         run: 'echo "heimdall-lite.mitre.org" > ./dist/frontend/CNAME'

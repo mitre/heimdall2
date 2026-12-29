@@ -1,0 +1,21 @@
+# The development and CI toolchain. Install all of it with:
+#   mise install --locked node actionlint shellcheck zizmor
+# The tools are named because "--locked" refuses every tool that is not in the
+# lock file, also a tool of the developer's own global mise configuration.
+#
+# Node.js is not listed here: its one source is .nvmrc, which other tools read
+# too. .github/scripts/check-toolchain-pins.sh keeps it so.
+
+# The lock file has the format of this release, and the settings below need it.
+min_version = "2026.11.14"
+
+[settings]
+lockfile = true
+idiomatic_version_file_enable_tools = ["node"]
+# .nvmrc is the one source for Node.js: package.json is not read for it.
+idiomatic_version_file_disable_files = ["node:package.json"]
+
+[tools]
+actionlint = "1.7.12"
+shellcheck = "0.11.0"
+zizmor = "1.33.1"

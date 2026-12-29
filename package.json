@@ -12,24 +12,24 @@
     "url": "https://github.com/mitre/heimdall2"
   },
   "scripts": {
-    "backend": "yarn workspace heimdall-server",
-    "build": "lerna run build",
-    "common": "yarn workspace @heimdall/common",
-    "cypress-test": "yarn workspace @heimdall/cypress-tests",
-    "frontend": "yarn workspace @mitre/heimdall-lite",
-    "hdf-converters": "yarn workspace @mitre/hdf-converters",
-    "inspecjs": "yarn workspace inspecjs",
+    "build": "npm run build --workspaces --if-present",
+    "build:backend": "npm run build --workspace heimdall-server",
+    "build:frontend": "npm run build --workspace @mitre/heimdall-lite",
     "lint": "eslint --fix",
-    "lint:ci": "eslint --max-warnings 0 || true",
-    "pack:all": "lerna exec yarn pack --scope inspecjs --scope @mitre/heimdall-lite --scope @mitre/hdf-converters --parallel",
-    "start": "yarn backend start",
-    "start:dev": "./node_modules/.bin/dotenv -e ./apps/backend/.env -- lerna exec yarn run start:dev --ignore @heimdall/common --ignore @mitre/hdf-converters  --ignore @heimdall/password-complexity --ignore @heimdall/cypress-tests --ignore inspecjs",
+    "lint:ci": "eslint --max-warnings 0 || exit 0",
+    "pack:all": "npm exec --workspace inspecjs --workspace @mitre/hdf-converters --workspace @mitre/heimdall-lite --call \"npm pack\"",
+    "start": "npm run --workspace heimdall-server start",
+    "start:backend": "npm run start:dev --workspace heimdall-server",
+    "start:dev": "dotenv -e ./apps/backend/.env -- concurrently --kill-others-on-fail npm:start:backend npm:start:frontend",
+    "start:frontend": "npm run start:dev --workspace @mitre/heimdall-lite",
+    "test": "npm run test:ci --workspaces --if-present",
+    "test:backend": "npm run test:ci --workspace heimdall-server",
+    "test:frontend": "npm run test:ci --workspace @mitre/heimdall-lite",
     "test:ui": "cypress run",
-    "test:ui:open": "cypress open"
-  },
-  "dependencies": {
-    "lerna": "^10.0.0",
-    "typescript": "^6.0.2"
+    "test:ui:open": "cypress open",
+    "version:check": "node .github/scripts/set-version.mjs --check",
+    "version:set": "node .github/scripts/set-version.mjs",
+    "version:test": "node --test .github/scripts/test-set-version.mjs"
   },
   "devDependencies": {
     "@e18e/eslint-plugin": "^0.8.0",
@@ -39,6 +39,7 @@
     "@eslint/markdown": "^8.0.1",
     "@stylistic/eslint-plugin": "^6.0.0",
     "@vitest/eslint-plugin": "^1.6.14",
+    "concurrently": "^10.1.0",
     "dotenv-cli": "^11.0.0",
     "eslint": "^10.2.0",
     "eslint-import-resolver-typescript": "^4.4.4",
@@ -52,15 +53,30 @@
     "eslint-plugin-regexp": "^3.1.0",
     "eslint-plugin-security": "^4.0.0",
     "eslint-plugin-unicorn": "^80.0.0",
-    "eslint-plugin-vue": "^10.8.0",
+    "eslint-plugin-vue": "^10.13.0",
     "eslint-plugin-yml": "^3.3.1",
+    "knip": "6.55.0",
+    "typescript": "^6.0.2",
     "typescript-eslint": "^8.56.1",
     "vue-eslint-parser": "^10.4.0"
   },
-  "resolutions": {
+  "overrides": {
+    "@vitejs/plugin-vue2": {
+      "vite": "^8.0.0"
+    },
     "fast-glob": "3.3.3"
   },
   "engines": {
-    "node": ">=24.22.1"
+    "node": "^24.22.1",
+    "npm": ">=11.19.0"
+  },
+  "allowScripts": {
+    "@parcel/watcher@2.6.0": true,
+    "@swc/core@1.16.30": true,
+    "cypress@16.5.1": true,
+    "fsevents@2.3.3": true,
+    "esbuild@0.28.2": true,
+    "core-js": false,
+    "vuex-module-decorators": false
   }
 }

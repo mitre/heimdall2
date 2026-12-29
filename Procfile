@@ -1,1 +1,1 @@
-release: yarn backend sequelize-cli db:migrate && yarn backend sequelize-cli db:seed:all 
+release: npm exec --no --workspace heimdall-server -- sequelize-cli db:migrate && npm exec --no --workspace heimdall-server -- sequelize-cli db:seed:all 

@@ -2,6 +2,8 @@ import * as dotenv from 'dotenv';
 import * as fs from 'fs';
 import {parseHostUrl} from '../src/utils/url_validation';
 
+export const testDatabaseName = /(?:^|[\-_])test(?:ing)?(?:$|[\-_])/iv;
+
 export default class AppConfig {
   private envConfig: {[key: string]: string | undefined};
 

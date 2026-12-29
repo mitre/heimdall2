@@ -23,29 +23,28 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+      - name: Install Node.js from the pinned toolchain
+        uses: ./.github/actions/toolchain
         with:
-          node-version: "24.22.1"
-          check-latest: true
-          cache: 'yarn'
+          tools: node
+          cache: npm
 
       - name: Remove frontend code to ensure the proper dependencies are declared in the backend package.json
         run: rm -rf apps/frontend
 
       - name: Install project dependencies
-        run: yarn backend install --frozen-lockfile
+        run: npm ci --workspace heimdall-server --include-workspace-root --strict-allow-scripts
 
       - name: Copy .env-ci to .env
         run: cp apps/backend/test/.env-ci apps/backend/.env
 
       - name: Ensure the app builds cleanly without frontend dependencies
-        run: yarn backend build
+        run: npm run build --workspace heimdall-server
 
       - name: Create/migrate db
         run: |
-          yarn backend sequelize db:create
-          yarn backend sequelize db:migrate
+          npm exec --no --workspace heimdall-server -- sequelize db:create
+          npm exec --no --workspace heimdall-server -- sequelize db:migrate
 
       - name: Run unit tests
-        run: yarn backend test:ci
+        run: npm run test:ci --workspace heimdall-server

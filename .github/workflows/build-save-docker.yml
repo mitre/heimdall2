@@ -33,7 +33,7 @@ jobs:
         # note how the docker tags are considerably more restrictive
         run: |
           echo "DOCKER_TAG=$(
-            echo $GITHUB_HEAD_REF | awk '
+            echo "$GITHUB_HEAD_REF" | awk '
               {
                   c = substr($0, 1, 1)
                   if (c ~ /[A-Za-z0-9_]/) {
@@ -51,7 +51,7 @@ jobs:
                   }
                   print out
               }'
-          )" >> $GITHUB_ENV
+          )" >> "$GITHUB_ENV"
       - name: Set up QEMU (for emulated builds)
         if: github.event.inputs.use_build_cloud != 'true'
         uses: docker/setup-qemu-action@v3
@@ -70,6 +70,8 @@ jobs:
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
+      - name: Test the build argument for the npm registry
+        run: bash .github/scripts/test-registry-build-argument.sh
       # Note: We build single-platform images only (server-amd64 or server-arm64) because
       # the Docker exporter (type=docker) does not support exporting multi-platform manifest lists.
       # Multi-platform builds would require type=oci export, but OCI archives cannot be loaded

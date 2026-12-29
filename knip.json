@@ -1,0 +1,104 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreBinaries": [
+    "jq",
+    "copy",
+    "move"
+  ],
+  "workspaces": {
+    ".": {
+      "project": [
+        "*.{js,mjs,cjs,ts}"
+      ],
+      "ignoreBinaries": [
+        "cypress"
+      ],
+      "github-actions": false
+    },
+    "apps/backend": {
+      "entry": [
+        "src/main.ts!",
+        "db/database.ts!",
+        "config/*.ts!",
+        "migrations/*.js!",
+        "seeders/*.js!",
+        "test/**/*.ts"
+      ],
+      "project": [
+        "src/**/*.ts!",
+        "db/**/*.ts!",
+        "config/**/*.ts!",
+        "migrations/**/*.js!",
+        "seeders/**/*.js!",
+        "test/**/*.ts"
+      ],
+      "ignoreDependencies": [
+        "pg",
+        "sequelize-cli"
+      ]
+    },
+    "apps/frontend": {
+      "entry": [
+        "src/main.ts",
+        "tests/**/*.ts"
+      ],
+      "project": [
+        "src/**/*.{ts,js,vue,sass,scss}",
+        "tests/**/*.ts"
+      ],
+      "ignoreDependencies": [
+        "@vue/cli-plugin-typescript",
+        "esbuild",
+        "sass-loader",
+        "vue-cli-plugin-vuetify",
+        "vue-svg-inline-loader",
+        "vuetify-loader"
+      ]
+    },
+    "libs/common": {
+      "entry": [
+        "interfaces/index.ts!"
+      ],
+      "project": [
+        "**/*.ts!"
+      ]
+    },
+    "libs/hdf-converters": {
+      "entry": [
+        "data/**/*.{ts,js}",
+        "test/**/*.ts"
+      ],
+      "project": [
+        "src/**/*.ts!",
+        "types/**/*.ts!",
+        "data/**/*.{ts,js,css}",
+        "test/**/*.ts"
+      ]
+    },
+    "libs/inspecjs": {
+      "entry": [
+        "test/**/*.ts"
+      ],
+      "project": [
+        "src/**/*.ts!",
+        "test/**/*.ts"
+      ],
+      "ignoreDependencies": [
+        "quicktype"
+      ]
+    },
+    "libs/password-complexity": {
+      "project": [
+        "**/*.js!"
+      ]
+    },
+    "test": {
+      "entry": [
+        "support/**/*.{js,ts}"
+      ],
+      "project": [
+        "**/*.{js,ts}"
+      ]
+    }
+  }
+}

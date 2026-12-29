@@ -8,7 +8,10 @@ import {SequelizeModule} from '@nestjs/sequelize';
 import {Test, TestingModule} from '@nestjs/testing';
 import {afterAll, beforeAll, beforeEach, describe, expect, it} from 'vitest';
 import {ValidationError} from 'sequelize';
-import {GROUPS_SERVICE_MOCK} from '../../test/constants/groups-test.constant';
+import {
+  GROUP_1,
+  GROUPS_SERVICE_MOCK
+} from '../../test/constants/groups-test.constant';
 import {
   CREATE_ADMIN_DTO,
   CREATE_USER_DTO_TEST_OBJ,
@@ -33,6 +36,7 @@ import {GroupEvaluation} from '../group-evaluations/group-evaluation.model';
 import {GroupUser} from '../group-users/group-user.model';
 import {Group} from '../groups/group.model';
 import {GroupsService} from '../groups/groups.service';
+import {TestGuard} from '../guards/test.guard';
 import {UserDto} from './dto/user.dto';
 import {User} from './user.model';
 import {UsersController} from './users.controller';
@@ -268,6 +272,29 @@ describe('UsersController Unit Tests', () => {
           DELETE_USER_DTO_TEST_OBJ_WITH_MISSING_PASSWORD
         );
       }).rejects.toThrow(ForbiddenException);
+    });
+  });
+
+  // The end-to-end suite calls this route between tests. It must leave
+  // nothing behind that the next test can collide with.
+  describe('Clear function', () => {
+    it('removes every user and every group before it returns', async () => {
+      await Group.create(GROUP_1);
+      expect(await User.count()).toBeGreaterThan(0);
+      expect(await Group.count()).toBe(1);
+
+      await usersController.clear();
+
+      expect(await User.count()).toBe(0);
+      expect(await Group.count()).toBe(0);
+    });
+
+    it('is reachable only through the test guard', () => {
+      const guards: unknown[] =
+        Reflect.getMetadata('__guards__', UsersController.prototype.clear) ??
+        [];
+
+      expect(guards).toEqual([TestGuard]);
     });
   });
 });
