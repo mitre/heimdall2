@@ -1,16 +1,16 @@
 import {ValidationPipe} from '@nestjs/common';
 import {NestFactory} from '@nestjs/core';
 import {NestExpressApplication} from '@nestjs/platform-express';
+import postgresSessionStore from 'connect-pg-simple';
 import {json} from 'express';
 import rateLimit from 'express-rate-limit';
+import session from 'express-session';
 import helmet from 'helmet';
+import passport from 'passport';
 import winston from 'winston';
-import passport = require('passport');
-import postgresSessionStore = require('connect-pg-simple');
-import session = require('express-session');
 import {AppModule} from './app.module';
 import {ConfigService} from './config/config.service';
-import {generateDefault} from './token/token.providers';
+import {sessionSecretOf} from './config/session_secret';
 
 const line = '_______________________________________________\n';
 const loggingTimeFormat = 'MMM-DD-YYYY HH:mm:ss Z';
@@ -29,6 +29,8 @@ const logger = winston.createLogger({
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const configService = app.get<ConfigService>(ConfigService);
+  const trustProxy = configService.getTrustProxy();
+  app.set('trust proxy', trustProxy);
   app.set('query parser', 'extended');
   app.enableShutdownHooks();
   app.use(
@@ -54,15 +56,28 @@ async function bootstrap() {
   );
   app.use(json({limit: '50mb'}));
   app.use(passport.initialize());
+  // The session secret is read at every start: a SESSION_SECRET that is too
+  // short stops the start also when no session is used yet.
+  const sessionSecret = sessionSecretOf(configService);
   // Sessions was previously set to only be used for oauth callbacks
   // but now is used for Tenable authentication as well.
   if (
     configService.enabledOauthStrategies().length ||
     configService.getTenableHostUrl().length
   ) {
+    if (sessionSecret.warning !== undefined) {
+      logger.warn(sessionSecret.warning);
+    }
     app.use(
       session({
-        secret: generateDefault(),
+        cookie: {
+          maxAge: 60 * 60 * 1000, // 1 hour
+          secure: configService.isInProductionMode()
+        },
+        proxy: trustProxy === true ? true : undefined,
+        resave: false,
+        saveUninitialized: false,
+        secret: sessionSecret.secret,
         store: new (postgresSessionStore(session))({
           conObject: {
             ...configService.getDbConfig(),
@@ -72,18 +87,8 @@ async function bootstrap() {
           },
           tableName: 'session'
         }),
-        proxy: configService.isInProductionMode() ? true : undefined,
-        cookie: {
-          maxAge: 60 * 60 * 1000, // 1 hour
-          secure: configService.isInProductionMode()
-        },
-        saveUninitialized: false,
-        resave: false
       })
     );
-    if (configService.isInProductionMode()) {
-      app.getHttpAdapter().getInstance().set('trust proxy', true);
-    }
     app.use(passport.session());
   }
   app.use(

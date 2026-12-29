@@ -35,8 +35,15 @@ jobs:
       - name: Run lint
         run: npm run lint:ci
 
+      # The step above reports and never fails. This one fails.
+      - name: Check that the frontend drops no promise
+        run: npm run lint:promises
+
       - name: Check the shell scripts of the pipeline
         run: shellcheck -x .github/scripts/*.sh
+
+      - name: Check the two setup scripts
+        run: bash .github/scripts/test-setup-env-scripts.sh
 
       - name: Check that npm is the only package manager
         run: |

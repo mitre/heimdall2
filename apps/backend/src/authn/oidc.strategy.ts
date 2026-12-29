@@ -6,6 +6,7 @@ import winston from 'winston';
 import {ConfigService} from '../config/config.service';
 import {GroupsService} from '../groups/groups.service';
 import {AuthnService} from './authn.service';
+import { guardTokenRequestsOf } from './oauth_token_answer';
 
 interface OIDCProfile {
   id: string;
@@ -83,19 +84,33 @@ export class OidcStrategy extends PassportStrategy(Strategy as any, 'oidc') {
         //eslint-disable-next-line @typescript-eslint/no-explicit-any
         done: any
       ) => {
-        return this.validate(
-          _issuer,
-          uiProfile,
-          _idProfile,
-          _context,
-          _idToken,
-          _accessToken,
-          _refreshToken,
-          _params,
-          done
-        );
+        // A failure of validate must reach passport as a login error. With
+        // no catch it is a rejected promise that nothing handles, and Node
+        // ends the process.
+        try {
+          await this.validate(
+            _issuer,
+            uiProfile,
+            _idProfile,
+            _context,
+            _idToken,
+            _accessToken,
+            _refreshToken,
+            _params,
+            done,
+          );
+        } catch (error) {
+          done(error);
+        }
       }
     );
+    // The login library writes the body of a failed token answer to the
+    // console. The guard passes the failure on with no body.
+    guardTokenRequestsOf(this, (statusCode) => {
+      this.logger.warn(
+        `The token request of the oidc login failed with HTTP ${statusCode}. The answer of the login server is not written.`,
+      );
+    });
   }
 
   async validate(

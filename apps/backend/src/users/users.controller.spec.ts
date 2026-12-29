@@ -4,9 +4,19 @@ import {
   ForbiddenException,
   NotFoundException
 } from '@nestjs/common';
+import { GUARDS_METADATA } from '@nestjs/common/constants';
+import { Reflector } from '@nestjs/core';
 import {SequelizeModule} from '@nestjs/sequelize';
 import {Test, TestingModule} from '@nestjs/testing';
-import {afterAll, beforeAll, beforeEach, describe, expect, it} from 'vitest';
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import {ValidationError} from 'sequelize';
 import {
   GROUP_1,
@@ -289,10 +299,46 @@ describe('UsersController Unit Tests', () => {
       expect(await Group.count()).toBe(0);
     });
 
+    // The next test of the end-to-end suite starts when this route answers.
+    // If the route answers while a removal still runs, that test meets
+    // rows that are about to disappear.
+    it('waits for each removal to end before it starts the next step', async () => {
+      const steps: string[] = [];
+      // The first removal takes longer than the second one. A route that
+      // does not wait for it then records the steps in another order.
+      function removeLater(step: string, milliseconds: number) {
+        return async (): Promise<void> => {
+          await new Promise((resolve) => {
+            setTimeout(resolve, milliseconds);
+          });
+          steps.push(step);
+        };
+      }
+      const userTruncate = vi
+        .spyOn(User, 'truncate')
+        .mockImplementation(removeLater('users removed', 40));
+      const groupTruncate = vi
+        .spyOn(Group, 'truncate')
+        .mockImplementation(removeLater('groups removed', 10));
+
+      try {
+        await usersController.clear();
+        steps.push('route returned');
+      } finally {
+        userTruncate.mockRestore();
+        groupTruncate.mockRestore();
+      }
+
+      expect(steps).toEqual([
+        'users removed',
+        'groups removed',
+        'route returned',
+      ]);
+    });
+
     it('is reachable only through the test guard', () => {
-      const guards: unknown[] =
-        Reflect.getMetadata('__guards__', UsersController.prototype.clear) ??
-        [];
+      const route = Object.getOwnPropertyDescriptor(UsersController.prototype, 'clear');
+      const guards: unknown = new Reflector().get(GUARDS_METADATA, route?.value);
 
       expect(guards).toEqual([TestGuard]);
     });
