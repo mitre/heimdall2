@@ -39,5 +39,8 @@ jobs:
       - name: Run frontend tests
         run: yarn frontend test:ci
 
+      - name: Run database query management unit tests
+        run: yarn test:unit:database
+
       - name: Ensure the app builds cleanly without backend dependencies
         run: yarn frontend build
