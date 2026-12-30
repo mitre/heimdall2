@@ -1,44 +1,51 @@
-import {IEvalPaginationParams} from '@heimdall/common/interfaces';
-import {Injectable, NotFoundException} from '@nestjs/common';
-import {InjectModel} from '@nestjs/sequelize';
-import {FindOptions, Op, WhereOptions} from 'sequelize';
-import {DatabaseService} from '../database/database.service';
-import {CreateEvaluationTagDto} from '../evaluation-tags/dto/create-evaluation-tag.dto';
-import {EvaluationTag} from '../evaluation-tags/evaluation-tag.model';
-import {Group} from '../groups/group.model';
-import {User} from '../users/user.model';
-import {UpdateEvaluationDto} from './dto/update-evaluation.dto';
-import {Evaluation} from './evaluation.model';
+import { IEvalPaginationParams } from '@heimdall/common/interfaces';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/sequelize';
+import {
+  FindOptions,
+  Op,
+  QueryTypes,
+  Transaction,
+  WhereOptions,
+} from 'sequelize';
+import { DatabaseService } from '../database/database.service';
+import { CreateEvaluationTagDto } from '../evaluation-tags/dto/create-evaluation-tag.dto';
+import { EvaluationTag } from '../evaluation-tags/evaluation-tag.model';
+import { Group } from '../groups/group.model';
+import { User } from '../users/user.model';
+import { UpdateEvaluationDto } from './dto/update-evaluation.dto';
+import { Evaluation } from './evaluation.model';
 
-interface EvaluationsResponse {
-  totalItems: number;
+type EvaluationsResponse = {
   evaluations: Evaluation[];
-}
+  totalItems: number;
+};
 
-interface WhereClauseParams {
-  searchFields: string[];
-  operator: string;
-  email: string;
-  role: string;
+type WhereClauseParameters = {
   action: string;
-}
+  email: string;
+  operator: string;
+  role: string;
+  searchFields: string[];
+};
 @Injectable()
 export class EvaluationsService {
+  /*
+    NOTE: Hack to overcome the inability to retrieve the desire
+          number of evaluation (see note 1 below). Pad the
+          requested number of records by an estimated number of
+          group members (20 per group).
+  */
+  totalGroupMembers = 20;
+
   constructor(
     @InjectModel(Evaluation)
     private readonly evaluationModel: typeof Evaluation,
-    private readonly databaseService: DatabaseService
+    private readonly databaseService: DatabaseService,
   ) {}
 
-  async findAll(): Promise<Evaluation[]> {
-    return this.evaluationModel.findAll<Evaluation>({
-      attributes: {exclude: ['data']},
-      include: [EvaluationTag, User, {model: Group, include: [User]}]
-    });
-  }
-
   /*
-    NOTES: These notes are about the getAllEvaluations() and the 
+    NOTES: These notes are about the getAllEvaluations() and the
            getEvaluationsWithClause() methods
 
     1: The sequelize model is using eager loading, at the SQL level, this is a
@@ -58,7 +65,7 @@ export class EvaluationsService {
 
     2: TypeScript is not able to infer OrderItem[].
 
-       The 'order' option in sequelize is defined as type OrderItem like: 
+       The 'order' option in sequelize is defined as type OrderItem like:
          string | fn | col | literal | [string | col | fn | literal, string] |
          [Model<any, any> | { model: Model<any, any>, as: string }, string, string] |
          [Model<any, any>, Model<any, any>, string, string]
@@ -76,7 +83,7 @@ export class EvaluationsService {
 
        Using the findAll and calling specific queries to determine the total records.
 
-    4: Using ORDER BY on top-level and nested columns, for that reason we need 
+    4: Using ORDER BY on top-level and nested columns, for that reason we need
        to reference nested columns by utilizing the '$nested.column$' syntax.
        For that reason the params.order array can have 2 or 3 indices as
        listed bellow.
@@ -88,111 +95,270 @@ export class EvaluationsService {
 
   */
 
-  /*
-    NOTE: Hack to overcome the inability to retrieve the desire
-          number of evaluation (see note 1 above). Pad the 
-          requested number of records by an estimated number of
-          group members (20 per group).
-  */
-  totalGroupMembers = 20;
+  async count(): Promise<number> {
+    return this.evaluationModel.count();
+  }
+
+  async create(evaluation: {
+    data: unknown;
+    evaluationTags: CreateEvaluationTagDto[] | undefined;
+    filename: string;
+    groupId?: string;
+    public: boolean;
+    userId?: string;
+  }): Promise<Evaluation> {
+    return Evaluation.create<Evaluation>(
+      { ...evaluation },
+      { include: [EvaluationTag] },
+    );
+  }
+
+  async evaluationCount(userEmail: string, role: string): Promise<number> {
+    if (role === 'admin') {
+      return this.evaluationModel.count();
+    }
+    return this.evaluationModel.count({
+      col: 'id',
+      distinct: true,
+      include: [User, { include: [User], model: Group }],
+      where: this.getWhereClauseAll(role, userEmail),
+    });
+  }
+
+  async findAll(): Promise<Evaluation[]> {
+    return this.evaluationModel.findAll<Evaluation>({
+      attributes: { exclude: ['data'] },
+      include: [EvaluationTag, User, { include: [User], model: Group }],
+    });
+  }
+
+  async findById(id: string): Promise<Evaluation> {
+    return this.findByPkBang(id, { include: [EvaluationTag, User, Group, { include: [User], model: Group }] });
+  }
+
+  async findByPkBang(
+    identifier: Buffer | number | string | undefined,
+    options: Pick<FindOptions, 'include'>,
+  ): Promise<Evaluation> {
+    const evaluation = await this.evaluationModel.findByPk<Evaluation>(
+      identifier,
+      options,
+    );
+    if (evaluation === null) {
+      throw new NotFoundException('Evaluation with given id not found');
+    }
+    return evaluation;
+  }
 
   async getAllEvaluations(
-    params: IEvalPaginationParams,
+    parameters: IEvalPaginationParams,
     email: string,
-    role: string
+    role: string,
   ): Promise<EvaluationsResponse> {
     const queryResponse: EvaluationsResponse = {
+      evaluations: [],
       totalItems: 0,
-      evaluations: []
     };
     const whereClause = this.getWhereClauseAll(role, email);
 
     await this.evaluationModel
       .findAll<Evaluation>({
-        attributes: {exclude: ['data']},
-        include: [EvaluationTag, User, {model: Group, include: [User]}],
-        offset: params.offset,
-        limit: Number(params.limit) * this.totalGroupMembers,
+        attributes: { exclude: ['data'] },
+        include: [EvaluationTag, User, { include: [User], model: Group }],
+        limit: parameters.limit * this.totalGroupMembers,
+        offset: parameters.offset,
         order:
-          params.order.length === 2
-            ? [[params.order[0], params.order[1]]]
-            : [[params.order[0], params.order[1], params.order[2]]],
+          parameters.order.length === 2
+            ? [[parameters.order[0], parameters.order[1]]]
+            : [[parameters.order[0], parameters.order[1], parameters.order[2]]],
         subQuery: false, // enable where clause to reference attributes from the included models
-        where: whereClause
+        where: whereClause,
       })
       .then(async (data) => {
         const totalItems = await this.evaluationCount(email, role);
 
-        const totalPages = Math.ceil(totalItems / params.limit);
-        const totalReturned = Number(params.offset) + Number(params.limit);
+        const totalPages = Math.ceil(totalItems / parameters.limit);
+        const totalReturned = parameters.offset + parameters.limit;
         const onPage = Math.ceil(
-          totalReturned / 100 / (Number(params.limit) / 100)
+          totalReturned / 100 / (parameters.limit / 100),
         );
         if (onPage == totalPages) {
-          const returnCnt = totalItems - Number(params.offset);
+          const returnCnt = totalItems - parameters.offset;
           // Return from the back of the array
           queryResponse.evaluations = data.slice(-returnCnt);
         } else {
-          queryResponse.evaluations = data.slice(0, params.limit);
+          queryResponse.evaluations = data.slice(0, parameters.limit);
         }
         queryResponse.totalItems = totalItems;
       });
     return queryResponse;
   }
 
-  async getEvaluationsWithClause(
-    params: IEvalPaginationParams,
+  async getEvaluationIdsForTagName(tagValue: string): Promise<string[]> {
+    let evaluationIds: string[] = [];
+    await EvaluationTag.findAll({
+      attributes: ['evaluationId'],
+      raw: true,
+      where: { value: { [Op.iRegexp]: tagValue } },
+    }).then(async (evalIds) => {
+      evaluationIds = evalIds.map(evalIds => evalIds.evaluationId);
+    });
+    return evaluationIds;
+  }
+
+  /*
+    Retrieve Date Range results without the legacy joined-row padding.
+    The user selects inclusive local dates; the API supplies the corresponding
+    inclusive lower and exclusive upper UTC boundaries for createdAt.
+
+    See notes 1, 3 and 4 above. Pagination must operate on unique evaluations,
+    not rows multiplied by tags, groups or members. The three queries below
+    run in one repeatable-read transaction:
+      1. Count matching authorized evaluations in PostgreSQL (one scalar).
+      2. Retrieve ordered, unique evaluation IDs using SQL LIMIT and OFFSET.
+      3. Eager-load metadata for only those IDs, excluding scan data.
+
+    Both SQL reads bind every value. The only interpolated SQL fragments are
+    static, allowlisted sort and authorization expressions. The controller
+    continues to perform its existing ABAC check on the hydrated evaluations.
+  */
+  async getEvaluationsByDateRange(
+    parameters: IEvalPaginationParams,
     email: string,
-    role: string
+    role: string,
   ): Promise<EvaluationsResponse> {
-    const queryResponse: EvaluationsResponse = {
-      totalItems: 0,
-      evaluations: []
+    if (
+      String(parameters.useClause) === 'true'
+      || parameters.searchFields !== undefined
+      || parameters.operator !== undefined
+    ) {
+      throw new BadRequestException(
+        'Date Range and File Attributes cannot be combined.',
+      );
+    }
+    const from = this.parseDateRangeBoundary(parameters.createdAtFrom);
+    const before = this.parseDateRangeBoundary(parameters.createdAtBefore);
+    if (from >= before) {
+      throw new BadRequestException(
+        'Date Range start must precede its exclusive end.',
+      );
+    }
+
+    // HTTP query values are strings at runtime despite the shared TS interface.
+    const offset = this.parseDatePaginationValue(parameters.offset, 0);
+    const limit = this.parseDatePaginationValue(parameters.limit, 1);
+    const { countSql, pageSql } = this.getDateRangeQueries(parameters.order, role);
+    const bind = {
+      before: before.toISOString(),
+      from: from.toISOString(),
+      ...(role !== 'admin' && { email }),
     };
 
-    const whereClauseParams: WhereClauseParams = {
-      searchFields:
-        params.searchFields === undefined ? [''] : params.searchFields,
-      operator: params.operator === undefined ? 'OR' : params.operator,
+    return this.databaseService.sequelize.transaction(
+      { isolationLevel: Transaction.ISOLATION_LEVELS.REPEATABLE_READ },
+      async (transaction) => {
+        // The legacy SQL logger expects model-field metadata for bound values.
+        // Raw SELECTs have no such metadata, so suppress logging for these
+        // two queries (also avoids logging the caller's email bind).
+
+        // Stage 1 — Count matching evaluations
+        const countRows = await this.databaseService.sequelize.query<{ totalItems: number | string }>(countSql, {
+          bind,
+          logging: false,
+          transaction,
+          type: QueryTypes.SELECT,
+        });
+        // PostgreSQL returns COUNT(*) as bigint (usually a decimal string).
+        const totalItems = Number(countRows[0]?.totalItems);
+        if (!Number.isSafeInteger(totalItems) || totalItems < 0) {
+          throw new Error('Invalid Date Range evaluation count.');
+        }
+
+        // No ID or metadata query is needed for an empty or out-of-range page.
+        if (offset >= totalItems) {
+          return { evaluations: [], totalItems };
+        }
+
+        // Stage 2 — Retrieve ordered, unique evaluation IDs for the current page
+        const rows = await this.databaseService.sequelize.query<{ id: string }>(pageSql, {
+          bind: { ...bind, limit, offset },
+          logging: false,
+          transaction,
+          type: QueryTypes.SELECT,
+        });
+        const pageIds = rows.map(row => row.id);
+        if (pageIds.length === 0) {
+          return { evaluations: [], totalItems };
+        }
+
+        // Stage 3 — Eager-load metadata for only the page IDs, excluding scan data
+        const evaluations = await this.evaluationModel.findAll<Evaluation>({
+          attributes: { exclude: ['data'] },
+          include: [EvaluationTag, User, { include: [User], model: Group }],
+          transaction,
+          where: { id: { [Op.in]: pageIds } },
+        });
+        // IN does not preserve the ordered ID list; restore the SQL page order.
+        const positions = new Map(pageIds.map((id, index) => [id, index]));
+        evaluations.sort((a, b) => positions.get(a.id)! - positions.get(b.id)!);
+        return { evaluations, totalItems };
+      },
+    );
+  }
+
+  async getEvaluationsWithClause(
+    parameters: IEvalPaginationParams,
+    email: string,
+    role: string,
+  ): Promise<EvaluationsResponse> {
+    const queryResponse: EvaluationsResponse = {
+      evaluations: [],
+      totalItems: 0,
+    };
+
+    const whereClauseParameters: WhereClauseParameters = {
+      action: 'search',
       email: email,
+      operator: parameters.operator === undefined ? 'OR' : parameters.operator,
       role: role,
-      action: 'search'
+      searchFields:
+        parameters.searchFields === undefined ? [''] : parameters.searchFields,
     };
 
     const whereClause = await this.getWhereClauseSearch(
-      whereClauseParams.searchFields,
-      whereClauseParams.operator,
-      whereClauseParams.email,
-      whereClauseParams.role,
-      whereClauseParams.action
+      whereClauseParameters.searchFields,
+      whereClauseParameters.operator,
+      whereClauseParameters.email,
+      whereClauseParameters.role,
+      whereClauseParameters.action,
     );
     await this.evaluationModel
       .findAll<Evaluation>({
-        attributes: {exclude: ['data']},
-        include: [EvaluationTag, User, {model: Group, include: [User]}],
-        offset: params.offset,
-        limit: Number(params.limit) * this.totalGroupMembers,
+        attributes: { exclude: ['data'] },
+        include: [EvaluationTag, User, { include: [User], model: Group }],
+        limit: parameters.limit * this.totalGroupMembers,
+        offset: parameters.offset,
         order:
-          params.order.length === 2
-            ? [[params.order[0], params.order[1]]]
-            : [[params.order[0], params.order[1], params.order[2]]],
+          parameters.order.length === 2
+            ? [[parameters.order[0], parameters.order[1]]]
+            : [[parameters.order[0], parameters.order[1], parameters.order[2]]],
         subQuery: false,
-        where: whereClause
+        where: whereClause,
       })
       .then(async (data) => {
-        const totalItems = await this.searchItemsCount(whereClauseParams);
+        const totalItems = await this.searchItemsCount(whereClauseParameters);
 
-        const totalPages = Math.ceil(totalItems / params.limit);
-        const totalReturned = Number(params.offset) + Number(params.limit);
+        const totalPages = Math.ceil(totalItems / parameters.limit);
+        const totalReturned = parameters.offset + parameters.limit;
         const onPage = Math.ceil(
-          totalReturned / 100 / (Number(params.limit) / 100)
+          totalReturned / 100 / (parameters.limit / 100),
         );
         if (onPage === totalPages) {
-          const returnCnt = totalItems - Number(params.offset);
+          const returnCnt = totalItems - parameters.offset;
           // Return from the back of the array
           queryResponse.evaluations = data.slice(-returnCnt);
         } else {
-          queryResponse.evaluations = data.slice(0, params.limit);
+          queryResponse.evaluations = data.slice(0, parameters.limit);
         }
         queryResponse.totalItems = totalItems;
       });
@@ -202,18 +368,21 @@ export class EvaluationsService {
 
   getWhereClauseAll(role: string, email: string): WhereOptions {
     const whereClause = this.getWhereClauseBaseCriteria(role, email);
-    return {[Op.or]: whereClause};
+    return { [Op.or]: whereClause };
   }
 
-  getWhereClauseBaseCriteria(role: string, email: string): WhereOptions {
-    const baseCriteria = [];
-    baseCriteria.push({public: {[Op.eq]: 'true'}});
-    if (role === 'admin') {
-      baseCriteria.push({public: {[Op.eq]: 'false'}});
-    } else {
-      baseCriteria.push({'$user.email$': {[Op.eq]: email}});
-      baseCriteria.push({'$groups.users.email$': {[Op.eq]: email}});
-    }
+  getWhereClauseBaseCriteria(role: string, email: string): WhereOptions[] {
+    const baseCriteria: WhereOptions[]
+      = role === 'admin'
+        ? [
+          { public: { [Op.eq]: 'true' } },
+          { public: { [Op.eq]: 'false' } },
+        ]
+        : [
+          { public: { [Op.eq]: 'true' } },
+          { '$user.email$': { [Op.eq]: email } },
+          { '$groups.users.email$': { [Op.eq]: email } },
+        ];
     return baseCriteria;
   }
 
@@ -222,161 +391,226 @@ export class EvaluationsService {
     operation: string,
     email: string,
     role: string,
-    action: string
+    action: string,
   ): Promise<WhereOptions> {
-    const searchFields = [];
+    const searchFields: WhereOptions[] = [];
     const baseCriteria = this.getWhereClauseBaseCriteria(role, email);
 
     if (fields[0] !== '()') {
-      searchFields.push({filename: {[Op.iRegexp]: `${fields[0]}`}});
+      searchFields.push({ filename: { [Op.iRegexp]: `${fields[0]}` } });
     }
     if (fields[1] !== '()') {
-      searchFields.push({'$groups.name$': {[Op.iRegexp]: `${fields[1]}`}});
+      searchFields.push({ '$groups.name$': { [Op.iRegexp]: `${fields[1]}` } });
     }
     if (fields[2] !== '()') {
       if (action === 'count') {
-        searchFields.push({
-          '$evaluationTags.value$': {[Op.iRegexp]: `${fields[2]}`}
-        });
+        searchFields.push({ '$evaluationTags.value$': { [Op.iRegexp]: `${fields[2]}` } });
       } else {
         const evaluationIds = await this.getEvaluationIdsForTagName(fields[2]);
 
         searchFields.push({
           [Op.or]: [
-            {id: {[Op.in]: evaluationIds}},
-            {'$evaluationTags.value$': {[Op.iRegexp]: `${fields[2]}`}}
-          ]
+            { id: { [Op.in]: evaluationIds } },
+            { '$evaluationTags.value$': { [Op.iRegexp]: `${fields[2]}` } },
+          ],
         });
       }
     }
 
     if (operation === 'AND') {
       // Expected outcome: an OR baseCriteria AND an AND searchFields
-      return {[Op.or]: baseCriteria, [Op.and]: searchFields};
-    } else {
-      // Expected outcome: an OR baseCriteria AND an OR searchFields
-      return {
-        [Op.and]: [{[Op.or]: baseCriteria}, {[Op.and]: {[Op.or]: searchFields}}]
-      };
+      return { [Op.and]: searchFields, [Op.or]: baseCriteria };
     }
-  }
-
-  async getEvaluationIdsForTagName(tagValue: string): Promise<string[]> {
-    let evaluationIds: string[] = [];
-    await EvaluationTag.findAll({
-      attributes: ['evaluationId'],
-      where: {value: {[Op.iRegexp]: tagValue}},
-      raw: true
-    }).then(async (evalIds) => {
-      evaluationIds = evalIds.map((evalIds) => evalIds.evaluationId);
-    });
-    return evaluationIds;
-  }
-
-  async evaluationCount(userEmail: string, role: string): Promise<number> {
-    if (role === 'admin') {
-      return this.evaluationModel.count();
-    } else {
-      return this.evaluationModel.count({
-        include: [User, {model: Group, include: [User]}],
-        where: this.getWhereClauseAll(role, userEmail),
-        distinct: true,
-        col: 'id'
-      });
-    }
-  }
-
-  async searchItemsCount(
-    whereClauseParams: WhereClauseParams
-  ): Promise<number> {
-    const whereClause = await this.getWhereClauseSearch(
-      whereClauseParams.searchFields,
-      whereClauseParams.operator,
-      whereClauseParams.email,
-      whereClauseParams.role,
-      'count'
-    );
-    return this.evaluationModel.count({
-      include: [EvaluationTag, User, {model: Group, include: [User]}],
-      where: whereClause,
-      distinct: true,
-      col: 'id'
-    });
-  }
-
-  async count(): Promise<number> {
-    return this.evaluationModel.count();
-  }
-
-  async create(evaluation: {
-    filename: string;
-    evaluationTags: CreateEvaluationTagDto[] | undefined;
-    public: boolean;
-    data: unknown;
-    userId?: string;
-    groupId?: string;
-  }): Promise<Evaluation> {
-    return Evaluation.create<Evaluation>(
-      {
-        ...evaluation
-      },
-      {
-        include: [EvaluationTag]
-      }
-    );
-  }
-
-  async update(
-    id: string,
-    updateEvaluationDto: UpdateEvaluationDto
-  ): Promise<Evaluation> {
-    const evaluation = await this.findByPkBang(id, {
-      include: [EvaluationTag]
-    });
-    return evaluation.update(updateEvaluationDto);
-  }
-
-  async remove(id: string): Promise<Evaluation> {
-    const evaluation = await this.findByPkBang(id, {
-      include: [EvaluationTag]
-    });
-    await this.databaseService.sequelize.transaction(async (transaction) => {
-      if (evaluation.evaluationTags !== null) {
-        await Promise.all([
-          evaluation.evaluationTags.map(async (evaluationTag) => {
-            await evaluationTag.destroy({transaction});
-          })
-        ]);
-      }
-      return evaluation.destroy({transaction});
-    });
-    return evaluation;
-  }
-
-  async findById(id: string): Promise<Evaluation> {
-    return this.findByPkBang(id, {
-      include: [EvaluationTag, User, Group, {model: Group, include: [User]}]
-    });
+    // Expected outcome: an OR baseCriteria AND an OR searchFields
+    return { [Op.and]: [{ [Op.or]: baseCriteria }, { [Op.and]: { [Op.or]: searchFields } }] };
   }
 
   async groups(id: string): Promise<Group[]> {
     return (
-      await this.findByPkBang(id, {include: {model: Group, include: [User]}})
+      await this.findByPkBang(id, { include: { include: [User], model: Group } })
     ).groups;
   }
 
-  async findByPkBang(
-    identifier: string | number | Buffer | undefined,
-    options: Pick<FindOptions, 'include'>
-  ): Promise<Evaluation> {
-    const evaluation = await this.evaluationModel.findByPk<Evaluation>(
-      identifier,
-      options
+  async remove(id: string): Promise<Evaluation> {
+    const evaluation = await this.findByPkBang(id, { include: [EvaluationTag] });
+    await this.databaseService.sequelize.transaction(async (transaction) => {
+      if (evaluation.evaluationTags !== null) {
+        await evaluation.evaluationTags.map(async (evaluationTag) => {
+          await evaluationTag.destroy({ transaction });
+        });
+      }
+      return evaluation.destroy({ transaction });
+    });
+    return evaluation;
+  }
+
+  async searchItemsCount(
+    whereClauseParameters: WhereClauseParameters,
+  ): Promise<number> {
+    const whereClause = await this.getWhereClauseSearch(
+      whereClauseParameters.searchFields,
+      whereClauseParameters.operator,
+      whereClauseParameters.email,
+      whereClauseParameters.role,
+      'count',
     );
-    if (evaluation === null) {
-      throw new NotFoundException('Evaluation with given id not found');
-    } else {
-      return evaluation;
+    return this.evaluationModel.count({
+      col: 'id',
+      distinct: true,
+      include: [EvaluationTag, User, { include: [User], model: Group }],
+      where: whereClause,
+    });
+  }
+
+  async update(
+    id: string,
+    updateEvaluationDto: UpdateEvaluationDto,
+  ): Promise<Evaluation> {
+    const evaluation = await this.findByPkBang(id, { include: [EvaluationTag] });
+    return evaluation.update(updateEvaluationDto);
+  }
+
+  /*
+    Construct the count and paginated ID queries against the actual Heimdall
+    PostgreSQL schema. The allowlist preserves the existing order-array
+    contract, including nested associations. NEVER concatenate a supplied
+    email, date, identifier or numeric value into SQL.
+
+    Visibility is equivalent to getWhereClauseBaseCriteria: admins see all
+    evaluations; others see public, owned or group-shared evaluations.
+    Use EXISTS instead of joining membership rows into the main query.
+
+    Top-level sort: no association joins or GROUP BY are necessary.
+    Nested sort: LEFT JOIN just the relevant association and aggregate before
+    SQL pagination. ASC uses MIN and DESC uses MAX. For a group-only viewer,
+    group sort considers only groups they belong to (matching the legacy
+    filtered join). Public, owned and admin evaluations use all groups.
+    Explicit NULL ordering matches PostgreSQL defaults; ID breaks ties.
+  */
+  private getDateRangeQueries(
+    order: string[],
+    role: string,
+  ): { countSql: string; pageSql: string } {
+    if (!Array.isArray(order)) {
+      throw new BadRequestException('Invalid Date Range sort order.');
     }
+    const direction = order.at(-1);
+    if (direction !== 'ASC' && direction !== 'DESC') {
+      throw new BadRequestException('Invalid Date Range sort direction.');
+    }
+
+    // Users.email is unique. Resolve membership and ownership through the
+    // same exact email equality as the existing Sequelize authorization.
+    const callerId = '(SELECT u.id FROM "Users" u WHERE u.email = $email)';
+    const publicOrOwned = `(e.public = TRUE OR e."userId" = ${callerId})`;
+    const groupMember = (groupId: string) => `EXISTS (
+      SELECT 1 FROM "GroupUsers" gu
+      WHERE gu."groupId" = ${groupId} AND gu."userId" = ${callerId}
+    )`;
+    const visibility = role === 'admin'
+      ? 'TRUE'
+      : `(${publicOrOwned} OR EXISTS (
+        SELECT 1 FROM "GroupEvaluations" ge
+        JOIN "Groups" g ON g.id = ge."groupId"
+        WHERE ge."evaluationId" = e.id AND ${groupMember('g.id')}
+      ))`;
+    // This identical predicate is used in the count and page-ID queries.
+    const where = `WHERE e."createdAt" >= $from AND e."createdAt" < $before
+      AND ${visibility}`;
+
+    let joins = '';
+    let grouping = '';
+    let sortExpression = '';
+    const aggregate = direction === 'ASC' ? 'MIN' : 'MAX';
+    if (order.length === 2) {
+      // Map each allowed API field to a fixed SQL identifier.
+      switch (order[0]) {
+        case 'createdAt': {
+          sortExpression = 'e."createdAt"';
+          break;
+        }
+        case 'filename': {
+          sortExpression = 'e.filename';
+          break;
+        }
+        case 'id': {
+          sortExpression = 'e.id';
+          break;
+        }
+        case 'updatedAt': {
+          sortExpression = 'e."updatedAt"';
+          break;
+        }
+        default: {
+          throw new BadRequestException('Invalid Date Range sort field.');
+        }
+      }
+    } else if (
+      order.length === 3 && order[0] === 'evaluationTags' && order[1] === 'value'
+    ) {
+      joins = 'LEFT JOIN "EvaluationTags" t ON t."evaluationId" = e.id';
+      grouping = 'GROUP BY e.id';
+      sortExpression = `${aggregate}(t.value)`;
+    } else if (
+      order.length === 3 && order[0] === 'groups' && order[1] === 'name'
+    ) {
+      const groupVisibility = role === 'admin'
+        ? ''
+        : `AND (${publicOrOwned} OR ${groupMember('sg.id')})`;
+      joins = `LEFT JOIN "GroupEvaluations" sge ON sge."evaluationId" = e.id
+        LEFT JOIN "Groups" sg ON sg.id = sge."groupId" ${groupVisibility}`;
+      grouping = 'GROUP BY e.id';
+      sortExpression = `${aggregate}(sg.name)`;
+    } else {
+      throw new BadRequestException('Invalid Date Range sort field.');
+    }
+    const nullOrder = direction === 'ASC' ? 'NULLS LAST' : 'NULLS FIRST';
+    const tieBreaker = sortExpression === 'e.id' ? '' : ', e.id ASC';
+
+    return {
+      countSql: `SELECT COUNT(*) AS "totalItems"
+        FROM "Evaluations" e
+        ${where}`,
+      pageSql: `SELECT e.id
+        FROM "Evaluations" e
+        ${joins}
+        ${where}
+        ${grouping}
+        ORDER BY ${sortExpression} ${direction} ${nullOrder}${tieBreaker}
+        LIMIT $limit OFFSET $offset`,
+    };
+  }
+
+  /*
+    Validate pagination prior to querying (including raw HTTP query strings).
+  */
+  private parseDatePaginationValue(value: unknown, minimum: number): number {
+    if (
+      typeof value !== 'number'
+      && (typeof value !== 'string' || !/^\d+$/v.test(value))
+    ) {
+      throw new BadRequestException('Invalid Date Range pagination.');
+    }
+    const result = Number(value);
+    if (!Number.isSafeInteger(result) || result < minimum) {
+      throw new BadRequestException('Invalid Date Range pagination.');
+    }
+    return result;
+  }
+
+  /*
+    Require canonical UTC ISO timestamps; reject malformed/repeated bounds.
+  */
+  private parseDateRangeBoundary(value: unknown): Date {
+    if (typeof value !== 'string') {
+      throw new BadRequestException('Both Date Range boundaries are required.');
+    }
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime()) || date.toISOString() !== value) {
+      throw new BadRequestException(
+        'Date Range boundaries must be ISO UTC timestamps.',
+      );
+    }
+    return date;
   }
 }

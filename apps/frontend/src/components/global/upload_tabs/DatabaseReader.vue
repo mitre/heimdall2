@@ -1,6 +1,6 @@
 <template>
   <v-container class="mx-0 px-0" fluid>
-    <v-row class="pt-2" justify="space-between">
+    <v-row class="pt-2 pb-4" justify="space-between">
       <v-card-subtitle>
         View files maintained (stored) in the Heimdall Server backend database.
       </v-card-subtitle>
@@ -17,10 +17,46 @@
         </v-icon>
       </v-btn>
 
-      <v-dialog v-model="isActiveDialog" persistent width="500">
+      <v-dialog
+        v-model="isActiveDialog"
+        persistent
+        scrollable
+        max-width="750"
+      >
         <v-card>
           <v-card-title>Search Instructions</v-card-title>
-          <v-card-text>
+          <v-card-text style="max-height: 65vh">
+            <div class="text-h6 primary--text mb-2">Filter Criteria</div>
+            <p>
+              Select one of the following search criteria to retrieve files maintained
+              in the Heimdall Server backend database:
+            </p>
+            <ul class="mb-4">
+              <li>
+                <b>File Attributes:</b> Retrieve files based on filename,
+                group name, or tag name.
+              </li>
+              <li>
+                <b>Date Range:</b> Retrieve files based on their upload date.
+              </li>
+            </ul>
+            <p>
+              File Attributes is selected by default. Entered criteria for
+              both modes, including AND/OR, are retained when switching.
+              Changing the filter criteria removes the applied filter and
+              returns to the first page of available records when necessary.
+              Click Search to use the retained criteria; switching modes does
+              not automatically apply a filter.
+              <v-alert type="info" outlined dense class="mt-4 mb-0">
+                <p class="mb-0">
+                  Sorting, pagination, and refresh retain the applied search results for both modes.
+                </p>
+              </v-alert>
+            </p>
+
+            <v-divider class="my-4" />
+
+            <div class="text-h6 primary--text mb-2">File Attributes</div>
             Values to be search don't need to match exactly, if searching for a
             file name "compliant_audit_scan.nessus", the input value can be any
             part of the name. This applies to all fields regardless of the logic
@@ -58,10 +94,69 @@
                 </tbody>
               </template>
             </v-simple-table>
-            <br />
-            <b>NOTE:</b>
-            To clear the search fields, either click the clear icon (X) or
-            delete any value(s) and press the enter (return) key.
+            <v-alert type="info" outlined dense class="mt-4 mb-0">
+              <p class="mb-2">
+                To clear a field, click its clear icon (X) or delete its
+                contents and press Enter. Click Search to apply changes to
+                the criteria, including AND/OR. Clearing all three attribute
+                fields removes the applied filter and restores unfiltered
+                results.
+              </p>
+            </v-alert>
+
+            <v-divider class="my-4" />
+
+            <div class="text-h6 primary--text mb-2">Date Range</div>
+            <p>
+              Retrieve files uploaded to the Heimdall Server backend database
+              within a specified date range.
+            </p>
+
+            <v-simple-table>
+              <template #default>
+                <thead>
+                  <tr>
+                    <th class="text-left text-h6">Field</th>
+                    <th class="text-left text-h6">Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="text-no-wrap">Start Date</td>
+                    <td>The earliest upload date to include in the search.</td>
+                  </tr>
+                  <tr>
+                    <td class="text-no-wrap">End Date</td>
+                    <td>The latest upload date to include in the search.</td>
+                  </tr>
+                </tbody>
+              </template>
+            </v-simple-table>
+
+            <p class="mt-4 mb-2">
+              Use the calendar pickers to select a Start Date and an End Date:
+            </p>
+            <ul>
+              <li>Dates are displayed in MM-DD-YYYY format.</li>
+              <li>Both Start Date and End Date are required.</li>
+              <li>Start Date must be earlier than or equal to End Date.</li>
+              <li>Both dates are inclusive.</li>
+              <li>
+                Selecting the same date for both fields represents files
+                uploaded on that day.
+              </li>
+              <li>
+                Click Search to retrieve files uploaded within the selected range.
+              </li>
+              <li>Click Clear to reset both dates and restore unfiltered results.</li>
+            </ul>
+
+            <v-alert type="info" outlined dense class="mt-4 mb-0">
+              <p class="mb-2">
+                Dates use your browser's local timezone, matching the Uploaded column.
+                Changing dates does not change the table until Search is pressed.
+              </p>
+            </v-alert>
           </v-card-text>
           <v-card-actions>
             <v-spacer />
@@ -75,6 +170,7 @@
       :headers="headers"
       :evaluations-loaded="pagedEvaluations"
       :loading="queryingRecords"
+      :refresh="refresh"
       :total-items-per-page="itemsPerPage"
       :evaluations-count="evaluationsCount"
       @load-selected="load_results($event)"
@@ -91,8 +187,8 @@ import {FileID} from '@/store/report_intake';
 import {SnackbarModule} from '@/store/snackbar';
 import {EvaluationModule} from '@/store/evaluations';
 import {SpinnerModule} from '@/store/spinner';
-import {IEvalPaginationParams, IEvaluation} from '@heimdall/common/interfaces';
-import {Prop, Watch} from 'vue-property-decorator';
+import {IEvaluation} from '@heimdall/common/interfaces';
+import {Prop} from 'vue-property-decorator';
 import Component, {mixins} from 'vue-class-component';
 
 /**
@@ -137,30 +233,6 @@ export default class DatabaseReader extends mixins(ServerMixin, RouteMixin) {
   ];
 
   itemsPerPage = EvaluationModule.limit;
-
-  @Watch('refresh')
-  onChildChanged(newRefreshValue: boolean, _oldValue: boolean) {
-    if (newRefreshValue === true) {
-      // Whenever refresh is set to true, call refresh on the database results
-      this.get_all_results();
-    }
-  }
-
-  mounted() {
-    this.get_all_results();
-  }
-
-  async get_all_results(): Promise<void> {
-    // Cursor is set back to default when the query finishes
-    document.body.style.cursor = 'wait';
-    const params: IEvalPaginationParams = {
-      offset: EvaluationModule.offset,
-      limit: this.itemsPerPage,
-      order: EvaluationModule.order
-    };
-    // Stores results in the Evaluation class field pagedEvaluations
-    EvaluationModule.getAllEvaluations(params);
-  }
 
   // Loading is initially set to true in Evaluation class.
   // When getAllEvaluations(params) finishes it sets it to false.

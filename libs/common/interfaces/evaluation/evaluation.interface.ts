@@ -27,4 +27,8 @@ export interface IEvalPaginationParams {
   useClause?: boolean;
   operator?: string;
   searchFields?: Array<string>;
+  /** Inclusive lower UTC timestamp for the upload date (createdAt). */
+  createdAtFrom?: string;
+  /** Exclusive upper UTC timestamp (start of the day after End Date). */
+  createdAtBefore?: string;
 }
