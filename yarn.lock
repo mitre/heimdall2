@@ -6361,9 +6361,9 @@ chownr@^3.0.0:
   integrity sha512-+IxzY9BZOQd/XuYPRmrvEVjF/nqj5kgT4kEq7VofrDoM1MxoRjEWkrCC3EtLi59TVawxTAn+orJwFQcrqEN1+g==
 
 chroma-js@^3.1.4:
-  version "3.3.0"
-  resolved "https://registry.yarnpkg.com/chroma-js/-/chroma-js-3.3.0.tgz#2244067e37c31bfccd5648913cb38e4fc81abeb8"
-  integrity sha512-afEEP0zHO4dxwrqTllKSFWs83+u+htEsmyvSe8IPjKjrfy3qmNk+vpWAdpbA2fJa14LTgkGyemC74J6v3HSUZA==
+  version "3.3.1"
+  resolved "https://registry.yarnpkg.com/chroma-js/-/chroma-js-3.3.1.tgz#b376d3f977430e575cbfa7dc611b945b1a5dd032"
+  integrity sha512-OzGdylIgK3a5XZHrWxpajE9AbyclNjz0Uo5sT6z+RD5e5vGwyvohhFV/ddU+v41cEGxc4kcN5AyV0R6lYdz6MA==
 
 chrome-remote-interface@0.33.3:
   version "0.33.3"
