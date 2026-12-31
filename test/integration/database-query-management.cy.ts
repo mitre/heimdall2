@@ -1,12 +1,10 @@
 import {
   CREATE_USER_DTO_TEST_OBJ,
-  LOGIN_AUTHENTICATION
+  LOGIN_AUTHENTICATION,
 } from '../../apps/backend/test/constants/users-test.constant';
 import Sidebar from '../support/components/Sidebar';
 import UploadModal from '../support/components/UploadModal';
-import DatabaseQueryHelper, {
-  readDatabaseQuery
-} from '../support/helpers/DatabaseQueryHelper';
+import DatabaseQueryHelper, { readDatabaseQuery } from '../support/helpers/DatabaseQueryHelper';
 import DatabasePage from '../support/pages/DatabasePage';
 import DatabasePageVerifier from '../support/verifiers/DatabasePageVerifier';
 import ToastVerifier from '../support/verifiers/ToastVerifier';
@@ -35,7 +33,7 @@ context('Database query management', () => {
       sidebar.save(sample);
       toastVerifier.toastTextContains('File saved successfully');
       sidebar.close(sample);
-      cy.intercept({method: 'GET', pathname: '**/evaluations'}, request => {
+      cy.intercept({ method: 'GET', pathname: '**/evaluations' }, (request) => {
         if (new URL(request.url).searchParams.has('limit')) {
           request.alias = 'liveDatabaseList';
         }
@@ -49,13 +47,13 @@ context('Database query management', () => {
     it('finds a real saved evaluation and clears the applied search (RG-001, QM-002)', () => {
       databasePage.setAttribute('file name', 'Acme');
       databasePage.search();
-      cy.wait('@liveDatabaseList').then(interception => {
+      cy.wait('@liveDatabaseList').then((interception) => {
         const query = readDatabaseQuery(interception.request.url);
         expect(query).to.deep.include({
           offset: 0,
           operator: 'OR',
           searchFields: ['(Acme)', '()', '()'],
-          useClause: true
+          useClause: true,
         });
       });
       databasePageVerifier.verifyRows([sample]);
@@ -64,7 +62,7 @@ context('Database query management', () => {
       cy.wait('@liveDatabaseList');
       databasePageVerifier.verifyEmpty();
       databasePage.clearAttribute('file name');
-      cy.wait('@liveDatabaseList').then(interception => {
+      cy.wait('@liveDatabaseList').then((interception) => {
         expect(readDatabaseQuery(interception.request.url).useClause).to.be.false;
       });
       databasePageVerifier.verifyRows([sample]);
@@ -78,19 +76,19 @@ context('Database query management', () => {
       databasePage.selectDateDay('Start', today.getDate());
       databasePage.selectDateDay('End', today.getDate());
       databasePage.search('dateRange');
-      cy.wait('@liveDatabaseList').then(interception => {
+      cy.wait('@liveDatabaseList').then((interception) => {
         expect(readDatabaseQuery(interception.request.url)).to.deep.include({
           createdAtBefore: localEnd.toISOString(),
           createdAtFrom: localStart.toISOString(),
           offset: 0,
-          useClause: false
+          useClause: false,
         });
         expect(interception.response?.statusCode).to.equal(200);
         expect(interception.response?.body.totalCount).to.equal(1);
       });
       databasePageVerifier.verifyRows([sample]);
       databasePage.clearDates();
-      cy.wait('@liveDatabaseList').then(interception => {
+      cy.wait('@liveDatabaseList').then((interception) => {
         expect(readDatabaseQuery(interception.request.url).createdAtFrom).to.be.undefined;
       });
       databasePageVerifier.verifyRows([sample]);
@@ -103,7 +101,7 @@ context('Database query management', () => {
       databasePageVerifier.verifyRows([sample]);
 
       databasePage.updateResultName(sample, 'Renamed Evaluation');
-      cy.wait('@liveDatabaseList').then(interception => {
+      cy.wait('@liveDatabaseList').then((interception) => {
         const query = readDatabaseQuery(interception.request.url);
         expect(query.useClause).to.be.true;
         expect(query.searchFields[0]).to.equal('(Acme)');
@@ -119,7 +117,7 @@ context('Database query management', () => {
       databasePage.search();
       cy.wait('@liveDatabaseList');
       databasePage.deleteResult(sample);
-      cy.wait('@liveDatabaseList').then(interception => {
+      cy.wait('@liveDatabaseList').then((interception) => {
         expect(readDatabaseQuery(interception.request.url).searchFields[0])
           .to.equal('(Acme)');
       });
@@ -141,7 +139,7 @@ context('Database query management', () => {
         offset: 0,
         limit: 10,
         order: ['createdAt', 'DESC'],
-        useClause: false
+        useClause: false,
       });
       databasePage.waitUntilReady();
       verifyWindow(0, 10, 1, 28);
@@ -151,7 +149,7 @@ context('Database query management', () => {
       offset: number,
       limit: number,
       page: number,
-      pageCount: number
+      pageCount: number,
     ): void {
       databasePage.waitUntilReady();
       cy.then(() => {
@@ -184,11 +182,11 @@ context('Database query management', () => {
         offset: 0,
         operator: 'AND',
         searchFields: ['(Windows|Linux)', '(Ops|Audit)', '(Critical)'],
-        useClause: true
+        useClause: true,
       });
       databasePageVerifier.verifyEmpty();
       databasePage.selectFilterCriteria('Date Range');
-      helper.expectRequest({offset: 0, useClause: false});
+      helper.expectRequest({ offset: 0, useClause: false });
       verifyWindow(0, 10, 1, 28);
       databasePage.selectFilterCriteria('File Attributes');
       databasePage.attributeField('file name').should('have.value', 'Windows, Linux');
@@ -198,48 +196,48 @@ context('Database query management', () => {
       helper.expectNoAdditionalRequests(3);
       databasePage.selectLogicOperator('OR');
       databasePage.search();
-      helper.expectRequest({operator: 'OR', useClause: true});
+      helper.expectRequest({ operator: 'OR', useClause: true });
       verifyWindow(0, 10, 1, 28);
     });
 
     it('retains the applied snapshot through paging and applies drafts only on Search (QM-003, QM-004, QM-007)', () => {
       databasePage.setAttribute('file name', 'Windows');
       databasePage.search();
-      helper.expectRequest({searchFields: ['(Windows)', '()', '()'], useClause: true});
+      helper.expectRequest({ searchFields: ['(Windows)', '()', '()'], useClause: true });
       verifyWindow(0, 10, 1, 14);
 
       databasePage.setAttribute('file name', 'Linux');
       databasePage.nextPage();
-      helper.expectRequest({offset: 10, searchFields: ['(Windows)', '()', '()']});
+      helper.expectRequest({ offset: 10, searchFields: ['(Windows)', '()', '()'] });
       verifyWindow(10, 10, 2, 14);
 
       databasePage.search();
-      helper.expectRequest({offset: 0, searchFields: ['(Linux)', '()', '()']});
+      helper.expectRequest({ offset: 0, searchFields: ['(Linux)', '()', '()'] });
       verifyWindow(0, 10, 1, 14);
     });
 
     it('retains filter when sorting columns and clears stale cache (QM-005, QM-006, PO-011)', () => {
       databasePage.setAttribute('file name', 'Windows');
       databasePage.search();
-      helper.expectRequest({useClause: true});
+      helper.expectRequest({ useClause: true });
       databasePage.changePageSize(50);
-      helper.expectRequest({limit: 50, useClause: true});
+      helper.expectRequest({ limit: 50, useClause: true });
       databasePage.changePageSize(10);
       databasePageVerifier.verifyPage(1, 14);
       helper.expectNoAdditionalRequests(3);
 
       databasePage.sortBy('FILENAME');
-      helper.expectRequest({offset: 0, order: ['filename', 'ASC'], useClause: true});
+      helper.expectRequest({ offset: 0, order: ['filename', 'ASC'], useClause: true });
       verifyWindow(0, 10, 1, 14);
       databasePage.sortBy('FILENAME');
-      helper.expectRequest({order: ['filename', 'DESC'], useClause: true});
+      helper.expectRequest({ order: ['filename', 'DESC'], useClause: true });
       verifyWindow(0, 10, 1, 14);
       databasePage.sortBy('GROUPS');
-      helper.expectRequest({order: ['groups', 'name', 'ASC'], useClause: true});
+      helper.expectRequest({ order: ['groups', 'name', 'ASC'], useClause: true });
       databasePage.sortBy('TAGS');
-      helper.expectRequest({order: ['evaluationTags', 'value', 'ASC'], useClause: true});
+      helper.expectRequest({ order: ['evaluationTags', 'value', 'ASC'], useClause: true });
       databasePage.sortBy('UPLOADED');
-      helper.expectRequest({order: ['createdAt', 'ASC'], useClause: true});
+      helper.expectRequest({ order: ['createdAt', 'ASC'], useClause: true });
     });
 
     it('validates dates, applies an inclusive range and retains drafts (DR5-002)', () => {
@@ -265,33 +263,33 @@ context('Database query management', () => {
       cy.get('[data-cy=dateRangeSearch]').should('not.be.disabled');
       helper.expectNoAdditionalRequests(1);
       databasePage.search('dateRange');
-      helper.expectRequest({createdAtFrom: from, createdAtBefore: before, offset: 0, useClause: false});
+      helper.expectRequest({ createdAtFrom: from, createdAtBefore: before, offset: 0, useClause: false });
       verifyWindow(0, 10, 1, 3);
       cy.get('[data-cy=dateRangeStatus]').should('contain', 'Applied date range');
 
       databasePage.selectDateDay('End', 13);
       helper.expectNoAdditionalRequests(2);
       databasePage.nextPage();
-      helper.expectRequest({createdAtFrom: from, createdAtBefore: before, offset: 10});
+      helper.expectRequest({ createdAtFrom: from, createdAtBefore: before, offset: 10 });
       verifyWindow(10, 10, 2, 3);
       databasePage.sortBy('FILENAME');
-      helper.expectRequest({createdAtFrom: from, createdAtBefore: before, offset: 0, order: ['filename', 'ASC']});
+      helper.expectRequest({ createdAtFrom: from, createdAtBefore: before, offset: 0, order: ['filename', 'ASC'] });
       verifyWindow(0, 10, 1, 3);
       databasePage.search('dateRange');
-      helper.expectRequest({createdAtFrom: from, createdAtBefore: new Date(2025, 5, 14).toISOString(), offset: 0});
+      helper.expectRequest({ createdAtFrom: from, createdAtBefore: new Date(2025, 5, 14).toISOString(), offset: 0 });
       verifyWindow(0, 10, 1, 3);
 
       databasePage.selectFilterCriteria('File Attributes');
-      helper.expectRequest({createdAtFrom: undefined, createdAtBefore: undefined});
+      helper.expectRequest({ createdAtFrom: undefined, createdAtBefore: undefined });
       databasePage.selectFilterCriteria('Date Range');
       databasePage.dateField('Start').should('have.value', '06-12-2025');
       databasePage.dateField('End').should('have.value', '06-13-2025');
       cy.get('[data-cy=dateRangeStatus]').should('not.contain', 'Applied date range');
       helper.expectNoAdditionalRequests(6);
       databasePage.search('dateRange');
-      helper.expectRequest({createdAtFrom: from});
+      helper.expectRequest({ createdAtFrom: from });
       databasePage.clearDates();
-      helper.expectRequest({createdAtFrom: undefined, createdAtBefore: undefined, offset: 0});
+      helper.expectRequest({ createdAtFrom: undefined, createdAtBefore: undefined, offset: 0 });
       databasePage.dateField('Start').should('have.value', '');
       databasePage.dateField('End').should('have.value', '');
       cy.get('[data-cy=dateRangeSearch]').should('be.disabled');
@@ -301,7 +299,7 @@ context('Database query management', () => {
 
     it('shrinks and regrows the cached page before querying a larger window (PO-001, PO-002, PO-003)', () => {
       databasePage.changePageSize(250);
-      helper.expectRequest({offset: 0, limit: 250});
+      helper.expectRequest({ offset: 0, limit: 250 });
       verifyWindow(0, 250, 1, 2);
       databasePage.changePageSize(50);
       verifyWindow(0, 50, 1, 6);
@@ -311,18 +309,18 @@ context('Database query management', () => {
       verifyWindow(0, 250, 1, 2);
       helper.expectNoAdditionalRequests(2);
       databasePage.changePageSize(500);
-      helper.expectRequest({offset: 0, limit: 500});
+      helper.expectRequest({ offset: 0, limit: 500 });
       verifyWindow(0, 500, 1, 1);
       helper.expectNoAdditionalRequests(3);
     });
 
     it('preserves record position on a later page when shrinking and expanding (PO-004, PO-005)', () => {
       databasePage.changePageSize(50);
-      helper.expectRequest({offset: 0, limit: 50});
+      helper.expectRequest({ offset: 0, limit: 50 });
       databasePage.nextPage();
-      helper.expectRequest({offset: 50, limit: 50});
+      helper.expectRequest({ offset: 50, limit: 50 });
       databasePage.nextPage();
-      helper.expectRequest({offset: 100, limit: 50});
+      helper.expectRequest({ offset: 100, limit: 50 });
       verifyWindow(100, 50, 3, 6);
 
       databasePage.changePageSize(10);
@@ -333,13 +331,13 @@ context('Database query management', () => {
 
       // Expansion contains the old anchor, but exceeds both cache boundaries.
       databasePage.changePageSize(250);
-      helper.expectRequest({offset: 0, limit: 250});
+      helper.expectRequest({ offset: 0, limit: 250 });
       verifyWindow(0, 250, 1, 2);
     });
 
     it('navigates cached and uncached pages using absolute offsets (PO-006, PO-007)', () => {
       databasePage.changePageSize(250);
-      helper.expectRequest({limit: 250});
+      helper.expectRequest({ limit: 250 });
       databasePage.changePageSize(50);
       verifyWindow(0, 50, 1, 6);
       databasePage.nextPage();
@@ -349,18 +347,18 @@ context('Database query management', () => {
       helper.expectNoAdditionalRequests(2);
 
       databasePage.lastPage();
-      helper.expectRequest({offset: 250, limit: 50});
+      helper.expectRequest({ offset: 250, limit: 50 });
       verifyWindow(250, 50, 6, 6);
       databasePage.firstPage();
-      helper.expectRequest({offset: 0, limit: 50});
+      helper.expectRequest({ offset: 0, limit: 50 });
       verifyWindow(0, 50, 1, 6);
     });
 
     it('reuses the partial final page with an unchanged total (PO-008)', () => {
       databasePage.changePageSize(250);
-      helper.expectRequest({limit: 250});
+      helper.expectRequest({ limit: 250 });
       databasePage.lastPage();
-      helper.expectRequest({offset: 250, limit: 250});
+      helper.expectRequest({ offset: 250, limit: 250 });
       verifyWindow(250, 250, 2, 2);
 
       databasePage.changePageSize(10);
@@ -375,7 +373,7 @@ context('Database query management', () => {
     it('reuses valid empty results when the page size changes (PO-009)', () => {
       databasePage.setAttribute('file name', 'absent-scan');
       databasePage.search();
-      helper.expectRequest({useClause: true});
+      helper.expectRequest({ useClause: true });
       databasePageVerifier.verifyEmpty();
       databasePage.changePageSize(50);
       databasePageVerifier.verifyEmpty();
@@ -385,15 +383,15 @@ context('Database query management', () => {
 
     it('invalidates the cache on a new explicit search (PO-010)', () => {
       databasePage.changePageSize(250);
-      helper.expectRequest({limit: 250});
+      helper.expectRequest({ limit: 250 });
       databasePage.changePageSize(10);
       verifyWindow(0, 10, 1, 28);
       databasePage.setAttribute('file name', 'Linux');
       databasePage.search();
-      helper.expectRequest({limit: 10, useClause: true});
+      helper.expectRequest({ limit: 10, useClause: true });
       verifyWindow(0, 10, 1, 14);
       databasePage.changePageSize(50);
-      helper.expectRequest({limit: 50, useClause: true});
+      helper.expectRequest({ limit: 50, useClause: true });
       verifyWindow(0, 50, 1, 3);
     });
 
@@ -407,7 +405,7 @@ context('Database query management', () => {
       databasePage.waitUntilReady();
       databasePage.setAttribute('file name', 'Windows');
       databasePage.search();
-      helper.expectRequest({offset: 0, limit: 50, useClause: true});
+      helper.expectRequest({ offset: 0, limit: 50, useClause: true });
       verifyWindow(0, 50, 1, 3);
       cy.contains('Unable to load the requested results').should('not.exist');
       databasePage.changePageSize(10);

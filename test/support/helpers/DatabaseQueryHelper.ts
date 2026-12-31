@@ -1,8 +1,8 @@
 /**
- * Deterministic paged GET /evaluations test double. Login, registration and
- * other application routes remain real. This helper tests frontend query
- * orchestration, not the backend filtering algorithm.
- */
+Deterministic paged GET /evaluations test double. Login, registration and
+other application routes remain real. This helper tests frontend query
+orchestration, not the backend filtering algorithm.
+*/
 export interface DatabaseQuery {
   createdAtBefore?: string;
   createdAtFrom?: string;
@@ -29,8 +29,8 @@ function arrayParam(params: URLSearchParams, name: string): string[] {
   const values: string[] = [];
   params.forEach((value, key) => {
     // Accept Axios's repeated, bracketed or indexed array encoding.
-    if (key === name || key === `${name}[]` ||
-      new RegExp(`^${name}\\[\\d+\\]$`).test(key)) {
+    if (key === name || key === `${name}[]`
+      || new RegExp(`^${name}\\[\\d+\\]$`).test(key)) {
       values.push(value);
     }
   });
@@ -47,7 +47,7 @@ export function readDatabaseQuery(url: string): DatabaseQuery {
     operator: params.get('operator') || '',
     order: arrayParam(params, 'order'),
     searchFields: arrayParam(params, 'searchFields'),
-    useClause: params.get('useClause') === 'true'
+    useClause: params.get('useClause') === 'true',
   };
 }
 
@@ -57,7 +57,7 @@ export default class DatabaseQueryHelper {
   failNext = false;
 
   constructor(count = 275) {
-    this.records = Array.from({length: count}, (_, index): Scan => {
+    this.records = Array.from({ length: count }, (_, index): Scan => {
       const date = new Date(Date.UTC(2025, 0, 1) + index * 1000).toISOString();
       const number = String(index + 1).padStart(4, '0');
       return {
@@ -68,14 +68,16 @@ export default class DatabaseQueryHelper {
         groups: [],
         evaluationTags: [],
         editable: false,
-        public: true
+        public: true,
       };
     });
   }
 
-  /** Record only paginated list requests, not individual evaluation reads. */
+  /**
+  Record only paginated list requests, not individual evaluation reads.
+  */
   intercept(): void {
-    cy.intercept({method: 'GET', pathname: '**/evaluations'}, request => {
+    cy.intercept({ method: 'GET', pathname: '**/evaluations' }, (request) => {
       if (!new URL(request.url).searchParams.has('limit')) {
         return;
       }
@@ -84,7 +86,7 @@ export default class DatabaseQueryHelper {
       this.queries.push(query);
       if (this.failNext) {
         this.failNext = false;
-        request.reply({statusCode: 500, body: {message: 'Test retrieval failure'}});
+        request.reply({ statusCode: 500, body: { message: 'Test retrieval failure' } });
         return;
       }
 
@@ -93,18 +95,18 @@ export default class DatabaseQueryHelper {
         statusCode: 200,
         body: {
           evaluations: matching.slice(query.offset, query.offset + query.limit),
-          totalCount: matching.length
-        }
+          totalCount: matching.length,
+        },
       });
     });
   }
 
   /**
-   * Produce predictable filename matches and sort order. Fixture rows have no
-   * groups or tags; these fields are used only to verify the sent payload.
-   */
+  Produce predictable filename matches and sort order. Fixture rows have no
+  groups or tags; these fields are used only to verify the sent payload.
+  */
   matching(query: DatabaseQuery): Scan[] {
-    const rows = this.records.filter(row => {
+    const rows = this.records.filter((row) => {
       if (query.createdAtFrom && query.createdAtBefore) {
         return row.createdAt >= query.createdAtFrom && row.createdAt < query.createdAtBefore;
       }
@@ -113,16 +115,14 @@ export default class DatabaseQueryHelper {
       }
       const active = query.searchFields.map((value, index) => ({
         index,
-        terms: value.replace(/^\(|\)$/g, '').split('|').filter(Boolean)
+        terms: value.replace(/^\(|\)$/g, '').split('|').filter(Boolean),
       })).filter(field => field.terms.length > 0);
       if (active.length === 0) {
         return true;
       }
       const matches = active.map(field =>
         field.index === 0 && field.terms.some(term =>
-          row.filename.toLowerCase().includes(term.toLowerCase())
-        )
-      );
+          row.filename.toLowerCase().includes(term.toLowerCase())));
       return query.operator === 'AND'
         ? matches.every(Boolean)
         : matches.some(Boolean);
@@ -145,9 +145,11 @@ export default class DatabaseQueryHelper {
       .map(row => row.filename);
   }
 
-  /** Wait for an expected GET and inspect its actual URL parameters. */
+  /**
+  Wait for an expected GET and inspect its actual URL parameters.
+  */
   expectRequest(expected: Partial<DatabaseQuery>): void {
-    cy.wait('@databaseList').then(interception => {
+    cy.wait('@databaseList').then((interception) => {
       expect(readDatabaseQuery(interception.request.url)).to.deep.include(expected);
     });
   }
@@ -159,10 +161,10 @@ export default class DatabaseQueryHelper {
   }
 
   /**
-   * Negative network assertions need an observation interval after the UI
-   * settles. This bounded quiet window is used only to detect unexpected GETs,
-   * never instead of waiting for an expected request or DOM state.
-   */
+  Negative network assertions need an observation interval after the UI
+  settles. This bounded quiet window is used only to detect unexpected GETs,
+  never instead of waiting for an expected request or DOM state.
+  */
   expectNoAdditionalRequests(count: number): void {
     cy.then(() => new Cypress.Promise<void>(resolve => setTimeout(resolve, 300)));
     this.expectCount(count);

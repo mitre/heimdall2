@@ -6,12 +6,12 @@ export default class DatabasePage {
   }
 
   /**
-   * Wait for the reader to release its loading lock. The date Search button
-   * can remain disabled for validation reasons, so use the mode radios.
-   */
+  Wait for the reader to release its loading lock. The date Search button
+  can remain disabled for validation reasons, so use the mode radios.
+  */
   waitUntilReady(): void {
     cy.get('[data-cy=databaseFilterCriteria] input[type=radio]').should(
-      'not.be.disabled'
+      'not.be.disabled',
     );
   }
 
@@ -21,15 +21,15 @@ export default class DatabasePage {
   }
 
   attributeField(field: 'file name' | 'group name' | 'tag name'):
-    Cypress.Chainable<JQuery<HTMLElement>> {
+  Cypress.Chainable<JQuery<HTMLElement>> {
     return cy.get(
-      `[data-cy=fileAttributesFilter] input[placeholder="${field}"]`
+      `[data-cy=fileAttributesFilter] input[placeholder="${field}"]`,
     );
   }
 
   setAttribute(
     field: 'file name' | 'group name' | 'tag name',
-    value: string
+    value: string,
   ): void {
     this.attributeField(field).clear();
     if (value) {
@@ -42,8 +42,8 @@ export default class DatabasePage {
   }
 
   search(mode: 'attributes' | 'dateRange' = 'attributes'): void {
-    const selector =
-      mode === 'attributes' ? 'fileAttributesSearch' : 'dateRangeSearch';
+    const selector
+      = mode === 'attributes' ? 'fileAttributesSearch' : 'dateRangeSearch';
     cy.get(`[data-cy=${selector}]`).should('not.be.disabled').click();
   }
 
@@ -60,9 +60,9 @@ export default class DatabasePage {
   }
 
   /**
-   * Choose a day in the picker's currently displayed month. Vuetify menus
-   * are detached from the reader, so query the picker at document level.
-   */
+  Choose a day in the picker's currently displayed month. Vuetify menus
+  are detached from the reader, so query the picker at document level.
+  */
   selectDateDay(field: 'Start' | 'End', day: number): void {
     const picker = field === 'Start' ? 'startDatePicker' : 'endDatePicker';
     this.dateField(field).click();
@@ -76,14 +76,14 @@ export default class DatabasePage {
   }
 
   /**
-   * The Vuetify 2 footer renders a detached v-select menu.
-   */
+  The Vuetify 2 footer renders a detached v-select menu.
+  */
   changePageSize(size: number): void {
     this.waitUntilReady();
     this.table().find('.v-data-footer__select .v-select').click();
     cy.contains(
       '.v-menu__content.menuable__content__active .v-list-item__title',
-      new RegExp(`^${size}$`)
+      new RegExp(`^${size}$`),
     ).click();
   }
 

@@ -14,7 +14,7 @@ export default class DatabasePageVerifier {
   verifyRows(expected: string[]): void {
     this.displayedFilenames().should(($rows) => {
       expect([...$rows].map(row => row.textContent?.trim())).to.deep.equal(
-        expected
+        expected,
       );
     });
   }
@@ -24,5 +24,4 @@ export default class DatabasePageVerifier {
       .contains('No data found - try changing the search filter(s)')
       .should('be.visible');
   }
-
 }
