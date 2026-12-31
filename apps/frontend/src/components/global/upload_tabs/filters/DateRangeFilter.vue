@@ -125,7 +125,7 @@
 import Vue from 'vue';
 import Component from 'vue-class-component';
 import { Prop } from 'vue-property-decorator';
-import { formatDateForDisplay } from '@/components/global/upload_tabs/filters/dateRange';
+import { formatDateForDisplay } from './dateRange';
 
 /**
 Controlled date fields; the parent owns the draft and search actions.

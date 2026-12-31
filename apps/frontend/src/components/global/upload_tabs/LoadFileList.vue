@@ -323,20 +323,20 @@ import CopyButton from '@/components/generic/CopyButton.vue';
 import GroupRow from '@/components/global/groups/GroupRow.vue';
 import TagRow from '@/components/global/tags/TagRow.vue';
 import EditEvaluationModal from '@/components/global/upload_tabs/EditEvaluationModal.vue';
-import {
-  formatDateForDisplay,
-  getDateRangeQueryBounds,
-  getDateRangeValidationMessage,
-  IDateRangeFilter,
-} from '@/components/global/upload_tabs/filters/dateRange';
-import DateRangeFilter from '@/components/global/upload_tabs/filters/DateRangeFilter.vue';
-import FileAttributesFilter from '@/components/global/upload_tabs/filters/FileAttributesFilter.vue';
 import RouteMixin from '@/mixins/RouteMixin';
 import ServerMixin from '@/mixins/ServerMixin';
 import { FilteredDataModule } from '@/store/data_filters';
 import { InspecDataModule } from '@/store/data_store';
 import { EvaluationModule } from '@/store/evaluations';
 import { SnackbarModule } from '@/store/snackbar';
+import {
+  formatDateForDisplay,
+  getDateRangeQueryBounds,
+  getDateRangeValidationMessage,
+  IDateRangeFilter,
+} from './filters/dateRange';
+import DateRangeFilter from './filters/DateRangeFilter.vue';
+import FileAttributesFilter from './filters/FileAttributesFilter.vue';
 
 type FilterCriteria = 'attributes' | 'dateRange';
 
@@ -581,7 +581,7 @@ export default class LoadFileList extends mixins(ServerMixin, RouteMixin) {
       // Remove the file from the visualization panel if it is loaded.
       const fileId = await InspecDataModule.loadedFileIsForDatabaseIds(Number(item.id));
       if (FilteredDataModule.selected_file_ids.includes(fileId)) {
-        EvaluationModule.removeEvaluation(fileId);
+        await EvaluationModule.removeEvaluation(fileId);
         InspecDataModule.removeFile(fileId);
         this.navigateWithNoErrors(`/${this.current_route}`);
       }
