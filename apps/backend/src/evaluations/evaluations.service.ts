@@ -431,13 +431,24 @@ export class EvaluationsService {
     ).groups;
   }
 
+  /*
+    Removes an evaluation by its ID, including its associated evaluation tags.
+    Given that the operation share the same database transaction and normally
+    involve relatively few tags, using a sequential execution for predictable
+    failure handling is preferred. This approach ensures that:
+    - If any tag deletion fails, the transaction will be rolled back, maintaining data consistency.
+    - Each associated tag deletion completes before the next operation is executed.
+    - The evaluation deletion occurs only after all associated tag deletions have been successfully completed.
+    - The transaction ensures atomicity, meaning either all deletions succeed or none are applied.
+    - All deletion operations remain within the same database transaction.
+  */
   async remove(id: string): Promise<Evaluation> {
     const evaluation = await this.findByPkBang(id, { include: [EvaluationTag] });
     await this.databaseService.sequelize.transaction(async (transaction) => {
-      if (evaluation.evaluationTags !== null) {
-        await evaluation.evaluationTags.map(async (evaluationTag) => {
-          await evaluationTag.destroy({ transaction });
-        });
+      // Complete all associated tag deletions before deleting the evaluation.
+      const evaluationTags = evaluation.evaluationTags ?? [];
+      for (const evaluationTag of evaluationTags) {
+        await evaluationTag.destroy({ transaction });
       }
       return evaluation.destroy({ transaction });
     });
@@ -520,7 +531,7 @@ export class EvaluationsService {
 
     let joins = '';
     let grouping = '';
-    let sortExpression = '';
+    let sortExpression: string;
     const aggregate = direction === 'ASC' ? 'MIN' : 'MAX';
     if (order.length === 2) {
       // Map each allowed API field to a fixed SQL identifier.
