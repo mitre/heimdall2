@@ -98,7 +98,21 @@ export class EvaluationsController {
     let evaluations: Evaluation[] = [];
     let totalItems = 0;
 
-    if (params.useClause) {
+    // A date request is identified by either bound, including an incomplete
+    // request. The service rejects incomplete or mixed criteria rather than
+    // silently falling back to an unfiltered database query.
+    if (
+      params.createdAtFrom !== undefined ||
+      params.createdAtBefore !== undefined
+    ) {
+      const response = await this.evaluationsService.getEvaluationsByDateRange(
+        params,
+        request.user.email,
+        request.user.role
+      );
+      evaluations = response.evaluations;
+      totalItems = response.totalItems;
+    } else if (params.useClause) {
       const response = await this.evaluationsService.getEvaluationsWithClause(
         params,
         request.user.email,

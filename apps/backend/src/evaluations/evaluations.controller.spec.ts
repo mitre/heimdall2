@@ -1,5 +1,5 @@
 import {ForbiddenError} from '@casl/ability';
-import {NotFoundException} from '@nestjs/common';
+import {BadRequestException, NotFoundException} from '@nestjs/common';
 import {SequelizeModule} from '@nestjs/sequelize';
 import {Test, TestingModule} from '@nestjs/testing';
 import {afterAll, beforeAll, beforeEach, describe, expect, it} from 'vitest';
@@ -241,6 +241,46 @@ describe('EvaluationsController', () => {
         user: user
       });
       expect(foundEvaluations[0].editable).toBeFalsy();
+    });
+  });
+
+  describe('findAndCountAll Date Range', () => {
+    it('routes date criteria through the paginated endpoint and preserves authorization', async () => {
+      const own = await Evaluation.create({
+        createdAt: new Date('2024-02-29T12:00:00.000Z'),
+        data: {},
+        filename: 'date-owned',
+        public: false,
+        userId: user.id
+      });
+      const other = await usersService.create(CREATE_USER_DTO_TEST_OBJ_2);
+      await Evaluation.create({
+        createdAt: new Date('2024-02-29T12:00:00.000Z'),
+        data: {},
+        filename: 'date-hidden',
+        public: false,
+        userId: other.id
+      });
+      const result = await evaluationsController.findAndCountAll({
+        createdAtFrom: '2024-02-29T00:00:00.000Z',
+        createdAtBefore: '2024-03-01T00:00:00.000Z',
+        limit: 10,
+        offset: 0,
+        order: ['createdAt', 'DESC']
+      }, {user});
+      expect(result.totalCount).toBe(1);
+      expect(result.evaluations.map(row => row.id)).toEqual([own.id]);
+      expect(result.evaluations[0].editable).toBe(true);
+      expect(result.evaluations[0].data).toBeUndefined();
+    });
+
+    it('rejects a partially supplied range instead of returning unfiltered results', async () => {
+      await expect(evaluationsController.findAndCountAll({
+        createdAtBefore: '2024-03-01T00:00:00.000Z',
+        limit: 10,
+        offset: 0,
+        order: ['createdAt', 'DESC']
+      }, {user})).rejects.toBeInstanceOf(BadRequestException);
     });
   });
 

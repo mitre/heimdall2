@@ -92,6 +92,8 @@ jobs:
       - name: Cypress run
         uses: cypress-io/github-action@v7
         with:
+          install: false  # Avoids reinstalling dependencies already installed by an earlier workflow step.
+          browser: chrome # Removes the dependency on the deprecated Electron test browser.
           start: yarn start, yarn run cypress-test mock-json, yarn run cypress-test mock-openid
           wait-on: 'http://127.0.0.1:3000, http://127.0.0.1:3001'
 
