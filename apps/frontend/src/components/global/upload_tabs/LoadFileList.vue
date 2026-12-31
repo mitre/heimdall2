@@ -230,12 +230,13 @@
 
           <!-- Format how to render the fields - render action events -->
           <template #[`item.filename`]="{item}">
-            <span
-              class="cursor-pointer"
+            <button
+              type="button"
+              class="cursor-pointer evaluation-filename"
               @click="emit_selected([item])"
             >
               {{ item.filename }}
-            </span>
+            </button>
           </template>
           <template #[`item.groups`]="{item}">
             <GroupRow
@@ -472,6 +473,62 @@ export default class LoadFileList extends mixins(ServerMixin, RouteMixin) {
     return getDateRangeValidationMessage(this.startDate, this.endDate);
   }
 
+  /**
+   * Publish a successful server retrieval as the new contiguous cached
+   * window. Capture its own query key, offset, records and total count,
+   * independently of subsequent table changes or page-size reductions.
+   * Called only after a successful GET while the reader remains mounted.
+   */
+  private cacheRetrievedPage(parameters: IEvalPaginationParams, key: string): void {
+    this.cachedWindow = {
+      key: this.getCacheKey(parameters),
+      offset: parameters.offset,
+      records: [...EvaluationModule.pagedEvaluations],
+      totalCount: EvaluationModule.evaluationsCount,
+    };
+    this.lastSuccessfulQueryKey = key;
+  }
+
+  /**
+   * Clamp the requested page to the last page known by a matching cache.
+   * Skip forced retrievals and failed or mismatched caches because their
+   * counts cannot be trusted. Return the updated query parameters when
+   * clamping changes the page; otherwise return the original request.
+   */
+  private clampPageToCachedCount(
+    parameters: IEvalPaginationParams,
+    isForce: boolean,
+  ): IEvalPaginationParams {
+    const cache = this.cachedWindow;
+    if (isForce || this.queryError || cache?.key !== this.getCacheKey(parameters)) {
+      return parameters;
+    }
+    const maxPage = Math.max(1, Math.ceil(cache.totalCount / parameters.limit));
+    if (this.pagination.page > maxPage) {
+      this.pagination = { ...this.pagination, page: maxPage };
+      return this.getQueryParams();
+    }
+    return parameters;
+  }
+
+  /**
+   * If a fresh server count makes the requested page invalid, queue the
+   * last valid page with the same applied filter and sort. Do not overwrite
+   * newer table changes that arrived while the request was in flight.
+   * The existing drain loop executes the correction without parallel GETs.
+   */
+  private correctPageAfterRetrieval(parameters: IEvalPaginationParams, key: string): void {
+    const maxPage = Math.max(
+      1,
+      Math.ceil(EvaluationModule.evaluationsCount / parameters.limit),
+    );
+    if (key === JSON.stringify(this.getQueryParams())
+      && this.pagination.page > maxPage) {
+      this.pagination = { ...this.pagination, page: maxPage };
+      this.queryRequested = true;
+    }
+  }
+
   allFieldsCleared() {
     if (this.filterCriteria !== 'attributes') {
       return;
@@ -614,18 +671,9 @@ export default class LoadFileList extends mixins(ServerMixin, RouteMixin) {
         const isForce = this.forceRequested;
         this.queryRequested = false;
         this.forceRequested = false;
-        let parameters = this.getQueryParams();
-        // A matching cache knows the last valid page. Avoid an out-of-range
-        // request when a page-size change or table event exceeds that count.
-        const cache = this.cachedWindow;
-        if (!isForce && !this.queryError && cache
-          && cache.key === this.getCacheKey(parameters)) {
-          const maxPage = Math.max(1, Math.ceil(cache.totalCount / parameters.limit));
-          if (this.pagination.page > maxPage) {
-            this.pagination = { ...this.pagination, page: maxPage };
-            parameters = this.getQueryParams();
-          }
-        }
+        const parameters = this.clampPageToCachedCount(
+          this.getQueryParams(), isForce,
+        );
         const key = JSON.stringify(parameters);
         const action = this.getAction(parameters, isForce);
         if (action === 'none') {
@@ -647,25 +695,8 @@ export default class LoadFileList extends mixins(ServerMixin, RouteMixin) {
           if (!this.queryReady) {
             break;
           }
-          this.cachedWindow = {
-            key: this.getCacheKey(parameters),
-            offset: parameters.offset,
-            records: [...EvaluationModule.pagedEvaluations],
-            totalCount: EvaluationModule.evaluationsCount,
-          };
-          this.lastSuccessfulQueryKey = key;
-
-          // If deletion or an external change emptied the last page, retrieve
-          // the last valid page with the same filter and sort.
-          const maxPage = Math.max(
-            1,
-            Math.ceil(EvaluationModule.evaluationsCount / parameters.limit),
-          );
-          if (key === JSON.stringify(this.getQueryParams())
-            && this.pagination.page > maxPage) {
-            this.pagination = { ...this.pagination, page: maxPage };
-            this.queryRequested = true;
-          }
+          this.cacheRetrievedPage(parameters, key);
+          this.correctPageAfterRetrieval(parameters, key);
         } catch (error) {
           this.cachedWindow = null;
           this.queryError = true;
@@ -780,8 +811,8 @@ export default class LoadFileList extends mixins(ServerMixin, RouteMixin) {
   */
   getAction(parameters: IEvalPaginationParams, force = false): RetrievalAction {
     const cache = this.cachedWindow;
-    if (force || this.queryError || !cache
-      || cache.key !== this.getCacheKey(parameters)) {
+    if (force || this.queryError
+      || cache?.key !== this.getCacheKey(parameters)) {
       return 'query';
     }
     if (this.lastSuccessfulQueryKey === JSON.stringify(parameters)) {
@@ -923,9 +954,7 @@ export default class LoadFileList extends mixins(ServerMixin, RouteMixin) {
     }
     this.queryRequested = true;
     this.forceRequested = this.forceRequested || force;
-    if (!this.queryTask) {
-      this.queryTask = this.drainQueries();
-    }
+    this.queryTask ??= this.drainQueries();
     return this.queryTask;
   }
 
@@ -975,11 +1004,13 @@ export default class LoadFileList extends mixins(ServerMixin, RouteMixin) {
       = sortField !== current.sortBy[0] || isDescending !== current.sortDesc[0];
     const isPageSizeChanged = itemsPerPage !== current.itemsPerPage;
     const oldOffset = (current.page - 1) * current.itemsPerPage;
-    const page = isSortChanged
-      ? 1
-      : (isPageSizeChanged
-        ? Math.floor(oldOffset / itemsPerPage) + 1
-        : Math.max(1, options.page));
+    let page = Math.max(1, options.page);
+    if (isSortChanged) {
+      page = 1;
+    } else if (isPageSizeChanged) {
+      // Retain the previous first visible record within the new page.
+      page = Math.floor(oldOffset / itemsPerPage) + 1;
+    }
 
     if (page === current.page && !isSortChanged && !isPageSizeChanged) {
       return;
@@ -999,6 +1030,15 @@ export default class LoadFileList extends mixins(ServerMixin, RouteMixin) {
 <style scoped>
 .cursor-pointer {
   cursor: pointer;
+}
+.evaluation-filename {
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.evaluation-filename:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 .card-outter {
   position: absolute;

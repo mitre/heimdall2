@@ -45,6 +45,178 @@ export class EvaluationsService {
   ) {}
 
   /*
+    Construct the count and paginated ID queries against the actual Heimdall
+    PostgreSQL schema. The allowlist preserves the existing order-array
+    contract, including nested associations. NEVER concatenate a supplied
+    email, date, identifier or numeric value into SQL.
+
+    Visibility is equivalent to getWhereClauseBaseCriteria: admins see all
+    evaluations; others see public, owned or group-shared evaluations.
+    Use EXISTS instead of joining membership rows into the main query.
+
+    Top-level sort: no association joins or GROUP BY are necessary.
+    Nested sort: LEFT JOIN just the relevant association and aggregate before
+    SQL pagination. ASC uses MIN and DESC uses MAX. For a group-only viewer,
+    group sort considers only groups they belong to (matching the legacy
+    filtered join). Public, owned and admin evaluations use all groups.
+    Explicit NULL ordering matches PostgreSQL defaults; ID breaks ties.
+  */
+  private getDateRangeQueries(
+    order: string[],
+    role: string,
+  ): { countSql: string; pageSql: string } {
+    if (!Array.isArray(order)) {
+      throw new BadRequestException('Invalid Date Range sort order.');
+    }
+    const direction = order.at(-1);
+    if (direction !== 'ASC' && direction !== 'DESC') {
+      throw new BadRequestException('Invalid Date Range sort direction.');
+    }
+
+    // Users.email is unique. Resolve membership and ownership through the
+    // same exact email equality as the existing Sequelize authorization.
+    const callerId = '(SELECT u.id FROM "Users" u WHERE u.email = $email)';
+    const publicOrOwned = `(e.public = TRUE OR e."userId" = ${callerId})`;
+    const groupMember = (groupId: string) => `EXISTS (
+      SELECT 1 FROM "GroupUsers" gu
+      WHERE gu."groupId" = ${groupId} AND gu."userId" = ${callerId}
+    )`;
+    const visibility = role === 'admin'
+      ? 'TRUE'
+      : `(${publicOrOwned} OR EXISTS (
+        SELECT 1 FROM "GroupEvaluations" ge
+        JOIN "Groups" g ON g.id = ge."groupId"
+        WHERE ge."evaluationId" = e.id AND ${groupMember('g.id')}
+      ))`;
+    // This identical predicate is used in the count and page-ID queries.
+    const where = `WHERE e."createdAt" >= $from AND e."createdAt" < $before
+      AND ${visibility}`;
+
+    const { joins, grouping, sortExpression } = this.getDateRangeSortClause(
+      order, direction, role, publicOrOwned, groupMember,
+    );
+    const nullOrder = direction === 'ASC' ? 'NULLS LAST' : 'NULLS FIRST';
+    const tieBreaker = sortExpression === 'e.id' ? '' : ', e.id ASC';
+
+    return {
+      countSql: `SELECT COUNT(*) AS "totalItems"
+        FROM "Evaluations" e
+        ${where}`,
+      pageSql: `SELECT e.id
+        FROM "Evaluations" e
+        ${joins}
+        ${where}
+        ${grouping}
+        ORDER BY ${sortExpression} ${direction} ${nullOrder}${tieBreaker}
+        LIMIT $limit OFFSET $offset`,
+    };
+  }
+
+  /*
+   * Choose the minimal join and grouping needed for the requested sort.
+   * Direct fields require no joins; tag and group sorts aggregate to one
+   * row per evaluation before pagination. Group-only viewers can sort
+   * only by their visible groups; other visibility is unchanged.
+   * The field allowlist and validated direction prevent arbitrary SQL.
+   */
+  private getDateRangeSortClause(
+    order: string[],
+    direction: 'ASC' | 'DESC',
+    role: string,
+    publicOrOwned: string,
+    groupMember: (groupId: string) => string,
+  ): { joins: string; grouping: string; sortExpression: string } {
+    let joins = '';
+    let grouping = '';
+    let sortExpression: string;
+    const aggregate = direction === 'ASC' ? 'MIN' : 'MAX';
+    if (order.length === 2) {
+      sortExpression = this.getDateRangeSortExpression(order[0]);
+    } else if (
+      order.length === 3 && order[0] === 'evaluationTags' && order[1] === 'value'
+    ) {
+      joins = 'LEFT JOIN "EvaluationTags" t ON t."evaluationId" = e.id';
+      grouping = 'GROUP BY e.id';
+      sortExpression = `${aggregate}(t.value)`;
+    } else if (
+      order.length === 3 && order[0] === 'groups' && order[1] === 'name'
+    ) {
+      const groupVisibility = role === 'admin'
+        ? ''
+        : `AND (${publicOrOwned} OR ${groupMember('sg.id')})`;
+      joins = `LEFT JOIN "GroupEvaluations" sge ON sge."evaluationId" = e.id
+        LEFT JOIN "Groups" sg ON sg.id = sge."groupId" ${groupVisibility}`;
+      grouping = 'GROUP BY e.id';
+      sortExpression = `${aggregate}(sg.name)`;
+    } else {
+      throw new BadRequestException('Invalid Date Range sort field.');
+    }
+    return { joins, grouping, sortExpression };
+  }
+
+  /*
+   * Resolve a direct evaluation sort field to a fixed SQL expression.
+   * Reject unsupported fields before query execution; never interpolate a
+   * caller-provided column name into SQL.
+   */
+  private getDateRangeSortExpression(field: string): string {
+    switch (field) {
+      case 'createdAt': {
+        return 'e."createdAt"';
+      }
+      case 'filename': {
+        return 'e.filename';
+      }
+      case 'id': {
+        return 'e.id';
+      }
+      case 'updatedAt': {
+        return 'e."updatedAt"';
+      }
+      default: {
+        throw new BadRequestException('Invalid Date Range sort field.');
+      }
+    }
+  }
+
+  /*
+   * Parse either an integer or its decimal HTTP query-string representation.
+   * Reject invalid or unsafe values and values below the supplied minimum
+   * (zero for offset, one for limit) before binding them into SQL.
+   */
+  private parseDatePaginationValue(value: unknown, minimum: number): number {
+    if (
+      typeof value !== 'number'
+      && (typeof value !== 'string' || !/^\d+$/v.test(value))
+    ) {
+      throw new BadRequestException('Invalid Date Range pagination.');
+    }
+    const result = Number(value);
+    if (!Number.isSafeInteger(result) || result < minimum) {
+      throw new BadRequestException('Invalid Date Range pagination.');
+    }
+    return result;
+  }
+
+  /*
+   * Validate one canonical UTC ISO timestamp (including milliseconds).
+   * Reject missing, repeated, malformed or noncanonical values before
+   * constructing the Date used for comparison and database binding.
+   */
+  private parseDateRangeBoundary(value: unknown): Date {
+    if (typeof value !== 'string') {
+      throw new BadRequestException('Both Date Range boundaries are required.');
+    }
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime()) || date.toISOString() !== value) {
+      throw new BadRequestException(
+        'Date Range boundaries must be ISO UTC timestamps.',
+      );
+    }
+    return date;
+  }
+
+  /*
     NOTES: These notes are about the getAllEvaluations() and the
            getEvaluationsWithClause() methods
 
@@ -254,7 +426,7 @@ export class EvaluationsService {
       ...(role !== 'admin' && { email }),
     };
 
-    return this.databaseService.sequelize.transaction(
+    const result = await this.databaseService.sequelize.transaction(
       { isolationLevel: Transaction.ISOLATION_LEVELS.REPEATABLE_READ },
       async (transaction) => {
         // The legacy SQL logger expects model-field metadata for bound values.
@@ -304,6 +476,7 @@ export class EvaluationsService {
         return { evaluations, totalItems };
       },
     );
+    return result;
   }
 
   async getEvaluationsWithClause(
@@ -479,149 +652,5 @@ export class EvaluationsService {
   ): Promise<Evaluation> {
     const evaluation = await this.findByPkBang(id, { include: [EvaluationTag] });
     return evaluation.update(updateEvaluationDto);
-  }
-
-  /*
-    Construct the count and paginated ID queries against the actual Heimdall
-    PostgreSQL schema. The allowlist preserves the existing order-array
-    contract, including nested associations. NEVER concatenate a supplied
-    email, date, identifier or numeric value into SQL.
-
-    Visibility is equivalent to getWhereClauseBaseCriteria: admins see all
-    evaluations; others see public, owned or group-shared evaluations.
-    Use EXISTS instead of joining membership rows into the main query.
-
-    Top-level sort: no association joins or GROUP BY are necessary.
-    Nested sort: LEFT JOIN just the relevant association and aggregate before
-    SQL pagination. ASC uses MIN and DESC uses MAX. For a group-only viewer,
-    group sort considers only groups they belong to (matching the legacy
-    filtered join). Public, owned and admin evaluations use all groups.
-    Explicit NULL ordering matches PostgreSQL defaults; ID breaks ties.
-  */
-  private getDateRangeQueries(
-    order: string[],
-    role: string,
-  ): { countSql: string; pageSql: string } {
-    if (!Array.isArray(order)) {
-      throw new BadRequestException('Invalid Date Range sort order.');
-    }
-    const direction = order.at(-1);
-    if (direction !== 'ASC' && direction !== 'DESC') {
-      throw new BadRequestException('Invalid Date Range sort direction.');
-    }
-
-    // Users.email is unique. Resolve membership and ownership through the
-    // same exact email equality as the existing Sequelize authorization.
-    const callerId = '(SELECT u.id FROM "Users" u WHERE u.email = $email)';
-    const publicOrOwned = `(e.public = TRUE OR e."userId" = ${callerId})`;
-    const groupMember = (groupId: string) => `EXISTS (
-      SELECT 1 FROM "GroupUsers" gu
-      WHERE gu."groupId" = ${groupId} AND gu."userId" = ${callerId}
-    )`;
-    const visibility = role === 'admin'
-      ? 'TRUE'
-      : `(${publicOrOwned} OR EXISTS (
-        SELECT 1 FROM "GroupEvaluations" ge
-        JOIN "Groups" g ON g.id = ge."groupId"
-        WHERE ge."evaluationId" = e.id AND ${groupMember('g.id')}
-      ))`;
-    // This identical predicate is used in the count and page-ID queries.
-    const where = `WHERE e."createdAt" >= $from AND e."createdAt" < $before
-      AND ${visibility}`;
-
-    let joins = '';
-    let grouping = '';
-    let sortExpression: string;
-    const aggregate = direction === 'ASC' ? 'MIN' : 'MAX';
-    if (order.length === 2) {
-      // Map each allowed API field to a fixed SQL identifier.
-      switch (order[0]) {
-        case 'createdAt': {
-          sortExpression = 'e."createdAt"';
-          break;
-        }
-        case 'filename': {
-          sortExpression = 'e.filename';
-          break;
-        }
-        case 'id': {
-          sortExpression = 'e.id';
-          break;
-        }
-        case 'updatedAt': {
-          sortExpression = 'e."updatedAt"';
-          break;
-        }
-        default: {
-          throw new BadRequestException('Invalid Date Range sort field.');
-        }
-      }
-    } else if (
-      order.length === 3 && order[0] === 'evaluationTags' && order[1] === 'value'
-    ) {
-      joins = 'LEFT JOIN "EvaluationTags" t ON t."evaluationId" = e.id';
-      grouping = 'GROUP BY e.id';
-      sortExpression = `${aggregate}(t.value)`;
-    } else if (
-      order.length === 3 && order[0] === 'groups' && order[1] === 'name'
-    ) {
-      const groupVisibility = role === 'admin'
-        ? ''
-        : `AND (${publicOrOwned} OR ${groupMember('sg.id')})`;
-      joins = `LEFT JOIN "GroupEvaluations" sge ON sge."evaluationId" = e.id
-        LEFT JOIN "Groups" sg ON sg.id = sge."groupId" ${groupVisibility}`;
-      grouping = 'GROUP BY e.id';
-      sortExpression = `${aggregate}(sg.name)`;
-    } else {
-      throw new BadRequestException('Invalid Date Range sort field.');
-    }
-    const nullOrder = direction === 'ASC' ? 'NULLS LAST' : 'NULLS FIRST';
-    const tieBreaker = sortExpression === 'e.id' ? '' : ', e.id ASC';
-
-    return {
-      countSql: `SELECT COUNT(*) AS "totalItems"
-        FROM "Evaluations" e
-        ${where}`,
-      pageSql: `SELECT e.id
-        FROM "Evaluations" e
-        ${joins}
-        ${where}
-        ${grouping}
-        ORDER BY ${sortExpression} ${direction} ${nullOrder}${tieBreaker}
-        LIMIT $limit OFFSET $offset`,
-    };
-  }
-
-  /*
-    Validate pagination prior to querying (including raw HTTP query strings).
-  */
-  private parseDatePaginationValue(value: unknown, minimum: number): number {
-    if (
-      typeof value !== 'number'
-      && (typeof value !== 'string' || !/^\d+$/v.test(value))
-    ) {
-      throw new BadRequestException('Invalid Date Range pagination.');
-    }
-    const result = Number(value);
-    if (!Number.isSafeInteger(result) || result < minimum) {
-      throw new BadRequestException('Invalid Date Range pagination.');
-    }
-    return result;
-  }
-
-  /*
-    Require canonical UTC ISO timestamps; reject malformed/repeated bounds.
-  */
-  private parseDateRangeBoundary(value: unknown): Date {
-    if (typeof value !== 'string') {
-      throw new BadRequestException('Both Date Range boundaries are required.');
-    }
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime()) || date.toISOString() !== value) {
-      throw new BadRequestException(
-        'Date Range boundaries must be ISO UTC timestamps.',
-      );
-    }
-    return date;
   }
 }

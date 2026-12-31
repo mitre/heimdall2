@@ -100,51 +100,60 @@ export class Evaluation extends VuexModule {
     });
   }
 
+  /**
+   * Retrieve the requested evaluation page and publish its query parameters,
+   * records and total count after a successful response. Always release the
+   * loading flag, propagating errors to the calling reader for recovery.
+   */
   @Action
   async getAllEvaluations(parameters: IEvalPaginationParams): Promise<void> {
     this.context.commit('SET_LOADING', true);
-    return axios
-      .get<IEvaluationResponse>('/evaluations', { params: parameters })
-      .then(({ data }) => {
-        const { evaluations, totalCount } = data;
-        this.context.commit('UPDATE_PARAMS', parameters);
-        this.context.commit('SET_PAGED_EVALUATIONS', evaluations);
-        this.context.commit('SET_ALL_EVALUATION_COUNT', totalCount);
-      })
-      .finally(() => {
-        this.context.commit('SET_LOADING', false);
-      });
+    try {
+      const { data } = await axios.get<IEvaluationResponse>(
+        '/evaluations', { params: parameters },
+      );
+      const { evaluations, totalCount } = data;
+      this.context.commit('UPDATE_PARAMS', parameters);
+      this.context.commit('SET_PAGED_EVALUATIONS', evaluations);
+      this.context.commit('SET_ALL_EVALUATION_COUNT', totalCount);
+    } finally {
+      this.context.commit('SET_LOADING', false);
+    }
   }
 
+  /**
+   * Load selected evaluations that are not already present in the viewer.
+   * Wait for both HDF and converted file intake before returning file IDs.
+   * Preserve per-file error reporting so one failed file does not prevent
+   * other selections from loading; always restore the cursor.
+   */
   @Action
   async load_results(evaluationIds: string[]): Promise<(FileID | void)[]> {
     document.body.style.cursor = 'wait';
-    const unloadedIds = _.difference(
-      evaluationIds,
-      InspecDataModule.loadedDatabaseIds,
-    );
-    let index = 1;
-    const loadedIds: FileID[] = [];
-    await Promise.all(
-      unloadedIds.map(async id =>
-        this.loadEvaluation(id)
-          .then(async (evaluation) => {
+    try {
+      const unloadedIds = _.difference(
+        evaluationIds,
+        InspecDataModule.loadedDatabaseIds,
+      );
+      let index = 1;
+      const loadedIds: FileID[] = [];
+      await Promise.all(
+        unloadedIds.map(async (id) => {
+          try {
+            const evaluation = await this.loadEvaluation(id);
             SpinnerModule.setMessage(`Loading: ${evaluation.filename}`);
             const value = Math.floor((index++ / evaluationIds.length) * 100);
             SpinnerModule.setValue(value);
             if (await InspecIntakeModule.isHDF(evaluation.data)) {
-              InspecIntakeModule.loadText({
+              const fileId = await InspecIntakeModule.loadText({
                 createdAt: evaluation.createdAt,
                 database_id: evaluation.id,
                 filename: evaluation.filename,
-                tags: [], // Tags are not yet implemented, so for now the value is passed in empty
+                tags: [], // Tags are not yet implemented here.
                 text: JSON.stringify(evaluation.data),
                 updatedAt: evaluation.updatedAt,
-              })
-                .then(fileId => loadedIds.push(fileId))
-                .catch((error) => {
-                  SnackbarModule.failure(error);
-                });
+              });
+              loadedIds.push(fileId);
             } else if (evaluation.data) {
               const inputFile: FileLoadOptions = { filename: evaluation.filename };
               if (
@@ -161,13 +170,15 @@ export class Evaluation extends VuexModule {
             } else {
               SnackbarModule.failure(`Empty File: ${evaluation.filename}`);
             }
-          })
-          .catch((error) => {
-            SnackbarModule.failure(error);
-          })),
-    );
-    document.body.style.cursor = 'default';
-    return loadedIds;
+          } catch (error) {
+            SnackbarModule.failure(error instanceof Error ? error.message : String(error));
+          }
+        }),
+      );
+      return loadedIds;
+    } finally {
+      document.body.style.cursor = 'default';
+    }
   }
 
   @Action

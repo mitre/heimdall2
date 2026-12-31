@@ -30,7 +30,7 @@ function arrayParam(params: URLSearchParams, name: string): string[] {
   params.forEach((value, key) => {
     // Accept Axios's repeated, bracketed or indexed array encoding.
     if (key === name || key === `${name}[]`
-      || new RegExp(`^${name}\\[\\d+\\]$`).test(key)) {
+      || new RegExp(String.raw`^${name}\[\d+\]$`).test(key)) {
       values.push(value);
     }
   });
@@ -129,7 +129,7 @@ export default class DatabaseQueryHelper {
     });
 
     const field = query.order[0];
-    const direction = query.order[query.order.length - 1] === 'DESC' ? -1 : 1;
+    const direction = query.order.at(-1) === 'DESC' ? -1 : 1;
     return rows.sort((left, right) => {
       if (field === 'filename' || field === 'createdAt') {
         return direction * left[field].localeCompare(right[field]);
@@ -139,7 +139,10 @@ export default class DatabaseQueryHelper {
   }
 
   filenames(offset: number, limit: number): string[] {
-    const query = this.queries[this.queries.length - 1];
+    const query = this.queries.at(-1);
+    if (!query) {
+      throw new Error('No database query has been recorded.');
+    }
     return this.matching(query)
       .slice(offset, offset + limit)
       .map(row => row.filename);

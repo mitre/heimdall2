@@ -86,9 +86,8 @@
       <v-col style="min-width: 0">
         <!-- One responsive status row; show both validation and the applied
              range when the draft is invalid but an earlier search is active. -->
-        <div
+        <output
           class="text-caption"
-          role="status"
           :data-cy="validationMessage ? undefined : 'dateRangeValid'"
         >
           <span
@@ -104,7 +103,7 @@
           >
             {{ statusMessage }}
           </span>
-        </div>
+        </output>
       </v-col>
       <v-col cols="auto">
         <v-btn

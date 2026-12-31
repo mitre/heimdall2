@@ -1,3 +1,5 @@
+type AttributeField = 'file name' | 'group name' | 'tag name';
+
 export default class DatabasePage {
   readonly tableSelector = '[data-cy=loadDatabaseFileList]';
 
@@ -20,7 +22,7 @@ export default class DatabasePage {
     cy.contains('[data-cy=databaseFilterCriteria] label', criteria).click();
   }
 
-  attributeField(field: 'file name' | 'group name' | 'tag name'):
+  attributeField(field: AttributeField):
   Cypress.Chainable<JQuery<HTMLElement>> {
     return cy.get(
       `[data-cy=fileAttributesFilter] input[placeholder="${field}"]`,
@@ -28,7 +30,7 @@ export default class DatabasePage {
   }
 
   setAttribute(
-    field: 'file name' | 'group name' | 'tag name',
+    field: AttributeField,
     value: string,
   ): void {
     this.attributeField(field).clear();
@@ -47,7 +49,7 @@ export default class DatabasePage {
     cy.get(`[data-cy=${selector}]`).should('not.be.disabled').click();
   }
 
-  clearAttribute(field: 'file name' | 'group name' | 'tag name'): void {
+  clearAttribute(field: AttributeField): void {
     this.attributeField(field)
       .closest('.v-input')
       .find('.v-input__icon--clear button')

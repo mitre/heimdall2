@@ -68,8 +68,8 @@
               <template #default>
                 <thead>
                   <tr>
-                    <th class="text-left text-h6">Logic</th>
-                    <th class="text-left text-h6">Outcome</th>
+                    <th scope="col" class="text-left text-h6">Logic</th>
+                    <th scope="col" class="text-left text-h6">Outcome</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -116,8 +116,8 @@
               <template #default>
                 <thead>
                   <tr>
-                    <th class="text-left text-h6">Field</th>
-                    <th class="text-left text-h6">Description</th>
+                    <th scope="col" class="text-left text-h6">Field</th>
+                    <th scope="col" class="text-left text-h6">Description</th>
                   </tr>
                 </thead>
                 <tbody>

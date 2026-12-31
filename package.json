@@ -26,7 +26,7 @@
     "start:dev": "./node_modules/.bin/dotenv -e ./apps/backend/.env -- lerna exec yarn run start:dev --ignore @heimdall/common --ignore @mitre/hdf-converters  --ignore @heimdall/password-complexity --ignore @heimdall/cypress-tests --ignore inspecjs",
     "test:ui": "yarn cypress-test run cypress run --project .. --browser chrome",
     "test:ui:open": "yarn cypress-test run cypress open --project .. --browser chrome",
-    "test:unit:database": "node test/unit/database-reader/query-management.test.cjs"
+    "test:unit:database": "yarn frontend test:ci tests/unit/database-query-management.spec.ts"
   },
   "dependencies": {
     "lerna": "^10.0.0",
