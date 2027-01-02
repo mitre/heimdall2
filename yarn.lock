@@ -3368,11 +3368,10 @@
   integrity sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==
 
 "@stylistic/eslint-plugin@^6.0.0":
-  version "6.1.0"
-  resolved "https://registry.yarnpkg.com/@stylistic/eslint-plugin/-/eslint-plugin-6.1.0.tgz#1821eb7636da6fe25d7c1f37bede9b1a7a847f20"
-  integrity sha512-U6X+5shXSFpniAR4Pi4O+ccDxscyky6obXKd+O5P8pGPkGwo4vTdsXynA0ldCi4lwpEPdDLtZbAsci+AnpMvXw==
+  version "6.1.2"
+  resolved "https://registry.yarnpkg.com/@stylistic/eslint-plugin/-/eslint-plugin-6.1.2.tgz#8cfc003d5d5c1a442cc741ed9d595d7f70d2d477"
+  integrity sha512-U3zYQc9E3MrVRhL9sl8xzR7qpde3qE6aD6kEPrIQy8nDtuLNUbZCyAqs3/I8RZkES4b91UCU+WPFUvJ5Zdr93A==
   dependencies:
-    "@eslint-community/eslint-utils" "^4.10.1"
     "@typescript-eslint/types" "^8.74.0"
     "@typescript-eslint/visitor-keys" "^8.74.0"
     espree "^11.2.0"
